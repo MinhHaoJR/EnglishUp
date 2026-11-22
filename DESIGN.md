@@ -202,3 +202,27 @@ sparkles, white glass cards, a large title, numbered steps, an info card and one
   (`/art/study-robot.webp`) above a white info card with the length, the last result and the start
   button. On phones the info card follows the heading and the steps come after it.
 - Motion: 160ms colour/shadow/lift; all of it is dropped under `prefers-reduced-motion`.
+
+## Calm canvas (system pass, 2026-11-22)
+
+Supersedes the wayfinding signage where they disagree (tinted title plates, solid colour tiles,
+waves and dot grid, a different primary colour per skill). Mode: Operate. Colour strategy:
+restrained, neutrals plus one indigo accent. The last block of `src/styles/theme.css` holds it,
+with its direction contract at the top.
+
+- Ground: flat `--bg` (#f5f6fa light, #0f1221 dark), no waves, dots or light pools.
+- Cards: white `--panel`, 1px `--border` hairline, no shadow (one elevation language), 16px radius;
+  controls 12px; pills only for small chips.
+- Page titles: set straight on the ground, 1.75rem/700 with -0.02em tracking and a muted line of at
+  most 68ch; no plate and no pictogram tile.
+- Skill colours mark, they do not paint: `--line-wash`, `--line-tint` and `--line-edge` resolve to
+  neutral surfaces, and the line tile is a soft square with the icon in the skill's colour.
+- One accent for action and place: every primary button is solid indigo (hover `--primary-strong`),
+  every level in the level band uses indigo when chosen, the current sidebar item is an indigo-soft
+  plate with indigo text. No yellow dot, no side stripe, no underline.
+- Brand moments kept from the owner's references: the blue-violet sky on the overview header, the
+  level test and the level badge, Tom and the cut illustrations. The kicker above the level test
+  heading was removed (the heading carries its own weight), as was the frosted blur on the header's
+  signs.
+- Reviewed at 1440 × 900 and 375 × 812 in light and dark; the design-craft scanner reports no
+  findings at P2 or above on the new layer.

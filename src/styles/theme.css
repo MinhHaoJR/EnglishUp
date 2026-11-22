@@ -8386,3 +8386,232 @@ html .chat-widget .chat-head.dragging {
     transform: none;
   }
 }
+
+/* ---------- Calm canvas: the modern system pass (design-craft, 2026-11-22) ----------
+THESIS: a calm study desk — a flat, quiet ground with white cards and one indigo accent, so the
+lesson is the brightest thing on screen; it refuses the rainbow signage of tinted plates, colour
+tiles and waves that had piled up.
+OWN-WORLD: cool near-white ground, white cards with a 1px hairline and no shadow, indigo for every
+primary action and the current place, skill colours only as small icon marks; the blue-violet sky
+stays for the overview header, the level test and the level badge (owner's reference).
+STORY: the learner sees where they are, what to do next and the lesson itself, without decoration
+competing for attention.
+FIRST VIEWPORT: page title set straight on the ground, then the work.
+FORM: restrained product canvas, Operate mode; pinned by the brief ("hiện đại") and the owner's
+references, so no roll.
+FINISH: reviewed at 1440 and 375 px, light and dark; DESIGN.md updated. */
+
+:root {
+  --bg: #f5f6fa;
+  --panel: #ffffff;
+  --soft: #f0f1f7;
+  --border: #e4e6ef;
+  --muted: #585d78;
+  --radius: 16px;
+  --radius-sm: 12px;
+  --panel-shadow: none;
+}
+html.dark {
+  --bg: #0f1221;
+  --panel: #171a2d;
+  --soft: #1f2340;
+  --border: #2a2e4a;
+  --muted: #a7abc7;
+  --panel-shadow: none;
+}
+/* Skill colours mark, they do not paint: the tints that filled rows and plates become neutral. */
+html body [data-skill] {
+  --line-wash: var(--panel);
+  --line-tint: var(--soft);
+  --line-edge: var(--border);
+  --skill-soft: var(--soft);
+}
+
+/* Ground: flat, without waves, dots or pools of light. */
+html body .workspace {
+  background: var(--bg);
+}
+html body .workspace::before,
+html body .workspace::after {
+  display: none;
+}
+
+/* Cards: one elevation language, a hairline and no shadow. */
+html body .workspace .panel {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: none;
+}
+
+/* Page titles sit on the ground: no plate, no pictogram tile. */
+html body .workspace .page-title,
+html body .workspace:not([data-skill='dashboard']) main > .page-title {
+  margin-bottom: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+html body .workspace .page-title .page-tile {
+  display: none;
+}
+html body .workspace .page-title h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+html body .workspace .page-title .muted {
+  max-width: 68ch;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+/* Skill marks: a soft square with the icon in the skill's colour, not a solid block. */
+html body .line-tile {
+  background: color-mix(in srgb, var(--line) 12%, var(--panel));
+  color: color-mix(in srgb, var(--line) 82%, var(--ink));
+}
+
+/* Sidebar: quiet icons, one clear current place. */
+html body .sidebar {
+  border-right: 1px solid var(--border);
+  background: var(--panel);
+}
+html body .sidebar nav a,
+html body .sidebar nav a:hover {
+  color: var(--muted);
+  font-weight: 500;
+}
+html body .sidebar nav a:hover {
+  background: var(--soft);
+  color: var(--ink);
+}
+html body .sidebar nav .nav-tile,
+html body .sidebar nav a > span,
+html body .sidebar nav a.active > span {
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+}
+html body .sidebar nav a.active {
+  background: var(--primary-soft);
+  color: var(--primary-strong);
+  font-weight: 600;
+}
+html.dark body .sidebar nav a.active {
+  color: var(--primary-strong);
+}
+html body .sidebar nav a.active::before,
+html body .sidebar nav a.active::after {
+  display: none;
+}
+html body .nav-group + .nav-group {
+  border-top-color: var(--border);
+}
+
+/* Actions: indigo for every primary action, on every page; secondary actions stay white. */
+html body .workspace .primary:not(:disabled),
+html body .workspace .primary:hover:not(:disabled),
+html body .signin-form .primary:not(:disabled) {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-ink);
+  filter: none;
+  box-shadow: none;
+  transform: none;
+}
+html body .workspace .primary:hover:not(:disabled),
+html body .signin-form .primary:hover:not(:disabled) {
+  border-color: var(--primary-strong);
+  background: var(--primary-strong);
+}
+html body .workspace .lesson-card .primary:not(:disabled) {
+  border-color: var(--border);
+  background: var(--panel);
+  color: var(--ink);
+}
+html body .workspace .lesson-card .primary:hover:not(:disabled) {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary-strong);
+}
+
+/* Levels: one accent for every level; the level name carries the meaning. */
+html body .level-band button[data-level] {
+  --lv: var(--primary);
+  border-color: var(--border);
+  background: var(--panel);
+}
+html body .level-band button[data-level]:hover {
+  border-color: color-mix(in srgb, var(--primary) 40%, var(--border));
+  background: var(--panel);
+}
+html body .level-band button[data-level] strong {
+  color: var(--ink);
+}
+html body .level-band button[data-level][aria-pressed='true'] {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-ink);
+}
+html body .level-band button[data-level][aria-pressed='true'] strong {
+  color: inherit;
+}
+
+/* Chips and badges: neutral, with the skill colour only in the text. */
+html body .workspace .badge {
+  background: var(--soft);
+  color: var(--ink);
+}
+
+/* The overview's header keeps its sky, but its signs drop the frosted blur. */
+html body .workspace[data-skill='dashboard'] .home-signs .sign-plate {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* Calm canvas, continued: surfaces that mixed a skill colour into their fill become plain cards. */
+html body .workspace .lesson-grid > .lesson-card:has(.level-chip),
+html body .workspace[data-skill='vocabulary'] .stats > .stat:nth-child(n),
+html body .workspace[data-skill='vocabulary'] .topic-tile,
+html body .workspace[data-skill='dashboard'] .route-stop a,
+html body .workspace[data-skill='dashboard'] .line-list li a,
+html body .workspace .roadmap-tasks li {
+  border-color: var(--border);
+  background: var(--panel);
+  box-shadow: none;
+}
+html body .workspace .lesson-grid > .lesson-card:has(.level-chip):hover,
+html body .workspace[data-skill='vocabulary'] .topic-tile:hover,
+html body .workspace[data-skill='dashboard'] .line-list li a:hover,
+html body .workspace[data-skill='dashboard'] .route-stop a:hover {
+  border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
+  background: var(--panel);
+}
+html body .workspace[data-skill='dashboard'] .route-stop.next a {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+html body .workspace .tabs {
+  background: var(--soft);
+}
+html body .workspace .lesson-browser .lesson-grid > .lesson-card,
+html body .workspace .lesson-browser .lesson-grid > .lesson-card + .lesson-card {
+  border-color: var(--border);
+  background: var(--panel);
+}
+html body .workspace .lesson-browser .lesson-grid > .lesson-card:hover {
+  border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
+  background: var(--panel);
+}
+/* One marker for the current place at every width: the indigo plate, no yellow underline. */
+html body .sidebar nav a.active {
+  box-shadow: none;
+}
+/* Field labels read as text, not as skill colour. */
+html body .workspace .filters label,
+html body .workspace .lesson-tools label {
+  color: var(--ink);
+}

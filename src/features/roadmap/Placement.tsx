@@ -171,10 +171,6 @@ export default function Placement() {
       )}
       <section className="placement-hero" aria-labelledby="placement-title">
         <div className="placement-hero-text">
-          <p className="hero-eyebrow">
-            <SkillIcon skill="placement" size={16} />
-            A1 → C2
-          </p>
           <Heading id="placement-title">
             {result
               ? bi('Làm lại bài kiểm tra', 'Take the test again')
