@@ -159,7 +159,7 @@ Index (`UserId`, `StartedAt`). Kỷ lục cá nhân = `MAX(Score)`; số ván đ
 | Cột              | Kiểu          | Ràng buộc | Ghi chú                                                         |
 | ---------------- | ------------- | --------- | --------------------------------------------------------------- |
 | `Id`             | int identity  | PK        |                                                                 |
-| `SourceType`     | varchar(16)   | NN        | `word`, `reading`, `listening`, `writing-guide`…                |
+| `SourceType`     | varchar(16)   | NN        | `word`, `reading`, `listening`, `writing`, `speaking`, `grammar`, `quiz`, `relation`, `guide`, `roadmap` |
 | `SourceId`       | varchar(128)  | NN        | Id trong file JSON nội dung, để mở đúng bài khi trích nguồn     |
 | `Title`          | varchar(200)  | NN        | Hiện trong phần nguồn trích dẫn                                 |
 | `Text`           | varchar(4000) | NN        | Một đoạn khoảng 100–300 từ                                      |

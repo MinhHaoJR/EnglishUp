@@ -67,10 +67,23 @@ public class KnowledgeTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal(113, counts["grammar"]); // 100 sentence patterns and 13 tenses
         Assert.Equal(230, counts["guide"]);
         Assert.Equal(5, counts["roadmap"]);
+        Assert.Equal(133, counts["quiz"]);
+        Assert.Equal(72, counts["relation"]);
+        Assert.Equal(300, counts["speaking"]);
+        Assert.DoesNotContain("dictation", counts.Keys);
+        Assert.DoesNotContain("translation", counts.Keys);
         Assert.Equal(chunks.Count, chunks.Select(c => (c.SourceType, c.SourceId)).Distinct().Count());
         Assert.All(chunks, c => Assert.True(c.Title.Length <= 200 && c.Text.Length <= 4000, c.SourceId));
         var routine = chunks.Single(c => c is { SourceType: "word", Title: "routine" });
         Assert.Contains("Vietnamese meaning:", routine.Text);
+        // A grammar question reads as the right sentence and keeps its explanation; a relation keeps its usage note.
+        var quiz = chunks.Single(c => c is { SourceType: "quiz", SourceId: "q-a1-001" });
+        Assert.Equal("She walks to school every day.", quiz.Title);
+        Assert.Contains("Explanation (Vietnamese):", quiz.Text);
+        Assert.Contains("Tenses (Thì động từ)", quiz.Text);
+        var big = chunks.Single(c => c is { SourceType: "relation", Title: "big" });
+        Assert.Contains("Synonym: large", big.Text);
+        Assert.Contains("Usage note:", big.Text);
     }
 
     [Fact]
@@ -88,6 +101,7 @@ public class KnowledgeTests(ApiFactory factory) : IClassFixture<ApiFactory>
             new ContentItem { Kind = "word", Id = "a-broken", Json = """{"id":"a-broken"}""" },
             new ContentItem { Kind = "word", Id = "a-other", Json = """{"id":"another","word":"w","meaning":"m","examples":[]}""" },
             new ContentItem { Kind = "speaking", Id = "a-talk", Json = """{"id":"a-talk","title":"Talk"}""" },
+            new ContentItem { Kind = "dictation", Id = "d1", Json = """{"id":"d1","level":"A2","topic":"x","text":"I walk."}""" },
         ]);
 
         // Patterns come before words, so lessons are embedded first.

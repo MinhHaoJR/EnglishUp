@@ -64,4 +64,7 @@ export const sourcePath = (sourceType: string) =>
     grammar: '/grammar',
     guide: '/',
     roadmap: '/roadmap',
+    quiz: '/game?mode=grammar',
+    relation: '/vocabulary?tab=relations',
+    speaking: '/speaking',
   })[sourceType] ?? '/';

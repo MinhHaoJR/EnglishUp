@@ -192,3 +192,43 @@ it('moves Tom with the arrow keys, Home brings him back, and Enter still opens t
   await userEvent.keyboard('{Enter}');
   expect(screen.getByRole('dialog', { name: 'Trợ giảng Tom' })).toBeInTheDocument();
 });
+
+it('links grammar questions, synonym notes and speaking lessons to the pages that practise them', async () => {
+  fetchMock.mockImplementation(() =>
+    Promise.resolve(
+      json({
+        conversationId: '3f2a8c1e-5b7d-4e9a-8c6b-1d2e3f4a5b6c',
+        answer: 'Dùng walks [1]. Big gần nghĩa large [2]. Luyện đọc to bài này [3].',
+        citations: [
+          {
+            n: 1,
+            sourceType: 'quiz',
+            sourceId: 'q-a1-001',
+            title: 'She walks to school every day.',
+            score: 0.8,
+          },
+          { n: 2, sourceType: 'relation', sourceId: 'rel-a1-big', title: 'big', score: 0.7 },
+          { n: 3, sourceType: 'speaking', sourceId: 's1', title: 'A fresh morning', score: 0.6 },
+        ],
+        questionsLeft: 17,
+      }),
+    ),
+  );
+  show();
+  await userEvent.click(toggle());
+  await userEvent.type(
+    screen.getByRole('textbox', { name: 'Câu hỏi của bạn' }),
+    'walk hay walks?{Enter}',
+  );
+  expect(
+    await screen.findByRole('link', { name: 'Câu hỏi ngữ pháp: She walks to school every day.' }),
+  ).toHaveAttribute('href', '/game?mode=grammar');
+  expect(screen.getByRole('link', { name: 'Đồng nghĩa và trái nghĩa: big' })).toHaveAttribute(
+    'href',
+    '/vocabulary?tab=relations',
+  );
+  expect(screen.getByRole('link', { name: 'Bài nói: A fresh morning' })).toHaveAttribute(
+    'href',
+    '/speaking',
+  );
+});

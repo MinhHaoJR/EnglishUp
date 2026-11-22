@@ -88,16 +88,37 @@ public static class Knowledge
     private record RoadmapStage(Bilingual Title, Bilingual Goal, RoadmapTask[] Tasks);
     private record ContentRoadmap(string Id, string From, string To, int Weeks, Bilingual Title, Bilingual Summary,
         RoadmapStage[] Stages);
+    private record ContentQuiz(string Id, string Level, string Category, string Sentence, string[] Options, string Answer,
+        string Explanation);
+    private record RelatedWord(string Word, string Meaning, string Example);
+    private record ContentRelation(string Id, string Level, string Word, string Pos, string Meaning, string Definition,
+        string Example, RelatedWord[] Synonyms, RelatedWord[] Antonyms, Bilingual UsageNote);
+    private record ContentSpeaking(string Id, string Title, string Level, string Topic, string Mode, string Text, string[] Cues);
+
+    /// <summary>Grammar question categories in both languages (as in the app), so either name finds the questions.</summary>
+    private static readonly Dictionary<string, string> QuizCategories = new()
+    {
+        ["tense"] = "Tenses (Thì động từ)", ["article"] = "Articles (Mạo từ)", ["preposition"] = "Prepositions (Giới từ)",
+        ["adverb"] = "Adverbs (Trạng từ)", ["comparison"] = "Comparison (So sánh)",
+        ["conditional"] = "Conditionals and wishes (Câu điều kiện và câu ước)", ["passive"] = "The passive (Câu bị động)",
+        ["modal"] = "Modal verbs (Động từ khuyết thiếu)", ["verbform"] = "Verb forms, to-V and V-ing (Dạng động từ)",
+        ["connector"] = "Linking words (Liên từ và từ nối)", ["relative"] = "Relative clauses (Mệnh đề quan hệ)",
+        ["quantifier"] = "Quantifiers (Từ chỉ lượng)", ["pronoun"] = "Pronouns (Đại từ)",
+        ["reported"] = "Reported speech (Câu tường thuật)", ["inversion"] = "Inversion (Đảo ngữ)",
+    };
     private record ContentTense(string Id, Bilingual Name, TenseForms Forms, TenseUse[] Uses, string[] Signals, Bilingual Tip);
 
     /// <summary>
     /// Content kinds the assistant knows, with their chunk source type, lessons first: with 1,000 free embeddings
-    /// a day, a first ingest spans several days. Dictation, speaking, translation and relation items are practice, not taught content.
+    /// a day, a first ingest spans several days. Grammar questions (with their explanations), synonym and antonym
+    /// entries (with usage notes) and speaking lessons joined on 2026-11-22; dictation and translation sentences are
+    /// bare practice items without anything to teach, so they stay out.
     /// </summary>
     public static readonly Dictionary<string, string> SourceTypes = new()
     {
         ["reading"] = "reading", ["listening"] = "listening", ["writing"] = "writing", ["structure"] = "grammar", ["tense"] = "grammar",
         ["word"] = "word", ["guide"] = "guide", ["roadmap"] = "roadmap",
+        ["quiz"] = "quiz", ["relation"] = "relation", ["speaking"] = "speaking",
     };
 
     private static readonly JsonSerializerOptions Web = new(JsonSerializerDefaults.Web);
@@ -166,6 +187,28 @@ public static class Knowledge
                         $"Sentence pattern: {p.Formula}\nVietnamese meaning: {p.Meaning}\n" +
                         $"Example: {p.Example} (the pattern in use: \"{p.Key}\")\nVietnamese translation: {p.Translation}\n" +
                         $"Wrong forms learners often use: {string.Join("; ", p.Options)}")
+                    : null,
+                // The sentence with its blank filled is the title; the wrong options and the explanation teach the point.
+                "quiz" => item.Deserialize<ContentQuiz>(Web) is { Sentence.Length: > 0, Answer.Length: > 0 } q
+                    ? new ChunkSource("quiz", q.Id, q.Sentence.Replace("___", q.Answer),
+                        $"Grammar question ({q.Level}, {QuizCategories.GetValueOrDefault(q.Category, q.Category)}): {q.Sentence}\n" +
+                        $"Right answer: {q.Answer}. Wrong options: {string.Join(", ", q.Options.Where(o => o != q.Answer))}.\n" +
+                        $"Explanation (Vietnamese): {q.Explanation}")
+                    : null,
+                // A word with its synonym and antonym, examples and the note on when they can replace each other.
+                "relation" => item.Deserialize<ContentRelation>(Web) is { Word.Length: > 0 } r
+                    ? new ChunkSource("relation", r.Id, r.Word,
+                        $"Synonyms and antonyms: {r.Word} ({r.Pos}, level {r.Level})\nVietnamese meaning: {r.Meaning}\n" +
+                        $"Definition: {r.Definition} Example: {r.Example}\n" +
+                        string.Join("\n", r.Synonyms.Select(x => $"Synonym: {x.Word} ({x.Meaning}). {x.Example}")) + "\n" +
+                        string.Join("\n", r.Antonyms.Select(x => $"Antonym: {x.Word} ({x.Meaning}). {x.Example}")) + "\n" +
+                        $"Usage note: {r.UsageNote.En} / {r.UsageNote.Vi}")
+                    : null,
+                // A speaking lesson: read aloud and shadow, or talk on a topic, with its cues.
+                "speaking" => item.Deserialize<ContentSpeaking>(Web) is { Text.Length: > 0 } sp
+                    ? new ChunkSource("speaking", sp.Id, sp.Title,
+                        $"Speaking lesson ({sp.Level}, {sp.Topic}, {(sp.Mode == "talk" ? "topic talk" : "read aloud and shadow")}).\n" +
+                        $"{sp.Text}\nCues: {string.Join(" ", sp.Cues ?? [])}")
                     : null,
                 _ => null,
             } is { SourceId: not null and not "", Title: not null and not "" } chunk ? chunk : null;

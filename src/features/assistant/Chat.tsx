@@ -20,6 +20,9 @@ const sourceLabel = {
   grammar: ['Cấu trúc câu', 'Sentence pattern'],
   guide: ['Hướng dẫn EnglishUp', 'EnglishUp guide'],
   roadmap: ['Lộ trình học', 'Learning path'],
+  quiz: ['Câu hỏi ngữ pháp', 'Grammar question'],
+  relation: ['Đồng nghĩa và trái nghĩa', 'Synonyms and antonyms'],
+  speaking: ['Bài nói', 'Speaking lesson'],
 } as Record<string, [string, string]>;
 /** Each source wears its skill line, like the lessons it links to. */
 export const sourceSkill: Record<string, IconName> = {
@@ -30,6 +33,9 @@ export const sourceSkill: Record<string, IconName> = {
   grammar: 'grammar',
   guide: 'assistant',
   roadmap: 'roadmap',
+  quiz: 'grammar',
+  relation: 'vocabulary',
+  speaking: 'speaking',
 };
 
 const suggestions: [IconName, string, string][] = [
