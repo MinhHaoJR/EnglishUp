@@ -93,6 +93,10 @@ it('asks signed-out learners to sign in', () => {
 it('shows a cited answer and lists the new conversation', async () => {
   serve();
   show();
+  expect(screen.getByText('Sẵn sàng')).toBeInTheDocument();
+  expect(screen.queryByText(/Trợ giảng có thể sai/)).not.toBeInTheDocument();
+  expect(screen.queryByText(/Trả lời từ bài học trong app/)).not.toBeInTheDocument();
+
   await userEvent.type(screen.getByRole('textbox', { name: 'Câu hỏi của bạn' }), 'routine là gì?');
   await userEvent.click(screen.getByRole('button', { name: 'Gửi' }));
 

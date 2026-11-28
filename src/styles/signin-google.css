@@ -1,0 +1,57 @@
+.signin-google {
+  display: grid;
+  gap: 14px;
+  margin-top: 16px;
+  width: 100%;
+  min-width: 0;
+}
+
+.signin-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.signin-divider::before,
+.signin-divider::after {
+  content: '';
+  flex: 1 1 0%;
+  height: 1px;
+  min-width: 16px;
+  background: var(--border);
+}
+
+.signin-google-btn {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  max-width: 400px;
+  min-height: 44px;
+  margin-inline: auto;
+  min-width: 0;
+  border-radius: 999px;
+}
+
+.signin-google-btn > *,
+.signin-google-btn iframe {
+  max-width: 100%;
+}
+
+.signin-google-btn:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.signin-google[data-busy='true'] .signin-google-btn {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.signin-google .notice {
+  margin: 0;
+}

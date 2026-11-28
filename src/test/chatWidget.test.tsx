@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Link, MemoryRouter } from 'react-router-dom';
 import ChatWidget from '../features/assistant/ChatWidget';
@@ -231,4 +231,119 @@ it('links grammar questions, synonym notes and speaking lessons to the pages tha
     'href',
     '/speaking',
   );
+});
+
+it('renders animated internal parts inside TutorAvatar and toggles busy state while replying', async () => {
+  let resolveAsk!: (response: Response) => void;
+  fetchMock.mockImplementation(
+    () =>
+      new Promise<Response>((resolve) => {
+        resolveAsk = resolve;
+      }),
+  );
+
+  show();
+  const headAvatar = toggle().querySelector('svg.tutor-avatar');
+  expect(headAvatar).toBeInTheDocument();
+  expect(headAvatar?.querySelector('.tom-av-eye-l')).toBeInTheDocument();
+  expect(headAvatar?.querySelector('.tom-av-tassel')).toBeInTheDocument();
+  expect(headAvatar).not.toHaveAttribute('data-busy');
+
+  await userEvent.click(toggle());
+  const panel = screen.getByRole('dialog', { name: 'Trợ giảng Tom' });
+  const headerAvatar = panel.querySelector('.chat-header-avatar svg.tutor-avatar');
+  expect(headerAvatar).toBeInTheDocument();
+
+  // Multiple avatar instances must have distinct clipPath IDs so SVG definitions never collide.
+  const clipIds = [...document.querySelectorAll('svg.tutor-avatar clipPath')].map((el) => el.id);
+  expect(new Set(clipIds).size).toBe(clipIds.length);
+
+  await userEvent.type(screen.getByRole('textbox', { name: 'Câu hỏi của bạn' }), 'hello{Enter}');
+  expect(toggle()).toHaveAttribute('data-busy', 'true');
+  expect(toggle().querySelector('svg.tutor-avatar')).toHaveAttribute('data-busy', 'true');
+  expect(panel.querySelector('.chat-header-avatar svg.tutor-avatar')).toHaveAttribute(
+    'data-busy',
+    'true',
+  );
+
+  resolveAsk(
+    json({
+      conversationId: '3f2a8c1e-5b7d-4e9a-8c6b-1d2e3f4a5b6c',
+      answer: 'Chào bạn!',
+      citations: [],
+      questionsLeft: 19,
+    }),
+  );
+  expect(await screen.findByText('Chào bạn!')).toBeInTheDocument();
+  expect(toggle()).not.toHaveAttribute('data-busy');
+});
+
+it('clears the input immediately while ask is pending and omits the old disclaimer footnote', async () => {
+  let resolveAsk!: (response: Response) => void;
+  fetchMock.mockImplementation(
+    () =>
+      new Promise<Response>((resolve) => {
+        resolveAsk = resolve;
+      }),
+  );
+
+  show();
+  await userEvent.click(toggle());
+  const box = screen.getByRole('textbox', { name: 'Câu hỏi của bạn' });
+
+  expect(document.querySelector('.chat-footnote')).toBeNull();
+  expect(screen.queryByText(/Trợ giảng có thể sai/)).not.toBeInTheDocument();
+  expect(screen.getByText('Sẵn sàng')).toBeInTheDocument();
+
+  await userEvent.type(box, 'routine nghĩa là gì?{Enter}');
+
+  expect(box).toHaveValue('');
+  expect(box).toHaveAttribute('placeholder', 'Tom đang trả lời…');
+  expect(screen.getByText('Đang trả lời…')).toBeInTheDocument();
+
+  resolveAsk(
+    json({
+      conversationId: '3f2a8c1e-5b7d-4e9a-8c6b-1d2e3f4a5b6c',
+      answer: 'Routine là thói quen.',
+      citations: [],
+      questionsLeft: 15,
+    }),
+  );
+
+  expect(await screen.findByText('Routine là thói quen.')).toBeInTheDocument();
+  expect(screen.getByText('Còn 15 câu hỏi hôm nay')).toBeInTheDocument();
+  expect(screen.getByText('Sẵn sàng')).toBeInTheDocument();
+  expect(box).toHaveAttribute('placeholder', 'Nhắn cho trợ giảng Tom…');
+});
+
+it('restores the unsent question when ask rejects unless the learner already typed something new', async () => {
+  let rejectAsk!: (reason?: unknown) => void;
+  fetchMock.mockImplementation(
+    () =>
+      new Promise<Response>((_resolve, reject) => {
+        rejectAsk = reject;
+      }),
+  );
+
+  show();
+  await userEvent.click(toggle());
+  const box = screen.getByRole('textbox', { name: 'Câu hỏi của bạn' });
+
+  await userEvent.type(box, 'Câu hỏi chưa gửi{Enter}');
+  expect(box).toHaveValue('');
+
+  rejectAsk(new Error('network error'));
+  await waitFor(() => expect(box).toHaveValue('Câu hỏi chưa gửi'));
+  expect(screen.getByRole('alert')).toHaveTextContent(/Không kết nối được trợ giảng/);
+  expect(screen.queryByText('Câu hỏi chưa gửi', { selector: 'p' })).not.toBeInTheDocument();
+
+  // If the learner types a new draft while the next request is pending, failure keeps the new draft.
+  await userEvent.clear(box);
+  await userEvent.type(box, 'Câu thứ nhất{Enter}');
+  expect(box).toHaveValue('');
+  await userEvent.type(box, 'Đang gõ câu mới');
+
+  rejectAsk(new Error('network error'));
+  await waitFor(() => expect(screen.getByRole('alert')).toBeInTheDocument());
+  expect(box).toHaveValue('Đang gõ câu mới');
 });

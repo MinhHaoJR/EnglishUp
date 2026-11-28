@@ -1,0 +1,359 @@
+/* Achievements page: two sections (badges, leaderboard) on the sign-in page's blue-to-teal brand. */
+html body .workspace[data-skill='achievements'] {
+  --ach-brand: linear-gradient(142deg, #0b2952 0%, #1860c2 48%, #0e8581 100%);
+  --ach-ink: #12213f;
+  --ach-muted: #4a5675;
+  --ach-card: #ffffff;
+  --ach-line: #d6dded;
+  --ach-soft: #eef3fb;
+  --ach-accent: #1860c2;
+  --ach-gold: #f59e0b;
+  --ach-gold-bright: #fbbf24;
+  --ach-gold-ink: #6b4300;
+  --ach-gold-soft: #fff6dc;
+  --ach-gold-line: #f2c668;
+  --ach-silver: #c3cad8;
+  --ach-silver-soft: #f2f4f9;
+  --ach-bronze: #d98b55;
+  --ach-bronze-soft: #fcefe5;
+  --ach-locked-ink: #46506b;
+}
+html.dark body .workspace[data-skill='achievements'] {
+  --ach-ink: #e8ecf8;
+  --ach-muted: #aab3d0;
+  --ach-card: #181c34;
+  --ach-line: #2f3558;
+  --ach-soft: #20254a;
+  --ach-accent: #6aa7f5;
+  --ach-gold: #fbbf24;
+  --ach-gold-ink: #fde7a8;
+  --ach-gold-soft: #2e2711;
+  --ach-gold-line: #7a5d16;
+  --ach-silver: #8f99b3;
+  --ach-silver-soft: #23284a;
+  --ach-bronze: #c27a45;
+  --ach-bronze-soft: #2d2320;
+  --ach-locked-ink: #b4bcd6;
+}
+
+/* ----- section tabs ----- */
+html body .workspace[data-skill='achievements'] .ach-tabs {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 20px;
+  padding: 5px;
+  width: fit-content;
+  max-width: 100%;
+  border: 1px solid var(--ach-line);
+  border-radius: 14px;
+  background: var(--ach-soft);
+}
+html body .workspace[data-skill='achievements'] .ach-tabs button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ach-muted);
+  font-weight: 600;
+  cursor: pointer;
+}
+html body .workspace[data-skill='achievements'] .ach-tabs button:hover {
+  color: var(--ach-ink);
+}
+html body .workspace[data-skill='achievements'] .ach-tabs button[aria-selected='true'] {
+  border-color: transparent;
+  background: var(--ach-brand);
+  color: #ffffff;
+  box-shadow: 0 6px 16px -8px rgba(11, 41, 82, 0.7);
+}
+html body .workspace[data-skill='achievements'] .ach-tabs button:focus-visible,
+html body .workspace[data-skill='achievements'] .ach-periods button:focus-visible {
+  outline: 3px solid var(--ach-gold-bright);
+  outline-offset: 2px;
+}
+
+/* ----- stats strip ----- */
+html body .workspace[data-skill='achievements'] .ach-panel h2 {
+  margin: 0;
+  color: var(--ach-ink);
+  font-size: 1.15rem;
+}
+html body .workspace[data-skill='achievements'] .ach-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 24px;
+}
+html body .workspace[data-skill='achievements'] .ach-stats > div {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas: 'icon value' 'icon label';
+  align-items: center;
+  column-gap: 14px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: var(--ach-brand);
+  color: #ffffff;
+  box-shadow: 0 14px 28px -18px rgba(11, 41, 82, 0.8);
+}
+html body .workspace[data-skill='achievements'] .ach-stat-icon {
+  grid-area: icon;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.16);
+  color: var(--ach-gold-bright);
+}
+html body .workspace[data-skill='achievements'] .ach-stats dd {
+  grid-area: value;
+  margin: 0;
+  font-size: 1.7rem;
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+html body .workspace[data-skill='achievements'] .ach-stats dt {
+  grid-area: label;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 0.85rem;
+}
+
+/* ----- badges ----- */
+html body .workspace[data-skill='achievements'] .ach-badges {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+html body .workspace[data-skill='achievements'] .ach-badge {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 18px;
+  border: 1px solid var(--ach-line);
+  border-radius: 18px;
+  background: var(--ach-card);
+}
+html body .workspace[data-skill='achievements'] .ach-badge.earned {
+  border-color: var(--ach-gold-line);
+  background:
+    radial-gradient(120% 90% at 100% 0%, var(--ach-gold-soft), transparent 65%), var(--ach-card);
+  box-shadow: 0 14px 28px -20px var(--ach-gold);
+}
+html body .workspace[data-skill='achievements'] .ach-badge.locked {
+  border-style: dashed;
+  background: var(--ach-soft);
+}
+html body .workspace[data-skill='achievements'] .ach-medal {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 2px dashed var(--ach-line);
+  background: var(--ach-card);
+  color: var(--ach-locked-ink);
+}
+html body .workspace[data-skill='achievements'] .ach-badge.earned .ach-medal {
+  border: 3px solid #ffffff;
+  background: linear-gradient(145deg, var(--ach-gold-bright), var(--ach-gold));
+  color: #4a2f00;
+  box-shadow:
+    0 0 0 2px var(--ach-gold),
+    0 8px 16px -6px rgba(245, 158, 11, 0.8);
+}
+html.dark body .workspace[data-skill='achievements'] .ach-badge.earned .ach-medal {
+  border-color: #181c34;
+}
+html body .workspace[data-skill='achievements'] .ach-badge-body {
+  min-width: 0;
+}
+html body .workspace[data-skill='achievements'] .ach-badge h3 {
+  margin: 0 0 4px;
+  color: var(--ach-ink);
+  font-size: 1.05rem;
+}
+html body .workspace[data-skill='achievements'] .ach-badge.locked h3 {
+  color: var(--ach-locked-ink);
+}
+html body .workspace[data-skill='achievements'] .ach-badge p {
+  margin: 0 0 10px;
+  color: var(--ach-muted);
+  font-size: 0.92rem;
+}
+html body .workspace[data-skill='achievements'] .ach-state {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--ach-line);
+  background: var(--ach-card);
+  color: var(--ach-locked-ink);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+html body .workspace[data-skill='achievements'] .ach-badge.earned .ach-state {
+  border-color: var(--ach-gold-line);
+  background: var(--ach-gold-soft);
+  color: var(--ach-gold-ink);
+}
+
+/* ----- leaderboard ----- */
+html body .workspace[data-skill='achievements'] .ach-board-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+html body .workspace[data-skill='achievements'] .ach-periods {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--ach-line);
+  border-radius: 12px;
+  background: var(--ach-soft);
+}
+html body .workspace[data-skill='achievements'] .ach-periods button {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ach-muted);
+  font-weight: 600;
+  cursor: pointer;
+}
+html body .workspace[data-skill='achievements'] .ach-periods button[aria-pressed='true'] {
+  border-color: var(--ach-accent);
+  background: var(--ach-card);
+  color: var(--ach-ink);
+  box-shadow: inset 0 0 0 1px var(--ach-accent);
+}
+html body .workspace[data-skill='achievements'] .ach-board {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+html body .workspace[data-skill='achievements'] .ach-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  min-height: 60px;
+  padding: 10px 16px;
+  border: 1px solid var(--ach-line);
+  border-radius: 14px;
+  background: var(--ach-card);
+}
+html body .workspace[data-skill='achievements'] .ach-rank {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--ach-soft);
+  color: var(--ach-ink);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+html body .workspace[data-skill='achievements'] .ach-name {
+  overflow: hidden;
+  color: var(--ach-ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html body .workspace[data-skill='achievements'] .ach-points {
+  color: var(--ach-muted);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+html body .workspace[data-skill='achievements'] .ach-row.top {
+  min-height: 72px;
+}
+html body .workspace[data-skill='achievements'] .ach-row.top .ach-rank {
+  width: 46px;
+  height: 46px;
+  color: #3b2a00;
+  font-size: 1.15rem;
+  border: 3px solid #ffffff;
+}
+html.dark body .workspace[data-skill='achievements'] .ach-row.top .ach-rank {
+  border-color: #181c34;
+}
+html body .workspace[data-skill='achievements'] .ach-row.top-1 {
+  border-color: var(--ach-gold-line);
+  background: linear-gradient(90deg, var(--ach-gold-soft), var(--ach-card));
+}
+html body .workspace[data-skill='achievements'] .ach-row.top-1 .ach-rank {
+  background: linear-gradient(145deg, var(--ach-gold-bright), var(--ach-gold));
+  box-shadow: 0 0 0 2px var(--ach-gold);
+}
+html body .workspace[data-skill='achievements'] .ach-row.top-2 {
+  background: linear-gradient(90deg, var(--ach-silver-soft), var(--ach-card));
+}
+html body .workspace[data-skill='achievements'] .ach-row.top-2 .ach-rank {
+  background: linear-gradient(145deg, #eef1f7, var(--ach-silver));
+  box-shadow: 0 0 0 2px var(--ach-silver);
+}
+html body .workspace[data-skill='achievements'] .ach-row.top-3 {
+  background: linear-gradient(90deg, var(--ach-bronze-soft), var(--ach-card));
+}
+html body .workspace[data-skill='achievements'] .ach-row.top-3 .ach-rank {
+  background: linear-gradient(145deg, #f0b98d, var(--ach-bronze));
+  box-shadow: 0 0 0 2px var(--ach-bronze);
+}
+/* The learner's own row: filled brand colour plus a thick left bar, so it never relies on colour alone. */
+html body .workspace[data-skill='achievements'] .ach-row.me {
+  border-color: transparent;
+  border-left: 6px solid var(--ach-gold-bright);
+  background: var(--ach-brand);
+  box-shadow: 0 12px 24px -16px rgba(11, 41, 82, 0.9);
+}
+html body .workspace[data-skill='achievements'] .ach-row.me .ach-name,
+html body .workspace[data-skill='achievements'] .ach-row.me .ach-points {
+  color: #ffffff;
+}
+
+/* ----- phone ----- */
+@media (max-width: 720px) {
+  html body .workspace[data-skill='achievements'] .ach-badges {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html body .workspace[data-skill='achievements'] .ach-stats {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  html body .workspace[data-skill='achievements'] .ach-tabs {
+    width: 100%;
+  }
+  html body .workspace[data-skill='achievements'] .ach-tabs button {
+    flex: 1;
+    padding: 0 10px;
+  }
+  html body .workspace[data-skill='achievements'] .ach-row {
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: 10px 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body .workspace[data-skill='achievements'] * {
+    transition: none;
+    animation: none;
+  }
+}

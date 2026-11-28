@@ -24,14 +24,21 @@ const shuffle = <T>(items: T[], random: () => number) =>
     .sort((a, b) => a.key - b.key)
     .map(({ item }) => item);
 
-/** Thirty questions from A1 to C2, easiest first, drawn from the live library. */
-export function buildPlacement(random: () => number = Math.random): PlacementQuestion[] {
+/** Balanced questions from A1 to C2, easiest first, drawn from the live library. */
+export function buildPlacement(
+  random: () => number = Math.random,
+  perLevel: number = PER_LEVEL,
+): PlacementQuestion[] {
+  const grammarShare = Math.min(
+    perLevel,
+    Math.max(1, Math.ceil((perLevel * GRAMMAR_PER_LEVEL) / PER_LEVEL)),
+  );
   return LEVELS.flatMap((level) => {
     const grammar = shuffle(
       quizzes.filter((q) => q.level === level),
       random,
     )
-      .slice(0, GRAMMAR_PER_LEVEL)
+      .slice(0, grammarShare)
       .map((q): PlacementQuestion => {
         const options = shuffle(q.options, random);
         return {
@@ -45,7 +52,7 @@ export function buildPlacement(random: () => number = Math.random): PlacementQue
       });
     const pool = vocabulary.filter((w) => w.level === level);
     const words = shuffle(pool, random)
-      .slice(0, PER_LEVEL - grammar.length)
+      .slice(0, perLevel - grammar.length)
       .map((word): PlacementQuestion => {
         const others = shuffle(
           [...new Set(pool.map((w) => w.meaning))].filter((m) => m !== word.meaning),
@@ -104,4 +111,23 @@ export function roadmapFor(level: Level | null) {
   const from = level === null ? 'A1' : level === 'C2' ? 'C1' : level;
   const to = LEVELS[LEVELS.indexOf(from) + 1];
   return `rm-${from.toLowerCase()}-${to.toLowerCase()}`;
+}
+
+/** Combines the multiple-choice assessment score with the learner's self-rating to recommend a starting level and roadmap. */
+export function recommendOnboardingRoadmap(
+  scored: PlacementResult,
+  selfLevel: 'beginner' | 'basic' | 'intermediate' | 'advanced',
+): { level: Level | null; roadmapId: string } {
+  let recommended = scored.level;
+  if (selfLevel === 'basic' && recommended === null && scored.score >= 35) {
+    recommended = 'A1';
+  } else if (selfLevel === 'intermediate') {
+    if (recommended === null && scored.score >= 45) recommended = 'A1';
+    else if (recommended === 'A1' && scored.score >= 55) recommended = 'A2';
+    else if (recommended === 'A2' && scored.score >= 70) recommended = 'B1';
+  } else if (selfLevel === 'advanced') {
+    if ((recommended === 'A2' || recommended === 'A1') && scored.score >= 60) recommended = 'B1';
+    else if (recommended === 'B1' && scored.score >= 72) recommended = 'B2';
+  }
+  return { level: recommended, roadmapId: roadmapFor(recommended) };
 }

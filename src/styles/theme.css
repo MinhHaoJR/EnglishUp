@@ -17,20 +17,20 @@ so light is the default and dark is the night-lit sign.
 :root {
   --font: 'Be Vietnam Pro', 'Segoe UI', Roboto, Arial, sans-serif;
   --bg: #eef0f7;
-  --panel: #fbfbfe;
+  --panel: #ffffff;
   --ink: #1e2240;
   --muted: #565b77;
   --border: #dce0ee;
   --soft: #e9ebf6;
-  /* Learning indigo with a lighter companion; measured: 6.1:1 on panels, white text on it 6.3:1. */
-  --primary: #4f46e5;
-  --primary-strong: #4338ca;
-  --primary-light: #818cf8;
+  /* Learning blue (#1860c2) with a lighter companion; white text on primary 6.0:1. */
+  --primary: #1860c2;
+  --primary-strong: #124b9a;
+  --primary-light: #4d8ee6;
   --primary-ink: #ffffff;
-  --primary-soft: #ecedfd;
-  /* Violet and cyan companions of the indigo; violet 5.7:1 under white text, cyan 4.6:1 on panels. */
-  --secondary: #7c3aed;
-  --secondary-soft: #f1eafe;
+  --primary-soft: #e6f0fc;
+  /* Teal and cyan companions of the primary blue. */
+  --secondary: #0e8581;
+  --secondary-soft: #e6f6f5;
   --cyan: #0e7490;
   --cyan-glow: #22d3ee;
   --signal: #ffc629;
@@ -41,22 +41,22 @@ so light is the default and dark is the night-lit sign.
   --warning-soft: #fdf1dc;
   --danger: #b42318;
   --danger-soft: #fdecea;
-  --focus: #4f46e5;
+  --focus: #1860c2;
   /* Brand surfaces: the gradient is kept for primary actions, heroes, levels and earned badges. */
-  --grad-brand: linear-gradient(135deg, #4f46e5 0%, #6d3ff0 55%, #7c3aed 100%);
+  --grad-brand: linear-gradient(135deg, #1860c2 0%, #1d75cf 54%, #0e8581 100%);
   --hero-sky:
-    radial-gradient(60% 80% at 100% 0%, rgb(167 139 250 / 45%), transparent 70%),
+    radial-gradient(60% 80% at 100% 0%, rgb(77 142 230 / 45%), transparent 70%),
     radial-gradient(50% 70% at 0% 100%, rgb(34 211 238 / 28%), transparent 70%),
-    linear-gradient(135deg, #2e2a7a 0%, #4338ca 50%, #6d28d9 100%);
+    linear-gradient(135deg, #0b2952 0%, #124b9a 50%, #0e8581 100%);
   --hero-ink: #ffffff;
-  --hero-muted: #dcdcfb;
+  --hero-muted: #dcebfc;
   --glass: rgb(255 255 255 / 14%);
   --glass-edge: rgb(255 255 255 / 28%);
   --edge-light: rgb(255 255 255 / 80%);
-  --glow: 0 10px 28px -8px rgb(99 70 229 / 55%);
+  --glow: 0 10px 28px -8px rgb(24 96 194 / 55%);
   /* Line colours: similar weight so no skill shouts; white pictograms stay above 4.5:1. */
   --line-vocabulary: #1a8754;
-  --line-listening: #6b47c9;
+  --line-listening: #2563eb;
   --line-speaking: #c2410c;
   --line-reading: #0e7490;
   --line-writing: #be185d;
@@ -85,13 +85,13 @@ html.dark {
   --muted: #a4a9c6;
   --border: #2b3052;
   --soft: #20254a;
-  --primary: #8f95fa;
-  --primary-strong: #b4b8fc;
-  --primary-light: #a5aafc;
-  --primary-ink: #12152b;
-  --primary-soft: #262b55;
-  --secondary: #b69cff;
-  --secondary-soft: #2a2152;
+  --primary: #5aa0f2;
+  --primary-strong: #93c5fd;
+  --primary-light: #7db8ff;
+  --primary-ink: #091322;
+  --primary-soft: #152b4f;
+  --secondary: #2dd4bf;
+  --secondary-soft: #102544;
   --cyan: #4fd4ea;
   --cyan-glow: #22d3ee;
   --signal: #ffd44f;
@@ -104,25 +104,25 @@ html.dark {
   --danger-soft: #3d1d1c;
   --focus: #ffd44f;
   /* Night sky: a deeper, less saturated gradient so it glows without glaring; light ink on top. */
-  --grad-brand: linear-gradient(135deg, #8f95fa 0%, #a89bff 55%, #b69cff 100%);
+  --grad-brand: linear-gradient(135deg, #1b65c9 0%, #1c78d4 54%, #0e8a84 100%);
   --hero-sky:
-    radial-gradient(60% 80% at 100% 0%, rgb(139 92 246 / 35%), transparent 70%),
+    radial-gradient(60% 80% at 100% 0%, rgb(24 96 194 / 35%), transparent 70%),
     radial-gradient(50% 70% at 0% 100%, rgb(34 211 238 / 16%), transparent 70%),
-    linear-gradient(135deg, #1b1946 0%, #282a72 50%, #3f1f7a 100%);
-  --hero-ink: #f4f3ff;
-  --hero-muted: #c9c8ee;
+    linear-gradient(135deg, #0d1e3a 0%, #163566 50%, #0b515b 100%);
+  --hero-ink: #f8fbff;
+  --hero-muted: #cfe2fa;
   --glass: rgb(255 255 255 / 8%);
   --glass-edge: rgb(255 255 255 / 16%);
   --edge-light: rgb(255 255 255 / 6%);
-  --glow: 0 10px 28px -8px rgb(143 149 250 / 45%);
+  --glow: 0 10px 28px -8px rgb(90 160 242 / 45%);
   --line-vocabulary: #45c486;
-  --line-listening: #a68cf5;
+  --line-listening: #60a5fa;
   --line-speaking: #f2854c;
   --line-reading: #3fbcd8;
   --line-writing: #ef6c9c;
   --line-grammar: #e2aa3f;
   --line-service: #9aa3cf;
-  --tile-ink: #12152b;
+  --tile-ink: #091322;
   --shadow-float: 0 10px 28px rgb(0 0 0 / 45%);
   color: var(--ink);
   background: var(--bg);
@@ -4217,26 +4217,26 @@ main.admin-main {
    strengths (4, 10 and 24 percent), and every text colour is the line mixed with ink. */
 :root {
   --line-dashboard: var(--primary);
-  --line-roadmap: #4338ca;
-  --line-game: #a21caf;
+  --line-roadmap: #124b9a;
+  --line-game: #0e8581;
   --line-achievements: #be123c;
-  /* CEFR spectrum: green to magenta, every step readable with white text (contrast 5:1 or more). */
+  /* CEFR spectrum: green to rose, every step readable with white text (contrast 5:1 or more). */
   --lv-a1: #15803d;
   --lv-a2: #0f766e;
   --lv-b1: #0369a1;
-  --lv-b2: #4338ca;
-  --lv-c1: #7e22ce;
+  --lv-b2: #124b9a;
+  --lv-c1: #0b2952;
   --lv-c2: #be185d;
 }
 html.dark {
-  --line-roadmap: #8b93f5;
-  --line-game: #e07ae6;
+  --line-roadmap: #5aa0f2;
+  --line-game: #2dd4bf;
   --line-achievements: #f7718d;
   --lv-a1: #4ade80;
   --lv-a2: #2dd4bf;
   --lv-b1: #38bdf8;
-  --lv-b2: #8b93f5;
-  --lv-c1: #c08af8;
+  --lv-b2: #5aa0f2;
+  --lv-c1: #93c5fd;
   --lv-c2: #f472b6;
 }
 [data-skill='dashboard'] {
@@ -4568,7 +4568,7 @@ html .workspace .tabs button[aria-pressed='true'] {
 }
 
 /* ---------- Grammar: two parts (patterns, tenses); the tenses as a past-present-future timeline ----------
-   Each time keeps one colour from the CEFR spectrum family: past indigo, present teal, future pink. */
+   Each time keeps one colour from the CEFR spectrum family: past blue, present teal, future pink. */
 .grammar-parts {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -6408,13 +6408,13 @@ select {
   appearance: none;
   -webkit-appearance: none;
   padding-right: 40px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234f46e5' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231860c2' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
   background-position: right 14px center;
   background-repeat: no-repeat;
   background-size: 16px;
 }
 html.dark select {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238f95fa' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235aa0f2' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
 }
 input:not([type='checkbox'], [type='range'], [type='radio']):hover:not(:disabled),
 select:hover:not(:disabled),
@@ -6861,7 +6861,7 @@ html.dark .profile-art {
   --v-blue: #2f6fe0;
   --v-green: #1a8754;
   --v-orange: #e8770e;
-  --v-purple: #7c4dff;
+  --v-purple: #0e8581;
   --v-pink: #e5487a;
 }
 .vocab-hero {
@@ -7494,8 +7494,8 @@ html.dark :is(.pile-art, .study-books) {
   color: #f2a900;
 }
 #recent-title svg {
-  color: #7c4dff;
-  fill: color-mix(in srgb, #7c4dff 20%, transparent);
+  color: var(--secondary);
+  fill: color-mix(in srgb, var(--secondary) 20%, transparent);
 }
 /* The plan: the route on the left, the cheering kid on the right, the start pill under both. */
 .workspace[data-skill='dashboard'] .route {
@@ -7740,14 +7740,14 @@ html.dark :is(.home-calendar, .home-cheer img, .home-foot img) {
 }
 
 /* ---------- Learning sky: the system pass after the owner's level-test reference ----------
-   ui-ux-pro-max: indigo #4f46e5 with a #818cf8 companion for learning, violet and cyan as
-   accents. One deep blue-violet "sky" (gradient, soft light, a few sparkles) is kept for the
+   ui-ux-pro-max: blue #1860c2 with a #4d8ee6 companion for learning, teal and cyan as
+   accents. One deep navy-teal "sky" (gradient, soft light, a few sparkles) is kept for the
    places that should pull the eye: the overview header, the level test, the estimated level and
    earned badges. Everything else is a calm glassy card on a softly lit ground, so lessons stay
    readable. Primary actions carry the brand gradient on service pages and their skill colour on
    skill pages; both lift and glow a little on hover. */
 
-/* Ground: two faint pools of light, violet at the top right and cyan at the bottom left. */
+/* Ground: two faint pools of light, teal at the top right and cyan at the bottom left. */
 .workspace,
 html .workspace {
   background:
@@ -7858,7 +7858,7 @@ button[aria-busy='true']::after {
   }
 }
 
-/* Fields: the border turns indigo and a soft ring appears; the outline ring stays for keyboards. */
+/* Fields: the border turns blue and a soft ring appears; the outline ring stays for keyboards. */
 input:not([type='checkbox']):not([type='range']):not([type='radio']),
 select,
 textarea {
@@ -7873,7 +7873,7 @@ textarea:focus {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent);
 }
 
-/* Progress: an indigo-to-violet fill everywhere outside the skill colours. */
+/* Progress: a blue-to-teal fill everywhere outside the skill colours. */
 progress::-webkit-progress-value {
   background: var(--grad-brand);
 }
@@ -7881,7 +7881,7 @@ progress::-moz-progress-bar {
   background: var(--grad-brand);
 }
 
-/* Sidebar: the current page sits on a soft indigo plate with a gradient edge. */
+/* Sidebar: the current page sits on a soft blue plate with a gradient edge. */
 html .sidebar {
   background: color-mix(in srgb, var(--panel) 96%, transparent);
 }
@@ -7943,7 +7943,7 @@ html .workspace[data-skill='dashboard'] .home-head {
   border: 1px solid var(--glass-edge);
   background: var(--hero-sky);
   color: var(--hero-ink);
-  box-shadow: 0 18px 40px -22px rgb(49 46 129 / 70%);
+  box-shadow: 0 18px 40px -22px rgb(18 75 154 / 70%);
 }
 html .workspace[data-skill='dashboard'] .home-head::after {
   z-index: -1;
@@ -7955,7 +7955,7 @@ html .workspace[data-skill='dashboard'] .home-date {
   color: var(--hero-muted);
 }
 html .workspace[data-skill='dashboard'] .home-calendar {
-  filter: drop-shadow(0 8px 14px rgb(15 12 60 / 35%));
+  filter: drop-shadow(0 8px 14px rgb(11 41 82 / 35%));
 }
 html .workspace[data-skill='dashboard'] .home-plane .trail {
   stroke: rgb(255 255 255 / 55%);
@@ -8000,7 +8000,7 @@ html .workspace[data-skill='dashboard'] .home-signs progress::-moz-progress-bar 
   border-radius: 24px;
   background: var(--hero-sky);
   color: var(--hero-ink);
-  box-shadow: 0 24px 48px -28px rgb(49 46 129 / 75%);
+  box-shadow: 0 24px 48px -28px rgb(18 75 154 / 75%);
 }
 .placement-hero::before {
   z-index: -1;
@@ -8067,7 +8067,7 @@ html .placement-hero h2 {
   height: 30px;
   border-radius: 50%;
   background: #ffffff;
-  color: #3730a3;
+  color: #124b9a;
   font-weight: 800;
   font-size: 0.9375rem;
 }
@@ -8090,7 +8090,7 @@ html .placement-hero h2 {
   width: 190px;
   height: auto;
   margin-bottom: -26px;
-  filter: drop-shadow(0 16px 26px rgb(15 12 60 / 45%));
+  filter: drop-shadow(0 16px 26px rgb(11 41 82 / 45%));
 }
 /* The info card: a white glass panel on the sky, with the length, the last result and the start. */
 html .workspace .placement-start {
@@ -8102,11 +8102,11 @@ html .workspace .placement-start {
   border-radius: 20px;
   background: rgb(255 255 255 / 94%);
   color: #1e2240;
-  box-shadow: 0 18px 36px -18px rgb(15 12 60 / 60%);
+  box-shadow: 0 18px 36px -18px rgb(11 41 82 / 60%);
 }
 html.dark .workspace .placement-start {
   border-color: var(--glass-edge);
-  background: rgb(24 28 52 / 92%);
+  background: rgb(16 29 50 / 92%);
   color: var(--ink);
 }
 .placement-length {
@@ -8388,11 +8388,11 @@ html .chat-widget .chat-head.dragging {
 }
 
 /* ---------- Calm canvas: the modern system pass (design-craft, 2026-11-22) ----------
-THESIS: a calm study desk — a flat, quiet ground with white cards and one indigo accent, so the
+THESIS: a calm study desk — a flat, quiet ground with white cards and one blue accent, so the
 lesson is the brightest thing on screen; it refuses the rainbow signage of tinted plates, colour
 tiles and waves that had piled up.
-OWN-WORLD: cool near-white ground, white cards with a 1px hairline and no shadow, indigo for every
-primary action and the current place, skill colours only as small icon marks; the blue-violet sky
+OWN-WORLD: cool near-white ground, white cards with a 1px hairline and no shadow, blue for every
+primary action and the current place, skill colours only as small icon marks; the navy-teal sky
 stays for the overview header, the level test and the level badge (owner's reference).
 STORY: the learner sees where they are, what to do next and the lesson itself, without decoration
 competing for attention.
@@ -8511,7 +8511,7 @@ html body .nav-group + .nav-group {
   border-top-color: var(--border);
 }
 
-/* Actions: indigo for every primary action, on every page; secondary actions stay white. */
+/* Actions: blue for every primary action, on every page; secondary actions stay white. */
 html body .workspace .primary:not(:disabled),
 html body .workspace .primary:hover:not(:disabled),
 html body .signin-form .primary:not(:disabled) {
@@ -8606,7 +8606,7 @@ html body .workspace .lesson-browser .lesson-grid > .lesson-card:hover {
   border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
   background: var(--panel);
 }
-/* One marker for the current place at every width: the indigo plate, no yellow underline. */
+/* One marker for the current place at every width: the blue plate, no yellow underline. */
 html body .sidebar nav a.active {
   box-shadow: none;
 }

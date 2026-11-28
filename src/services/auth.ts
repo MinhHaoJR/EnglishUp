@@ -1,8 +1,10 @@
 import { z } from 'zod';
 import { create } from 'zustand';
 
-/** Tokens live in localStorage, outside Dexie, so they never enter JSON backups. */
+/** Tokens live outside Dexie (localStorage when remembered, sessionStorage otherwise), never in backups. */
 const STORAGE_KEY = 'englishup.session';
+const REMEMBER_KEY = 'englishup.remember';
+const REMEMBER_EMAIL_KEY = 'englishup.rememberEmail';
 const sessionSchema = z.object({
   email: z.string().email(),
   accessToken: z.string().min(1),
@@ -25,18 +27,36 @@ export class AuthError extends Error {
 
 export const useAuth = create<{ email: string | null }>(() => ({ email: null }));
 
-function readSession(): Session | null {
+export function getRememberedLogin(): { email: string; remember: boolean } {
   try {
-    const parsed = sessionSchema.safeParse(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null'));
-    return parsed.success ? parsed.data : null;
+    const remember = localStorage.getItem(REMEMBER_KEY) !== '0';
+    const email = remember ? (localStorage.getItem(REMEMBER_EMAIL_KEY) ?? '') : '';
+    return { email, remember };
   } catch {
-    return null;
+    return { email: '', remember: true };
   }
 }
-function writeSession(session: Session | null) {
+
+function readSession(): Session | null {
+  for (const store of [localStorage, sessionStorage]) {
+    try {
+      const parsed = sessionSchema.safeParse(JSON.parse(store.getItem(STORAGE_KEY) ?? 'null'));
+      if (parsed.success) return parsed.data;
+    } catch {
+      /* Try next storage or return null. */
+    }
+  }
+  return null;
+}
+
+function writeSession(session: Session | null, remember?: boolean) {
   try {
-    if (session) localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
-    else localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(STORAGE_KEY);
+    sessionStorage.removeItem(STORAGE_KEY);
+    if (session) {
+      const persist = remember ?? localStorage.getItem(REMEMBER_KEY) !== '0';
+      (persist ? localStorage : sessionStorage).setItem(STORAGE_KEY, JSON.stringify(session));
+    }
   } catch {
     /* Storage blocked: the session still works until reload. */
   }
@@ -54,28 +74,40 @@ async function post(path: string, body: unknown) {
     throw new AuthError('network');
   }
 }
-async function storeTokens(email: string, response: Response) {
+async function storeTokens(email: string, response: Response, remember?: boolean) {
   const tokens = tokensSchema.parse(await response.json());
-  writeSession({
-    email,
-    accessToken: tokens.accessToken,
-    refreshToken: tokens.refreshToken,
-    expiresAt: Date.now() + tokens.expiresIn * 1000,
-  });
+  writeSession(
+    {
+      email,
+      accessToken: tokens.accessToken,
+      refreshToken: tokens.refreshToken,
+      expiresAt: Date.now() + tokens.expiresIn * 1000,
+    },
+    remember,
+  );
 }
 
-export async function login(email: string, password: string) {
-  const response = await post('/api/login', { email: email.trim(), password });
+export async function login(email: string, password: string, remember = true) {
+  const trimmed = email.trim();
+  const response = await post('/api/login', { email: trimmed, password });
   if (response.status === 401) {
     const problem = (await response.json().catch(() => ({}))) as { detail?: string };
     throw new AuthError(problem.detail === 'LockedOut' ? 'locked' : 'invalid');
   }
   if (!response.ok) throw new AuthError('network');
-  await storeTokens(email.trim(), response);
+  try {
+    localStorage.setItem(REMEMBER_KEY, remember ? '1' : '0');
+    if (remember) localStorage.setItem(REMEMBER_EMAIL_KEY, trimmed);
+    else localStorage.removeItem(REMEMBER_EMAIL_KEY);
+  } catch {
+    /* Storage optional. */
+  }
+  await storeTokens(trimmed, response, remember);
 }
 
-export async function register(email: string, password: string) {
-  const response = await post('/api/register', { email: email.trim(), password });
+export async function register(email: string, password: string, remember = true) {
+  const trimmed = email.trim();
+  const response = await post('/api/register', { email: trimmed, password });
   if (response.status === 400) {
     const { errors = {} } = (await response.json().catch(() => ({}))) as {
       errors?: Record<string, string[]>;
@@ -90,7 +122,63 @@ export async function register(email: string, password: string) {
     );
   }
   if (!response.ok) throw new AuthError('network');
-  await login(email, password);
+  await login(trimmed, password, remember);
+}
+
+/** The sign-in providers the server has set up; Google's client id is public, so the page can show its button. */
+const providersSchema = z.object({
+  google: z.object({ clientId: z.string().min(1) }).nullable(),
+});
+export async function fetchProviders(): Promise<{ googleClientId: string | null }> {
+  try {
+    const response = await fetch('/api/auth/providers');
+    if (!response.ok) return { googleClientId: null };
+    const providers = providersSchema.parse(await response.json());
+    return { googleClientId: providers.google?.clientId ?? null };
+  } catch {
+    return { googleClientId: null };
+  }
+}
+
+/** The email inside a Google ID token, read only to label the session; the server verifies the token itself. */
+export function googleTokenEmail(credential: string): string {
+  try {
+    const part = credential.split('.')[1] ?? '';
+    const json = atob(
+      part
+        .replace(/-/g, '+')
+        .replace(/_/g, '/')
+        .padEnd(Math.ceil(part.length / 4) * 4, '='),
+    );
+    const bytes = Uint8Array.from(json, (c) => c.charCodeAt(0));
+    const email = (JSON.parse(new TextDecoder().decode(bytes)) as { email?: unknown }).email;
+    return typeof email === 'string' ? email : '';
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * Signs in (or signs up) with the ID token Google Identity Services hands the page. The server checks the token,
+ * links or creates the account and answers like /api/login. A locked account is refused with "LockedOut".
+ */
+export async function loginWithGoogle(credential: string, remember = true) {
+  const response = await post('/api/auth/google', { credential });
+  if (response.status === 401 || response.status === 403) {
+    const problem = (await response.json().catch(() => ({}))) as { detail?: string };
+    throw new AuthError(problem.detail === 'LockedOut' ? 'locked' : 'invalid');
+  }
+  if (!response.ok) throw new AuthError('network');
+  const email = googleTokenEmail(credential);
+  if (!email) throw new AuthError('invalid');
+  try {
+    localStorage.setItem(REMEMBER_KEY, remember ? '1' : '0');
+    if (remember) localStorage.setItem(REMEMBER_EMAIL_KEY, email);
+    else localStorage.removeItem(REMEMBER_EMAIL_KEY);
+  } catch {
+    /* Storage optional. */
+  }
+  await storeTokens(email, response, remember);
 }
 
 /** Changes the password through Identity's manage endpoint; the current one is required. */
@@ -115,12 +203,13 @@ export function logout() {
 }
 
 async function refresh(session: Session) {
+  const persist = localStorage.getItem(STORAGE_KEY) !== null;
   const response = await post('/api/refresh', { refreshToken: session.refreshToken });
   if (!response.ok) {
     logout();
     return null;
   }
-  await storeTokens(session.email, response);
+  await storeTokens(session.email, response, persist);
   return readSession();
 }
 

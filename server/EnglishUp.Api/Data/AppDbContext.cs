@@ -91,8 +91,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
         {
             entity.Property(c => c.SourceType).HasMaxLength(16);
             entity.Property(c => c.SourceId).HasMaxLength(128);
-            entity.Property(c => c.Title).HasMaxLength(200);
-            entity.Property(c => c.Text).HasMaxLength(4000);
+            entity.Property(c => c.Title).HasMaxLength(EnglishUp.Api.Knowledge.MaxChunkTitle);
+            entity.Property(c => c.Text).HasMaxLength(EnglishUp.Api.Knowledge.MaxChunkText);
             entity.Property(c => c.ContentHash).HasMaxLength(64).IsFixedLength();
             entity.Property(c => c.EmbeddingModel).HasMaxLength(64);
             entity.Property(c => c.Embedding).HasColumnType($"vector({EnglishUp.Api.GeminiEmbedder.Dimensions})");

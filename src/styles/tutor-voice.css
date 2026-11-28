@@ -1,0 +1,762 @@
+/* Voice reading and voice input controls for Tutor Tom (both ChatWidget and /assistant). */
+
+:is(.chat-widget-panel, .tutor) .chat-header-voice {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 8px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--tutor-border, #dce7f5);
+  background: var(--tutor-soft, #eff5fd);
+}
+
+.tutor-head-controls {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  margin-left: auto;
+}
+
+/* Slim Auto-read toggle in widget sub-bar and /assistant top bar */
+html body :is(.chat-widget-panel, .tutor) button.chat-autoread-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 44px;
+  min-height: 36px;
+  padding: 4px 10px 4px 12px;
+  border: 1px solid var(--tutor-border, #dce7f5);
+  border-radius: 999px;
+  background: var(--tutor-surface, #ffffff);
+  color: var(--tutor-ink, #0f1f33);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: none;
+  transition:
+    background-color 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    color 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.chat-autoread-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.chat-autoread-label > svg {
+  flex: none;
+}
+
+html body .chat-widget-panel .chat-header-voice button.chat-autoread-btn {
+  width: auto;
+  flex: 0 1 auto;
+  justify-content: flex-start;
+  gap: 7px;
+  max-width: 100%;
+  min-height: 30px;
+  padding: 3px 2px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--tutor-muted, #4b607c);
+  font-size: 0.78125rem;
+}
+
+/* Segmented voice picker for Tom (Hải Đăng / Quỳnh Anh) */
+html body :is(.chat-widget-panel, .tutor) .tutor-voice-picker {
+  display: inline-flex;
+  flex: 0 1 auto;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+html body :is(.chat-widget-panel, .tutor) button.tutor-voice-option {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 36px;
+  margin: 0;
+  padding: 4px 11px;
+  border: 1px solid var(--tutor-border, #dce7f5);
+  border-radius: 0;
+  background: var(--tutor-surface, #ffffff);
+  color: var(--tutor-muted, #4b607c);
+  font-size: 0.78125rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: none;
+  transition:
+    background-color 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    color 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html body :is(.chat-widget-panel, .tutor) button.tutor-voice-option:first-child {
+  border-radius: 999px 0 0 999px;
+}
+
+html body :is(.chat-widget-panel, .tutor) button.tutor-voice-option:last-child {
+  margin-left: -1px;
+  border-radius: 0 999px 999px 0;
+}
+
+html body .chat-widget-panel .chat-header-voice button.tutor-voice-option {
+  min-height: 30px;
+  padding: 4px 9px;
+  font-size: 0.75rem;
+}
+
+html body :is(.chat-widget-panel, .tutor) button.tutor-voice-option:hover:not(:disabled) {
+  z-index: 1;
+  border-color: color-mix(in srgb, #1860c2 45%, var(--tutor-border, #dce7f5));
+  background: var(--tutor-soft, #eff5fd);
+  color: var(--tutor-ink, #0f1f33);
+}
+
+html body :is(.chat-widget-panel, .tutor) button.tutor-voice-option[aria-checked='true'] {
+  z-index: 1;
+  border-color: color-mix(in srgb, #1860c2 48%, var(--tutor-border, #dce7f5));
+  background: #e6f0fc;
+  color: #1860c2;
+}
+
+html
+  body
+  :is(.chat-widget-panel, .tutor)
+  button.tutor-voice-option[aria-checked='true']:hover:not(:disabled) {
+  border-color: #1860c2;
+  background: #dceafc;
+  color: #124b9a;
+}
+
+html.dark body :is(.chat-widget-panel, .tutor) button.tutor-voice-option {
+  border-color: var(--tutor-border, #223656);
+  background: var(--tutor-surface, #111f35);
+  color: var(--tutor-muted, #99aecb);
+}
+
+html.dark body :is(.chat-widget-panel, .tutor) button.tutor-voice-option:hover:not(:disabled) {
+  border-color: color-mix(in srgb, #5aa0f2 45%, var(--tutor-border, #223656));
+  background: var(--tutor-soft, #162844);
+  color: var(--tutor-ink, #eef4fb);
+}
+
+html.dark body :is(.chat-widget-panel, .tutor) button.tutor-voice-option[aria-checked='true'] {
+  border-color: color-mix(in srgb, #5aa0f2 52%, var(--tutor-border, #223656));
+  background: #132238;
+  color: #5aa0f2;
+}
+
+html.dark
+  body
+  :is(.chat-widget-panel, .tutor)
+  button.tutor-voice-option[aria-checked='true']:hover:not(:disabled) {
+  border-color: #5aa0f2;
+  background: #172b47;
+  color: #7db8ff;
+}
+
+html body .chat-widget-panel .chat-header-voice button.chat-autoread-btn:hover:not(:disabled) {
+  background: transparent;
+  color: var(--tutor-ink, #0f1f33);
+}
+
+html body .chat-widget-panel .chat-header-voice button.chat-autoread-btn[aria-pressed='true'] {
+  background: transparent;
+  color: var(--tutor-teal, #0e8581);
+}
+
+html body .tutor .tutor-head-controls button.chat-autoread-btn:hover:not(:disabled) {
+  background: var(--tutor-soft, #eff5fd);
+  border-color: var(--tutor-primary, #1860c2);
+  color: var(--tutor-primary, #1860c2);
+}
+
+html body .tutor .tutor-head-controls button.chat-autoread-btn[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--tutor-teal, #0e8581) 42%, var(--tutor-border, #dce7f5));
+  background: var(--tutor-teal-soft, #e6f6f5);
+  color: var(--tutor-teal, #0e8581);
+}
+
+.chat-switch-track {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  width: 30px;
+  height: 18px;
+  padding: 2px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--tutor-muted, #4b607c) 32%, transparent);
+  transition: background-color 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.chat-switch-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgb(15 31 51 / 20%);
+  transition: transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html
+  body
+  :is(.chat-widget-panel, .tutor)
+  button.chat-autoread-btn[aria-pressed='true']
+  .chat-switch-track {
+  background: #0e8581;
+}
+
+html
+  body
+  :is(.chat-widget-panel, .tutor)
+  button.chat-autoread-btn[aria-pressed='true']
+  .chat-switch-thumb {
+  background: #ffffff;
+  transform: translateX(12px);
+}
+
+/* Per-message Listen button inside Tom rows */
+html body :is(.chat-widget-panel, .tutor) .chat-message-actions {
+  display: flex;
+  flex: 0 0 100%;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding-left: 36px;
+  margin-top: 2px;
+}
+
+html body .tutor .chat-row > .chat-message-actions {
+  padding-left: 38px;
+}
+
+html body :is(.chat-widget-panel, .tutor) button.chat-listen-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 32px;
+  padding: 4px 11px;
+  border: 1px solid var(--tutor-border, #dce7f5);
+  border-radius: 999px;
+  background: var(--tutor-surface, #ffffff);
+  color: var(--tutor-muted, #4b607c);
+  font-size: 0.78125rem;
+  font-weight: 600;
+  line-height: 1.2;
+  transition:
+    background-color 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    color 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html body :is(.chat-widget-panel, .tutor) button.chat-listen-btn:hover:not(:disabled) {
+  background: var(--tutor-soft, #eff5fd);
+  border-color: var(--tutor-primary, #1860c2);
+  color: var(--tutor-primary, #1860c2);
+}
+
+html body :is(.chat-widget-panel, .tutor) button.chat-listen-btn:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+html body :is(.chat-widget-panel, .tutor) button.chat-listen-btn[aria-pressed='true'] {
+  border-color: var(--tutor-teal, #0e8581);
+  background: var(--tutor-teal-soft, #e6f6f5);
+  color: var(--tutor-teal, #0e8581);
+}
+
+/* Live status and error region above the composer inside .chat-dock */
+.chat-voice-status-region {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+.chat-voice-status-region:not(:empty) {
+  margin-bottom: 6px;
+}
+
+.chat-voice-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 7px 11px;
+  border-radius: 12px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.chat-voice-status[data-kind='listening'] {
+  border: 1px solid
+    color-mix(in srgb, var(--tutor-listen, #dc2626) 28%, var(--tutor-border, #dce7f5));
+  background: var(--tutor-listen-soft, #fef2f2);
+  color: #b91c1c;
+}
+
+html.dark .chat-voice-status[data-kind='listening'] {
+  color: #fca5a5;
+}
+
+.chat-voice-status[data-kind='error'] {
+  border: 1px solid color-mix(in srgb, var(--danger) 35%, var(--tutor-border, #dce7f5));
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.chat-voice-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-top: 0.35em;
+  border-radius: 50%;
+  background: #dc2626;
+  animation: tutor-dot-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes tutor-dot-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+/* Composer voice controls: left-aligned VI/EN chip + Mic button in the bottom bar */
+html
+  body
+  :is(.chat-widget-panel, .tutor)
+  .chat-dock
+  > form.chat-composer
+  .chat-composer-actions
+  .chat-composer-voice {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 6px;
+  min-width: 0;
+}
+
+html
+  body
+  :is(.chat-widget-panel, .tutor)
+  .chat-dock
+  > form.chat-composer
+  .chat-composer-actions
+  button.chat-voice-lang {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: auto;
+  height: 32px;
+  min-width: 36px;
+  min-height: 32px;
+  margin: 0;
+  padding: 0 10px;
+  border: 1px solid var(--tutor-border, #dce7f5);
+  border-radius: 10px;
+  background: var(--soft, var(--tutor-soft, #eff5fd));
+  color: var(--tutor-muted, #4b607c);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  box-shadow: none;
+  transition:
+    background-color 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    color 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html
+  body
+  :is(.chat-widget-panel, .tutor)
+  .chat-dock
+  > form.chat-composer
+  .chat-composer-actions
+  button.chat-voice-lang:hover:not(:disabled) {
+  background: var(--tutor-soft-2, #e3eefc);
+  border-color: #1860c2;
+  color: #1860c2;
+}
+
+html.dark
+  body
+  :is(.chat-widget-panel, .tutor)
+  .chat-dock
+  > form.chat-composer
+  .chat-composer-actions
+  button.chat-voice-lang:hover:not(:disabled) {
+  background: var(--tutor-soft-2, #1c3254);
+  border-color: #5aa0f2;
+  color: #93c5fd;
+}
+
+html
+  body
+  :is(.chat-widget-panel, .tutor)
+  .chat-dock
+  > form.chat-composer
+  .chat-composer-actions
+  button.chat-voice-lang:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+html
+  body
+  :is(.chat-widget-panel, .tutor)
+  .chat-dock
+  > form.chat-composer
+  .chat-composer-actions
+  button.chat-mic-btn {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  min-height: 34px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--tutor-border, #dce7f5);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--tutor-muted, #4b607c);
+  box-shadow: none;
+  transition:
+    background-color 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    color 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html
+  body
+  :is(.chat-widget-panel, .tutor)
+  .chat-dock
+  > form.chat-composer
+  .chat-composer-actions
+  button.chat-mic-btn
+  svg {
+  display: block;
+  width: 17px;
+  height: 17px;
+}
+
+html
+  body
+  :is(.chat-widget-panel, .tutor)
+  .chat-dock
+  > form.chat-composer
+  .chat-composer-actions
+  button.chat-mic-btn:hover:not(:disabled) {
+  background: rgb(24 96 194 / 8%);
+  border-color: rgb(24 96 194 / 45%);
+  color: #1860c2;
+}
+
+html.dark
+  body
+  :is(.chat-widget-panel, .tutor)
+  .chat-dock
+  > form.chat-composer
+  .chat-composer-actions
+  button.chat-mic-btn:hover:not(:disabled) {
+  background: rgb(90 160 242 / 14%);
+  border-color: #5aa0f2;
+  color: #93c5fd;
+}
+
+html
+  body
+  :is(.chat-widget-panel, .tutor)
+  .chat-dock
+  > form.chat-composer
+  .chat-composer-actions
+  button.chat-mic-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+html
+  body
+  :is(.chat-widget-panel, .tutor)
+  .chat-dock
+  > form.chat-composer
+  .chat-composer-actions
+  button.chat-mic-btn:disabled,
+html
+  body
+  :is(.chat-widget-panel, .tutor)
+  .chat-dock
+  > form.chat-composer
+  .chat-composer-actions
+  button.chat-voice-lang:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@keyframes tutor-mic-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgb(220 38 38 / 38%);
+  }
+  100% {
+    box-shadow: 0 0 0 8px rgb(220 38 38 / 0%);
+  }
+}
+
+html
+  body
+  :is(.chat-widget-panel, .tutor)
+  .chat-dock
+  > form.chat-composer
+  .chat-composer-actions
+  button.chat-mic-btn[aria-pressed='true'] {
+  border-color: #dc2626;
+  background: #dc2626;
+  color: #ffffff;
+  animation: tutor-mic-pulse 1.4s ease-out infinite;
+}
+
+html
+  body
+  :is(.chat-widget-panel, .tutor)
+  .chat-dock
+  > form.chat-composer
+  .chat-composer-actions
+  button.chat-mic-btn[aria-pressed='true']:hover:not(:disabled) {
+  border-color: #b91c1c;
+  background: #b91c1c;
+  color: #ffffff;
+}
+
+html
+  body
+  :is(.chat-widget-panel, .tutor)
+  .chat-dock
+  > form.chat-composer
+  .chat-composer-actions
+  :is(button.chat-voice-lang, button.chat-mic-btn):focus-visible,
+:is(button.chat-autoread-btn, button.chat-listen-btn, button.tutor-voice-option):focus-visible {
+  outline: 2px solid var(--focus, #1860c2);
+  outline-offset: 2px;
+}
+
+html body :is(.chat-widget-panel, .tutor) button.tutor-voice-option:focus-visible {
+  z-index: 2;
+}
+
+/* Mobile & touch targets (>= 44px on small screens) */
+@media (max-width: 860px) {
+  :is(.chat-widget-panel, .tutor) .chat-header-voice {
+    padding: 4px 14px 8px;
+  }
+
+  html body .tutor .chat-row > .chat-message-actions {
+    padding-left: 0;
+  }
+
+  .tutor-head-controls {
+    margin-left: 0;
+  }
+
+  html body :is(.chat-widget-panel, .tutor) button.chat-autoread-btn,
+  html body .chat-widget-panel .chat-header-voice button.chat-autoread-btn,
+  html body :is(.chat-widget-panel, .tutor) button.chat-listen-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  html body :is(.chat-widget-panel, .tutor) .chat-switch-track::after {
+    content: '';
+    position: absolute;
+    inset: -13px -7px;
+  }
+}
+
+@media (pointer: coarse), (max-width: 640px) {
+  html body :is(.chat-widget-panel, .tutor) button.tutor-voice-option,
+  html body .chat-widget-panel .chat-header-voice button.tutor-voice-option {
+    min-height: 36px;
+    padding: 5px 10px;
+  }
+
+  html body :is(.chat-widget-panel, .tutor) button.tutor-voice-option::after {
+    content: '';
+    position: absolute;
+    inset: -5px 0;
+    border-radius: inherit;
+  }
+  html
+    body
+    :is(.chat-widget-panel, .tutor)
+    .chat-dock
+    > form.chat-composer
+    .chat-composer-actions
+    .chat-composer-voice {
+    gap: 8px;
+  }
+
+  html
+    body
+    :is(.chat-widget-panel, .tutor)
+    .chat-dock
+    > form.chat-composer
+    .chat-composer-actions
+    button.chat-voice-lang {
+    height: 38px;
+    min-width: 40px;
+    min-height: 38px;
+    padding: 0 12px;
+  }
+
+  html
+    body
+    :is(.chat-widget-panel, .tutor)
+    .chat-dock
+    > form.chat-composer
+    .chat-composer-actions
+    button.chat-voice-lang::after {
+    content: '';
+    position: absolute;
+    inset: -4px -3px;
+    border-radius: 12px;
+  }
+
+  html
+    body
+    :is(.chat-widget-panel, .tutor)
+    .chat-dock
+    > form.chat-composer
+    .chat-composer-actions
+    button.chat-mic-btn {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    min-height: 38px;
+  }
+
+  html
+    body
+    :is(.chat-widget-panel, .tutor)
+    .chat-dock
+    > form.chat-composer
+    .chat-composer-actions
+    button.chat-mic-btn::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 12px;
+  }
+}
+
+@media (max-width: 420px) {
+  html body .chat-widget-panel button.chat-autoread-btn {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 360px) {
+  html body :is(.chat-widget-panel, .tutor) button.tutor-voice-option,
+  html body .chat-widget-panel .chat-header-voice button.tutor-voice-option {
+    padding: 5px 8px;
+    font-size: 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html
+    body
+    :is(.chat-widget-panel, .tutor)
+    .chat-dock
+    > form.chat-composer
+    .chat-composer-actions
+    button.chat-mic-btn[aria-pressed='true'] {
+    animation: none;
+    box-shadow: 0 0 0 3px rgb(220 38 38 / 28%);
+  }
+
+  .chat-voice-dot {
+    animation: none;
+  }
+
+  html body :is(.chat-widget-panel, .tutor) button.chat-autoread-btn,
+  html body :is(.chat-widget-panel, .tutor) button.chat-listen-btn,
+  html body :is(.chat-widget-panel, .tutor) button.tutor-voice-option,
+  html
+    body
+    :is(.chat-widget-panel, .tutor)
+    .chat-dock
+    > form.chat-composer
+    .chat-composer-actions
+    button.chat-voice-lang,
+  html
+    body
+    :is(.chat-widget-panel, .tutor)
+    .chat-dock
+    > form.chat-composer
+    .chat-composer-actions
+    button.chat-mic-btn,
+  .chat-switch-track,
+  .chat-switch-thumb {
+    transition: none;
+  }
+
+  html
+    body
+    :is(.chat-widget-panel, .tutor)
+    .chat-dock
+    > form.chat-composer
+    .chat-composer-actions
+    :is(button.chat-voice-lang, button.chat-mic-btn):active:not(:disabled),
+  html body :is(.chat-widget-panel, .tutor) button.chat-listen-btn:active:not(:disabled) {
+    transform: none;
+  }
+}

@@ -19,6 +19,13 @@ public record SearchHit(int ChunkId, string SourceType, string SourceId, string 
 
 /// <summary>Remaining: chunks still to embed because the run hit its <c>max</c>.</summary>
 public record IngestReport(int Added, int Updated, int Unchanged, int Removed, int Remaining = 0);
+public record RagSourceStatsDto(string SourceType, int TotalSources, int Embedded, int Pending, int Stale);
+public record RagStatusDto(string EmbeddingModel, int TotalChunks, int TotalSources, int Embedded, int Pending, int Stale, List<RagSourceStatsDto> ByType);
+public record RagChunkDto(int Id, string SourceType, string SourceId, string Title, string Text, string EmbeddingModel, string ContentHash, bool Stale);
+public record RagChunkPageDto(int Total, int Page, int PageSize, List<RagChunkDto> Items);
+public record RagIngestRequest(int? Max, string? SourceType);
+public record RagCleanupResult(int Removed);
+public record RagSearchRequest(string? Query, int? K);
 
 /// <summary>Turns text into vectors; Gemini in the app, a deterministic fake in tests.</summary>
 public interface IEmbedder
@@ -70,6 +77,9 @@ public static class Knowledge
 {
     public const int MaxQueryLength = 500;
     public const int MaxResults = 10;
+    /// <summary>The KnowledgeChunks column sizes. An admin may save up to 64 KB, so longer chunks are cut to fit.</summary>
+    public const int MaxChunkTitle = 200;
+    public const int MaxChunkText = 4000;
 
     private record ContentWord(string Id, string Word, string Ipa, string Pos, string Meaning, string Definition,
         string[] Examples, string Level, string Topic);
@@ -77,7 +87,7 @@ public static class Knowledge
     private record Line(string Speaker, string Text);
     private record ContentListening(string Id, string Title, string Level, string Topic, Line[] Lines);
     private record ContentWriting(string Id, string Title, string Level, string Topic, string Genre, string Prompt,
-        int MinWords, int MaxWords, string[] Checklist);
+        int MinWords, int MaxWords, string[] Checklist, string? Exam = null, string? Context = null, string? Source = null);
     private record ContentPattern(string Id, string Formula, string Meaning, string Example, string Key,
         string[] Options, string Translation);
     private record Bilingual(string Vi, string En);
@@ -123,7 +133,7 @@ public static class Knowledge
 
     private static readonly JsonSerializerOptions Web = new(JsonSerializerDefaults.Web);
 
-    /// <summary>One chunk per visible word, reading, listening script, writing task and sentence pattern; each stays well under 300 words.</summary>
+    /// <summary>One chunk per visible item of a <see cref="SourceTypes"/> kind.</summary>
     public static List<ChunkSource> BuildChunks(IEnumerable<ContentItem> rows)
     {
         var order = SourceTypes.Keys.ToList();
@@ -153,7 +163,9 @@ public static class Knowledge
                     : null,
                 "writing" => item.Deserialize<ContentWriting>(Web) is { } w
                     ? new ChunkSource("writing", w.Id, w.Title,
-                        $"Writing task: {w.Genre}, {w.Level}, {w.Topic}, {w.MinWords}-{w.MaxWords} words.\n{w.Prompt}\n" +
+                        $"Writing task: {w.Genre}, {w.Level}, {w.Topic}, {w.MinWords}-{w.MaxWords} words.\n" +
+                        (w.Exam is { Length: > 0 } exam ? $"{exam.ToUpperInvariant()}: {w.Context}\n{w.Source}\n" : "") +
+                        $"{w.Prompt}\n" +
                         $"Checklist: {string.Join(" ", w.Checklist)}")
                     : null,
                 // The tutor's guide to EnglishUp itself; both languages and other phrasings help retrieval.
@@ -211,12 +223,29 @@ public static class Knowledge
                         $"{sp.Text}\nCues: {string.Join(" ", sp.Cues ?? [])}")
                     : null,
                 _ => null,
-            } is { SourceId: not null and not "", Title: not null and not "" } chunk ? chunk : null;
+            } is { SourceId: not null and not "", Title: not null and not "" } chunk
+                ? chunk with { Title = Cut(chunk.Title, MaxChunkTitle), Text = Cut(chunk.Text, MaxChunkText) }
+                : null;
         }
         catch (Exception e) when (e is JsonException or ArgumentNullException or NullReferenceException)
         {
             return null;
         }
+    }
+
+    /// <summary>
+    /// The start of a value over its limit, ending between words where it can and never inside a surrogate pair.
+    /// shortcut: the tutor never sees the rest of a lesson cut this way. Split it into several chunks (which needs a
+    /// part number in the unique index) if long lessons become common.
+    /// </summary>
+    internal static string Cut(string value, int max)
+    {
+        if (value.Length <= max) return value;
+        var end = value.LastIndexOfAny([' ', '\n'], max);
+        if (end < max / 2) end = max;
+        // Half of a surrogate pair is not valid text.
+        if (char.IsHighSurrogate(value[end - 1])) end--;
+        return value[..end].TrimEnd();
     }
 
     private static ChunkSource Word(ContentWord w) => new("word", w.Id, w.Word,
@@ -230,15 +259,26 @@ public static class Knowledge
     /// and retries, up to <see cref="Gemini.MaxTries"/> in a row; the daily quota (1,000) stops at once.
     /// </summary>
     public static async Task<IngestReport> IngestAsync(AppDbContext db, IEmbedder embedder, IReadOnlyList<ChunkSource> sources,
-        Action<string>? log = null, int batchSize = 100, TimeSpan? retryAfter = null, int? max = null, CancellationToken ct = default)
+        Action<string>? log = null, int batchSize = 100, TimeSpan? retryAfter = null, int? max = null,
+        string? sourceType = null, CancellationToken ct = default)
     {
-        var existing = await db.KnowledgeChunks.ToDictionaryAsync(c => (c.SourceType, c.SourceId), ct);
-        var wanted = sources.ToDictionary(s => (s.SourceType, s.SourceId));
+        var scopedSources = string.IsNullOrWhiteSpace(sourceType)
+            ? sources
+            : sources.Where(s => s.SourceType == sourceType).ToList();
+        var existingQuery = db.KnowledgeChunks.AsQueryable();
+        if (!string.IsNullOrWhiteSpace(sourceType))
+            existingQuery = existingQuery.Where(c => c.SourceType == sourceType);
+        var existing = (await existingQuery.ToListAsync(ct))
+            .GroupBy(c => (c.SourceType, c.SourceId))
+            .ToDictionary(g => g.Key, g => g.First());
+        var wanted = scopedSources
+            .GroupBy(s => (s.SourceType, s.SourceId))
+            .ToDictionary(g => g.Key, g => g.First());
         var stale = existing.Values.Where(c => !wanted.ContainsKey((c.SourceType, c.SourceId))).ToList();
         db.KnowledgeChunks.RemoveRange(stale);
         await db.SaveChangesAsync(ct);
 
-        var todo = sources.Where(s => !existing.TryGetValue((s.SourceType, s.SourceId), out var c)
+        var todo = scopedSources.Where(s => !existing.TryGetValue((s.SourceType, s.SourceId), out var c)
             || c.ContentHash != s.Hash || c.EmbeddingModel != embedder.Model).ToList();
         var pending = todo.Count;
         todo = todo.Take(max ?? int.MaxValue).ToList();
@@ -269,7 +309,7 @@ public static class Knowledge
             await db.SaveChangesAsync(ct);
             log?.Invoke($"Embedded {added + updated}/{todo.Count} chunks");
         }
-        return new IngestReport(added, updated, sources.Count - pending, stale.Count, pending - todo.Count);
+        return new IngestReport(added, updated, scopedSources.Count - pending, stale.Count, pending - todo.Count);
     }
 
     /// <summary>
@@ -305,9 +345,14 @@ public static class Knowledge
 
     /// <summary>The k chunks closest to the query by cosine similarity (1 = same direction).</summary>
     public static async Task<List<SearchHit>> SearchAsync(AppDbContext db, IEmbedder embedder, string query, int k,
+        CancellationToken ct = default) =>
+        await SearchAsync(db, await embedder.EmbedQueryAsync(query, ct), k, ct);
+
+    /// <summary>The k nearest chunks to a question already embedded (the tutor embeds while it reads the history).</summary>
+    public static async Task<List<SearchHit>> SearchAsync(AppDbContext db, float[] embedding, int k,
         CancellationToken ct = default)
     {
-        var vector = new Vector(await embedder.EmbedQueryAsync(query, ct));
+        var vector = new Vector(embedding);
         if (db.Database.IsNpgsql())
             return await db.KnowledgeChunks
                 .Select(c => new { c, Distance = c.Embedding.CosineDistance(vector) })
@@ -330,7 +375,8 @@ public static class Knowledge
 
     public static void MapKnowledge(this RouteGroupBuilder api)
     {
-        // Signed-in only: every search spends one embedding call from the shared Gemini quota.
+        // Admins only: every search spends one embedding call from the shared Gemini quota the tutor needs, and the
+        // learner's app never calls it (the tutor searches inside /assistant/ask, under its daily question limit).
         api.MapGet("/knowledge/search", async (string? q, int? k, AppDbContext db, IEmbedder embedder, CancellationToken ct) =>
         {
             var query = q?.Trim() ?? "";
@@ -348,6 +394,134 @@ public static class Knowledge
             {
                 return Gemini.Unavailable(e);
             }
-        }).RequireAuthorization();
+        }).RequireAuthorization(Admin.Policy);
+
+        var rag = api.MapGroup("/admin/rag").RequireAuthorization(Admin.Policy);
+
+        rag.MapGet("/status", async (AppDbContext db, IEmbedder embedder, CancellationToken ct) =>
+        {
+            var sources = BuildChunks(await db.ContentItems.AsNoTracking().ToListAsync(ct));
+            var chunks = await db.KnowledgeChunks.AsNoTracking()
+                .Select(c => new { c.SourceType, c.SourceId, c.ContentHash, c.EmbeddingModel })
+                .ToListAsync(ct);
+            var existing = chunks
+                .GroupBy(c => (c.SourceType, c.SourceId))
+                .ToDictionary(g => g.Key, g => g.First());
+            var wanted = sources
+                .GroupBy(s => (s.SourceType, s.SourceId))
+                .ToDictionary(g => g.Key, g => g.First());
+            var types = SourceTypes.Values.Distinct().Concat(chunks.Select(c => c.SourceType)).Distinct().ToList();
+
+            var byType = types.Select(type =>
+            {
+                var typeSources = sources.Where(s => s.SourceType == type).ToList();
+                var embedded = typeSources.Count(s => existing.TryGetValue((s.SourceType, s.SourceId), out var c)
+                    && c.ContentHash == s.Hash && c.EmbeddingModel == embedder.Model);
+                var pending = typeSources.Count - embedded;
+                var stale = chunks.Count(c => c.SourceType == type && !wanted.ContainsKey((c.SourceType, c.SourceId)));
+                return new RagSourceStatsDto(type, typeSources.Count, embedded, pending, stale);
+            }).ToList();
+
+            return Results.Ok(new RagStatusDto(
+                embedder.Model,
+                chunks.Count,
+                sources.Count,
+                byType.Sum(x => x.Embedded),
+                byType.Sum(x => x.Pending),
+                byType.Sum(x => x.Stale),
+                byType));
+        });
+
+        rag.MapGet("/chunks", async (string? sourceType, string? q, int? page, int? pageSize, AppDbContext db, CancellationToken ct) =>
+        {
+            var size = Math.Clamp(pageSize ?? 20, 1, 50);
+            var pageIndex = Math.Max(0, page ?? 0);
+            var sources = BuildChunks(await db.ContentItems.AsNoTracking().ToListAsync(ct))
+                .Select(s => (s.SourceType, s.SourceId)).ToHashSet();
+
+            var query = db.KnowledgeChunks.AsNoTracking().AsQueryable();
+            if (!string.IsNullOrWhiteSpace(sourceType))
+                query = query.Where(c => c.SourceType == sourceType.Trim());
+            if (!string.IsNullOrWhiteSpace(q))
+            {
+                var term = q.Trim().ToLowerInvariant();
+                query = query.Where(c =>
+                    c.Title.ToLower().Contains(term) ||
+                    c.SourceId.ToLower().Contains(term) ||
+                    c.Text.ToLower().Contains(term));
+            }
+
+            var total = await query.CountAsync(ct);
+            var rows = await query.OrderBy(c => c.SourceType).ThenBy(c => c.SourceId)
+                .Skip(pageIndex * size).Take(size)
+                .Select(c => new { c.Id, c.SourceType, c.SourceId, c.Title, c.Text, c.EmbeddingModel, c.ContentHash })
+                .ToListAsync(ct);
+
+            var items = rows.Select(c => new RagChunkDto(
+                c.Id, c.SourceType, c.SourceId, c.Title, c.Text, c.EmbeddingModel, c.ContentHash,
+                !sources.Contains((c.SourceType, c.SourceId)))).ToList();
+            return Results.Ok(new RagChunkPageDto(total, pageIndex, size, items));
+        });
+
+        rag.MapPost("/ingest", async (RagIngestRequest input, AppDbContext db, IEmbedder embedder, CancellationToken ct) =>
+        {
+            var max = Math.Clamp(input.Max ?? 100, 1, 500);
+            var type = string.IsNullOrWhiteSpace(input.SourceType) ? null : input.SourceType.Trim();
+            if (type is not null && !SourceTypes.ContainsValue(type))
+                return Results.ValidationProblem(new Dictionary<string, string[]> { ["sourceType"] = ["Unknown RAG source type."] });
+            var sources = BuildChunks(await db.ContentItems.AsNoTracking().ToListAsync(ct));
+            try
+            {
+                return Results.Ok(await IngestAsync(db, embedder, sources, max: max, sourceType: type, ct: ct));
+            }
+            catch (DailyQuotaException)
+            {
+                return Results.Problem("Gemini's free daily embedding quota is used up. Try again after quota reset.",
+                    statusCode: StatusCodes.Status503ServiceUnavailable);
+            }
+            catch (HttpRequestException e)
+            {
+                return Gemini.Unavailable(e);
+            }
+        });
+
+        rag.MapPost("/cleanup", async (AppDbContext db, CancellationToken ct) =>
+        {
+            var wanted = BuildChunks(await db.ContentItems.AsNoTracking().ToListAsync(ct))
+                .Select(s => (s.SourceType, s.SourceId)).ToHashSet();
+            var existing = await db.KnowledgeChunks.ToListAsync(ct);
+            var stale = existing.Where(c => !wanted.Contains((c.SourceType, c.SourceId))).ToList();
+            db.KnowledgeChunks.RemoveRange(stale);
+            await db.SaveChangesAsync(ct);
+            return Results.Ok(new RagCleanupResult(stale.Count));
+        });
+
+        rag.MapDelete("/chunks/{id:int}", async (int id, AppDbContext db, CancellationToken ct) =>
+        {
+            var chunk = await db.KnowledgeChunks.FindAsync([id], ct);
+            if (chunk is null) return Results.NotFound();
+            db.KnowledgeChunks.Remove(chunk);
+            await db.SaveChangesAsync(ct);
+            return Results.NoContent();
+        });
+
+        rag.MapPost("/search", async (RagSearchRequest input, AppDbContext db, IEmbedder embedder, CancellationToken ct) =>
+        {
+            var query = input.Query?.Trim() ?? "";
+            var k = input.K ?? 5;
+            if (query.Length is 0 or > MaxQueryLength || k is < 1 or > MaxResults)
+                return Results.ValidationProblem(new Dictionary<string, string[]>
+                {
+                    ["query"] = [$"Enter 1–{MaxQueryLength} characters and ask for 1–{MaxResults} results."],
+                });
+            try
+            {
+                return Results.Ok(await SearchAsync(db, embedder, query, k, ct));
+            }
+            catch (HttpRequestException e)
+            {
+                return Gemini.Unavailable(e);
+            }
+        });
     }
 }

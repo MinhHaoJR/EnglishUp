@@ -42,6 +42,8 @@ test('twenty-word groups can be selected with a zero legacy daily limit and resu
   fireEvent.click(stations[1]);
   await waitFor(() => expect(stations[1]).toHaveAttribute('aria-checked', 'true'));
   await start();
+  // A session hides the tabs and topic picker; only the card and its back button remain.
+  expect(screen.queryByRole('button', { name: /Word library/ })).not.toBeInTheDocument();
   expect(screen.getByRole('heading', { name: words[20].word })).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Skip word →' }));
   await screen.findByRole('heading', { name: words[21].word });
@@ -50,7 +52,7 @@ test('twenty-word groups can be selected with a zero legacy daily limit and resu
   fireEvent.click(screen.getByRole('button', { name: 'Reveal answer' }));
   fireEvent.click(screen.getByRole('button', { name: 'Good' }));
   await screen.findByRole('heading', { name: words[22].word });
-  fireEvent.click(screen.getByRole('button', { name: 'End early (keep progress)' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Back, keep progress' }));
   await start();
   expect(screen.getByRole('heading', { name: words[22].word })).toBeInTheDocument();
   view.unmount();
@@ -87,8 +89,15 @@ test('finishing twenty skipped cards opens another group immediately without sco
     await screen.findByRole('heading', { name: words[index].word });
     fireEvent.click(screen.getByRole('button', { name: 'Skip word →' }));
   }
+  // The results board has the page to itself until the learner goes back.
   await screen.findByRole('heading', { name: 'Session complete' });
+  expect(screen.queryByRole('button', { name: /Word library/ })).not.toBeInTheDocument();
+  const board = screen.getByRole('region', { name: 'Session complete' });
+  expect(board.querySelector('[data-tone="skipped"]')).toHaveTextContent('Skipped20');
+  expect(board.querySelector('[data-tone="studied"]')).toHaveTextContent('Studied0');
+  expect(within(board).getAllByRole('listitem')).toHaveLength(20);
   expect(await db.attempts.count()).toBe(0);
+  fireEvent.click(within(board).getByRole('button', { name: /Back/ }));
   expect(screen.getByRole('button', { name: 'Review this group →' })).toBeEnabled();
   fireEvent.click(screen.getByRole('button', { name: 'Study next group →' }));
   await screen.findByRole('heading', { name: words[20].word });
@@ -99,7 +108,7 @@ test('changing practice mode preserves the next word and typing starts with a fr
   await start();
   fireEvent.click(screen.getByRole('button', { name: 'Skip word →' }));
   await screen.findByRole('heading', { name: words[1].word });
-  fireEvent.click(screen.getByRole('button', { name: 'End early (keep progress)' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Back, keep progress' }));
   fireEvent.click(screen.getByRole('radio', { name: 'Type the word' }));
   const button = screen.getByRole('button', { name: /Start practice/ });
   await waitFor(() => expect(button).toBeEnabled());
@@ -115,6 +124,27 @@ test('changing practice mode preserves the next word and typing starts with a fr
   expect(screen.getByRole('textbox', { name: 'Your answer' })).toHaveValue('');
 });
 
+test('listen and spell hides the meaning until the hint is asked for, and each new word starts without it', async () => {
+  show();
+  fireEvent.click(screen.getByRole('radio', { name: 'Listen and spell' }));
+  const button = screen.getByRole('button', { name: /Start practice/ });
+  await waitFor(() => expect(button).toBeEnabled());
+  fireEvent.click(button);
+  await screen.findByRole('heading', { name: 'Listen and spell' });
+  expect(screen.queryByText(words[0].meaning)).not.toBeInTheDocument();
+  const hint = screen.getByRole('button', { name: 'Hint' });
+  expect(hint).toHaveAttribute('aria-expanded', 'false');
+  fireEvent.click(hint);
+  expect(screen.getByRole('button', { name: 'Hide hint' })).toHaveAttribute(
+    'aria-expanded',
+    'true',
+  );
+  expect(screen.getByText(words[0].meaning)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Skip word →' }));
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Hint' })).toBeInTheDocument());
+  expect(screen.queryByText(words[1].meaning)).not.toBeInTheDocument();
+});
+
 test('keyboard shortcuts reveal and rate, and a remembered word moves to the second pile', async () => {
   show();
   await start();
@@ -123,7 +153,7 @@ test('keyboard shortcuts reveal and rate, and a remembered word moves to the sec
   expect(screen.getByRole('button', { name: 'Good' })).toHaveAttribute('aria-keyshortcuts', '3');
   fireEvent.keyDown(window, { key: '3' });
   await screen.findByRole('heading', { name: words[1].word });
-  fireEvent.click(screen.getByRole('button', { name: 'End early (keep progress)' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Back, keep progress' }));
 
   const remembered = await screen.findByRole('region', { name: /Remembered/ });
   await waitFor(() => expect(within(remembered).getByText(words[0].word)).toBeInTheDocument());

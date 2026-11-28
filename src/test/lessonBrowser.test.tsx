@@ -25,12 +25,15 @@ test('the lesson list marks done lessons, counts them per level and offers the n
     </MemoryRouter>,
   );
   const band = screen.getByRole('navigation', { name: 'Choose a level' });
+  const controls = band.closest('.lesson-controls');
+  expect(controls).not.toBeNull();
+  expect(controls!.querySelector('.lesson-tools')).not.toBeNull();
   const levelButton = within(band).getByRole('button', { name: new RegExp(`^${first.level}`) });
   expect(await within(levelButton).findByText(/^1\//)).toBeInTheDocument();
   expect(screen.getByRole('button', { name: `Next lesson: ${second.title}` })).toBeInTheDocument();
-  expect(screen.getByRole('heading', { name: first.title }).closest('article')).toHaveTextContent(
-    '75%',
-  );
+  const firstCard = screen.getByRole('heading', { name: first.title }).closest('article')!;
+  expect(firstCard).toHaveTextContent('75%');
+  expect(firstCard.querySelector('.lesson-card-foot')).not.toBeNull();
 
   fireEvent.click(screen.getByRole('checkbox', { name: 'Not done yet' }));
   expect(screen.queryByRole('heading', { name: first.title })).not.toBeInTheDocument();

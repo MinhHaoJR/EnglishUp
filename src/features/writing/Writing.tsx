@@ -5,11 +5,15 @@ import { useEffect, useRef, useState } from 'react';
 import { writingPrompts } from '../../data/content';
 import type { WritingPrompt } from '../../data/schema';
 import { useApp } from '../../app/store';
+import { useAuth } from '../../services/auth';
+import '../../styles/writing.css';
+import SkillIcon from '../../components/SkillIcon';
 import { useT, useBi } from '../../i18n';
 import { PageTitle, Notice, useFiltered, useLive, useTimer } from '../../components/shared';
 import { WordDiff } from '../../components/WordDiff';
 import { db, type Submission } from '../../services/storage';
-import { feedbackProvider, countWords, type Feedback } from '../../services/feedback';
+import { gradeWriting, countWords, type Feedback } from '../../services/feedback';
+import { WritingFeedback } from './WritingFeedback';
 function WritingSession({
   prompt,
   onBack,
@@ -24,6 +28,7 @@ function WritingSession({
   const t = useT();
   const bi = useBi();
   const language = useApp((s) => s.settings.language);
+  const signedIn = useAuth((s) => s.email);
   const [text, setText] = useState('');
   const [ready, setReady] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -31,7 +36,6 @@ function WritingSession({
   const [error, setError] = useState('');
   const [feedback, setFeedback] = useState<Feedback>();
   const [submittedText, setSubmittedText] = useState<string>();
-  const [checks, setChecks] = useState<boolean[]>(prompt.checklist.map(() => false));
   const [compare, setCompare] = useState('');
   const latest = useRef('');
   const attemptStart = useRef(Date.now());
@@ -74,7 +78,7 @@ function WritingSession({
     setBusy(true);
     setError('');
     try {
-      const report = await feedbackProvider.evaluate(text, prompt, language);
+      const report = await gradeWriting(text, prompt, language);
       const now = Date.now();
       const submission: Submission = {
         id: crypto.randomUUID(),
@@ -107,34 +111,78 @@ function WritingSession({
   }
   const previous = history.find((s) => s.id === compare);
   const words = countWords(text);
+  const hints = (prompt.questions ?? []).map((q) => q.trim()).filter(Boolean);
+  const vstep = prompt.exam === 'vstep1' ? 1 : prompt.exam === 'vstep2' ? 2 : undefined;
+  const goal = words < prompt.minWords ? '' : words > prompt.maxWords ? 'over' : 'ok';
   return (
     <>
-      <button className="mb-5" onClick={onBack}>
-        ← {t('back')}
-      </button>
       <PageTitle
+        onBack={onBack}
         meta={`${prompt.level} · ${prompt.topic} · ${prompt.genre}`}
         title={prompt.title}
       />
-      <div className="split">
-        <div className="session-stack">
-          <section className="panel writing-task" aria-labelledby="writing-task">
+      <div className="writing-layout">
+        <section className="panel writing-card writing-desk" aria-labelledby="writing-task">
+          <div className="writing-card-head">
+            <span className="writing-card-icon" aria-hidden="true">
+              <SkillIcon skill="writing" size={20} />
+            </span>
             <h2 id="writing-task">{bi('Đề bài', 'Task')}</h2>
+            {vstep ? (
+              <span className="writing-chip exam">VSTEP · Task {vstep}</span>
+            ) : (
+              <span className="writing-chip">
+                {prompt.minWords}–{prompt.maxWords} {t('words')}
+              </span>
+            )}
+          </div>
+          {vstep ? (
+            <div className="writing-exam" lang="en">
+              <p>You should spend about {vstep === 1 ? 20 : 40} minutes on this task.</p>
+              <p>{prompt.context}</p>
+              <blockquote className={vstep === 1 ? 'writing-extract email' : 'writing-extract'}>
+                {(prompt.source ?? '')
+                  .split(/\n\s*\n/)
+                  .filter((part) => part.trim())
+                  .map((part, i, parts) => (
+                    <p key={i}>
+                      {vstep === 2 && i === 0 && '“'}
+                      {part.trim()}
+                      {vstep === 2 && i === parts.length - 1 && '”'}
+                    </p>
+                  ))}
+              </blockquote>
+              <p className="writing-exam-task">{prompt.prompt}</p>
+              <p>
+                <strong>You should write at least {prompt.minWords} words.</strong>
+              </p>
+            </div>
+          ) : (
             <p className="writing-prompt" lang="en">
               {prompt.prompt}
             </p>
-            <p className="writing-goal">
-              {bi(
-                `Viết ${prompt.minWords}–${prompt.maxWords} từ bằng tiếng Anh.`,
-                `Write ${prompt.minWords}–${prompt.maxWords} words in English.`,
-              )}
-            </p>
-          </section>
-          <section className="panel writing-desk" aria-labelledby="writing-desk">
-            <div className="writing-desk-head">
-              <h2 id="writing-desk">{bi('Bài viết của bạn', 'Your writing')}</h2>
-              <span className="muted">
-                {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')} ·{' '}
+          )}
+          {!!hints.length && (
+            <details className="writing-hints">
+              <summary>
+                <SkillIcon skill="bulb" size={18} />
+                <strong>{bi('Gợi ý', 'Ideas')}</strong>
+                <span className="writing-hints-count">{hints.length}</span>
+              </summary>
+              <ol lang="en">
+                {hints.map((q) => (
+                  <li key={q}>{q}</li>
+                ))}
+              </ol>
+            </details>
+          )}
+          <div className="writing-sheet">
+            <div className="writing-sheet-head">
+              <h3>{bi('Bài viết của bạn', 'Your writing')}</h3>
+              <span className="writing-status">
+                <SkillIcon skill="clock" size={14} />
+                {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}
+                <span aria-hidden="true">·</span>
                 {saving ? bi('Đang lưu…', 'Saving…') : ready ? t('saved') : t('loading')}
               </span>
             </div>
@@ -152,100 +200,56 @@ function WritingSession({
               onChange={(e) => change(e.target.value)}
               placeholder={bi('Bắt đầu với một ý tưởng…', 'Start with one idea…')}
             />
-            <div className="writing-desk-foot">
-              <div
-                className={`word-goal ${words < prompt.minWords ? '' : words > prompt.maxWords ? 'over' : 'ok'}`}
-              >
-                <span>
-                  <strong>{words}</strong> / {prompt.minWords}–{prompt.maxWords} {t('words')}
-                </span>
-                <span className="word-meter" aria-hidden="true">
-                  <span style={{ width: `${Math.min(100, (words / prompt.maxWords) * 100)}%` }} />
-                </span>
-              </div>
-              <button
-                className="primary"
-                disabled={!ready || busy || !text.trim() || text === submittedText}
-                onClick={() => void submit()}
-              >
-                {busy ? t('loading') : bi('Nhận phản hồi & lưu bài', 'Get feedback & save')}
-              </button>
+          </div>
+          <div className="writing-desk-foot">
+            <div className={`word-goal ${goal}`}>
+              <span>
+                <strong>{words}</strong> / {prompt.minWords}–{prompt.maxWords} {t('words')}
+              </span>
+              <span className="word-meter" aria-hidden="true">
+                <span style={{ width: `${Math.min(100, (words / prompt.maxWords) * 100)}%` }} />
+              </span>
             </div>
-            {!!feedback && text === submittedText && !busy && !saving && (
-              <LessonContinue onContinue={onContinue} hasNext={hasNext} />
-            )}
-            {error && <Notice error>{error}</Notice>}
-          </section>
-        </div>
-        <section className="panel">
-          <h2>{bi('Trước khi nộp bài', 'Before you submit')}</h2>
-          <div className="check-list">
-            {prompt.checklist.map((c, i) => (
-              <label className="checkbox" key={c}>
-                <input
-                  type="checkbox"
-                  checked={checks[i]}
-                  onChange={(e) =>
-                    setChecks(checks.map((v, n) => (n === i ? e.target.checked : v)))
-                  }
-                />
-                <span lang="en">{c}</span>
-              </label>
-            ))}
+            <button
+              className="primary writing-submit"
+              disabled={!ready || busy || !text.trim() || text === submittedText}
+              onClick={() => void submit()}
+            >
+              {busy
+                ? bi('Đang chấm bài…', 'Marking…')
+                : bi('Nhận phản hồi & lưu bài', 'Get feedback & save')}
+            </button>
           </div>
-          <div className="notice">
-            <strong>
-              {bi('Nhận xét theo quy tắc · Không cần mạng', 'Rule-based feedback · Offline')}
-            </strong>
-            <p>
-              {bi(
-                'Tự kiểm tra nội dung theo đề. Hệ thống hỗ trợ về độ dài, từ nối, từ lặp, dấu câu và một số lỗi thường gặp.',
-                'Check the meaning against the prompt yourself. The provider checks length, linking, repetition, punctuation and common error patterns.',
-              )}
+          {busy && (
+            <p className="writing-wait" role="status">
+              {signedIn
+                ? bi(
+                    'Trợ giảng AI đang chấm bài, thường mất khoảng 20–40 giây…',
+                    'The AI tutor is marking your text; this usually takes 20–40 seconds…',
+                  )
+                : bi('Đang chấm bài…', 'Marking…')}
             </p>
-          </div>
+          )}
+          {!!feedback && text === submittedText && !busy && !saving && (
+            <LessonContinue onContinue={onContinue} hasNext={hasNext} />
+          )}
+          {error && <Notice error>{error}</Notice>}
         </section>
       </div>
-      {feedback && (
-        <section className="panel" aria-label={t('feedback')}>
-          <h2>
-            {t('feedback')} · {feedback.score}/100{' '}
-            <span className="badge">{bi('Điểm quy tắc', 'Rule score')}</span>
-          </h2>
-          <div className="metrics-grid">
-            {Object.entries(feedback.scores).map(([name, score]) => (
-              <div key={name}>
-                <strong>{score}</strong>
-                <span>
-                  {
-                    (
-                      {
-                        task: bi('Độ dài', 'Length'),
-                        coherence: bi('Liên kết', 'Coherence'),
-                        vocabulary: bi('Từ vựng', 'Vocabulary'),
-                        grammar: bi('Quy tắc ngữ pháp', 'Grammar rules'),
-                      } as Record<string, string>
-                    )[name]
-                  }
-                </span>
-              </div>
-            ))}
-          </div>
-          <ul className="list-disc pl-5 space-y-3">
-            {feedback.notes.map((n) => (
-              <li key={n}>{n}</li>
-            ))}
-          </ul>
-          <Notice>{t('result')}</Notice>
-        </section>
-      )}
-      <section className="panel">
-        <h2>{t('history')}</h2>
+      {feedback && <WritingFeedback feedback={feedback} />}
+      <section className="panel writing-card writing-history" aria-labelledby="writing-history">
+        <div className="writing-card-head">
+          <span className="writing-card-icon history" aria-hidden="true">
+            <SkillIcon skill="history" size={20} />
+          </span>
+          <h2 id="writing-history">{t('history')}</h2>
+          {!!history.length && <span className="writing-chip">{history.length}</span>}
+        </div>
         {!history.length ? (
-          <p className="muted">
+          <p className="muted writing-empty">
             {bi(
-              'Bài đã nộp sẽ xuất hiện ở đây. Bản nháp luôn được lưu riêng.',
-              'Submitted work will appear here. Your draft is saved separately.',
+              'Chưa có bài nộp. Bản nháp được lưu tự động.',
+              'No submissions yet. Your draft saves automatically.',
             )}
           </p>
         ) : (
@@ -267,7 +271,7 @@ function WritingSession({
               </select>
             </label>
             {previous && (
-              <div className="mt-5">
+              <div className="writing-compare">
                 <div className="form-grid">
                   <div>
                     <h3>{bi('Bài đã nộp', 'Earlier submission')}</h3>
@@ -278,29 +282,31 @@ function WritingSession({
                     <p className="prose">{text}</p>
                   </div>
                 </div>
-                <p className="muted mt-4">
-                  {bi(
-                    'So sánh văn bản: chỉ báo thay đổi, không phải điểm chất lượng.',
-                    'Text comparison: indicates edits, not writing quality.',
-                  )}
-                </p>
                 <WordDiff target={previous.text} actual={text} />
               </div>
             )}
-            {history.map((s) => (
-              <details key={s.id} className="history-item">
-                <summary>
-                  {new Date(s.timestamp).toLocaleString(language)} · {s.score}/100 ·{' '}
-                  {countWords(s.text)} {t('words')}
-                </summary>
-                <p className="prose my-4">{s.text}</p>
-                <ul className="list-disc pl-5 space-y-2">
-                  {s.feedback.map((n, i) => (
-                    <li key={i}>{n}</li>
-                  ))}
-                </ul>
-              </details>
-            ))}
+            <div className="writing-history-list">
+              {history.map((s) => (
+                <details key={s.id} className="history-item">
+                  <summary>
+                    <span className="writing-history-score">{s.score}</span>
+                    <span>
+                      {new Date(s.timestamp).toLocaleString(language)} · {countWords(s.text)}{' '}
+                      {t('words')}
+                    </span>
+                  </summary>
+                  <p className="prose">{s.text}</p>
+                  <ul className="writing-notes">
+                    {s.feedback.map((n, i) => (
+                      <li key={i}>
+                        <SkillIcon skill="bulb" size={16} />
+                        <span>{n}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              ))}
+            </div>
           </>
         )}
       </section>
@@ -331,21 +337,22 @@ export default function Writing() {
     );
   return (
     <>
-      <PageTitle
-        title={t('writing')}
-        description={bi(
-          'Viết theo đề, nhận phản hồi và so sánh các bản',
-          'Write to a prompt, get feedback and compare drafts',
-        )}
-      />
+      <PageTitle title={t('writing')} />
       <LessonBrowser
         skill="writing"
         all={all}
         onOpen={setActive}
         describe={(p) => ({
-          preview: p.prompt,
-          meta: `${p.minWords}–${p.maxWords} ${t('words')}`,
-          extra: bi(...genreNames[p.genre]),
+          preview:
+            p.exam === 'vstep2'
+              ? (p.source ?? p.prompt)
+              : p.exam
+                ? (p.context ?? p.prompt)
+                : p.prompt,
+          meta: p.exam
+            ? bi(`Ít nhất ${p.minWords} từ`, `At least ${p.minWords} words`)
+            : `${p.minWords}–${p.maxWords} ${t('words')}`,
+          extra: p.exam ? `VSTEP Task ${p.exam === 'vstep1' ? 1 : 2}` : bi(...genreNames[p.genre]),
         })}
       />
     </>

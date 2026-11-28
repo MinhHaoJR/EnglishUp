@@ -60,7 +60,7 @@ public class KnowledgeTests(ApiFactory factory) : IClassFixture<ApiFactory>
     {
         var chunks = Knowledge.BuildChunks(EnglishUp.Api.Content.ReadSeed(Content));
         var counts = chunks.GroupBy(c => c.SourceType).ToDictionary(g => g.Key, g => g.Count());
-        Assert.Equal(3828, counts["word"]);
+        Assert.Equal(3950, counts["word"]);
         Assert.Equal(300, counts["reading"]);
         Assert.Equal(300, counts["listening"]);
         Assert.Equal(300, counts["writing"]);
@@ -73,7 +73,9 @@ public class KnowledgeTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.DoesNotContain("dictation", counts.Keys);
         Assert.DoesNotContain("translation", counts.Keys);
         Assert.Equal(chunks.Count, chunks.Select(c => (c.SourceType, c.SourceId)).Distinct().Count());
-        Assert.All(chunks, c => Assert.True(c.Title.Length <= 200 && c.Text.Length <= 4000, c.SourceId));
+        // Chunks over the column sizes are cut, so seed lessons must stay clear of them: a cut one ends near the limit.
+        Assert.All(chunks, c => Assert.True(
+            c.Title.Length < Knowledge.MaxChunkTitle - 20 && c.Text.Length < Knowledge.MaxChunkText - 100, c.SourceId));
         var routine = chunks.Single(c => c is { SourceType: "word", Title: "routine" });
         Assert.Contains("Vietnamese meaning:", routine.Text);
         // A grammar question reads as the right sentence and keeps its explanation; a relation keeps its usage note.
@@ -107,6 +109,57 @@ public class KnowledgeTests(ApiFactory factory) : IClassFixture<ApiFactory>
         // Patterns come before words, so lessons are embedded first.
         Assert.Equal(["s1", "a-new"], chunks.Select(c => c.SourceId));
         Assert.Contains("bến cảng", chunks[1].Text);
+    }
+
+    private static ContentItem Reading(string title, string text) => new()
+    {
+        Kind = "reading", Id = "long", Json = System.Text.Json.JsonSerializer.Serialize(
+            new { id = "long", title, level = "B2", topic = "travel", text }),
+    };
+
+    [Fact]
+    public async Task ALongLesson_IsCutToTheColumnSizes_WhenItIsIndexed()
+    {
+        using var db = NewDb();
+        var chunkType = db.Model.FindEntityType(typeof(KnowledgeChunk))!;
+        var maxTitle = chunkType.FindProperty(nameof(KnowledgeChunk.Title))!.GetMaxLength()!.Value;
+        var maxText = chunkType.FindProperty(nameof(KnowledgeChunk.Text))!.GetMaxLength()!.Value;
+        var row = Reading(string.Join(' ', Enumerable.Repeat("harbour", 60)),
+            string.Join(' ', Enumerable.Repeat("lighthouse", 700)));
+
+        // The in-memory database accepts any length, so the limits are checked here.
+        void Fits(string title, string text)
+        {
+            Assert.InRange(title.Length, maxTitle - 20, maxTitle);
+            Assert.InRange(text.Length, maxText - 20, maxText);
+            Assert.EndsWith(" harbour", title);
+            Assert.EndsWith(" lighthouse", text);
+        }
+
+        await Knowledge.IngestAsync(db, new FakeEmbedder(), Knowledge.BuildChunks([row]));
+        var ingested = await db.KnowledgeChunks.SingleAsync();
+        Fits(ingested.Title, ingested.Text);
+
+        // An admin's save takes the other path to the same table.
+        db.ContentItems.Add(row);
+        db.KnowledgeChunks.Remove(ingested);
+        await db.SaveChangesAsync();
+        await Knowledge.SyncAsync(db, new FakeEmbedder(), "reading", "long");
+        var synced = await db.KnowledgeChunks.SingleAsync();
+        Fits(synced.Title, synced.Text);
+    }
+
+    [Fact]
+    public void ALongLessonWithoutSpaces_IsCutBetweenCharacters()
+    {
+        // Each emoji is two UTF-16 units; a single "a" in front puts the limit in the middle of one.
+        var chunk = Knowledge.BuildChunks([Reading("a" + string.Concat(Enumerable.Repeat("😀", 200)),
+            string.Concat(Enumerable.Repeat("😀", 3000)))]).Single();
+
+        var strict = new System.Text.UTF8Encoding(false, throwOnInvalidBytes: true);
+        strict.GetBytes(chunk.Title + chunk.Text);
+        Assert.InRange(chunk.Title.Length, Knowledge.MaxChunkTitle - 1, Knowledge.MaxChunkTitle);
+        Assert.InRange(chunk.Text.Length, Knowledge.MaxChunkText - 1, Knowledge.MaxChunkText);
     }
 
     [Fact]
@@ -161,12 +214,24 @@ public class KnowledgeTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal(1, embedder.Calls);
     }
 
+    private Task<HttpClient> AdminClient() => AdminTests.Learner(factory, admin: true);
+
     [Fact]
-    public async Task Search_RequiresTokenAndValidInput()
+    public async Task Search_IsForAdmins_SoLearnersCannotSpendTheEmbeddingQuota()
     {
+        var embedder = (FakeEmbedder)factory.Services.GetRequiredService<IEmbedder>();
+        var learner = await factory.SignedInClient();
+        var calls = embedder.Calls;
         Assert.Equal(HttpStatusCode.Unauthorized,
             (await factory.CreateClient().GetAsync("/api/knowledge/search?q=routine")).StatusCode);
-        var client = await factory.SignedInClient();
+        Assert.Equal(HttpStatusCode.Forbidden, (await learner.GetAsync("/api/knowledge/search?q=routine")).StatusCode);
+        Assert.Equal(calls, embedder.Calls);
+    }
+
+    [Fact]
+    public async Task Search_RequiresValidInput()
+    {
+        var client = await AdminClient();
         foreach (var query in new[] { "q=", "q=%20%20", $"q={new string('a', Knowledge.MaxQueryLength + 1)}", "q=routine&k=0", "q=routine&k=11" })
             Assert.Equal(HttpStatusCode.BadRequest, (await client.GetAsync($"/api/knowledge/search?{query}")).StatusCode);
     }
@@ -177,7 +242,7 @@ public class KnowledgeTests(ApiFactory factory) : IClassFixture<ApiFactory>
         using (var scope = factory.Services.CreateScope())
             await Knowledge.IngestAsync(scope.ServiceProvider.GetRequiredService<AppDbContext>(),
                 scope.ServiceProvider.GetRequiredService<IEmbedder>(), Knowledge.BuildChunks(EnglishUp.Api.Content.ReadSeed(Content)));
-        var client = await factory.SignedInClient();
+        var client = await AdminClient();
 
         var hits = await client.GetFromJsonAsync<List<SearchHit>>("/api/knowledge/search?q=routine&k=3");
         Assert.Equal(3, hits!.Count);
@@ -202,7 +267,7 @@ public class KnowledgeTests(ApiFactory factory) : IClassFixture<ApiFactory>
         embedder.Failure = HttpStatusCode.TooManyRequests;
         try
         {
-            var response = await (await factory.SignedInClient()).GetAsync("/api/knowledge/search?q=routine");
+            var response = await (await AdminClient()).GetAsync("/api/knowledge/search?q=routine");
             Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
             Assert.Contains("quota", await response.Content.ReadAsStringAsync());
         }
@@ -210,5 +275,84 @@ public class KnowledgeTests(ApiFactory factory) : IClassFixture<ApiFactory>
         {
             embedder.Failure = null;
         }
+    }
+
+    [Fact]
+    public async Task AdminRag_ManagesStatusIngestCleanupSearchAndDeletion()
+    {
+        using var localFactory = new ApiFactory();
+        var learner = await AdminTests.Learner(localFactory);
+        var admin = await AdminTests.Learner(localFactory, admin: true);
+
+        Assert.Equal(HttpStatusCode.Forbidden, (await learner.GetAsync("/api/admin/rag/status")).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await learner.PostAsJsonAsync("/api/admin/rag/ingest", new { max = 10 })).StatusCode);
+
+        using (var scope = localFactory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            db.KnowledgeChunks.RemoveRange(db.KnowledgeChunks);
+            db.ContentItems.RemoveRange(db.ContentItems);
+            await db.SaveChangesAsync();
+            db.ContentItems.AddRange(
+                new ContentItem
+                {
+                    Kind = "word",
+                    Id = "w-rag-1",
+                    Position = 0,
+                    Json = """{"id":"w-rag-1","word":"resilient","ipa":"/rɪˈzɪliənt/","pos":"adjective","meaning":"kiên cường","definition":"able to recover quickly","examples":["Learners stay resilient."],"level":"B2","topic":"mindset"}""",
+                },
+                new ContentItem
+                {
+                    Kind = "guide",
+                    Id = "g-rag-1",
+                    Position = 0,
+                    Json = """{"id":"g-rag-1","category":"overview","question":{"vi":"EnglishUp là gì?","en":"What is EnglishUp?"},"answer":{"vi":"Ứng dụng luyện tiếng Anh.","en":"An English learning app."},"keywords":[]}""",
+                });
+            await db.SaveChangesAsync();
+        }
+
+        var status = await admin.GetFromJsonAsync<RagStatusDto>("/api/admin/rag/status");
+        Assert.Equal(2, status!.TotalSources);
+        Assert.Equal(0, status.Embedded);
+        Assert.Equal(2, status.Pending);
+
+        // Ingesting only "guide" embeds 1 without removing or touching "word" sources.
+        var ingestGuide = await (await admin.PostAsJsonAsync("/api/admin/rag/ingest", new { max = 50, sourceType = "guide" }))
+            .Content.ReadFromJsonAsync<IngestReport>();
+        Assert.Equal(1, ingestGuide!.Added);
+        Assert.Equal(0, ingestGuide.Remaining);
+
+        var ingestWord = await (await admin.PostAsJsonAsync("/api/admin/rag/ingest", new { max = 50 }))
+            .Content.ReadFromJsonAsync<IngestReport>();
+        Assert.Equal(1, ingestWord!.Added);
+        Assert.Equal(1, ingestWord.Unchanged);
+
+        var page = await admin.GetFromJsonAsync<RagChunkPageDto>("/api/admin/rag/chunks?q=resilient");
+        Assert.Equal(1, page!.Total);
+        Assert.Equal("word", page.Items[0].SourceType);
+        Assert.False(page.Items[0].Stale);
+
+        var hits = await (await admin.PostAsJsonAsync("/api/admin/rag/search", new { query = "resilient", k = 3 }))
+            .Content.ReadFromJsonAsync<List<SearchHit>>();
+        Assert.Equal("w-rag-1", hits![0].SourceId);
+
+        // Hiding the word turns its existing chunk stale until cleanup runs.
+        using (var scope = localFactory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var word = await db.ContentItems.FindAsync("word", "w-rag-1");
+            word!.Hidden = true;
+            await db.SaveChangesAsync();
+        }
+        status = await admin.GetFromJsonAsync<RagStatusDto>("/api/admin/rag/status");
+        Assert.Equal(1, status!.Stale);
+
+        var cleanup = await (await admin.PostAsync("/api/admin/rag/cleanup", null)).Content.ReadFromJsonAsync<RagCleanupResult>();
+        Assert.Equal(1, cleanup!.Removed);
+
+        var remaining = await admin.GetFromJsonAsync<RagChunkPageDto>("/api/admin/rag/chunks");
+        var guideChunkId = Assert.Single(remaining!.Items).Id;
+        Assert.Equal(HttpStatusCode.NoContent, (await admin.DeleteAsync($"/api/admin/rag/chunks/{guideChunkId}")).StatusCode);
+        Assert.Equal(0, (await admin.GetFromJsonAsync<RagStatusDto>("/api/admin/rag/status"))!.TotalChunks);
     }
 }

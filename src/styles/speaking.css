@@ -1,0 +1,638 @@
+/* Speaking practice: model text card, recorder card and a review card, each with an icon header. */
+html body .workspace[data-skill='speaking'] .speaking-card {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  padding: 22px 24px;
+}
+html body .workspace[data-skill='speaking'] .speaking-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+html body .workspace[data-skill='speaking'] .speaking-card-head h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 1.125rem;
+}
+html body .workspace[data-skill='speaking'] .speaking-card-icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #1860c2 0%, #0e8581 100%);
+  color: #ffffff;
+}
+html body .workspace[data-skill='speaking'] .speaking-card-icon.record {
+  background: linear-gradient(135deg, #d97706 0%, #e11d48 100%);
+}
+html body .workspace[data-skill='speaking'] .speaking-card-icon.review {
+  background: linear-gradient(135deg, #059669 0%, #0e8581 100%);
+}
+
+/* Model text: a quote panel, cues as hint rows, a small footnote. */
+html body .workspace[data-skill='speaking'] .speaking-target {
+  position: relative;
+  margin: 0;
+  padding: 18px 64px 18px 20px;
+  border: 1px solid #cfe0f7;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #f0f7ff 0%, #fffbeb 100%);
+  color: #10233f;
+}
+html body .workspace[data-skill='speaking'] .speaking-target p {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+html body .workspace[data-skill='speaking'] .speaking-target .speak-compact {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+html body .workspace[data-skill='speaking'] .speaking-cues {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html body .workspace[data-skill='speaking'] .speaking-cues li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px 5px 10px;
+  border: 1px solid #fcd34d;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #5b3a05;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+html body .workspace[data-skill='speaking'] .speaking-cues svg {
+  flex: none;
+  color: #d97706;
+}
+html.dark body .workspace[data-skill='speaking'] .speaking-target {
+  border-color: #2a456f;
+  background: #14243d;
+  color: #eaf1ff;
+}
+html.dark body .workspace[data-skill='speaking'] .speaking-cues li {
+  border-color: #7a5a14;
+  background: #3a2c0c;
+  color: #fde9b0;
+}
+html.dark body .workspace[data-skill='speaking'] .speaking-cues svg {
+  color: #fbbf24;
+}
+html body .workspace[data-skill='speaking'] .speak-compact {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--primary) 20%, var(--border));
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--primary) 8%, var(--panel));
+  color: var(--primary);
+}
+html body .workspace[data-skill='speaking'] .speak-compact:hover {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: #ffffff;
+}
+
+/* Recorder: time limit pills in the header, then a centred stage with the timer and one round button. */
+html body .workspace[data-skill='speaking'] .speaking-limit {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--panel);
+}
+html body .workspace[data-skill='speaking'] .speaking-limit button {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+html body .workspace[data-skill='speaking'] .speaking-limit button[aria-pressed='true'] {
+  /* Fixed blue in both themes: white on the lighter dark-mode primary is unreadable. */
+  background: #1860c2;
+  color: #ffffff;
+}
+html body .workspace[data-skill='speaking'] .recorder-stage {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 22px 16px;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #0b2952 0%, #144982 55%, #0e7478 100%);
+  color: #ffffff;
+}
+html body .workspace[data-skill='speaking'] .recorder-stage small {
+  color: #e6f0ff;
+}
+html body .workspace[data-skill='speaking'] .recorder-time {
+  color: #fde047;
+  font-size: 2.2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+html body .workspace[data-skill='speaking'] .recorder-stage.live .recorder-time {
+  color: #fde047;
+}
+html
+  body
+  .workspace[data-skill='speaking']
+  .recorder-stage:not(.live)
+  .recorder-button:not(:disabled) {
+  border-color: #f59e0b;
+  background: #d97706;
+  color: #ffffff;
+}
+html body .workspace[data-skill='speaking'] .recorder-stage:not(.live) .recorder-button:disabled {
+  border: 1px solid rgb(255 255 255 / 35%);
+  background: rgb(255 255 255 / 14%);
+  color: #ffffff;
+  opacity: 1;
+}
+@keyframes speaking-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgb(225 29 72 / 60%);
+  }
+  100% {
+    box-shadow: 0 0 0 20px rgb(225 29 72 / 0%);
+  }
+}
+html body .workspace[data-skill='speaking'] .recorder-stage.live .recorder-button {
+  animation: speaking-pulse 1.4s ease-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  html body .workspace[data-skill='speaking'] .recorder-stage.live .recorder-button {
+    animation: none;
+    box-shadow: 0 0 0 6px rgb(225 29 72 / 35%);
+  }
+}
+html body .workspace[data-skill='speaking'] .recorder-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 28px;
+  border-radius: 999px;
+  font-size: 1rem;
+}
+html body .workspace[data-skill='speaking'] .recorder-stage.live .recorder-button {
+  background: #e11d48;
+  border-color: #ffffff;
+  color: #ffffff;
+}
+html body .workspace[data-skill='speaking'] .recorder-stage small {
+  font-size: 0.8125rem;
+}
+html body .workspace[data-skill='speaking'] .recorder-toggle {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-weight: 600;
+}
+html body .workspace[data-skill='speaking'] .speaking-card audio {
+  width: 100%;
+  margin: 0;
+}
+
+/* Review: transcript box, self-assessment rows and one full-width finish button. */
+html body .workspace[data-skill='speaking'] .speaking-review textarea {
+  min-height: 96px;
+  border-radius: 14px;
+}
+html body .workspace[data-skill='speaking'] .speaking-subhead {
+  margin: 4px 0 0;
+  font-size: 1rem;
+}
+html body .workspace[data-skill='speaking'] .speaking-review .check-list {
+  margin: 0;
+}
+html body .workspace[data-skill='speaking'] .speaking-review .check-list .checkbox {
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+}
+html
+  body
+  .workspace[data-skill='speaking']
+  .speaking-review
+  .check-list
+  .checkbox:has(input:checked) {
+  border-color: #10b981;
+  background: #ecfdf5;
+  color: #064e3b;
+}
+html.dark
+  body
+  .workspace[data-skill='speaking']
+  .speaking-review
+  .check-list
+  .checkbox:has(input:checked) {
+  border-color: #34d399;
+  background: #0f2e25;
+  color: #d1fae5;
+}
+html body .workspace[data-skill='speaking'] .speaking-review .metrics-grid > div {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border: 1px solid transparent;
+}
+html body .workspace[data-skill='speaking'] .speaking-review .metrics-grid strong {
+  font-size: 1.5rem;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+html body .workspace[data-skill='speaking'] .speaking-review .metrics-grid span {
+  font-weight: 600;
+}
+html body .workspace[data-skill='speaking'] .speaking-review .metrics-grid > div:nth-child(1) {
+  border-color: #bfdbfe;
+  background: #e0f0ff;
+  color: #0b3a78;
+}
+html body .workspace[data-skill='speaking'] .speaking-review .metrics-grid > div:nth-child(2) {
+  border-color: #99f6e4;
+  background: #ccfbf1;
+  color: #0b5a55;
+}
+html body .workspace[data-skill='speaking'] .speaking-review .metrics-grid > div:nth-child(3) {
+  border-color: #fcd34d;
+  background: #fef3c7;
+  color: #6b3f03;
+}
+html body .workspace[data-skill='speaking'] .speaking-review .metrics-grid > div:nth-child(4) {
+  border-color: #a7f3d0;
+  background: #d1fae5;
+  color: #065f46;
+}
+html body .workspace[data-skill='speaking'] .speaking-review .metrics-grid span {
+  color: inherit;
+}
+html.dark body .workspace[data-skill='speaking'] .speaking-review .metrics-grid > div:nth-child(1) {
+  border-color: #1e4a85;
+  background: #12294a;
+  color: #cfe3ff;
+}
+html.dark body .workspace[data-skill='speaking'] .speaking-review .metrics-grid > div:nth-child(2) {
+  border-color: #17625d;
+  background: #0f3231;
+  color: #c4f5ee;
+}
+html.dark body .workspace[data-skill='speaking'] .speaking-review .metrics-grid > div:nth-child(3) {
+  border-color: #7a5a14;
+  background: #3a2c0c;
+  color: #fde9b0;
+}
+html.dark body .workspace[data-skill='speaking'] .speaking-review .metrics-grid > div:nth-child(4) {
+  border-color: #1b6b50;
+  background: #0f2e25;
+  color: #c9f7e1;
+}
+html body .workspace[data-skill='speaking'] .speaking-review-body,
+html body .workspace[data-skill='speaking'] .speaking-review-foot {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+}
+html body .workspace[data-skill='speaking'] .speaking-review .metrics-grid {
+  margin: 0;
+}
+html body .workspace[data-skill='speaking'] .speaking-review .metrics-grid span {
+  font-size: 0.75rem;
+}
+html body .workspace[data-skill='speaking'] .speaking-finish-hint {
+  margin: 0;
+  font-size: 0.8125rem;
+  text-align: center;
+}
+html body .workspace[data-skill='speaking'] .speaking-finish {
+  width: 100%;
+  min-height: 50px;
+}
+/* Locked: a quiet neutral button, still readable, instead of a faded accent. */
+html body .workspace[data-skill='speaking'] .speaking-finish:disabled {
+  border: 1px solid var(--border);
+  background: var(--soft);
+  color: var(--muted);
+  box-shadow: none;
+  opacity: 1;
+}
+
+/* "Record" never breaks; the time-limit pills drop to their own line when space runs out. */
+html body .workspace[data-skill='speaking'] .speaking-card-head:has(.speaking-limit) {
+  flex-wrap: wrap;
+}
+html body .workspace[data-skill='speaking'] #speaking-record,
+html body .workspace[data-skill='speaking'] .speaking-limit button,
+html body .workspace[data-skill='speaking'] .recorder-button {
+  white-space: nowrap;
+}
+
+/* Word-by-word result: matched words stay plain, only the words to fix get a labelled box. */
+html body .workspace[data-skill='speaking'] .speaking-review .notice {
+  margin: 0;
+}
+html body .workspace[data-skill='speaking'] .word-diff {
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+html body .workspace[data-skill='speaking'] .word-diff > span {
+  padding: 4px 8px;
+  line-height: 1.3;
+}
+html body .workspace[data-skill='speaking'] .word-diff small {
+  font-size: 0.75rem;
+}
+html body .workspace[data-skill='speaking'] .word-diff > .diff-correct {
+  position: relative; /* anchors its visually hidden label */
+  padding: 2px 5px;
+  border-color: transparent;
+}
+html body .workspace[data-skill='speaking'] .word-diff > .diff-correct small {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+html.dark body .workspace[data-skill='speaking'] .word-diff > .diff-correct {
+  background: #16311f;
+  color: #bfe8c6;
+}
+html.dark body .workspace[data-skill='speaking'] .word-diff > .diff-wrong {
+  background: #3d1c1c;
+  color: #ffc9c5;
+}
+html.dark body .workspace[data-skill='speaking'] .word-diff > .diff-missing {
+  background: #362a0e;
+  color: #ffe3a0;
+}
+html.dark body .workspace[data-skill='speaking'] .word-diff > .diff-extra {
+  background: #152c4d;
+  color: #bcd8ff;
+}
+
+/* Lesson list: the topic label needs more contrast on its tint. */
+html body .workspace[data-skill='speaking'] .lesson-card .topic-chip {
+  color: color-mix(in srgb, var(--line-text) 70%, var(--ink));
+}
+
+/* Touch screens: every control on this page is at least 44 px. */
+@media (max-width: 720px) {
+  html body .workspace[data-skill='speaking'] .session-head .session-back,
+  html body .workspace[data-skill='speaking'] .speaking-limit button,
+  html body .workspace[data-skill='speaking'] .tabs button,
+  html body .workspace[data-skill='speaking'] .lesson-tools .lesson-todo,
+  html body .workspace[data-skill='speaking'] .lesson-tools .lesson-next,
+  html body .workspace[data-skill='speaking'] .lesson-card .lesson-open,
+  html body .workspace[data-skill='speaking'] .lesson-browser .lesson-more {
+    min-height: 44px;
+  }
+  html body .workspace[data-skill='speaking'] .speaking-limit button {
+    min-width: 52px;
+  }
+  html body .workspace[data-skill='speaking'] .speak-compact {
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+  }
+}
+@media (max-width: 520px) {
+  html body .workspace[data-skill='speaking'] .speaking-card-head {
+    flex-wrap: wrap;
+  }
+  html body .workspace[data-skill='speaking'] .speaking-target p {
+    font-size: 1.25rem;
+  }
+}
+
+/* Wide screens: the three cards sit side by side so the whole session fits on one screen. */
+@media (min-width: 1100px) {
+  html body .workspace[data-skill='speaking'] .split {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    align-items: stretch;
+  }
+  html body .workspace[data-skill='speaking'] .split > .session-stack {
+    display: contents;
+  }
+  html body .workspace[data-skill='speaking'] .split > .panel {
+    position: static;
+  }
+  html body .workspace[data-skill='speaking'] .speaking-card {
+    gap: 12px;
+    margin: 0;
+    padding: 18px 20px;
+  }
+  html body .workspace[data-skill='speaking'] .speaking-target {
+    padding: 12px 56px 12px 14px;
+  }
+  html body .workspace[data-skill='speaking'] .speaking-target p {
+    font-size: 1.125rem;
+    line-height: 1.45;
+  }
+  html body .workspace[data-skill='speaking'] .speaking-cues li {
+    font-size: 0.8125rem;
+  }
+  html body .workspace[data-skill='speaking'] .recorder-stage {
+    gap: 10px;
+    padding: 18px 12px;
+  }
+  html body .workspace[data-skill='speaking'] .recorder-time {
+    font-size: 2.25rem;
+  }
+  html body .workspace[data-skill='speaking'] .speaking-review textarea {
+    min-height: 64px;
+  }
+  html body .workspace[data-skill='speaking'] .speaking-review .check-list {
+    gap: 8px;
+  }
+  html body .workspace[data-skill='speaking'] .speaking-review .check-list .checkbox {
+    padding: 9px 12px;
+    font-size: 0.875rem;
+  }
+  html body .workspace[data-skill='speaking'] .speaking-card-head .speaking-limit button {
+    padding: 0 9px;
+  }
+}
+@media (min-width: 1100px) {
+  /* Tighter page chrome around a session so a 768 px tall laptop screen shows it whole. */
+  html body .workspace[data-skill='speaking'] main:has(.speaking-card) {
+    padding-top: 16px;
+    padding-bottom: 16px;
+    min-height: 0;
+  }
+  html body .workspace[data-skill='speaking'] main:has(.speaking-card) .session-head {
+    margin-bottom: 12px;
+  }
+  html body .workspace[data-skill='speaking'] .speaking-review {
+    gap: 10px;
+    padding-top: 16px;
+    padding-bottom: 16px;
+  }
+}
+/* Wide and tall enough: the session fills exactly the space under the top bar. A long card scrolls
+   inside itself, and the confirm box and finish button stay at the foot of the review card. */
+@media (min-width: 1100px) and (min-height: 600px) {
+  html body .workspace[data-skill='speaking']:has(.speaking-session) {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    min-height: 0;
+  }
+  html body .workspace[data-skill='speaking']:has(.speaking-session) > main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    width: 100%;
+    min-height: 0;
+  }
+  html body .workspace[data-skill='speaking'] .speaking-session {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+  html body .workspace[data-skill='speaking'] .speaking-session .split {
+    flex: 1;
+    grid-template-rows: minmax(0, 1fr);
+    min-height: 0;
+  }
+  html body .workspace[data-skill='speaking'] .speaking-session .speaking-card {
+    min-height: 0;
+    overflow-y: auto;
+  }
+  html body .workspace[data-skill='speaking'] .speaking-session .speaking-review {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  html body .workspace[data-skill='speaking'] .speaking-review-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  /* The foot never takes more than 60% of the card, so the notes above it stay reachable. */
+  html body .workspace[data-skill='speaking'] .speaking-review-foot {
+    flex: none;
+    max-height: 60%;
+    overflow-y: auto;
+  }
+  html body .workspace[data-skill='speaking'] .speaking-review .metrics-grid > div {
+    padding: 8px 4px;
+  }
+  html body .workspace[data-skill='speaking'] .speaking-review .metrics-grid strong {
+    font-size: 1.15rem;
+  }
+  html body .workspace[data-skill='speaking'] .speaking-review .word-diff {
+    /* Short screens get a compact box; taller ones show more of the result. */
+    max-height: max(128px, calc(100dvh - 560px));
+    overflow-y: auto;
+  }
+  html body .workspace[data-skill='speaking'] .speaking-session .speaking-review {
+    gap: 8px;
+    padding-top: 14px;
+    padding-bottom: 14px;
+  }
+  html body .workspace[data-skill='speaking'] .speaking-review-body,
+  html body .workspace[data-skill='speaking'] .speaking-review-foot,
+  html body .workspace[data-skill='speaking'] .speaking-review-body .check-list {
+    gap: 6px;
+  }
+  html body .workspace[data-skill='speaking'] .speaking-review textarea {
+    height: clamp(48px, calc(100dvh - 632px), 96px);
+    min-height: 48px;
+  }
+  html body .workspace[data-skill='speaking'] .speaking-review .check-list .checkbox {
+    min-height: 34px;
+    padding: 5px 12px;
+    line-height: 1.35;
+  }
+  html body .workspace[data-skill='speaking'] .speaking-review .speaking-finish {
+    /* Leaves the bottom-right corner to the Tom chat button. */
+    width: calc(100% - 44px);
+    min-height: 44px;
+  }
+}
+
+/* White text needs 4.5:1, so this page ends the brand gradient on a deeper teal and uses a deeper
+   amber for the record button. */
+html:not(.dark)
+  body
+  .workspace[data-skill='speaking']
+  :is(.speaking-finish:not(:disabled), .actions .primary) {
+  background-image: linear-gradient(142deg, #0b2952 0%, #1860c2 48%, #0b726e 100%);
+}
+html:not(.dark) body .workspace[data-skill='speaking'] .lesson-browser {
+  --lb-brand: linear-gradient(142deg, #0b2952 0%, #1860c2 48%, #0b726e 100%);
+}
+html
+  body
+  .workspace[data-skill='speaking']
+  .recorder-stage:not(.live)
+  .recorder-button:not(:disabled) {
+  background: #b45309;
+}
+html:not(.dark) body .workspace[data-skill='speaking'] .notice.error {
+  color: #b91c1c;
+}
+
+/* Room under the last row so the floating Tom button can be scrolled past. */
+html body .workspace[data-skill='speaking'] main:not(:has(.speaking-session)) {
+  padding-bottom: 96px;
+}
+@media (max-width: 1099.98px), (max-height: 599.98px) {
+  html body .workspace[data-skill='speaking'] main:has(.speaking-session) {
+    padding-bottom: 96px;
+  }
+}
+
+/* Dark theme: native controls (audio player, scrollbars) and the page's fixed colours. */
+html.dark body .workspace[data-skill='speaking'] main {
+  color-scheme: dark;
+}
+html.dark body .workspace[data-skill='speaking'] .speaking-card-icon {
+  background: linear-gradient(135deg, #12468a 0%, #0b515b 100%);
+}
+html.dark body .workspace[data-skill='speaking'] .speaking-card-icon.record {
+  background: linear-gradient(135deg, #92400e 0%, #9f1239 100%);
+}
+html.dark body .workspace[data-skill='speaking'] .speaking-card-icon.review {
+  background: linear-gradient(135deg, #065f46 0%, #0b515b 100%);
+}
+html.dark body .workspace[data-skill='speaking'] .recorder-stage {
+  background: linear-gradient(145deg, #071936 0%, #12356b 55%, #0b515b 100%);
+}
+html.dark body .workspace[data-skill='speaking'] .recorder-stage.live .recorder-button {
+  background: #be123c;
+}
+html.dark body .workspace[data-skill='speaking'] .speak-compact:hover {
+  background: #1860c2;
+  color: #ffffff;
+}

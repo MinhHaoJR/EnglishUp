@@ -5,6 +5,7 @@ import { levelSchema, type Level, type Skill } from '../data/schema';
 import { db } from '../services/storage';
 import { useLive, LevelTopic, Empty } from './shared';
 import SkillIcon from './SkillIcon';
+import '../styles/lesson-browser.css';
 
 const PAGE = 12;
 type Lesson = { id: string; title: string; level: Level; topic: string };
@@ -73,70 +74,72 @@ export function LessonBrowser<T extends Lesson>({
 
   return (
     <div className="lesson-browser">
-      <nav className="level-band" aria-label={bi('Chọn trình độ', 'Choose a level')}>
-        {(['all', ...levelSchema.options] as const).map((value) => {
-          const group = value === 'all' ? inTopic : inTopic.filter((l) => l.level === value);
-          const done = group.filter((lesson) => best.has(keyOf(lesson))).length;
-          return (
-            <button
-              key={value}
-              type="button"
-              data-level={value}
-              aria-pressed={level === value}
-              onClick={() => filter(value, topic)}
-            >
-              <strong>{value === 'all' ? bi('Tất cả', 'All') : value}</strong>
-              <small>
-                {done}/{group.length}{' '}
-                <span className="level-done-word">{bi('đã làm', 'done')}</span>
-              </small>
-              <span className="level-meter" aria-hidden="true">
-                <span style={{ width: `${group.length ? (done / group.length) * 100 : 0}%` }} />
+      <div className="lesson-controls">
+        <nav className="level-band" aria-label={bi('Chọn trình độ', 'Choose a level')}>
+          {(['all', ...levelSchema.options] as const).map((value) => {
+            const group = value === 'all' ? inTopic : inTopic.filter((l) => l.level === value);
+            const done = group.filter((lesson) => best.has(keyOf(lesson))).length;
+            return (
+              <button
+                key={value}
+                type="button"
+                data-level={value}
+                aria-pressed={level === value}
+                onClick={() => filter(value, topic)}
+              >
+                <strong>{value === 'all' ? bi('Tất cả', 'All') : value}</strong>
+                <small>
+                  {done}/{group.length}{' '}
+                  <span className="level-done-word">{bi('đã làm', 'done')}</span>
+                </small>
+                <span className="level-meter" aria-hidden="true">
+                  <span style={{ width: `${group.length ? (done / group.length) * 100 : 0}%` }} />
+                </span>
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="lesson-tools">
+          <label>
+            {t('topic')}
+            <select value={topic} onChange={(event) => filter(level, event.target.value)}>
+              <option value="all">{t('allTopics')}</option>
+              {[...present, ...(topic !== 'all' && !present.includes(topic) ? [topic] : [])].map(
+                (name) => (
+                  <option key={name} value={name}>
+                    {topicName(name)}
+                  </option>
+                ),
+              )}
+            </select>
+          </label>
+          <label>
+            {bi('Tìm bài', 'Search lessons')}
+            <input
+              type="search"
+              value={query}
+              placeholder={bi('Tên bài…', 'Lesson title…')}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+          </label>
+          <label className="lesson-todo">
+            <input
+              type="checkbox"
+              checked={todoOnly}
+              onChange={(event) => setTodoOnly(event.target.checked)}
+            />
+            {bi('Chỉ bài chưa làm', 'Not done yet')}
+          </label>
+          {next && (
+            <button type="button" className="primary lesson-next" onClick={() => onOpen(next)}>
+              <SkillIcon skill="goal" size={18} />
+              <span>
+                {bi('Bài tiếp theo', 'Next lesson')}: <strong>{next.title}</strong>
               </span>
             </button>
-          );
-        })}
-      </nav>
-
-      <div className="lesson-tools">
-        <label>
-          {t('topic')}
-          <select value={topic} onChange={(event) => filter(level, event.target.value)}>
-            <option value="all">{t('allTopics')}</option>
-            {[...present, ...(topic !== 'all' && !present.includes(topic) ? [topic] : [])].map(
-              (name) => (
-                <option key={name} value={name}>
-                  {topicName(name)}
-                </option>
-              ),
-            )}
-          </select>
-        </label>
-        <label>
-          {bi('Tìm bài', 'Search lessons')}
-          <input
-            type="search"
-            value={query}
-            placeholder={bi('Tên bài…', 'Lesson title…')}
-            onChange={(event) => setQuery(event.target.value)}
-          />
-        </label>
-        <label className="lesson-todo">
-          <input
-            type="checkbox"
-            checked={todoOnly}
-            onChange={(event) => setTodoOnly(event.target.checked)}
-          />
-          {bi('Chỉ bài chưa làm', 'Not done yet')}
-        </label>
-        {next && (
-          <button type="button" className="primary lesson-next" onClick={() => onOpen(next)}>
-            <SkillIcon skill="goal" size={18} />
-            <span>
-              {bi('Bài tiếp theo', 'Next lesson')}: <strong>{next.title}</strong>
-            </span>
-          </button>
-        )}
+          )}
+        </div>
       </div>
 
       {visible.length ? (
@@ -164,10 +167,12 @@ export function LessonBrowser<T extends Lesson>({
                   </div>
                   <h2>{lesson.title}</h2>
                   {preview && <p className="muted lesson-preview">{preview}</p>}
-                  <p className="lesson-meta">{meta}</p>
-                  <button className="primary lesson-open" onClick={() => onOpen(lesson)}>
-                    {score === undefined ? t('start') : bi('Làm lại', 'Try again')} →
-                  </button>
+                  <div className="lesson-card-foot">
+                    <span className="lesson-meta">{meta}</span>
+                    <button className="primary lesson-open" onClick={() => onOpen(lesson)}>
+                      {score === undefined ? t('start') : bi('Làm lại', 'Try again')} →
+                    </button>
+                  </div>
                 </article>
               );
             })}

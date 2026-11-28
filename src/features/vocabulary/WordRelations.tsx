@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { SpeakButton } from '../../components/SpeakButton';
+import SkillIcon from '../../components/SkillIcon';
 import { levelSchema, type Level } from '../../data/schema';
 import { wordRelations, type WordRelation } from '../../data/wordRelations';
 import { useBi } from '../../i18n';
@@ -127,10 +128,7 @@ export default function WordRelations() {
           </p>
           <p>{bi('câu trả lời đúng', 'correct answers')}</p>
           <p className="muted">
-            {bi(
-              'Tất cả câu trả lời trong lượt này đã được lưu vào lịch sử học.',
-              'Every answer in this session has been saved to your learning history.',
-            )}
+            {bi('Đã lưu kết quả vào nhật ký luyện tập.', 'Saved to your learning history.')}
           </p>
           <div className="relations-actions">
             <button type="button" className="primary" onClick={start}>
@@ -259,112 +257,80 @@ export default function WordRelations() {
 
   return (
     <section className="word-relations">
-      <div className="relations-head">
-        <h2 ref={libraryHeading} tabIndex={-1}>
-          {bi('Đồng nghĩa & trái nghĩa', 'Synonyms & antonyms')}
-        </h2>
-        <p className="muted">
-          {bi(
-            `${wordRelations.length} mục từ · A1–C2 · Học theo một nghĩa cụ thể, có ví dụ`,
-            `${wordRelations.length} entries · A1–C2 · One meaning at a time, with examples`,
-          )}
-        </p>
-      </div>
+      {/* The tab already names the page; the heading stays for screen readers and focus. */}
+      <h2 className="sr-only" ref={libraryHeading} tabIndex={-1}>
+        {bi('Đồng nghĩa & trái nghĩa', 'Synonyms & antonyms')}
+      </h2>
 
-      <section
-        className="relations-levels-section"
-        aria-label={bi('Chọn mức độ CEFR', 'Choose a CEFR level')}
-      >
-        <div className="relations-section-title">
-          <h3>{bi('Bắt đầu ở mức phù hợp', 'Start at your level')}</h3>
-          <button
-            type="button"
-            className="relations-all-levels"
-            aria-pressed={level === 'all'}
-            onClick={() => {
-              setLevel('all');
-              setPage(0);
-            }}
-          >
-            {bi('Tất cả mức độ', 'All levels')}
-          </button>
-        </div>
-        <div className="relations-levels">
-          {levelSchema.options.map((item) => (
+      {/* Level picker and search share one panel: choose a level, narrow it, then practise. */}
+      <div className="panel relations-controls">
+        <section
+          className="relations-levels-section"
+          aria-label={bi('Chọn mức độ CEFR', 'Choose a CEFR level')}
+        >
+          <div className="relations-section-title">
+            <h3>{bi('Bắt đầu ở mức phù hợp', 'Start at your level')}</h3>
             <button
-              className="relations-level"
               type="button"
-              key={item}
-              data-level={item}
-              aria-pressed={level === item}
+              className="relations-all-levels"
+              aria-pressed={level === 'all'}
               onClick={() => {
-                setLevel(item);
+                setLevel('all');
                 setPage(0);
               }}
             >
-              <strong>{item}</strong>
-              <span>{bi(...levelNames[item])}</span>
-              <small>
-                {wordRelations.filter((entry) => entry.level === item).length}{' '}
-                {bi('mục từ', 'entries')}
-              </small>
+              {bi('Tất cả mức độ', 'All levels')}
             </button>
-          ))}
-        </div>
-        <p className="relations-level-hint">
-          {bi(
-            'Mức bài học tham khảo; các từ trong cùng nhóm có thể khác độ khó.',
-            'Suggested lesson levels; words in one group can differ in difficulty.',
-          )}
-        </p>
-        <details className="relations-level-note">
-          <summary>{bi('Hiểu về cách chia mức độ A1–C2', 'About the A1–C2 levels')}</summary>
-          <p>
-            {bi(
-              'A1–C2 là các mức năng lực của khung CEFR. Trong thư viện này, mức độ là phân loại biên soạn cho nghĩa đang học, không phải danh sách từ chính thức của một kỳ thi hay quy đổi điểm IELTS/TOEIC.',
-              'A1–C2 are proficiency levels in the CEFR. Here, levels are editorial classifications of the meaning being studied, not an official exam word list or an IELTS/TOEIC score conversion.',
-            )}
-          </p>
-          <p>
-            {bi(
-              'Từ gần nghĩa không luôn thay thế được nhau. Hãy đọc ví dụ và ghi chú trước khi dùng.',
-              'Near-synonyms are not always interchangeable. Read the examples and usage notes before using them.',
-            )}{' '}
-            <a
-              href="https://www.coe.int/en/web/common-european-framework-reference-languages/level-descriptions"
-              target="_blank"
-              rel="noreferrer"
-            >
-              {bi('Xem mô tả CEFR chính thức', 'Official CEFR descriptions')}
-            </a>
-          </p>
-        </details>
-      </section>
+          </div>
+          <div className="relations-levels">
+            {levelSchema.options.map((item) => (
+              <button
+                className="relations-level"
+                type="button"
+                key={item}
+                data-level={item}
+                aria-pressed={level === item}
+                onClick={() => {
+                  setLevel(item);
+                  setPage(0);
+                }}
+              >
+                <strong>{item}</strong>
+                <span>{bi(...levelNames[item])}</span>
+                <small>
+                  {wordRelations.filter((entry) => entry.level === item).length}{' '}
+                  {bi('mục từ', 'entries')}
+                </small>
+              </button>
+            ))}
+          </div>
+        </section>
 
-      <div className="relations-toolbar">
-        <label className="relations-search">
-          <span>{bi('Tìm từ hoặc nghĩa', 'Search words or meanings')}</span>
-          <input
-            type="search"
-            value={search}
-            placeholder={bi('Ví dụ: happy, sad, vui…', 'Try happy, sad, vui…')}
-            onChange={(event) => {
-              setSearch(event.target.value);
-              setPage(0);
-            }}
-          />
-        </label>
-        <label>
-          <span>{bi('Loại quan hệ từ', 'Word relationship')}</span>
-          <select value={mode} onChange={(event) => setMode(event.target.value as RelationMode)}>
-            <option value="mixed">{bi('Cả hai loại', 'Both types')}</option>
-            <option value="synonym">{bi('Đồng nghĩa', 'Synonyms')}</option>
-            <option value="antonym">{bi('Trái nghĩa', 'Antonyms')}</option>
-          </select>
-        </label>
-        <button className="primary" type="button" onClick={start} disabled={!filtered.length}>
-          {bi('Luyện', 'Practice')} {Math.min(10, filtered.length)} {bi('câu →', 'questions →')}
-        </button>
+        <div className="relations-toolbar">
+          <label className="relations-search">
+            <span>{bi('Tìm từ hoặc nghĩa', 'Search words or meanings')}</span>
+            <input
+              type="search"
+              value={search}
+              placeholder={bi('Ví dụ: happy, sad, vui…', 'Try happy, sad, vui…')}
+              onChange={(event) => {
+                setSearch(event.target.value);
+                setPage(0);
+              }}
+            />
+          </label>
+          <label>
+            <span>{bi('Loại quan hệ từ', 'Word relationship')}</span>
+            <select value={mode} onChange={(event) => setMode(event.target.value as RelationMode)}>
+              <option value="mixed">{bi('Cả hai loại', 'Both types')}</option>
+              <option value="synonym">{bi('Đồng nghĩa', 'Synonyms')}</option>
+              <option value="antonym">{bi('Trái nghĩa', 'Antonyms')}</option>
+            </select>
+          </label>
+          <button className="primary" type="button" onClick={start} disabled={!filtered.length}>
+            {bi('Luyện', 'Practice')} {Math.min(10, filtered.length)} {bi('câu →', 'questions →')}
+          </button>
+        </div>
       </div>
       <div className="relations-library-heading">
         <h3 ref={resultsHeading} tabIndex={-1}>
@@ -378,14 +344,16 @@ export default function WordRelations() {
         <div className="relations-grid">
           {visible.map((entry) => (
             <article className="relations-card" key={entry.id}>
-              <div className="relations-card-top">
-                <span className="relations-level-badge" data-level={entry.level}>
+              <div className="relations-card-head">
+                <h4 lang="en">{entry.word}</h4>
+                <SpeakButton text={entry.word} compact />
+              </div>
+              <p className="relations-card-tags">
+                <span className="level-chip" data-level={entry.level}>
                   {entry.level}
                 </span>
-                <span>{bi(...partsOfSpeech[entry.pos])}</span>
-                <SpeakButton text={entry.word} />
-              </div>
-              <h4 lang="en">{entry.word}</h4>
+                <span className="relations-pos">{bi(...partsOfSpeech[entry.pos])}</span>
+              </p>
               {bi(entry.meaning, '') && (
                 <p className="relations-word-meaning">{bi(entry.meaning, '')}</p>
               )}
@@ -401,9 +369,10 @@ export default function WordRelations() {
                   .map((kind) => (
                     <div className={`relations-pair relations-pair-${kind}`} key={kind}>
                       <p className="relations-pair-label">
+                        <span aria-hidden="true">{kind === 'synonym' ? '≈' : '↔'}</span>
                         {kind === 'synonym'
-                          ? bi('≈ ĐỒNG NGHĨA', '≈ SYNONYM')
-                          : bi('↔ TRÁI NGHĨA', '↔ ANTONYM')}
+                          ? bi('Đồng nghĩa', 'Synonym')
+                          : bi('Trái nghĩa', 'Antonym')}
                       </p>
                       {(kind === 'synonym' ? entry.synonyms : entry.antonyms).map((related) => (
                         <div key={related.word}>
@@ -417,9 +386,12 @@ export default function WordRelations() {
                     </div>
                   ))}
               </div>
-              <p className="relations-usage">
-                <b>{bi('Dùng đúng:', 'Usage:')}</b> {bi(entry.usageNote.vi, entry.usageNote.en)}
-              </p>
+              <div className="relations-usage">
+                <SkillIcon skill="info" size={18} />
+                <p>
+                  <b>{bi('Dùng đúng:', 'Usage:')}</b> {bi(entry.usageNote.vi, entry.usageNote.en)}
+                </p>
+              </div>
             </article>
           ))}
         </div>

@@ -25,7 +25,7 @@ type Label = [string, string];
  * One form field. `key` is a path into the item ("synonyms.0.word"). A list is one string per line;
  * rows repeat a group of fields (dialogue lines, questions) with add and remove buttons.
  */
-type Field = {
+export type Field = {
   key: string;
   label: Label;
   type: 'text' | 'long' | 'number' | 'select' | 'list' | 'rows';
@@ -90,7 +90,8 @@ const questions = (min: number): Field => ({
       key: 'type',
       label: ['Dạng câu hỏi', 'Question type'],
       type: 'select',
-      options: Object.keys(questionTypes),
+      // Reading and listening are multiple choice only; older items of another type still show their type.
+      options: ['choice'],
       optionLabel: (t) => questionTypes[t],
     },
     { key: 'prompt', label: ['Câu hỏi', 'Prompt'], type: 'long', wide: true },
@@ -123,7 +124,7 @@ const related = (key: 'synonyms' | 'antonyms', vi: string, en: string): Field[] 
 ];
 
 /** The fields of each kind, matching the app's schemas in data/schema.ts and data/wordRelations.ts. */
-const specs: Record<ContentKind, Field[]> = {
+export const specs: Record<ContentKind, Field[]> = {
   word: [
     { key: 'word', label: ['Từ', 'Word'], type: 'text' },
     {
@@ -185,6 +186,17 @@ const specs: Record<ContentKind, Field[]> = {
     level,
     topic,
     { key: 'text', label: ['Bài đọc', 'Passage'], type: 'long', wide: true, tall: true },
+    {
+      key: 'translation',
+      label: [
+        'Bản dịch tiếng Việt (hiện sau khi kiểm tra đáp án)',
+        'Vietnamese translation (shown after checking)',
+      ],
+      type: 'long',
+      wide: true,
+      tall: true,
+      optional: true,
+    },
     questions(5),
   ],
   listening: [
@@ -247,6 +259,34 @@ const specs: Record<ContentKind, Field[]> = {
           story: ['Kể chuyện', 'Story'],
         })[g] as Label,
     },
+    {
+      key: 'exam',
+      label: ['Dạng đề thi', 'Exam format'],
+      type: 'select',
+      options: ['', 'vstep1', 'vstep2'],
+      optionLabel: (e) =>
+        ({
+          '': ['Đề luyện thường', 'Practice task'],
+          vstep1: ['VSTEP Task 1 (trả lời email)', 'VSTEP Task 1 (email reply)'],
+          vstep2: ['VSTEP Task 2 (bài luận)', 'VSTEP Task 2 (essay)'],
+        })[e] as Label,
+      optional: true,
+    },
+    {
+      key: 'context',
+      label: ['Tình huống / dẫn nhập', 'Situation / lead-in'],
+      type: 'long',
+      wide: true,
+      showIf: (v) => !!v.exam,
+    },
+    {
+      key: 'source',
+      label: ['Email hoặc đoạn trích cần đọc', 'Email or extract to read'],
+      type: 'long',
+      wide: true,
+      tall: true,
+      showIf: (v) => !!v.exam,
+    },
     { key: 'prompt', label: ['Đề bài', 'Prompt'], type: 'long', wide: true },
     { key: 'minWords', label: ['Số từ tối thiểu', 'Minimum words'], type: 'number' },
     { key: 'maxWords', label: ['Số từ tối đa', 'Maximum words'], type: 'number' },
@@ -257,6 +297,16 @@ const specs: Record<ContentKind, Field[]> = {
         'Checklist (one per line, at least 3)',
       ],
       type: 'list',
+      wide: true,
+    },
+    {
+      key: 'questions',
+      label: [
+        'Câu hỏi gợi ý ý tưởng (mỗi dòng một, không bắt buộc)',
+        'Guiding questions (one per line, optional)',
+      ],
+      type: 'list',
+      optional: true,
       wide: true,
     },
   ],
@@ -752,7 +802,7 @@ function explain(issue: ZodIssue, field: Field | undefined): Label {
  * One line per problem, in form order: empty fields and the schema's issues on other fields.
  * A count rule ("at least 3 lines") replaces "not filled" for the same list, being the more useful of the two.
  */
-function problems(
+export function problems(
   kind: ContentKind,
   draft: Value,
   issues: ZodIssue[],

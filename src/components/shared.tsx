@@ -72,14 +72,18 @@ export function PageTitle({
   meta,
   description,
   children,
+  onBack,
 }: {
   title: string;
   /** Facts about the item, such as level and topic, shown under the heading. */
   meta?: string;
   description?: string;
   children?: React.ReactNode;
+  /** In a lesson: a "Back" button on the heading's row, with the heading centred beside it. */
+  onBack?: () => void;
 }) {
-  return (
+  const t = useT();
+  const header = (
     <header className="page-title">
       {useInRouterContext() && <PageTile />}
       <div>
@@ -89,6 +93,15 @@ export function PageTitle({
       </div>
       {children}
     </header>
+  );
+  if (!onBack) return header;
+  return (
+    <div className="session-head">
+      <button type="button" className="session-back" onClick={onBack}>
+        ← {t('back')}
+      </button>
+      {header}
+    </div>
   );
 }
 /** The page's pictogram on its skill-line plate, from the first part of the address. */

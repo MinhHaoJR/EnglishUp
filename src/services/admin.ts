@@ -108,3 +108,109 @@ export const setLocked = (id: string, locked: boolean) =>
 
 export const hideFromLeaderboard = (id: string) =>
   post(`/api/admin/users/${encodeURIComponent(id)}/hide`);
+
+const ragSourceStatsSchema = z.object({
+  sourceType: z.string(),
+  totalSources: z.number().int(),
+  embedded: z.number().int(),
+  pending: z.number().int(),
+  stale: z.number().int(),
+});
+export type RagSourceStats = z.infer<typeof ragSourceStatsSchema>;
+
+const ragStatusSchema = z.object({
+  embeddingModel: z.string(),
+  totalChunks: z.number().int(),
+  totalSources: z.number().int(),
+  embedded: z.number().int(),
+  pending: z.number().int(),
+  stale: z.number().int(),
+  byType: z.array(ragSourceStatsSchema),
+});
+export type RagStatus = z.infer<typeof ragStatusSchema>;
+
+const ragChunkSchema = z.object({
+  id: z.number().int(),
+  sourceType: z.string(),
+  sourceId: z.string(),
+  title: z.string(),
+  text: z.string(),
+  embeddingModel: z.string(),
+  contentHash: z.string(),
+  stale: z.boolean(),
+});
+export type RagChunk = z.infer<typeof ragChunkSchema>;
+
+const ragChunkPageSchema = z.object({
+  total: z.number().int(),
+  page: z.number().int(),
+  pageSize: z.number().int(),
+  items: z.array(ragChunkSchema),
+});
+export type RagChunkPage = z.infer<typeof ragChunkPageSchema>;
+
+const ingestReportSchema = z.object({
+  added: z.number().int(),
+  updated: z.number().int(),
+  unchanged: z.number().int(),
+  removed: z.number().int(),
+  remaining: z.number().int(),
+});
+export type IngestReport = z.infer<typeof ingestReportSchema>;
+
+const ragSearchHitSchema = z.object({
+  chunkId: z.number().int(),
+  sourceType: z.string(),
+  sourceId: z.string(),
+  title: z.string(),
+  text: z.string(),
+  score: z.number(),
+});
+export type RagSearchHit = z.infer<typeof ragSearchHitSchema>;
+
+const ragCleanupSchema = z.object({ removed: z.number().int() });
+
+async function sendJson<T>(
+  path: string,
+  method: 'POST' | 'DELETE',
+  schema?: z.ZodType<T>,
+  body?: unknown,
+) {
+  const response = await authFetch(path, {
+    method,
+    headers: body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  });
+  if (!response.ok) throw new ApiError(response.status);
+  return schema ? schema.parse(await response.json()) : (undefined as T);
+}
+
+export const fetchRagStatus = () => fetchJson(ragStatusSchema, '/api/admin/rag/status');
+
+export function fetchRagChunks(params: {
+  sourceType?: string;
+  q?: string;
+  page?: number;
+  pageSize?: number;
+}) {
+  const qs = new URLSearchParams();
+  if (params.sourceType) qs.set('sourceType', params.sourceType);
+  if (params.q?.trim()) qs.set('q', params.q.trim());
+  if (params.page !== undefined) qs.set('page', String(params.page));
+  if (params.pageSize !== undefined) qs.set('pageSize', String(params.pageSize));
+  const query = qs.toString();
+  return fetchJson(ragChunkPageSchema, `/api/admin/rag/chunks${query ? `?${query}` : ''}`);
+}
+
+export const ingestRag = (input: { max?: number; sourceType?: string }) =>
+  sendJson('/api/admin/rag/ingest', 'POST', ingestReportSchema, {
+    max: input.max ?? 100,
+    sourceType: input.sourceType || null,
+  });
+
+export const cleanupRag = () => sendJson('/api/admin/rag/cleanup', 'POST', ragCleanupSchema);
+
+export const deleteRagChunk = (id: number) => sendJson(`/api/admin/rag/chunks/${id}`, 'DELETE');
+
+export const testRagSearch = (query: string, k = 5) =>
+  sendJson('/api/admin/rag/search', 'POST', z.array(ragSearchHitSchema), { query, k });

@@ -721,3 +721,223 @@ one neutral family for the level tiles. */
   border-color: var(--border);
   background: var(--panel);
 }
+
+/* One control panel: level picker on top, search, relation type and practice below a hairline. */
+html body .workspace .word-relations .relations-controls {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 20px 22px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--panel);
+}
+html body .workspace .word-relations .relations-controls .relations-levels-section {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+html body .workspace .word-relations .relations-controls .relations-section-title {
+  margin: 0;
+}
+html body .workspace .word-relations .relations-controls .relations-section-title h3 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+html body .workspace .word-relations .relations-controls .relations-all-levels {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+}
+html body .workspace .word-relations .relations-controls .relations-level {
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  min-height: 78px;
+  padding: 12px 14px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--primary) 5%, var(--panel));
+  box-shadow: none;
+  text-align: left;
+}
+html body .workspace .word-relations .relations-controls .relations-level:hover {
+  border-color: color-mix(in srgb, var(--primary) 30%, var(--border));
+  background: var(--panel);
+}
+html body .workspace .word-relations .relations-controls .relations-level strong {
+  font-size: 1.25rem;
+  line-height: 1.1;
+}
+html body .workspace .word-relations .relations-controls .relations-level span {
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+html body .workspace .word-relations .relations-controls .relations-level small {
+  font-size: 0.75rem;
+}
+html body .workspace .word-relations .relations-controls .relations-level[aria-pressed='true'] {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+html body .workspace .word-relations .relations-controls .relations-toolbar {
+  margin: 0;
+  padding: 16px 0 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Relation card, matching the word library card: word and sound, tags, meaning, definition, example,
+   then synonym/antonym panels and a usage callout. */
+html body .workspace .word-relations .relations-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px 24px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--panel);
+  box-shadow: none;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+html body .workspace .word-relations .relations-card:hover {
+  border-color: color-mix(in srgb, var(--primary) 30%, var(--border));
+  box-shadow: 0 10px 24px -14px rgb(11 41 82 / 22%);
+}
+html body .workspace .word-relations .relations-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+html body .workspace .word-relations .relations-card h4 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1.625rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+html body .workspace .word-relations .relations-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+html body .workspace .word-relations .relations-pos {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-style: italic;
+}
+html body .workspace .word-relations .relations-word-meaning {
+  margin: 2px 0 0;
+  color: var(--primary);
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+html.dark body .workspace .word-relations .relations-word-meaning {
+  color: #8fbcf5;
+}
+html body .workspace .word-relations .relations-word-definition {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+html body .workspace .word-relations .relations-example {
+  margin: 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--secondary, #0e8581);
+  border-radius: 0 10px 10px 0;
+  background: color-mix(in srgb, var(--secondary, #0e8581) 7%, var(--panel));
+  color: var(--muted);
+  font-size: 0.9375rem;
+  font-style: italic;
+  line-height: 1.5;
+}
+html body .workspace .word-relations .relations-pair-grid {
+  gap: 12px;
+  margin-top: 6px;
+}
+html body .workspace .word-relations .relations-pair {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  padding: 14px 16px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+}
+html body .workspace .word-relations .relations-pair-synonym {
+  border-color: color-mix(in srgb, #059669 22%, transparent);
+  background: color-mix(in srgb, #059669 8%, var(--panel));
+  color: #047857;
+}
+html body .workspace .word-relations .relations-pair-antonym {
+  border-color: color-mix(in srgb, #e11d48 20%, transparent);
+  background: color-mix(in srgb, #e11d48 7%, var(--panel));
+  color: #be123c;
+}
+html.dark body .workspace .word-relations .relations-pair-synonym {
+  color: #6ee7b7;
+}
+html.dark body .workspace .word-relations .relations-pair-antonym {
+  color: #fda4af;
+}
+html body .workspace .word-relations .relations-pair .relations-pair-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+  margin: 0 0 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+html body .workspace .word-relations .relations-pair strong {
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+html body .workspace .word-relations .relations-pair p {
+  margin: 0;
+  font-size: 0.875rem;
+}
+html body .workspace .word-relations .relations-pair .relations-related-example {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-style: italic;
+}
+html body .workspace .word-relations .relations-usage {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 6px 0 0;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--primary) 6%, var(--panel));
+  color: var(--ink);
+}
+html body .workspace .word-relations .relations-usage > svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--primary);
+}
+html body .workspace .word-relations .relations-usage p {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+html body .workspace .word-relations .relations-usage b {
+  color: var(--primary);
+}

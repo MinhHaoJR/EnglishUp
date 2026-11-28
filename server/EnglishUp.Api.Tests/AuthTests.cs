@@ -22,6 +22,10 @@ public class ApiFactory : WebApplicationFactory<Program>
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
+        // Every test learner registers from the same address; the limit has its own test.
+        builder.UseSetting("RateLimits:RegistrationsPerHour", "1000");
+        // Tests never start the Python voice; speech tests put in a fake one.
+        builder.UseSetting("Tts:VieNeu:Enabled", "false");
         builder.ConfigureServices(services =>
         {
             // EF Core 9 keeps provider setup in IDbContextOptionsConfiguration; drop it with the options.
@@ -35,6 +39,10 @@ public class ApiFactory : WebApplicationFactory<Program>
             services.AddSingleton<IEmbedder>(new FakeEmbedder());
             services.RemoveAll<IAnswerer>();
             services.AddSingleton<IAnswerer>(new FakeAnswerer());
+            services.RemoveAll<IWritingGrader>();
+            services.AddSingleton<IWritingGrader>(new FakeWritingGrader());
+            services.RemoveAll<IWordFiller>();
+            services.AddSingleton<IWordFiller>(new FakeWordFiller());
         });
     }
 
@@ -134,6 +142,21 @@ public class AuthTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var email = NewEmail();
         await Register(email);
         Assert.Equal(HttpStatusCode.Unauthorized, (await Login(email, "Wrong#2026")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Registration_IsRateLimited_ButSigningInIsNot()
+    {
+        using var limited = factory.WithWebHostBuilder(b => b.UseSetting("RateLimits:RegistrationsPerHour", "2"));
+        var visitor = limited.CreateClient();
+        var email = NewEmail();
+        Task<HttpResponseMessage> Post(string path, string address) =>
+            visitor.PostAsJsonAsync(path, new { email = address, password = Password });
+
+        Assert.Equal(HttpStatusCode.OK, (await Post("/api/register", email)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await Post("/api/register", NewEmail())).StatusCode);
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await Post("/api/register", NewEmail())).StatusCode);
+        for (var i = 0; i < 3; i++) Assert.Equal(HttpStatusCode.OK, (await Post("/api/login", email)).StatusCode);
     }
 
     [Fact]

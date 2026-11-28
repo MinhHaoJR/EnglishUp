@@ -9,6 +9,8 @@ import { Notice, PageTitle, useFiltered, useTimer } from '../../components/share
 import { DictionaryText } from '../../components/DictionaryText';
 import { Questions, isCorrect } from '../../components/Questions';
 import { logAttempt } from '../../services/storage';
+import { evidenceSegments } from '../../services/evidence';
+import '../../styles/reading.css';
 function ReadingSession({
   lesson,
   onBack,
@@ -36,31 +38,68 @@ function ReadingSession({
   );
   return (
     <>
-      <button className="mb-6" onClick={onBack}>
-        ← {t('back')}
-      </button>
       <PageTitle
+        onBack={onBack}
         title={lesson.title}
         meta={`${lesson.level} · ${lesson.topic}`}
         description={`${count} ${t('words')} · ${seconds}s`}
       />
       <div className="split">
         <article className="panel">
-          <p className="muted mb-4">
-            {bi('Bấm vào một từ để tra nghĩa hoặc lưu.', 'Tap a word to look it up or save it.')}
-          </p>
-          <DictionaryText text={lesson.text} />
-          <button
-            className="mt-5"
-            disabled={readingSeconds !== undefined}
-            onClick={() => setReadingSeconds(Math.max(1, seconds))}
-          >
-            {bi('Đã đọc xong', 'Finished reading')}
-          </button>
-          {readingSeconds !== undefined && (
-            <p className="muted">
-              {readingSeconds}s · {Math.round(count / (readingSeconds / 60))} WPM
+          <div className="reading-toolbar">
+            <p className="reading-hint">
+              {bi('Bấm vào từ để tra nghĩa.', 'Tap a word to look it up.')}
             </p>
+            <button
+              type="button"
+              className="reading-done"
+              disabled={readingSeconds !== undefined}
+              onClick={() => setReadingSeconds(Math.max(1, seconds))}
+            >
+              {bi('Đã đọc xong', 'Finished reading')}
+            </button>
+            {readingSeconds !== undefined && (
+              <p className="reading-wpm" role="status">
+                {readingSeconds}s · {Math.round(count / (readingSeconds / 60))} WPM
+              </p>
+            )}
+          </div>
+          <DictionaryText
+            text={lesson.text}
+            segments={
+              submitted
+                ? evidenceSegments(
+                    lesson.text,
+                    lesson.questions.map((q, n) => ({
+                      text: q.evidence,
+                      mark: { n: n + 1, right: isCorrect(q, answers[q.id] ?? '') },
+                    })),
+                  )
+                : undefined
+            }
+          />
+          {submitted && (
+            <p className="evidence-legend muted">
+              {bi(
+                'Các câu tô màu là chỗ bài đọc nêu đáp án; số là câu hỏi tương ứng.',
+                'Highlighted sentences hold the answers; the number is the question.',
+              )}
+            </p>
+          )}
+          {submitted && lesson.translation?.trim() && (
+            <section className="reading-translation" aria-labelledby="reading-translation">
+              <h3 id="reading-translation">
+                {bi('Bản dịch tiếng Việt', 'Vietnamese translation')}
+              </h3>
+              {lesson.translation
+                .split(/\n\s*\n/)
+                .filter((part) => part.trim())
+                .map((part, i) => (
+                  <p key={i} lang="vi">
+                    {part.trim()}
+                  </p>
+                ))}
+            </section>
           )}
         </article>
         <section className="panel">
@@ -111,13 +150,7 @@ export default function Reading() {
     );
   return (
     <>
-      <PageTitle
-        title={t('reading')}
-        description={bi(
-          'Đọc bài theo trình độ, tra từ và trả lời câu hỏi',
-          'Read at your level, look up words and answer',
-        )}
-      />
+      <PageTitle title={t('reading')} />
       <LessonBrowser
         skill="reading"
         all={all}

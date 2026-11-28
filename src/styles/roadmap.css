@@ -1,0 +1,489 @@
+/* Learning paths (/roadmap): the /login gradient for the chosen step and the path banner, one accent per
+   stage, one colour per skill on each task, and the next task picked out. Scoped to the page. */
+html body .workspace[data-skill='roadmap'] {
+  --rm-brand: linear-gradient(142deg, #0b2952 0%, #1860c2 48%, #0e8581 100%);
+  --rm-ice: #e8f1fb;
+  --rm-ice-line: #c7d9ee;
+  --rm-task: #f4f8fd;
+  --rm-next: #e6f0fc;
+  --rm-done: #ecfdf5;
+  --rm-done-line: #6ee7b7;
+}
+html.dark body .workspace[data-skill='roadmap'] {
+  --rm-brand: linear-gradient(142deg, #071936 0%, #12468a 50%, #0b515b 100%);
+  --rm-ice: #13233b;
+  --rm-ice-line: #24406a;
+  --rm-task: #14243d;
+  --rm-next: #173054;
+  --rm-done: rgb(6 95 70 / 28%);
+  --rm-done-line: #047857;
+}
+
+/* Stage accents (badge fill and ring) and skill colours (strip, icon, pill). */
+html body .workspace[data-skill='roadmap'] [data-stage='1'] {
+  --stage: #1860c2;
+  --stage-soft: #dbeafe;
+}
+html body .workspace[data-skill='roadmap'] [data-stage='2'] {
+  --stage: #0d9488;
+  --stage-soft: #ccfbf1;
+}
+html body .workspace[data-skill='roadmap'] [data-stage='3'] {
+  --stage: #0891b2;
+  --stage-soft: #cffafe;
+}
+html body .workspace[data-skill='roadmap'] [data-stage='4'] {
+  --stage: #d97706;
+  --stage-soft: #fef3c7;
+}
+html body .workspace[data-skill='roadmap'] .roadmap-tasks li {
+  --skill: #1860c2;
+  --skill-soft: #dbeafe;
+}
+html body .workspace[data-skill='roadmap'] .roadmap-tasks li[data-skill='vocabulary'] {
+  --skill: #059669;
+  --skill-soft: #dcfce7;
+}
+html body .workspace[data-skill='roadmap'] .roadmap-tasks li[data-skill='grammar'] {
+  --skill: #0d9488;
+  --skill-soft: #ccfbf1;
+}
+html body .workspace[data-skill='roadmap'] .roadmap-tasks li[data-skill='reading'] {
+  --skill: #0891b2;
+  --skill-soft: #cffafe;
+}
+html body .workspace[data-skill='roadmap'] .roadmap-tasks li[data-skill='listening'] {
+  --skill: #2563eb;
+  --skill-soft: #dbeafe;
+}
+html body .workspace[data-skill='roadmap'] .roadmap-tasks li[data-skill='speaking'] {
+  --skill: #d97706;
+  --skill-soft: #fef3c7;
+}
+html body .workspace[data-skill='roadmap'] .roadmap-tasks li[data-skill='writing'] {
+  --skill: #e11d48;
+  --skill-soft: #ffe4e6;
+}
+/* Dark: the same hues, lighter text on deeper fills so pills and tiles keep their contrast. */
+html.dark body .workspace[data-skill='roadmap'] .roadmap-tasks li {
+  --skill-ink: color-mix(in srgb, var(--skill) 55%, #ffffff);
+  --skill-fill: color-mix(in srgb, var(--skill) 26%, transparent);
+}
+
+/* ---------- 1. The five steps A1 → C2 ---------- */
+html body .workspace[data-skill='roadmap'] .roadmap-ladder {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+html body .workspace[data-skill='roadmap'] .roadmap-ladder button {
+  min-height: 68px;
+  border: 1px solid var(--rm-ice-line);
+  border-radius: 14px;
+  background: var(--rm-ice);
+  color: var(--ink);
+  transition:
+    transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+html body .workspace[data-skill='roadmap'] .roadmap-ladder button:hover {
+  border-color: var(--primary);
+  background: var(--rm-ice);
+  transform: translateY(-2px);
+}
+html body .workspace[data-skill='roadmap'] .roadmap-ladder button small {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+html body .workspace[data-skill='roadmap'] .roadmap-ladder button[aria-current='step'] {
+  border-color: transparent;
+  background: var(--rm-brand);
+  color: #ffffff;
+  box-shadow: 0 12px 26px -8px rgb(24 96 194 / 48%);
+  transform: translateY(-2px);
+}
+html body .workspace[data-skill='roadmap'] .roadmap-ladder button[aria-current='step'] small {
+  padding: 1px 10px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 16%);
+  color: #fde68a;
+  font-weight: 700;
+  opacity: 1;
+}
+
+/* ---------- 2. The path banner ---------- */
+html body .workspace[data-skill='roadmap'] .roadmap-head {
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 300px);
+  align-items: center;
+  gap: 20px 28px;
+  margin-bottom: 22px;
+  padding: 24px 28px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--rm-brand);
+  color: #ffffff;
+  box-shadow: 0 18px 38px -18px rgb(11 41 82 / 60%);
+}
+html body .workspace[data-skill='roadmap'] .roadmap-head-main {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  min-width: 0;
+}
+html body .workspace[data-skill='roadmap'] .roadmap-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: #fbbf24;
+  color: #0f172a;
+  font-size: 0.875rem;
+  font-weight: 800;
+}
+html body .workspace[data-skill='roadmap'] .roadmap-head h2 {
+  margin: 0;
+  color: #ffffff;
+  font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+html body .workspace[data-skill='roadmap'] .roadmap-facts {
+  margin: 0;
+  gap: 8px;
+}
+html body .workspace[data-skill='roadmap'] .roadmap-facts span {
+  padding: 3px 12px;
+  border: 1px solid rgb(255 255 255 / 25%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 15%);
+  color: #ffffff;
+  font-size: 0.8125rem;
+}
+html body .workspace[data-skill='roadmap'] .roadmap-stepper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+html body .workspace[data-skill='roadmap'] .roadmap-stepper li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 12px;
+  border-left: 3px solid var(--stage-soft);
+  border-radius: 8px;
+  background: rgb(255 255 255 / 12%);
+  color: rgb(255 255 255 / 92%);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+html body .workspace[data-skill='roadmap'] .roadmap-stepper li span {
+  color: #fde68a;
+  font-variant-numeric: tabular-nums;
+}
+html body .workspace[data-skill='roadmap'] .roadmap-stepper li.complete {
+  border-left-color: #6ee7b7;
+  background: rgb(16 185 129 / 28%);
+}
+html body .workspace[data-skill='roadmap'] .roadmap-stepper li.complete span {
+  color: #d1fae5;
+}
+html body .workspace[data-skill='roadmap'] .roadmap-progress {
+  gap: 8px;
+  padding: 18px 22px;
+  border: 1px solid rgb(255 255 255 / 26%);
+  border-radius: 16px;
+  background: rgb(255 255 255 / 14%);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+html body .workspace[data-skill='roadmap'] .roadmap-progress strong {
+  color: #fde68a;
+  font-size: 2.5rem;
+  font-weight: 800;
+}
+html body .workspace[data-skill='roadmap'] .roadmap-progress > span {
+  color: rgb(255 255 255 / 88%);
+  font-size: 0.875rem;
+}
+html body .workspace[data-skill='roadmap'] .roadmap-progress progress {
+  height: 10px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 22%);
+  overflow: hidden;
+  appearance: none;
+}
+html body .workspace[data-skill='roadmap'] .roadmap-progress progress::-webkit-progress-bar {
+  border-radius: 999px;
+  background: rgb(255 255 255 / 22%);
+}
+html body .workspace[data-skill='roadmap'] .roadmap-progress progress::-webkit-progress-value {
+  border-radius: 999px;
+  background: linear-gradient(90deg, #fde68a, #34d399);
+}
+html body .workspace[data-skill='roadmap'] .roadmap-progress progress::-moz-progress-bar {
+  border-radius: 999px;
+  background: linear-gradient(90deg, #fde68a, #34d399);
+}
+html body .workspace[data-skill='roadmap'] .roadmap-progress .primary,
+html body .workspace[data-skill='roadmap'] .roadmap-progress .primary:not(:disabled) {
+  margin-top: 4px;
+  border: 0;
+  background: #fbbf24;
+  color: #0b192c;
+  font-weight: 800;
+  box-shadow: 0 8px 18px -8px rgb(251 191 36 / 70%);
+}
+html body .workspace[data-skill='roadmap'] .roadmap-progress .primary:hover:not(:disabled) {
+  background: #fcd34d;
+  filter: none;
+}
+
+/* ---------- 3. Stages, two by two on a wide screen ---------- */
+html body .workspace[data-skill='roadmap'] .roadmap-stages {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  padding: 0;
+}
+html body .workspace[data-skill='roadmap'] .roadmap-stages::before {
+  display: none;
+}
+@media (min-width: 1024px) {
+  html body .workspace[data-skill='roadmap'] .roadmap-stages {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+html body .workspace[data-skill='roadmap'] .roadmap-stages > li > .panel {
+  display: grid;
+  gap: 12px;
+  height: 100%;
+  margin: 0;
+  padding: 18px 18px 16px;
+  border-top: 4px solid var(--stage);
+  border-radius: 18px;
+}
+html body .workspace[data-skill='roadmap'] .roadmap-stages > li.complete > .panel {
+  border-top-color: #059669;
+}
+html body .workspace[data-skill='roadmap'] .roadmap-stages header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+html body .workspace[data-skill='roadmap'] .roadmap-stop {
+  position: static;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  background: linear-gradient(140deg, var(--stage), color-mix(in srgb, var(--stage) 60%, #0b2952));
+  color: #ffffff;
+  box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--stage) 70%, transparent);
+}
+html body .workspace[data-skill='roadmap'] .roadmap-stages > li.complete .roadmap-stop {
+  background: #059669;
+}
+html body .workspace[data-skill='roadmap'] .roadmap-stages h3 {
+  font-size: 1.0625rem;
+  line-height: 1.3;
+}
+html body .workspace[data-skill='roadmap'] .roadmap-count {
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 10px;
+  background: var(--stage-soft);
+  color: color-mix(in srgb, var(--stage) 75%, #0f1f33);
+  font-size: 0.875rem;
+}
+html body .workspace[data-skill='roadmap'] .roadmap-count-bar {
+  display: block;
+  width: 52px;
+  height: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--stage) 22%, transparent);
+  overflow: hidden;
+}
+html body .workspace[data-skill='roadmap'] .roadmap-count-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--stage);
+}
+html body .workspace[data-skill='roadmap'] .roadmap-stages > li.complete .roadmap-count {
+  background: #d1fae5;
+  color: #047857;
+}
+html body .workspace[data-skill='roadmap'] .roadmap-stages > li.complete .roadmap-count-bar > span {
+  background: #059669;
+}
+html.dark body .workspace[data-skill='roadmap'] .roadmap-count {
+  background: color-mix(in srgb, var(--stage) 24%, transparent);
+  color: color-mix(in srgb, var(--stage) 50%, #ffffff);
+}
+html.dark body .workspace[data-skill='roadmap'] .roadmap-stages > li.complete .roadmap-count {
+  background: rgb(6 95 70 / 40%);
+  color: #a7f3d0;
+}
+
+/* ---------- Tasks: a card per task with its skill strip, pills and one clear action ---------- */
+html body .workspace[data-skill='roadmap'] .roadmap-tasks {
+  gap: 8px;
+  margin: 0;
+}
+html body .workspace[data-skill='roadmap'] .roadmap-tasks li {
+  gap: 12px;
+  min-height: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--skill);
+  border-radius: 14px;
+  background: var(--rm-task);
+  transition:
+    border-color 150ms ease,
+    transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+html body .workspace[data-skill='roadmap'] .roadmap-tasks li:hover {
+  border-color: #1860c2;
+  border-left-color: var(--skill);
+  transform: translateY(-1px);
+}
+html body .workspace[data-skill='roadmap'] .roadmap-tasks li.next {
+  border-color: #1860c2;
+  border-left-color: var(--skill);
+  background: var(--rm-next);
+  box-shadow: 0 0 0 1px #1860c2;
+}
+html body .workspace[data-skill='roadmap'] .roadmap-tasks li.done {
+  border-color: var(--rm-done-line);
+  border-left-color: #059669;
+  background: var(--rm-done);
+}
+html body .workspace[data-skill='roadmap'] .roadmap-tasks li.locked {
+  opacity: 1;
+  background: var(--rm-task);
+}
+html body .workspace[data-skill='roadmap'] .roadmap-check input {
+  accent-color: #059669;
+}
+html body .workspace[data-skill='roadmap'] .roadmap-tasks .line-tile.small {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--skill-fill, var(--skill-soft));
+  color: var(--skill-ink, var(--skill));
+}
+html body .workspace[data-skill='roadmap'] .roadmap-task-text {
+  gap: 6px;
+}
+html body .workspace[data-skill='roadmap'] .roadmap-task-text > span {
+  color: var(--ink);
+  font-weight: 650;
+  line-height: 1.35;
+}
+html body .workspace[data-skill='roadmap'] .roadmap-tasks li.done .roadmap-task-text > span {
+  color: var(--muted);
+}
+html body .workspace[data-skill='roadmap'] .roadmap-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+html body .workspace[data-skill='roadmap'] .roadmap-pill {
+  padding: 1px 9px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.6;
+}
+html body .workspace[data-skill='roadmap'] .roadmap-pill.skill {
+  background: var(--skill-fill, var(--skill-soft));
+  color: var(--skill-ink, color-mix(in srgb, var(--skill) 80%, #0f1f33));
+}
+html body .workspace[data-skill='roadmap'] .roadmap-pill.level {
+  background: #1860c2;
+  color: #ffffff;
+}
+html body .workspace[data-skill='roadmap'] .roadmap-pill:is(.topic, .trial) {
+  background: #fef3c7;
+  color: #92400e;
+}
+html.dark body .workspace[data-skill='roadmap'] .roadmap-pill:is(.topic, .trial) {
+  background: rgb(217 119 6 / 26%);
+  color: #fde68a;
+}
+
+/* Actions: "Open" in brand blue, "Sign in to unlock" in soft amber. */
+html body .workspace[data-skill='roadmap'] .roadmap-tasks .roadmap-open {
+  min-height: 38px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #1860c2 0%, #0e8581 100%);
+  color: #ffffff;
+  font-weight: 600;
+  white-space: nowrap;
+}
+html body .workspace[data-skill='roadmap'] .roadmap-tasks .roadmap-open:hover {
+  filter: brightness(1.08);
+}
+html body .workspace[data-skill='roadmap'] .roadmap-tasks .roadmap-open svg {
+  transition: transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+html body .workspace[data-skill='roadmap'] .roadmap-tasks .roadmap-open:hover svg {
+  transform: translateX(3px);
+}
+html body .workspace[data-skill='roadmap'] .roadmap-tasks .roadmap-signin,
+html body .workspace[data-skill='roadmap'] .roadmap-tasks li.locked .roadmap-signin {
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid #f59e0b;
+  border-radius: 10px;
+  background: #fef3c7;
+  color: #b45309;
+  font-weight: 600;
+  white-space: nowrap;
+}
+html.dark body .workspace[data-skill='roadmap'] .roadmap-tasks .roadmap-signin,
+html.dark body .workspace[data-skill='roadmap'] .roadmap-tasks li.locked .roadmap-signin {
+  background: rgb(217 119 6 / 20%);
+  color: #fcd34d;
+}
+
+@media (max-width: 860px) {
+  html body .workspace[data-skill='roadmap'] .roadmap-ladder {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  html body .workspace[data-skill='roadmap'] .roadmap-head {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 20px;
+  }
+  /* Narrow cards keep the tick, the text and the action; the skill strip still shows the skill. */
+  html body .workspace[data-skill='roadmap'] .roadmap-tasks .line-tile.small {
+    display: none;
+  }
+}
+@media (max-width: 520px) {
+  html body .workspace[data-skill='roadmap'] .roadmap-ladder {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html
+    body
+    .workspace[data-skill='roadmap']
+    :is(.roadmap-ladder button, .roadmap-tasks li, .roadmap-open svg) {
+    transition: none;
+    transform: none;
+  }
+}

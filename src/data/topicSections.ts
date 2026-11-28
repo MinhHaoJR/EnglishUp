@@ -78,6 +78,21 @@ export const topicSections = [
     ],
   },
   {
+    id: 'vstep',
+    vi: 'Từ vựng VSTEP',
+    en: 'VSTEP vocabulary',
+    topics: [
+      'VSTEP: Reading and listening questions',
+      'VSTEP: Education and work',
+      'VSTEP: Travel and culture',
+      'VSTEP: Society and family',
+      'VSTEP: Health and lifestyle',
+      'VSTEP: Environment and disasters',
+      'VSTEP: Technology and crime',
+      'VSTEP: Causes, effects and money',
+    ],
+  },
+  {
     id: 'writing',
     vi: 'Collocation IELTS Writing',
     en: 'IELTS Writing collocations',

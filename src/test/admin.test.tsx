@@ -118,34 +118,45 @@ test('signed out, the admin page asks for sign-in', () => {
 test('the admin page has its own header with a way back to learning', async () => {
   show();
   const header = screen.getAllByRole('banner')[0];
-  expect(within(header).getByText('admin@example.test')).toBeInTheDocument();
-  expect(within(header).getByRole('link', { name: 'Trang học tập' })).toHaveAttribute('href', '/');
+  expect(within(header).queryByText('admin@example.test')).not.toBeInTheDocument();
+  expect(within(header).getByText('Quản trị')).toBeInTheDocument();
+  expect(within(header).getByRole('link', { name: 'Tổng quan' })).toHaveAttribute('href', '/admin');
+  expect(within(header).getByRole('link', { name: 'Học liệu' })).toHaveAttribute(
+    'href',
+    '/admin?tab=content',
+  );
+  expect(within(header).getByRole('link', { name: 'Quản lý RAG' })).toHaveAttribute(
+    'href',
+    '/admin?tab=rag',
+  );
+  expect(within(header).getByRole('link', { name: 'Vào góc học tập' })).toHaveAttribute(
+    'href',
+    '/',
+  );
   expect(within(header).getByRole('button', { name: 'Đăng xuất' })).toBeInTheDocument();
-  await screen.findByText('đang online');
+  await screen.findByText('1/3 tài khoản');
 });
 
 test('shows the online split and puts users on the time spine', async () => {
   show();
-  expect(await screen.findByText('đang online')).toBeInTheDocument();
+  expect(await screen.findByText('1/3 tài khoản')).toBeInTheDocument();
   expect(screen.getByRole('img', { name: '1 trên 3 tài khoản đang online' })).toBeInTheDocument();
-  const online = screen.getByRole('region', { name: 'Đang online' });
+  const online = screen.getByRole('region', { name: 'Online' });
   expect(within(online).getByText('admin@example.test')).toBeInTheDocument();
   expect(
     within(screen.getByRole('region', { name: 'Lâu hơn' })).getByText('lan@example.test'),
   ).toBeInTheDocument();
   expect(
-    within(screen.getByRole('region', { name: 'Chưa mở app từ khi có theo dõi' })).getByText(
-      'new@example.test',
-    ),
+    within(screen.getByRole('region', { name: 'Chưa mở app' })).getByText('new@example.test'),
   ).toBeInTheDocument();
   // Admins cannot lock themselves.
-  expect(within(online).queryByRole('button', { name: 'Khoá tài khoản' })).not.toBeInTheDocument();
+  expect(within(online).queryByRole('button', { name: 'Khoá' })).not.toBeInTheDocument();
 });
 
 test('locking asks for confirmation, then calls the API', async () => {
   show();
   const row = (await screen.findByText('lan@example.test')).closest('li')!;
-  await userEvent.click(within(row).getByRole('button', { name: 'Khoá tài khoản' }));
+  await userEvent.click(within(row).getByRole('button', { name: 'Khoá' }));
   expect(fetchMock.mock.calls.some(([p]) => String(p).includes('/lock'))).toBe(false);
   await userEvent.click(within(row).getByRole('button', { name: 'Xác nhận khoá' }));
   const call = fetchMock.mock.calls.find(([p]) => p === '/api/admin/users/b/lock');
@@ -173,4 +184,21 @@ test('presence heartbeats only while signed in', async () => {
   expect(presence()).toBe(2);
   stop();
   vi.useRealTimers();
+});
+
+test('overview renders hero online card, 2x2 metric cards without summary line, and refresh button', async () => {
+  const { container } = show();
+  await screen.findByText('1/3 tài khoản');
+  const metrics = container.querySelector('.admin-overview-grid.admin-metrics');
+  expect(metrics).not.toBeNull();
+  const hero = container.querySelector('.admin-hero');
+  expect(hero).not.toBeNull();
+  expect(within(hero as HTMLElement).getByText('Đang online')).toBeInTheDocument();
+  const kpisGrid = container.querySelector('.admin-kpis-grid');
+  expect(kpisGrid).not.toBeNull();
+  for (const label of ['Mở app hôm nay', 'Lượt luyện tập', 'Câu hỏi cho Tom', 'Ván đua 60 giây']) {
+    expect(within(kpisGrid as HTMLElement).getByText(label)).toBeInTheDocument();
+  }
+  expect(container.querySelector('.admin-summary')).toBeNull();
+  expect(screen.getByRole('button', { name: 'Làm mới' })).toBeInTheDocument();
 });

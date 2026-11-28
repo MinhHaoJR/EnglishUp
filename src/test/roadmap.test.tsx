@@ -2,7 +2,8 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { useApp } from '../app/store';
-import { db, defaults, resetData } from '../services/storage';
+import { useAuth } from '../services/auth';
+import { defaults, resetData } from '../services/storage';
 import { seedRows } from '../data/seed';
 import { parseRow } from '../services/content';
 import { quizzes, roadmaps } from '../data/content';
@@ -18,6 +19,7 @@ import Dashboard from '../features/dashboard/Dashboard';
 import { gateTarget } from '../app/gate';
 
 beforeEach(async () => {
+  useAuth.setState({ email: null });
   await resetData();
   useApp.setState({
     settings: { ...defaults, language: 'vi' },
@@ -25,6 +27,9 @@ beforeEach(async () => {
     topic: 'all',
     ready: true,
   });
+});
+afterEach(() => {
+  useAuth.setState({ email: null });
 });
 
 function Where() {
@@ -107,31 +112,13 @@ test('the estimated level is the highest one passed with every level below it', 
   expect(roadmapFor('C2')).toBe('rm-c1-c2');
 });
 
-test('taking the level test saves the result and points to the matching learning path', async () => {
-  show(<Placement />, '/placement');
-  await userEvent.click(screen.getByRole('button', { name: 'Bắt đầu kiểm tra' }));
-  for (let i = 0; i < 30; i++) {
-    expect(screen.getByText(`Câu ${i + 1}/30`)).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Bỏ qua câu này' }));
-  }
-  expect(await screen.findByRole('heading', { name: 'Kết quả của bạn' })).toBeInTheDocument();
-  expect(screen.getByText('Dưới A1')).toBeInTheDocument();
-  await waitFor(() =>
-    expect(useApp.getState().settings.placement).toMatchObject({ level: null, score: 0 }),
-  );
-  // The result picks the learner's own path.
-  expect(useApp.getState().settings.roadmap?.id).toBe('rm-a1-a2');
-  expect(screen.getByRole('link', { name: /Vào trang Tổng quan/ })).toHaveAttribute('href', '/');
-  expect((await db.attempts.toArray()).map((a) => a.skill)).toEqual(['grammar']);
-  await userEvent.click(screen.getByRole('link', { name: /Xem lộ trình A1 → A2/ }));
-  expect(screen.getByTestId('where')).toHaveTextContent('/roadmap?path=rm-a1-a2');
-});
-
-test('a learning path suggests itself from the level test, tracks ticked tasks and opens practice at the level', async () => {
+test('a signed-in learner follows the suggested path, tracks ticked tasks and opens practice at the level', async () => {
+  useAuth.setState({ email: 'learner@example.test' });
   useApp.setState({
     settings: {
       ...defaults,
       language: 'vi',
+      accountEmail: 'learner@example.test',
       placement: { level: 'B1', score: 55, at: Date.now() },
     },
   });
@@ -168,30 +155,92 @@ test('a learning path suggests itself from the level test, tracks ticked tasks a
   expect(useApp.getState().level).toBe('B1');
 });
 
-test('until a learner has a level, every page but the test, sign-in and admin leads to the level test', () => {
+test('unauthenticated guests can only try the first lesson in a roadmap and must sign in for later tasks', async () => {
+  useAuth.setState({ email: null });
+  useApp.setState({
+    settings: {
+      ...defaults,
+      language: 'vi',
+      placement: { level: 'B1', score: 55, at: Date.now() },
+      roadmap: { id: 'rm-b1-b2', done: {} },
+    },
+  });
+  const firstView = show(<Roadmap />, '/roadmap');
+  expect(screen.getByText(/Chế độ chưa đăng nhập/)).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Đăng nhập ngay' })).toHaveAttribute(
+    'href',
+    '/login?next=/roadmap',
+  );
+
+  const stage1 = screen.getByRole('region', { name: /Chặng 1/ });
+  const stage1Boxes = within(stage1).getAllByRole('checkbox');
+  expect(stage1Boxes[0]).toBeEnabled();
+  expect(stage1Boxes[1]).toBeDisabled();
+
+  // Later stage tasks require signing in instead of opening directly.
+  const stage2 = screen.getByRole('region', { name: /Chặng 2/ });
+  const lockBtn = within(stage2).getAllByRole('button', { name: 'Đăng nhập để học' })[0];
+  await userEvent.click(lockBtn);
+  expect(screen.getByTestId('where')).toHaveTextContent('/login?next=/roadmap');
+  firstView.unmount();
+
+  // Re-open roadmap and confirm the first lesson trial button works without an account.
+  const rm = roadmaps.find((r) => r.id === 'rm-b1-b2')!;
+  show(<Roadmap />, '/roadmap');
+  await userEvent.click(screen.getAllByRole('button', { name: 'Học thử bài 1' })[0]);
+  expect(screen.getByTestId('where')).toHaveTextContent('/vocabulary');
+  expect(useApp.getState().level).toBe(rm.stages[0].tasks[0].level);
+});
+
+test('until a learner completes onboarding, workspace routes open the landing page', () => {
   const before = { placement: undefined };
   for (const path of ['/', '/vocabulary', '/roadmap', '/settings', '/account'])
-    expect(gateTarget(before, path)).toBe('/placement');
-  for (const path of ['/placement', '/login', '/admin'])
+    expect(gateTarget(before, path)).toBe('/welcome');
+  for (const path of ['/welcome', '/onboarding', '/placement', '/login', '/admin'])
     expect(gateTarget(before, path)).toBeNull();
-  const after = { placement: { level: 'A2' as const, score: 30, at: 1 } };
+  const legacyOnly = { placement: { level: 'A2' as const, score: 30, at: 1 } };
+  expect(gateTarget(legacyOnly, '/vocabulary')).toBe('/welcome');
+  const after = {
+    placement: { level: 'A2' as const, score: 30, at: 1 },
+    onboarding: {
+      purpose: 'communication' as const,
+      selfLevel: 'basic' as const,
+      dailyMinutes: 30,
+      completedAt: 1,
+      version: 2,
+    },
+  };
   expect(gateTarget(after, '/vocabulary')).toBeNull();
 });
 
-test('a first-time learner sees the welcome, and a result synced from another device opens the app', async () => {
-  show(<Placement />, '/placement');
-  expect(screen.getByText(/Chào mừng bạn! Trước khi bắt đầu/)).toBeInTheDocument();
+test('a first-time learner starts the onboarding questions, and a result synced from another device opens the app', async () => {
+  useAuth.setState({ email: 'learner@example.test' });
+  show(<Placement />, '/onboarding');
+  expect(screen.getByRole('heading', { name: 'Bạn học tiếng Anh để làm gì?' })).toBeInTheDocument();
   useApp.setState({
-    settings: { ...useApp.getState().settings, placement: { level: 'B1', score: 50, at: 1 } },
+    settings: {
+      ...useApp.getState().settings,
+      accountEmail: 'learner@example.test',
+      onboarding: {
+        purpose: 'work',
+        selfLevel: 'intermediate',
+        dailyMinutes: 60,
+        completedAt: 1,
+        version: 2,
+      },
+      placement: { level: 'B1', score: 50, at: 1 },
+    },
   });
   await waitFor(() => expect(screen.getByTestId('where')).toHaveTextContent(/^\/$/));
 });
 
 test('the overview shows the path the level test chose and opens its next task at the right level', async () => {
+  useAuth.setState({ email: 'learner@example.test' });
   useApp.setState({
     settings: {
       ...defaults,
       language: 'vi',
+      accountEmail: 'learner@example.test',
       placement: { level: 'B1', score: 55, at: Date.now() },
       roadmap: { id: 'rm-b1-b2', done: {} },
     },

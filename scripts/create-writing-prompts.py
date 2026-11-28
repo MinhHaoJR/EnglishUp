@@ -1,8 +1,13 @@
-"""Writes src/data/writing.json: the ten original prompts (w1-w10) plus prompts written for EnglishUp
-on 2026-11-11 so that every level from A1 to C2 has 50 writing tasks.
+"""Writes src/data/writing.json: 50 writing tasks for every level from A1 to C2, all written for EnglishUp.
 
-Each line is: title | topic code | genre code | prompt | checklist items separated by " ; ".
-Word ranges grow with the level. Run: python scripts/create-writing-prompts.py
+A1 and A2 (the original w1-w3 kept from writing.json, then the blocks below, 2026-11-11) are practice tasks; each
+line is: title | topic code | genre code | prompt | checklist items separated by " ; ". Their four guiding
+questions come from scripts/content/writing-questions.txt (lines "id | question ; question ; question ; question").
+
+B1 to C2 follow the VSTEP writing paper (rewritten 2026-11-25) and come from scripts/content/writing-vstep.jsonl,
+one JSON object per line with id, level, topic, task (1 = reply to an email, at least 120 words; 2 = essay on an
+article extract, at least 250 words), title, context, source, prompt, checklist and questions.
+Run: python scripts/create-writing-prompts.py
 """
 import json
 import pathlib
@@ -14,8 +19,13 @@ TOPICS = {
     "PT": "Places in town", "MS": "Money and shopping", "AN": "Animals",
 }
 GENRES = {"e": "email", "o": "opinion", "d": "description", "s": "story"}
-WORDS = {"A1": (30, 60), "A2": (60, 100), "B1": (100, 160), "B2": (160, 250), "C1": (220, 320), "C2": (280, 400)}
+WORDS = {"A1": (30, 60), "A2": (60, 100)}
+LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"]
+# VSTEP asks for at least 120 words (Task 1, 20 minutes) and 250 words (Task 2, 40 minutes).
+VSTEP_WORDS = {1: (120, 180), 2: (250, 350)}
 
+QUESTIONS = pathlib.Path(__file__).resolve().parent / "content" / "writing-questions.txt"
+VSTEP = pathlib.Path(__file__).resolve().parent / "content" / "writing-vstep.jsonl"
 PROMPTS = {}
 
 PROMPTS["A1"] = """
@@ -121,216 +131,48 @@ A teacher who helped me | ED | d | Describe a teacher who helped you. What did t
 The best time to visit my country | TR | o | Which is the best time of year to visit your country? Explain why. | Name the season or month. ; Give two reasons. ; Suggest one place to visit.
 """
 
-PROMPTS["B1"] = """
-A late and damaged delivery | SH | e | An online order arrived two weeks late and one item was damaged. Write an email to the company describing what happened and what you expect them to do. | Give the order details and dates. ; Describe the damage clearly. ; Say whether you want a refund, a replacement or a discount.
-Should homework be stopped? | ED | o | Some people think primary schools should stop giving homework. Do you agree? | State your view in the introduction. ; Give two supported reasons. ; Mention the other side briefly.
-A place that surprised me | TR | d | Describe a place you visited that was very different from what you expected. | Say what you expected. ; Describe what you found. ; Explain how your opinion changed.
-The day I helped a stranger | DL | s | Write a story about a time you helped a stranger, or a stranger helped you. | Set the scene. ; Describe the problem and the help. ; End with what you learned.
-Applying for a summer job | WK | e | You saw an advertisement for a summer job at a café. Write an email applying for the job. | Say which job you are applying for. ; Describe relevant experience or qualities. ; Say when you are available.
-Fast food and young people | FD | o | Fast food is popular with young people. Is this a problem? Give your opinion with examples. | Give your opinion. ; Use examples. ; Suggest one solution.
-A family tradition | PF | d | Describe a tradition your family keeps, such as a special meal or a yearly trip. Explain why it matters to you. | Describe the tradition. ; Explain how it started. ; Say why it matters.
-Something to watch this weekend | HS | e | A friend wants something to watch this weekend. Write an email recommending a film or series. | Name it and say what type it is. ; Describe it without spoiling the ending. ; Explain why your friend will enjoy it.
-Home office or real office? | WK | o | Is working from home better than working in an office? Discuss the advantages and disadvantages. | Give advantages. ; Give disadvantages. ; Give your conclusion.
-A difficult decision | PF | s | Write about a difficult decision you made, such as choosing a school or moving house. | Explain the choice. ; Describe your thinking. ; Say whether it was the right decision.
-Ideas for our park | PT | e | Write an email to your local council suggesting improvements to a park in your area. | Describe the current problems. ; Suggest two improvements. ; Explain who would benefit.
-Paying for plastic bags | EN | o | Should shops charge customers for plastic bags? | Give your opinion. ; Give two reasons. ; Respond to one objection.
-An invention that changed habits | TE | d | Describe an invention that makes daily life easier and explain how it changed people's habits. | Name and describe the invention. ; Explain how it is used. ; Describe its effect on habits.
-My best holiday memory | TR | s | Write about your best holiday memory. Include details that help the reader picture the place. | Use descriptive adjectives. ; Use past tenses correctly. ; Explain why it was memorable.
-Two courses, one choice | CO | e | You have been offered places on two different courses. Write an email to a friend explaining the choice and asking for advice. | Describe both options. ; Explain what worries you. ; Ask a clear question.
-Exercise during exams | HE | o | Some students say they have no time for exercise. Is exercise important even during exams? | Give your opinion. ; Use one personal example. ; Suggest a practical routine.
-A market worth visiting | SH | d | Describe a market in your city for a visitor guide: what it sells, when to go and how to get there. | Describe what is sold. ; Give practical tips. ; Use a friendly guide style.
-The train left without me | TP | s | Write a story that begins: "I watched the train leave without me." | Use the opening sentence. ; Build some tension. ; Give a clear ending.
-Learning from free videos | ED | o | Can people learn a skill well using only free online videos? | Give your opinion. ; Mention quality and motivation. ; Give an example.
-Thanks for your help on the project | WK | e | A colleague helped you finish an important project. Write an email to thank them and explain what difference their help made. | Thank them clearly. ; Explain the help. ; Describe the result.
-A meal to remember | FD | s | Write about a meal you will never forget, for good or bad reasons. | Describe the setting. ; Describe the food. ; Explain why you remember it.
-Pets in small flats | AN | o | Should people who live in small flats keep pets? | Give your opinion. ; Consider the animal's needs. ; Consider the neighbours.
-My ideal weekend | DL | d | Describe your ideal weekend from Friday evening to Sunday night. | Organise it by time. ; Use "would" for imagined plans. ; Include a variety of activities.
-Looking after the plants | CO | e | Your neighbour is going away and has asked you to look after their plants. Write an email accepting and asking what you need to know. | Accept the request. ; Ask three practical questions. ; Offer extra help.
-Free museums for everyone? | ED | o | Should museums and galleries be free for everyone? | Give your opinion. ; Discuss the cost. ; Discuss the benefits for society.
-A day in the life of a bus driver | WK | d | Describe a typical day for a bus driver, a farmer or another worker you know about. | Describe the routine. ; Mention the difficulties. ; Mention the rewards.
-The evening the lights went out | DL | s | Write a story about an evening when the electricity went off in your building. | Set the scene. ; Describe how people reacted. ; End with a surprise or a lesson.
-Changing my tour date | TR | e | You booked a tour for next Saturday, but you now need to change the date. Write to the tour company. | Give the booking details. ; Explain why. ; Suggest new dates and ask about fees.
-Phones in lessons | TE | o | Should students be allowed to use smartphones during school lessons? | Give your opinion. ; Give two reasons. ; Suggest a fair rule.
-A sport worth trying | HS | d | Describe a sport or activity you think everyone should try at least once. | Explain what it involves. ; Describe how it feels. ; Give advice for beginners.
-Feedback on a short course | ED | e | You have just finished a short course. Write an email to the organisers giving feedback. | Say what you liked. ; Suggest one improvement. ; Keep a polite tone.
-Life without a car | TP | o | Is it possible to live comfortably in your city without a car? | Give your opinion. ; Describe the transport options. ; Mention one difficulty.
-A small act of kindness | PF | s | Write a story about a small act of kindness that changed someone's day. | Introduce the characters. ; Describe the act. ; Show its effect.
-Better food in the canteen | HE | e | Write an email to your manager suggesting healthier food in the office canteen. | Explain the current situation. ; Suggest two changes. ; Explain the benefits.
-My favourite room | HF | d | Describe your favourite room in your home and what makes it comfortable. | Describe the layout. ; Describe the atmosphere. ; Explain how you use it.
-Buying second-hand | SH | o | Is buying second-hand clothes and furniture a good idea? | Give the advantages. ; Mention one risk. ; Give your opinion.
-Lost in a new city | TR | s | Write a story about getting lost in a city you did not know. | Describe how you got lost. ; Describe who or what helped. ; Describe the ending.
-Join our clean-up day | EN | e | Write an email to your neighbours inviting them to a community clean-up day. | Give the date, time and place. ; Explain what people will do. ; Encourage them to come.
-The best way to learn new words | ED | o | What is the best way to learn new vocabulary in a foreign language? | Describe one or two methods. ; Explain why they work. ; Give a personal example.
-A farewell party | WK | s | Write about a celebration at a workplace or school, such as an anniversary or a farewell party. | Describe the event. ; Describe one memorable moment. ; Explain why it mattered.
-Weather and mood | NW | o | Does the weather affect people's mood? Give your opinion with examples. | Give your opinion. ; Give examples. ; Explain your reasons.
-A weekend trip on a budget | MS | d | Describe how you would plan a budget for a weekend trip with friends. | List the main costs. ; Explain how to save money. ; Give a total estimate.
-Friends you have never met | CO | o | Can online friendships be as strong as friendships in real life? | Give your opinion. ; Compare the two. ; Use an example.
-A visit to the animal shelter | AN | s | Write a story about a visit to an animal shelter. | Describe the shelter. ; Describe one animal. ; Describe a decision.
-Advice for a new student | ED | e | A new student is joining your class next week. Write an email with advice about the school and the teachers. | Welcome the student. ; Give three pieces of advice. ; Offer to meet.
-Technology for my grandparents | TE | d | Describe how a piece of technology helps an older person you know in daily life. | Describe the person and the technology. ; Explain how it helps. ; Mention one difficulty.
-"""
 
-PROMPTS["B2"] = """
-A four-day working week | WK | o | Some companies are trying a four-day working week. Discuss the benefits and drawbacks for employees and employers, and give your view. | Discuss benefits for both groups. ; Discuss drawbacks. ; Give a reasoned conclusion.
-Cancelled classes | ED | e | You paid for an evening course, but classes were often cancelled. Write a formal complaint to the director. | Use a formal register. ; Give specific dates and facts. ; Request a clear remedy.
-Tourism: blessing or burden? | TR | o | Mass tourism brings money but also problems to popular cities. To what extent should tourist numbers be limited? | Present both sides. ; Use specific examples. ; Give a balanced conclusion.
-A street that remembers | PT | d | Describe a building or street in your city that shows its history. Explain what it reveals about the past. | Describe it vividly. ; Explain the history. ; Reflect on its meaning today.
-The interview that went wrong | WK | s | Write a story about a job interview that did not go as planned. | Build tension. ; Use dialogue. ; Give a surprising or meaningful ending.
-A quiet room for studying | ED | e | Write an email to your school or university director proposing a new quiet study space. | Explain the need. ; Describe the proposal. ; Address the cost and the benefits.
-Advertising to children | FD | o | Should advertising for unhealthy food be banned during children's TV programmes? | Present arguments for and against. ; Support them with examples. ; State your position.
-A restaurant review | FD | d | Write a review of a restaurant for a local website, covering the food, service, atmosphere and value. | Cover all four areas. ; Use precise adjectives. ; Give a clear recommendation.
-The first month abroad | TR | s | Write a story about someone's first month living in a foreign country. | Show the character's feelings. ; Include a turning point. ; Use varied past tenses.
-Fewer cars in the city | TP | o | What measures would most effectively reduce car use in cities? | Suggest at least two measures. ; Evaluate how effective they are. ; Consider objections.
-A reference for a former colleague | WK | e | A former colleague has applied for a job and asked you for a reference. Write an email to the employer recommending them. | Explain how you know them. ; Describe their strengths with examples. ; Make a clear recommendation.
-News from social media | TE | o | Many people now get their news from social media. Is this a positive development? | Discuss the advantages. ; Discuss risks such as false information. ; Conclude with your view.
-A turning point | PF | s | Write about a moment that changed the direction of someone's life. | Establish the situation before. ; Describe the turning point. ; Show the consequences.
-Parks or new homes? | EN | o | Should city planners give more land to parks even if it means fewer new homes? | Weigh both priorities. ; Use examples. ; Give your conclusion.
-A festival for visitors | DL | d | Write an article for an international magazine describing a festival in your country for visitors. | Engage the reader at the start. ; Describe the sights, sounds and food. ; Give practical advice.
-Higher rent, no repairs | HF | e | Your landlord wants to raise your rent while repairs remain undone. Write an email explaining your position. | Stay polite but firm. ; List the repairs. ; Propose a solution.
-Do exams show what we know? | ED | o | Do exams measure what students have really learned? | Present your view. ; Discuss alternatives. ; Use examples.
-The last bus home | TP | s | Write a story that begins: "The last bus home was almost empty, except for one passenger." | Use the opening line. ; Create atmosphere. ; Develop an unexpected ending.
-Health apps and their limits | HE | d | Describe how health and fitness apps are changing the way people look after themselves, with their benefits and limitations. | Describe typical apps. ; Explain the benefits. ; Explain the limitations.
-Volunteer with me | CO | e | Write an email persuading a friend to volunteer with you at a local charity. | Describe the charity. ; Give persuasive reasons. ; Answer likely doubts.
-Who should stop fast fashion? | SH | o | Is fast fashion a problem that consumers or companies should solve? | Explain the problem. ; Discuss who is responsible. ; Give your view.
-A performance I will not forget | HS | d | Describe a concert, play or sports match you saw and explain why it impressed you. | Set the scene. ; Describe the key moments. ; Explain its impact.
-Will machines take our jobs? | TE | o | Will robots and artificial intelligence create more jobs than they destroy? | Present both views. ; Use examples. ; Give your prediction.
-The letter that arrived too late | PF | s | Write a story about a letter that arrives many years late. | Describe the letter. ; Show the reactions. ; Give a meaningful ending.
-Applying for a scholarship | ED | e | Write an email applying for a scholarship to study abroad, explaining your goals and why you deserve support. | State your goals. ; Give evidence of commitment. ; Explain the benefit to others.
-Your first salary | MS | e | A younger relative has just started their first job. Write an email giving advice on managing money. | Give practical advice. ; Explain why it matters. ; Keep a friendly tone.
-Do we still need zoos? | AN | o | Do zoos still have a role in protecting animals? | Discuss conservation. ; Discuss animal welfare. ; Give your view.
-My street after dark | PT | d | Describe your neighbourhood at night, focusing on sounds, lights and people. | Use details from the senses. ; Organise the description clearly. ; Create a mood.
-Working while studying | WK | o | Should university students work part-time? Discuss the effects on study, money and experience. | Discuss three effects. ; Use examples. ; Conclude clearly.
-A mistake I learned from | PF | s | Write about a mistake that taught you something important. | Describe the mistake. ; Describe the consequences. ; Reflect on the lesson.
-Organising a class reunion | CO | e | You are organising a reunion for former classmates. Write an email with the plan, asking for help. | Describe the plan. ; Give people tasks. ; Ask for replies by a date.
-Can one person make a difference? | EN | o | Can individual choices make a real difference to climate change? | Discuss individual action. ; Discuss the role of governments and businesses. ; Give your view.
-The night train | TR | d | Describe a long journey by night train or bus, focusing on the people and the atmosphere. | Describe the people. ; Describe the atmosphere. ; Show how the journey felt.
-Online shopping and the high street | SH | o | Is online shopping destroying local shops, and does it matter? | Describe the trend. ; Discuss the effects on communities. ; Give your view.
-The new coach | HS | s | Write a story about a coach or mentor who changed a team. | Introduce the team's problem. ; Describe the coach's methods. ; Show the result.
-A website that frustrates users | TE | e | Write an email to a company explaining problems with its website and suggesting improvements. | Describe the problems. ; Suggest specific improvements. ; Explain the benefits.
-Sleep or longer hours? | HE | o | Is getting enough sleep more important than working longer hours? | Give your view. ; Use evidence or examples. ; Address counterarguments.
-A craft worth keeping | DL | d | Describe a traditional craft from your region and explain why it should be preserved. | Describe the craft. ; Explain its history. ; Argue for keeping it alive.
-Teaching students to fail well | ED | o | Should schools teach students how to deal with failure? | Explain what this means. ; Give reasons. ; Suggest how to do it.
-From the city to the fields | NW | s | Write a story about a city family that moves to the countryside. | Show their first expectations. ; Describe the challenges. ; Show how they adapt.
-Save our library | CO | e | A local newspaper suggested closing the library to save money. Write an email to the editor giving your view. | State your view early. ; Support it with arguments. ; End with a call to action.
-Cooking as a school subject | FD | o | Should cooking be a compulsory school subject? | Give your view. ; Discuss health and independence. ; Consider objections.
-A home that tells a story | HF | d | Describe a home, real or imagined, whose objects tell the story of the people who live there. | Describe several objects. ; Link them to the people. ; Create a clear impression.
-Are electric cars the answer? | TP | o | Are electric cars the answer to pollution from transport? | Discuss the benefits. ; Discuss the limitations. ; Give your view.
-What makes a team work | WK | d | Describe what makes a team project succeed, using an example from your experience. | Describe the example. ; Identify the success factors. ; Draw a conclusion.
-Before you adopt a dog | AN | e | Write an email to a friend who is thinking of adopting a dog, explaining the responsibilities. | Explain the time, cost and care involved. ; Be honest but encouraging. ; Ask about their plans.
-Tips or fair wages? | MS | o | In some countries, waiters depend on tips. Should tipping be replaced by higher wages? | Explain the current system. ; Discuss both options. ; Give your conclusion.
-"""
-
-PROMPTS["C1"] = """
-A basic income for all? | MS | o | Some governments are testing a universal basic income. Evaluate whether it would reduce poverty without discouraging work. | Define the idea briefly. ; Evaluate the likely effects on poverty and work. ; Reach a qualified conclusion.
-How our city commutes | TP | d | Write a report for your city council on how residents commute, and recommend changes. | Use clear headings. ; Summarise the main patterns. ; Make specific recommendations.
-Replying to a harsh review | WK | e | Your company received a harsh online review. Write a public reply that acknowledges the problem and restores trust. | Acknowledge the problem without being defensive. ; Explain what will change. ; Invite further contact.
-What failure teaches | ED | o | "Failure teaches more than success." Discuss this statement with reference to education and work. | Interpret the statement. ; Use examples from both areas. ; Present a nuanced view.
-A town that reinvented itself | PT | d | Describe a city or town that changed its economy or image, and analyse why the change worked or failed. | Describe the before and after. ; Analyse the causes. ; Draw a wider lesson.
-The negotiation | WK | s | Write a story centred on a tense negotiation in which both sides have something to hide. | Establish both characters' aims. ; Use dialogue to build tension. ; Resolve the plot with a twist.
-Paying with our data | TE | o | Are people right to trade personal data for free online services? | Explain the trade. ; Weigh convenience against risk. ; Recommend a position.
-A mentoring scheme for new staff | ED | e | Write a formal email to your head of department proposing a mentoring scheme that pairs new and experienced staff. | Explain the problem it solves. ; Outline how it would work. ; Anticipate objections.
-Local food or global choice? | FD | o | Should consumers prioritise locally produced food over imported products? | Consider environmental, economic and cultural factors. ; Use examples. ; Avoid oversimplification.
-In praise of slow travel | TR | d | Write a magazine article encouraging readers to try slow travel, such as long train journeys or staying in one place for weeks. | Hook the reader. ; Use vivid examples. ; Address common objections.
-What remote learning taught us | ED | o | What lasting lessons should schools take from periods of remote learning? | Identify specific lessons. ; Evaluate their importance. ; Make recommendations.
-Writing to the energy regulator | CO | e | Your energy supplier has repeatedly overcharged you and ignored your complaints. Write to the regulator. | Summarise the history concisely. ; Include facts and dates. ; State the outcome you seek.
-The architect's dilemma | PT | s | Write a story about an architect asked to design a building she believes will harm the neighbourhood. | Present the dilemma clearly. ; Develop the character's inner conflict. ; Show the consequence of her choice.
-Whose job is wellbeing at work? | HE | o | Who is responsible for employees' mental health: the employer or the individual? | Define the issue. ; Discuss both responsibilities. ; Propose practical measures.
-A thought-provoking book | ED | d | Write a review of a non-fiction book you found thought-provoking, assessing its argument and style. | Summarise the main argument. ; Evaluate the evidence and the style. ; Recommend it to a particular reader.
-Plastic-free supermarkets | EN | o | Should supermarkets be required to stop using single-use plastic packaging within five years? | Assess whether it is feasible. ; Discuss costs and benefits. ; Give a reasoned view.
-Dear sixteen-year-old me | PF | e | Write a letter to yourself at sixteen, giving advice based on what you know now. | Keep a consistent, reflective tone. ; Give specific advice. ; Avoid clichés.
-Sport and national pride | HS | o | Why do international sporting events matter so much to national identity, and is this healthy? | Explain the connection. ; Evaluate positive and negative effects. ; Conclude thoughtfully.
-The market at dawn | SH | d | Describe a wholesale market at dawn for a travel anthology, capturing the people and the rhythm of work. | Use precise sensory detail. ; Convey movement and rhythm. ; Keep a consistent point of view.
-The safety report | WK | s | Write a story about an employee who discovers that her company is hiding a safety problem. | Establish the stakes. ; Show the pressure on the character. ; End with ambiguity or resolution.
-Societies growing older | PF | o | How should societies adapt to a rapidly ageing population? | Identify the key challenges. ; Propose solutions. ; Evaluate their trade-offs.
-A case for flexible hours | WK | e | Write a formal request to your manager for a flexible working arrangement, making a business case for it. | Propose a specific arrangement. ; Show the benefit to the team. ; Address possible concerns.
-Does handwriting still matter? | ED | o | Does it matter if children write less by hand? | Consider learning and practical arguments. ; Use examples. ; Give a balanced conclusion.
-What the festival left behind | DL | d | Write a report assessing the economic and social impact of a large festival on a small town. | Organise it under headings. ; Present benefits and costs. ; Recommend improvements.
-Bridges for wildlife | AN | o | Should new roads and railways be required to include wildlife crossings, even at high cost? | Explain the problem. ; Weigh cost against benefit. ; Give your view.
-We missed the deadline | CO | e | Your team missed a deadline that affected a client. Write an email of apology that explains, takes responsibility and proposes a fix. | Take responsibility clearly. ; Explain without making excuses. ; Propose concrete next steps.
-The inheritance | PF | s | Write a story in which siblings disagree over an unexpected inheritance. | Develop distinct characters. ; Use dialogue to reveal tension. ; Resolve or deepen the conflict.
-Do algorithms narrow our taste? | TE | o | Do recommendation algorithms narrow our cultural tastes? | Explain in general terms how they work. ; Present arguments on both sides. ; Conclude with your view.
-Somewhere for teenagers to go | PT | e | Write to the local council arguing for public spaces designed for teenagers. | Explain the current gap. ; Propose specific spaces. ; Anticipate concerns.
-An unsung hero | PF | d | Write a profile for a community magazine of someone whose work goes unnoticed, such as a cleaner or a volunteer. | Describe the person vividly. ; Explain their contribution. ; Convey why it matters.
-Breaking a promise | CO | o | Is it ever right to break a promise? Discuss with examples. | Define the issue. ; Use examples. ; Present a nuanced position.
-The storm | NW | s | Write a story set during a storm that forces strangers to depend on each other. | Create atmosphere. ; Develop relationships under pressure. ; Give a satisfying ending.
-A region running out of water | EN | d | Write an article explaining how a region facing water shortages could manage its supply better. | Explain the causes. ; Describe possible measures. ; Evaluate how feasible they are.
-Disappointing leadership training | WK | e | Your company paid for leadership training that disappointed staff. Write constructive feedback to the provider. | Be specific about the problems. ; Acknowledge strengths. ; Suggest improvements.
-A gap year: waste or gift? | ED | o | Is taking a gap year before university a waste of time or a valuable experience? | Discuss benefits and risks. ; Consider different students. ; Conclude clearly.
-A neighbourhood in transition | PT | d | Describe a neighbourhood that is changing as new residents arrive, showing both gains and losses. | Describe concrete changes. ; Present different perspectives. ; Avoid a one-sided judgement.
-One sentence to translate | CO | s | Write a story about an interpreter who realises a negotiation depends on how she translates one sentence. | Establish the setting. ; Build tension around the sentence. ; Show the consequence.
-The price of medicine | HE | o | Should governments control the prices of essential medicines? | Explain the issue. ; Discuss arguments on both sides. ; Give your view.
-Pitching to investors | MS | e | Write an email to potential investors presenting a small business idea and explaining why it will succeed. | Describe the idea and the market. ; Give evidence of demand. ; State what you need.
-Is meat harder to justify? | FD | o | Is eating meat becoming harder to justify? | Consider ethical, environmental and cultural views. ; Use evidence. ; Give your position.
-Reviewing a public service | DL | d | Write a review of a public service you use, such as a library or clinic, assessing what works and what does not. | Describe the service. ; Assess strengths and weaknesses. ; Recommend changes.
-The comeback | HS | s | Write a story about an athlete returning after a serious injury. | Show the setback. ; Show the struggle. ; Give a believable ending.
-No cars in the centre | TP | e | Write to a newspaper responding to a plan to ban private cars from the city centre. | State your position. ; Support it with arguments. ; Consider the groups affected.
-Screens and young children | TE | o | How much should parents limit young children's screen time? | Discuss research and practical concerns. ; Consider different families. ; Give advice.
-Moving for work | WK | d | Describe the experience of relocating to a new city for work, and what helps people settle. | Describe the challenges. ; Describe what helps. ; Draw a conclusion.
-Fairer exams | ED | e | Write to an exam board about how its tests could be made fairer for students with disabilities. | Identify the problems. ; Propose adjustments. ; Explain the benefits.
-Who does volunteering abroad help? | TR | o | Does short-term volunteering abroad help communities, or mainly the volunteers? | Present both perspectives. ; Use examples. ; Suggest better practice.
-The village that refused | NW | s | Write a story about a village that refuses to leave its land when a dam is planned. | Present the community. ; Show the conflict. ; Give a powerful ending.
-Buy less, buy better | SH | o | Would people be happier if they bought fewer but higher-quality things? | Explain the idea. ; Evaluate it. ; Give your view.
-The staff wellbeing survey | HE | d | Write a report summarising a staff wellbeing survey and recommending three actions. | Summarise the findings. ; Identify the priorities. ; Recommend three actions.
-"""
-
-PROMPTS["C2"] = """
-The limits of merit | WK | o | "A society that rewards only merit will become less fair, not more." Discuss. | Interpret the claim precisely. ; Engage with counterarguments. ; Reach a nuanced conclusion.
-An open letter on summer heat | EN | e | Write an open letter to your city's mayor about rising summer temperatures and how the city should adapt. | Establish urgency with evidence. ; Propose prioritised measures. ; Keep a persuasive but measured tone.
-The narrator who lies | PF | s | Write a story told by a narrator whose account the reader gradually learns not to trust. | Plant subtle clues. ; Control the reveal. ; Keep the voice consistent.
-Statues of the past | ED | o | Should public monuments to controversial historical figures be removed? | Distinguish history from commemoration. ; Consider different communities. ; Propose a principled approach.
-What translation loses and gains | CO | d | Write an essay on what is lost and what can be gained when literature is translated. | Use precise examples. ; Engage with the idea of faithfulness. ; Develop an original argument.
-Responding to a sugar tax consultation | HE | e | A government is consulting on a sugar tax. Write a formal response on behalf of a public health charity. | Summarise your organisation's position. ; Use evidence and anticipate objections. ; Make specific recommendations.
-Nostalgia and progress | DL | o | Is nostalgia an obstacle to progress or a necessary check on it? | Define both terms carefully. ; Use cultural or political examples. ; Avoid a simple verdict.
-The last speaker | CO | s | Write a story about the last fluent speaker of a language. | Convey loss without sentimentality. ; Use precise detail. ; Find a resonant ending.
-The attention economy | TE | o | Are digital technologies eroding our capacity for sustained attention, and if so, what should be done? | Evaluate the evidence critically. ; Distinguish individual and collective responses. ; Conclude with a defensible position.
-An exhibition with a message | ED | d | Write a critical review of an exhibition, real or imagined, that tries to address a social issue. | Describe the exhibition concisely. ; Evaluate its argument and methods. ; Judge whether it succeeds.
-Resigning with dignity | WK | e | Write a letter resigning from a senior position over a disagreement about the company's direction, without burning bridges. | State the decision clearly. ; Explain the reasons with restraint. ; Leave the relationship intact.
-Billionaires and democracy | MS | o | Does large-scale philanthropy by the very rich strengthen or weaken democracy? | Explain the mechanisms. ; Weigh the benefits against accountability. ; Conclude with nuance.
-The house after the funeral | HF | s | Write a story in which a family sorts through a relative's house and discovers something that changes how they remember him. | Build character through objects. ; Pace the discovery. ; Leave a lasting impression.
-Returning farmland to the wild | EN | o | Should large areas of farmland be returned to the wild? | Consider nature, food security and livelihoods. ; Use examples. ; Offer a balanced judgement.
-Evaluating the four-day week trial | WK | d | Write a report evaluating a company's six-month trial of a four-day week, with findings and a recommendation. | Present the data clearly in prose. ; Interpret the limitations. ; Make a justified recommendation.
-Knowing our genetic risks | HE | o | Should people be told about genetic risks they can do nothing about? | Define the dilemma. ; Consider freedom of choice and possible harm. ; Reach a careful conclusion.
-To be opened in fifty years | DL | e | Write a letter to be opened in fifty years, describing ordinary life now and what you hope will change. | Choose revealing details. ; Balance description and reflection. ; Address the future reader convincingly.
-Cities for people, not cars | TP | o | "Cities have been designed for cars for a century; it is time to design them for people." Discuss. | Assess the historical claim. ; Evaluate the proposed changes. ; Consider who wins and who loses.
-The unanswered email | WK | s | Write a story in which an email that is never answered changes the course of two careers. | Use structure creatively. ; Develop both characters. ; Avoid an obvious ending.
-Can a machine make art? | TE | o | Can work produced with artificial intelligence be considered art? | Define art carefully. ; Engage with opposing views. ; Develop your own position.
-Loneliness and solitude | PF | d | Write a reflective essay on the difference between loneliness and solitude. | Define the terms precisely. ; Use observation or examples. ; Develop a reflective argument.
-On behalf of the residents | PT | e | As chair of a residents' association, write to a developer about the impact of a construction project on your street. | Represent residents' concerns accurately. ; Cite specific incidents. ; Propose remedies and a deadline.
-The search for the authentic | TR | o | Can tourism ever show visitors an "authentic" culture, or does it always change what it displays? | Question the idea of authenticity. ; Use examples. ; Reach a nuanced view.
-The understudy | HS | s | Write a story about an understudy who finally gets to perform, on the worst possible night. | Build anticipation. ; Use vivid detail. ; Craft an ironic or moving ending.
-Can schools reduce inequality? | ED | o | Can schools reduce social inequality, or do they mainly reproduce it? | Consider evidence and theory. ; Discuss policy options. ; Conclude carefully.
-A graduation speech without clichés | ED | d | Write a graduation speech that avoids clichés and offers graduates something genuinely useful. | Open memorably. ; Offer specific insight. ; Close with resonance.
-Declining with tact | CO | e | Write a letter declining a prestigious invitation for reasons you cannot fully state, without causing offence. | Decline clearly. ; Use tactful, indirect language. ; Preserve the relationship.
-Growth or wellbeing? | MS | o | Should governments measure success by wellbeing rather than economic growth? | Explain both measures. ; Assess the practical difficulties. ; Take a position.
-The ferry crossing | TR | s | Write a story set on a ferry crossing in which two strangers realise they have met before. | Create atmosphere. ; Reveal the past gradually. ; End with restraint.
-Food waste in our restaurants | FD | d | Write a report on food waste in a chain of restaurants, with its causes and a costed plan to reduce it. | Identify the causes. ; Propose measures with costs. ; Prioritise them.
-Offensive but legal | TE | o | Should social media platforms remove content that is offensive but legal? | Distinguish harm from offence. ; Consider who decides. ; Propose principles.
-A eulogy for a teacher | PF | d | Write a eulogy for a fictional teacher who influenced many students, capturing both strengths and flaws. | Use specific anecdotes. ; Balance warmth and honesty. ; Give a fitting close.
-Animals in medical research | AN | o | Is the use of animals in medical research still justifiable? | Present the ethical arguments. ; Consider alternatives. ; Reach a reasoned view.
-An honest reference | WK | e | Write a reference for a former employee who is talented but unreliable, being honest without being unfair. | Describe strengths specifically. ; Address weaknesses tactfully. ; Give a fair overall judgement.
-The archive | ED | s | Write a story about a researcher who finds a document in an archive that contradicts an accepted version of events. | Build intrigue. ; Show the character's dilemma. ; Resolve or suspend the tension.
-People displaced by climate | EN | o | How should the international community respond to people displaced by climate change? | Define the problem. ; Evaluate responsibilities. ; Propose responses.
-One city, three moments | PT | d | Write a descriptive piece portraying the same city at dawn, at midday and at midnight. | Contrast the three moments. ; Use precise imagery. ; Unify the piece with a theme.
-Experts and the public | CO | o | In a democracy, how much should experts influence decisions that affect everyone? | Consider legitimacy and knowledge. ; Use examples. ; Present a nuanced view.
-Answering an accusation | WK | e | A journalist has accused your organisation of misleading customers. Write a formal response for publication. | Address the claims precisely. ; Acknowledge any valid points. ; Maintain credibility.
-The doctor's choice | HE | s | Write a story about a doctor in a remote clinic who is forced to choose between two patients. | Establish the setting. ; Convey the pressure. ; Explore the consequences.
-Should voting be compulsory? | CO | o | Should voting be compulsory? | Present arguments on both sides. ; Use examples in general terms. ; Give your conclusion.
-A decade of smartphones | TE | d | Write an essay reviewing how smartphones have changed social life over the past decade. | Identify the key changes. ; Assess their significance. ; Avoid easy conclusions.
-Housing as a right | HF | o | Should adequate housing be treated as a legal right? | Explain the implications. ; Assess feasibility. ; Take a position.
-Free buses for everyone | TP | o | Write an editorial for a local newspaper arguing that public transport should be free. | State the thesis. ; Support it with evidence. ; Answer objections.
-The last match | HS | s | Write a story about a veteran player's final match, told from the point of view of a rival. | Use the rival's perspective. ; Build to the climax. ; End with insight.
-Taste and social class | FD | o | To what extent are our food preferences shaped by social class? | Consider the evidence. ; Use examples. ; Avoid generalisation.
-How I changed my mind | ED | d | Write a reflective essay about a belief you changed and how the change happened. | Explain the original belief. ; Trace the change. ; Reflect on what it means.
-AI tutors in our schools | TE | e | Write a letter to an education minister about how schools should use AI tutors responsibly. | Identify opportunities and risks. ; Propose safeguards. ; Conclude persuasively.
-Luck and success | MS | o | How much of success is due to luck? | Define success and luck. ; Use examples. ; Develop an argument.
-The old map | TR | s | Write a story about an old map that leads its owner somewhere unexpected, and not necessarily to a place. | Use the map as a symbol. ; Develop the character. ; Give an open but satisfying ending.
-"""
+def vstep_task(v):
+    task = v["task"]
+    assert task in (1, 2), v["id"]
+    for key in ("title", "context", "source", "prompt"):
+        assert isinstance(v[key], str) and v[key].strip(), (v["id"], key)
+    assert len(v["checklist"]) == 3 and all(c.strip() for c in v["checklist"]), v["id"]
+    assert len(v["questions"]) == 4 and all(q.strip().endswith("?") for q in v["questions"]), v["id"]
+    if task == 2:
+        assert v["context"].startswith("Read the following text from an article about"), v["id"]
+        assert v["prompt"].startswith("Write an essay to an educated reader"), v["id"]
+    else:
+        assert v["context"].rstrip().endswith("Read part of the email below."), v["id"]
+    lo, hi = VSTEP_WORDS[task]
+    return {"id": v["id"], "title": v["title"].strip(), "level": v["level"], "topic": v["topic"],
+            "genre": "email" if task == 1 else "opinion", "prompt": v["prompt"].strip(),
+            "minWords": lo, "maxWords": hi, "checklist": [c.strip() for c in v["checklist"]],
+            "questions": [q.strip() for q in v["questions"]], "exam": f"vstep{task}",
+            "context": v["context"].strip(), "source": v["source"].strip()}
 
 
 def main():
     path = pathlib.Path(__file__).resolve().parent.parent / "src" / "data" / "writing.json"
-    original = [p for p in json.loads(path.read_text(encoding="utf-8")) if int(p["id"][1:]) <= 10]
-    out = list(original)
+    vstep = {}
+    for line in filter(None, (l.strip() for l in VSTEP.read_text(encoding="utf-8").splitlines())):
+        v = json.loads(line)
+        assert v["level"] in LEVELS[2:] and v["id"] not in vstep, v["id"]
+        vstep[v["id"]] = vstep_task(v)
+    questions = {}
+    for line in filter(None, (l.strip() for l in QUESTIONS.read_text(encoding="utf-8").splitlines())):
+        pid, rest = (part.strip() for part in line.split(" | "))
+        items = [q.strip() for q in rest.split(" ; ")]
+        assert len(items) == 4 and all(q.endswith("?") for q in items), pid
+        questions[pid] = items
+
+    # The original w1-w10 keep their place: A2 ones as they are, B1/B2 ones replaced by their VSTEP version.
+    out = []
+    for p in json.loads(path.read_text(encoding="utf-8")):
+        if int(p["id"][1:]) <= 10:
+            out.append(vstep.pop(p["id"]) if p["id"] in vstep else
+                       {k: p[k] for k in ("id", "title", "level", "topic", "genre", "prompt", "minWords",
+                                          "maxWords", "checklist")})
     n = 10
     for level, block in PROMPTS.items():
         lo, hi = WORDS[level]
@@ -342,11 +184,21 @@ def main():
             out.append({"id": f"w{n}", "title": title, "level": level, "topic": TOPICS[topic],
                         "genre": GENRES[genre], "prompt": prompt, "minWords": lo, "maxWords": hi,
                         "checklist": items})
+    out += sorted(vstep.values(), key=lambda v: int(v["id"][1:]))
+    practice = {p["id"] for p in out if "exam" not in p}
+    assert set(questions) == practice, set(questions) ^ practice
+    for p in out:
+        if p["id"] in questions:
+            p["questions"] = questions[p["id"]]
+    ids = [p["id"] for p in out]
+    assert len(set(ids)) == len(ids)
     titles = [p["title"].lower() for p in out]
     assert len(set(titles)) == len(titles), [t for t in titles if titles.count(t) > 1]
-    counts = {lv: sum(1 for p in out if p["level"] == lv) for lv in WORDS}
-    for level in PROMPTS:
-        assert counts[level] == 50, counts
+    counts = {lv: sum(1 for p in out if p["level"] == lv) for lv in LEVELS}
+    assert all(c == 50 for c in counts.values()), counts
+    for level in LEVELS[2:]:
+        tasks = [p["exam"] for p in out if p["level"] == level]
+        assert tasks.count("vstep1") == 25 and tasks.count("vstep2") == 25, (level, tasks.count("vstep1"))
     path.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(len(out), "prompts", counts)
 

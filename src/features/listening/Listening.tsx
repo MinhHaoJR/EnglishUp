@@ -14,6 +14,7 @@ import { WordDiff } from '../../components/WordDiff';
 import { alignWords } from '../../services/diff';
 import { speakLines, stopSpeech } from '../../services/speech';
 import { logAttempt } from '../../services/storage';
+import '../../styles/listening.css';
 function AudioPlayer({
   lines,
   reveal,
@@ -51,11 +52,15 @@ function AudioPlayer({
       <div className="audio-main">
         <button className="primary audio-play" onClick={() => play(sentences)}>
           <SkillIcon skill="play" size={20} />
-          {t('listen')}
+          {bi('Nghe cả bài', 'Play all')}
         </button>
-        <button onClick={stopSpeech}>
+        <button
+          className="audio-stop"
+          onClick={stopSpeech}
+          aria-label={t('stop')}
+          title={t('stop')}
+        >
           <SkillIcon skill="stop" size={16} />
-          {t('stop')}
         </button>
         <div
           className="audio-speed"
@@ -71,9 +76,7 @@ function AudioPlayer({
       </div>
       {sentences.length > 1 && (
         <div className="audio-lines">
-          <p className="muted">
-            {bi('Nghe lại từng câu', 'Replay a sentence')} · {settings.accent}
-          </p>
+          <p className="muted">{bi('Nghe lại từng câu', 'Replay a sentence')}</p>
           <div className="audio-line-buttons">
             {sentences.map((line, i) => (
               <button
@@ -90,6 +93,25 @@ function AudioPlayer({
       )}
       {error && <Notice error>{error}</Notice>}
     </div>
+  );
+}
+/* Decorative sound wave behind the player card; the heights are fixed so it never changes between renders. */
+const WAVE = Array.from({ length: 48 }, (_, i) =>
+  Math.round(14 + 40 * Math.abs(Math.sin(i * 0.52) * Math.cos(i * 0.17 + 1)) + (i % 5) * 3),
+);
+function Waveform() {
+  return (
+    <svg
+      className="listening-wave"
+      viewBox="0 0 480 120"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {WAVE.map((h, i) => (
+        <rect key={i} x={i * 10 + 2} y={60 - h / 2} width="5" height={h} rx="2.5" />
+      ))}
+    </svg>
   );
 }
 function ListeningSession({
@@ -118,17 +140,35 @@ function ListeningSession({
   );
   return (
     <>
-      <button className="mb-5" onClick={onBack}>
-        ← {t('back')}
-      </button>
-      <PageTitle title={lesson.title} meta={`${lesson.level} · ${lesson.topic}`} />
+      <PageTitle onBack={onBack} title={lesson.title} meta={`${lesson.level} · ${lesson.topic}`} />
       <div className="split">
         <div className="session-stack">
-          <section className="panel" aria-labelledby="listening-audio">
-            <h2 id="listening-audio">{bi('Bài nghe', 'Audio')}</h2>
+          {/* One card: the player, then the transcript's lock note until the learner answers. */}
+          <section className="panel listening-card" aria-labelledby="listening-audio">
+            <Waveform />
+            <div className="listening-card-head">
+              <span className="listening-card-icon" aria-hidden="true">
+                <SkillIcon skill="listening" size={22} />
+              </span>
+              <div>
+                <h2 id="listening-audio">{bi('Bài nghe', 'Audio')}</h2>
+                <small>
+                  {lesson.lines.length} {bi('lượt nói', 'speaking turns')} · {settings.accent}
+                </small>
+              </div>
+            </div>
             <AudioPlayer lines={lesson.lines} reveal={submitted || settings.transcript} />
+            {!(submitted || settings.transcript) && (
+              <p className="listening-lock">
+                <SkillIcon skill="lock" size={18} />
+                {bi(
+                  'Bản chép lời sẽ mở sau khi bạn trả lời.',
+                  'The transcript unlocks after you answer.',
+                )}
+              </p>
+            )}
           </section>
-          {submitted || settings.transcript ? (
+          {(submitted || settings.transcript) && (
             <section className="panel">
               <h2>{bi('Bản chép lời', 'Transcript')}</h2>
               {lesson.lines.map((line, i) => (
@@ -138,14 +178,6 @@ function ListeningSession({
                 </div>
               ))}
             </section>
-          ) : (
-            <p className="panel locked-note">
-              <SkillIcon skill="lock" size={20} />
-              {bi(
-                'Bản chép lời sẽ mở sau khi bạn trả lời.',
-                'The transcript unlocks after you answer.',
-              )}
-            </p>
           )}
         </div>
         <section className="panel">
@@ -196,10 +228,8 @@ function DictationSession({
   const { start } = useTimer(!done);
   return (
     <>
-      <button className="mb-5" onClick={onBack}>
-        ← {t('back')}
-      </button>
       <PageTitle
+        onBack={onBack}
         title={bi('Nghe và chép lại', 'Listen and write')}
         meta={`${item.level} · ${item.topic}`}
       />
@@ -280,13 +310,7 @@ export default function Listening() {
     );
   return (
     <>
-      <PageTitle
-        title={t('listening')}
-        description={bi(
-          'Nghe hội thoại theo trình độ rồi trả lời câu hỏi',
-          'Listen to dialogues at your level, then answer',
-        )}
-      />
+      <PageTitle title={t('listening')} />
       <div className="tabs">
         <button aria-pressed={tab === 'lessons'} onClick={() => setTab('lessons')}>
           {bi('Hội thoại & bài nói', 'Dialogues & talks')}

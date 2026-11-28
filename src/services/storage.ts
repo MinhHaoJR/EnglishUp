@@ -3,6 +3,14 @@ import { z } from 'zod';
 import { levelSchema, skillSchema, wordSchema, type Word, type Skill } from '../data/schema';
 export const learningLanguageSchema = z.enum(['en', 'ja', 'zh']);
 export type LearningLanguage = z.infer<typeof learningLanguageSchema>;
+export const onboardingSchema = z.object({
+  purpose: z.enum(['communication', 'work', 'exam', 'personal']),
+  selfLevel: z.enum(['beginner', 'basic', 'intermediate', 'advanced']),
+  dailyMinutes: z.number().int().min(10).max(240),
+  completedAt: z.number(),
+  version: z.number().int().positive().optional(),
+});
+export type OnboardingProfile = z.infer<typeof onboardingSchema>;
 export const settingsSchema = z.object({
   id: z.literal('main'),
   language: z.enum(['vi', 'en']),
@@ -13,7 +21,11 @@ export const settingsSchema = z.object({
   dailyGoal: z.number().int().min(1).max(120),
   newCards: z.number().int().min(0).max(100),
   transcript: z.boolean(),
-  /** The latest level test: estimated level (null = below A1), score out of 100, when. */
+  /** Initial study goal, self-rated level and daily study commitment from onboarding. */
+  onboarding: onboardingSchema.optional(),
+  /** Account email that owns the synced profile/onboarding state (absent for guest sessions). */
+  accountEmail: z.string().optional(),
+  /** The latest level assessment: estimated level (null = below A1), score out of 100, when. */
   placement: z
     .object({ level: levelSchema.nullable(), score: z.number().min(0).max(100), at: z.number() })
     .optional(),
@@ -179,4 +191,42 @@ export function download(name: string, text: string, type = 'application/json') 
   a.download = name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/**
+ * Ensures guest or previously signed-in onboarding state is cleared before syncing a different
+ * or freshly registered account, so first-time accounts never inherit another user's completion.
+ */
+export async function prepareAccountSettings(email: string): Promise<Settings> {
+  const normalized = email.trim().toLowerCase();
+  const current = await db.settings.get('main');
+  if (current?.accountEmail?.trim().toLowerCase() === normalized) return current;
+  const fresh: Settings = {
+    ...defaults,
+    language: current?.language ?? defaults.language,
+    learningLanguage: current?.learningLanguage ?? defaults.learningLanguage,
+    accent: current?.accent ?? defaults.accent,
+    rate: current?.rate ?? defaults.rate,
+    theme: current?.theme ?? defaults.theme,
+    accountEmail: normalized,
+    updated: 0,
+  };
+  await db.settings.put(fresh);
+  return fresh;
+}
+
+/** Clears local onboarding/placement state on sign-out so subsequent guests must complete mandatory onboarding. */
+export async function clearOwnedSettingsOnSignOut(): Promise<Settings | null> {
+  const current = await db.settings.get('main');
+  if (!current) return null;
+  const guest: Settings = {
+    ...defaults,
+    language: current.language,
+    learningLanguage: current.learningLanguage,
+    accent: current.accent,
+    rate: current.rate,
+    theme: current.theme,
+  };
+  await db.settings.put(guest);
+  return guest;
 }

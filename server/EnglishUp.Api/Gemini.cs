@@ -1,34 +1,128 @@
 using System.Net;
+using System.Text.Json;
 
 namespace EnglishUp.Api;
+
+/// <summary>
+/// Gemini took the call, or may have, but nothing usable came back: it timed out, or a successful reply was unreadable
+/// or empty. It is an <see cref="HttpRequestException"/>, so whatever handles an outage handles this too.
+/// </summary>
+public class SpentCallException(string message, HttpStatusCode status, Exception? inner = null)
+    : HttpRequestException(message, inner, status);
 
 /// <summary>A free-tier daily limit is used up; waiting minutes will not help.</summary>
 public class DailyQuotaException()
     : HttpRequestException("Gemini daily quota used up", null, HttpStatusCode.TooManyRequests);
 
-/// <summary>Shared Gemini REST call; the key comes from user-secrets or the environment, never the client.</summary>
+/// <summary>Shared Gemini REST call; keys come from user-secrets or the environment, never the client.</summary>
 public static class Gemini
 {
+    /// <summary>
+    /// Gemini:ApiKey first, then any Gemini:ApiKeys:0, :1 ... as backups. Keys from one Google Cloud project share
+    /// that project's quota, so a backup only adds headroom when it belongs to another project.
+    /// </summary>
+    public static IReadOnlyList<string> Keys(IConfiguration config) =>
+        new[] { config["Gemini:ApiKey"] }
+            .Concat(config.GetSection("Gemini:ApiKeys").GetChildren().Select(c => c.Value))
+            .Where(k => !string.IsNullOrWhiteSpace(k))
+            .Select(k => k!.Trim())
+            .Distinct()
+            .ToList();
+
+    // Index of the key to try first, so later calls skip a key that just hit its limit or was refused.
+    private static int current;
+
     public static async Task<T> PostAsync<T>(HttpClient http, IConfiguration config, string model, string method,
         object body, CancellationToken ct)
     {
-        var key = config["Gemini:ApiKey"];
-        if (string.IsNullOrEmpty(key))
-            throw new InvalidOperationException("Set Gemini:ApiKey with dotnet user-secrets: see README.");
-        using var request = new HttpRequestMessage(HttpMethod.Post,
-            $"https://generativelanguage.googleapis.com/v1beta/models/{model}:{method}")
-        {
-            Content = JsonContent.Create(body),
-        };
-        request.Headers.Add("x-goog-api-key", key);
-        using var response = await http.SendAsync(request, ct);
-        if (response.StatusCode == HttpStatusCode.TooManyRequests
-            && (await response.Content.ReadAsStringAsync(ct)).Contains("PerDay"))
-            throw new DailyQuotaException();
-        if (!response.IsSuccessStatusCode)
-            throw new HttpRequestException($"Gemini {method} failed: {(int)response.StatusCode}", null, response.StatusCode);
-        return (await response.Content.ReadFromJsonAsync<T>(ct))!;
+        using var response = await SendWithKeysAsync(http, config, model, method, body, ct);
+        return await ReadAsync<T>(response, method, ct);
     }
+
+    /// <summary>The first successful response over the keys; the caller disposes it.</summary>
+    private static async Task<HttpResponseMessage> SendWithKeysAsync(HttpClient http, IConfiguration config, string model,
+        string method, object body, CancellationToken ct)
+    {
+        var keys = Keys(config);
+        if (keys.Count == 0)
+            throw new InvalidOperationException("Set Gemini:ApiKey with dotnet user-secrets: see README.");
+        var start = Volatile.Read(ref current);
+        var allDaily = true;
+        var limited = false;
+        HttpRequestException? refused = null;
+        for (var i = 0; i < keys.Count; i++)
+        {
+            var index = (start + i) % keys.Count;
+            var request = new HttpRequestMessage(HttpMethod.Post,
+                $"https://generativelanguage.googleapis.com/v1beta/models/{model}:{method}")
+            {
+                Content = JsonContent.Create(body),
+            };
+            request.Headers.Add("x-goog-api-key", keys[index]);
+            var response = await SendAsync(http, request, method, ct);
+            if (response.StatusCode == HttpStatusCode.TooManyRequests)
+            {
+                // This key is at its limit: move on to the next one.
+                limited = true;
+                allDaily &= (await response.Content.ReadAsStringAsync(ct)).Contains("PerDay");
+                response.Dispose();
+                Volatile.Write(ref current, (index + 1) % keys.Count);
+                continue;
+            }
+            if (!response.IsSuccessStatusCode)
+            {
+                var error = new HttpRequestException($"Gemini {method} failed: {(int)response.StatusCode}", null,
+                    response.StatusCode);
+                var keyRefused = await KeyRefusedAsync(response, ct);
+                response.Dispose();
+                if (!keyRefused) throw error;
+                // A revoked or mistyped key must not stay the current one, or every later call fails on it.
+                refused = error;
+                Volatile.Write(ref current, (index + 1) % keys.Count);
+                continue;
+            }
+            Volatile.Write(ref current, index);
+            return response;
+        }
+        // No key was merely at its limit, so every one was refused.
+        if (!limited) throw refused!;
+        if (allDaily) throw new DailyQuotaException();
+        throw new HttpRequestException($"Gemini {method} rate limited", null, HttpStatusCode.TooManyRequests);
+    }
+
+    private static async Task<HttpResponseMessage> SendAsync(HttpClient http, HttpRequestMessage request, string method,
+        CancellationToken ct)
+    {
+        try
+        {
+            return await http.SendAsync(request, ct);
+        }
+        // HttpClient's own timeout also arrives as a cancellation; the caller's token tells the two apart.
+        catch (OperationCanceledException e) when (!ct.IsCancellationRequested)
+        {
+            throw new SpentCallException($"Gemini {method} timed out", HttpStatusCode.GatewayTimeout, e);
+        }
+    }
+
+    private static async Task<T> ReadAsync<T>(HttpResponseMessage response, string method, CancellationToken ct)
+    {
+        try
+        {
+            if (await response.Content.ReadFromJsonAsync<T>(ct) is { } reply) return reply;
+        }
+        // InvalidOperationException: the reply names a character set .NET does not know.
+        catch (Exception e) when (e is JsonException or InvalidOperationException)
+        {
+            throw new SpentCallException($"Gemini {method} sent an unreadable reply", HttpStatusCode.BadGateway, e);
+        }
+        throw new SpentCallException($"Gemini {method} sent an empty reply", HttpStatusCode.BadGateway);
+    }
+
+    /// <summary>The fault is the key's, so another key may work: 401, 403, or Gemini's 400 for an invalid key.</summary>
+    private static async Task<bool> KeyRefusedAsync(HttpResponseMessage response, CancellationToken ct) =>
+        response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden
+        || (response.StatusCode == HttpStatusCode.BadRequest
+            && (await response.Content.ReadAsStringAsync(ct)).Contains("API_KEY_INVALID"));
 
     public const int MaxTries = 5;
 

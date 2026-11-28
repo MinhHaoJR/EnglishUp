@@ -1,10 +1,25 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createElement as h } from 'react';
+import type { Mock } from 'vitest';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { useApp } from '../app/store';
 import Account from '../features/account/Account';
 import SignIn from '../features/account/SignIn';
-import { AuthError, authFetch, login, logout, register, restoreSession, useAuth } from './auth';
+import { defaults, resetData } from './storage';
+import {
+  AuthError,
+  authFetch,
+  fetchProviders,
+  getRememberedLogin,
+  googleTokenEmail,
+  login,
+  loginWithGoogle,
+  logout,
+  register,
+  restoreSession,
+  useAuth,
+} from './auth';
 
 const json = (status: number, body?: unknown) =>
   new Response(body === undefined ? null : JSON.stringify(body), {
@@ -23,12 +38,24 @@ const kind = (promise: Promise<unknown>) =>
     (e: unknown) => (e instanceof AuthError ? e.kind : 'other'),
   );
 
+type FetchFn = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 let fetchMock: ReturnType<typeof vi.fn>;
-beforeEach(() => {
+// The sign-in page asks which providers exist as it opens; that call gets its own mock so it never takes a reply
+// a test queued for /api/login or /api/register.
+let providersMock: Mock<FetchFn>;
+beforeEach(async () => {
   localStorage.clear();
+  sessionStorage.clear();
   logout();
+  await resetData();
+  useApp.setState({ settings: { ...defaults, language: 'vi' }, ready: true, error: '' });
   fetchMock = vi.fn();
-  vi.stubGlobal('fetch', fetchMock);
+  providersMock = vi.fn<FetchFn>(() => Promise.resolve(json(200, { google: null })));
+  vi.stubGlobal('fetch', (input: RequestInfo | URL, init?: RequestInit) =>
+    String(input) === '/api/auth/providers'
+      ? providersMock(input, init)
+      : (fetchMock as unknown as FetchFn)(input, init),
+  );
 });
 afterEach(() => vi.unstubAllGlobals());
 
@@ -87,6 +114,20 @@ describe('auth service', () => {
     expect(useAuth.getState().email).toBeNull();
     expect(localStorage.getItem('englishup.session')).toBeNull();
   });
+
+  it('persists remembered sessions in localStorage and unremembered ones in sessionStorage', async () => {
+    fetchMock.mockResolvedValueOnce(json(200, tokens('sess-1')));
+    await login('guestish@example.test', 'Learn#2026', false);
+    expect(sessionStorage.getItem('englishup.session')).toContain('sess-1');
+    expect(localStorage.getItem('englishup.session')).toBeNull();
+    expect(getRememberedLogin()).toEqual({ remember: false, email: '' });
+
+    fetchMock.mockResolvedValueOnce(json(200, tokens('local-2')));
+    await login('remembered@example.test', 'Learn#2026', true);
+    expect(localStorage.getItem('englishup.session')).toContain('local-2');
+    expect(sessionStorage.getItem('englishup.session')).toBeNull();
+    expect(getRememberedLogin()).toEqual({ remember: true, email: 'remembered@example.test' });
+  });
 });
 
 // The sign-in entrance and the account page it returns to.
@@ -115,10 +156,45 @@ describe('account page', () => {
     await user.click(screen.getAllByRole('button', { name: 'Đăng nhập' })[1]);
     expect(await screen.findByRole('alert')).toHaveTextContent('Email hoặc mật khẩu không đúng.');
 
-    fetchMock.mockResolvedValueOnce(json(200, tokens()));
+    fetchMock.mockImplementation((url: string) => {
+      if (url === '/api/login') return Promise.resolve(json(200, tokens()));
+      if (url === '/api/sync')
+        return Promise.resolve(
+          json(200, {
+            serverTime: 100,
+            attempts: [],
+            records: [
+              {
+                store: 'settings',
+                id: 'main',
+                version: 10,
+                data: {
+                  ...defaults,
+                  accountEmail: 'learner@example.test',
+                  onboarding: {
+                    purpose: 'work',
+                    selfLevel: 'intermediate',
+                    dailyMinutes: 60,
+                    completedAt: 1,
+                    version: 2,
+                  },
+                  placement: { level: 'B1', score: 60, at: 1 },
+                  updated: 10,
+                },
+              },
+            ],
+          }),
+        );
+      if (url === '/api/points')
+        return Promise.resolve(json(200, { total: 0, streak: 0, badges: [] }));
+      if (url === '/api/me')
+        return Promise.resolve(json(200, { email: 'learner@example.test', isAdmin: false }));
+      return Promise.resolve(json(200, {}));
+    });
     await user.click(screen.getAllByRole('button', { name: 'Đăng nhập' })[1]);
     expect(await screen.findByText('learner@example.test')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Đăng xuất' }));
+    await waitFor(() => expect(useAuth.getState().email).toBeNull());
     expect(screen.getByLabelText('Email')).toBeInTheDocument();
   });
 
@@ -133,4 +209,43 @@ describe('account page', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('chưa đủ các điều kiện');
     expect(useAuth.getState().email).toBeNull();
   });
+});
+
+// A Google ID token as the page receives it; only its payload matters here (the server verifies the signature).
+const googleToken = (payload: object) =>
+  `header.${btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(payload))))
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '')}.signature`;
+
+test('the Google button appears only when the server has a client id', async () => {
+  providersMock.mockResolvedValueOnce(
+    json(200, { google: { clientId: 'abc.apps.googleusercontent.com' } }),
+  );
+  expect(await fetchProviders()).toEqual({ googleClientId: 'abc.apps.googleusercontent.com' });
+  providersMock.mockResolvedValueOnce(json(200, { google: null }));
+  expect(await fetchProviders()).toEqual({ googleClientId: null });
+  providersMock.mockRejectedValueOnce(new TypeError('offline'));
+  expect(await fetchProviders()).toEqual({ googleClientId: null });
+});
+
+test('signing in with Google stores the session under the token email; refusals map to clear errors', async () => {
+  const credential = googleToken({ email: 'lan.nguyễn@example.test', sub: '42' });
+  expect(googleTokenEmail(credential)).toBe('lan.nguyễn@example.test');
+  expect(googleTokenEmail('not-a-token')).toBe('');
+
+  fetchMock.mockResolvedValueOnce(json(200, tokens('g-1')));
+  await loginWithGoogle(credential);
+  expect(fetchMock).toHaveBeenLastCalledWith(
+    '/api/auth/google',
+    expect.objectContaining({ method: 'POST', body: JSON.stringify({ credential }) }),
+  );
+  expect(useAuth.getState().email).toBe('lan.nguyễn@example.test');
+
+  fetchMock.mockResolvedValueOnce(json(403, { detail: 'LockedOut' }));
+  expect(await kind(loginWithGoogle(credential))).toBe('locked');
+  fetchMock.mockResolvedValueOnce(json(401, { title: 'Unauthorized' }));
+  expect(await kind(loginWithGoogle(credential))).toBe('invalid');
+  fetchMock.mockResolvedValueOnce(json(404));
+  expect(await kind(loginWithGoogle(credential))).toBe('network');
 });

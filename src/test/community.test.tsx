@@ -39,7 +39,8 @@ afterEach(() => {
   useAuth.setState({ email: null });
 });
 
-const show = (element: React.ReactElement) => render(<MemoryRouter>{element}</MemoryRouter>);
+const show = (element: React.ReactElement, url = '/') =>
+  render(<MemoryRouter initialEntries={[url]}>{element}</MemoryRouter>);
 
 describe('Achievements page', () => {
   it('asks signed-out learners to sign in', () => {
@@ -70,6 +71,17 @@ describe('Achievements page', () => {
     expect(within(badges).getByText('Một tuần bền bỉ').closest('li')).toHaveClass('locked');
     expect(within(badges).getByText('Chưa đạt · +50 điểm')).toBeInTheDocument();
 
+    expect(screen.getByRole('tab', { name: 'Thành tích' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(screen.getByRole('tabpanel')).toHaveAttribute('id', 'ach-panel-badges');
+
+    await userEvent.click(screen.getByRole('tab', { name: 'Bảng xếp hạng' }));
+    expect(screen.getByRole('tab', { name: 'Bảng xếp hạng' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
     const rows = screen.getAllByRole('listitem').filter((row) => row.closest('[role="list"]'));
     expect(rows[1]).toHaveAttribute('aria-current', 'true');
     expect(screen.getByText('Minh (bạn)')).toBeInTheDocument();
@@ -80,11 +92,28 @@ describe('Achievements page', () => {
     );
   });
 
+  it('moves between sections with the arrow keys', async () => {
+    fetchMock.mockImplementation((path: string) =>
+      Promise.resolve(path === '/api/achievements' ? json([]) : json(board('week'))),
+    );
+    show(<Achievements />);
+    const first = screen.getByRole('tab', { name: 'Thành tích' });
+    first.focus();
+    await userEvent.keyboard('{ArrowRight}');
+    const second = screen.getByRole('tab', { name: 'Bảng xếp hạng' });
+    expect(second).toHaveAttribute('aria-selected', 'true');
+    expect(second).toHaveFocus();
+    expect(second).toHaveAttribute('aria-controls', 'ach-panel-leaderboard');
+    expect(first).toHaveAttribute('tabindex', '-1');
+    await userEvent.keyboard('{ArrowLeft}');
+    expect(screen.getByRole('tab', { name: 'Thành tích' })).toHaveFocus();
+  });
+
   it('tells hidden learners how to appear and reports load failures', async () => {
     fetchMock.mockImplementation((path: string) =>
       Promise.resolve(path === '/api/achievements' ? json([]) : json(board('week', false))),
     );
-    const { unmount } = show(<Achievements />);
+    const { unmount } = show(<Achievements />, '/achievements?tab=leaderboard');
     expect(await screen.findByText(/Bạn có 45 điểm nhưng đang ẩn/)).toBeInTheDocument();
     unmount();
 

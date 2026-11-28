@@ -55,6 +55,8 @@ export const readingSchema = z.object({
   topic: z.string(),
   text: z.string(),
   questions: z.array(questionSchema).length(5),
+  /** The passage in Vietnamese, shown after the answers are checked; paragraphs separated by blank lines. */
+  translation: z.string().optional(),
 });
 export type ReadingLesson = z.infer<typeof readingSchema>;
 export const listeningSchema = z.object({
@@ -283,8 +285,22 @@ export const writingSchema = z
     minWords: z.number().int().positive(),
     maxWords: z.number().int().positive(),
     checklist: z.array(z.string()).min(3),
+    /** Guiding questions shown under the task to help the learner find ideas. */
+    questions: z.array(z.string()).optional(),
+    /**
+     * A VSTEP task: 1 replies to an email, 2 is an essay on an article extract. `context` sets the scene
+     * ("You live in Hanoi…" or "Read the following text from an article about…") and `source` is that email
+     * or extract; `prompt` is then the instruction ("Write an email to reply to Alex.").
+     */
+    exam: z.preprocess((v) => (v === '' ? undefined : v), z.enum(['vstep1', 'vstep2']).optional()),
+    context: z.string().optional(),
+    source: z.string().optional(),
   })
-  .refine((p) => p.maxWords >= p.minWords, 'Invalid word range');
+  .refine((p) => p.maxWords >= p.minWords, 'Invalid word range')
+  .refine((p) => !p.exam || (!!p.context?.trim() && !!p.source?.trim()), {
+    message: 'A VSTEP task needs its context and source text',
+    path: ['source'],
+  });
 export type WritingPrompt = z.infer<typeof writingSchema>;
 
 export const structureGroups = [

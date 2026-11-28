@@ -1,5 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
+using EnglishUp.Api.Data;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace EnglishUp.Api.Tests;
 
@@ -70,6 +72,42 @@ public class PointsTests(ApiFactory factory) : IClassFixture<ApiFactory>
             .Content.ReadFromJsonAsync<SyncPayload>();
         Assert.Single(state!.Attempts);
     }
+
+    [Fact]
+    public async Task Points_CountTodayByTheAppsClock()
+    {
+        var realNow = factory.Clock.Now;
+        var appNow = realNow.AddDays(3);
+        factory.Clock.Now = appNow;
+        try
+        {
+            // Signed in after the move: a token from before it would have expired.
+            var client = await factory.SignedInClient();
+            var me = await client.GetFromJsonAsync<Me>("/api/manage/info");
+            using (var scope = factory.Services.CreateScope())
+            {
+                var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                var userId = db.Users.Single(u => u.Email == me!.Email).Id;
+                PointEntry Entry(string id, int points, DateTimeOffset at) => new()
+                {
+                    UserId = userId, Source = "attempt", SourceId = id, Points = points,
+                    LocalDate = EnglishUp.Api.Points.Today(at), CreatedAt = at,
+                };
+                db.PointLedger.AddRange(Entry("app-day", 4, appNow), Entry("real-day", 2, realNow));
+                await db.SaveChangesAsync();
+            }
+
+            var points = await Points(client);
+            Assert.Equal((6, 4), (points.Total, points.Today));
+        }
+        finally
+        {
+            // The other tests in this class share the clock.
+            factory.Clock.Now = realNow;
+        }
+    }
+
+    private record Me(string Email);
 
     [Fact]
     public async Task Points_BelongToTheirLearner()

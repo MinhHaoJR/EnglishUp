@@ -1,4 +1,6 @@
 using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
 using System.Security.Claims;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -18,19 +20,28 @@ public interface IAnswerer
 
 public class GeminiAnswerer(HttpClient http, IConfiguration config) : IAnswerer
 {
-    public string Model => config["Gemini:AnswerModel"] ?? "gemini-3.6-flash";
+    /// <summary>
+    /// Flash-Lite: measured on 2026-11-28 at 1.3–1.6 s for a cited Vietnamese answer, against 13–45 s for
+    /// gemini-3.6-flash on the free tier, with the same sources, citations and language.
+    /// </summary>
+    public string Model => config["Gemini:AnswerModel"] ?? "gemini-3.5-flash-lite";
+
+    private static object Body(string system, IReadOnlyList<ChatTurn> turns) => new
+    {
+        systemInstruction = new { parts = new[] { new { text = system } } },
+        contents = turns.Select(t => new { role = t.Role, parts = new[] { new { text = t.Text } } }),
+        // Minimal thinking: measured 228 tokens for a cited answer versus 532 at "low", which mostly went to thoughts.
+        generationConfig = new { maxOutputTokens = 800, thinkingConfig = new { thinkingLevel = "minimal" } },
+    };
+
+    private static string TextOf(GenerateResponse? response) =>
+        string.Concat(response?.Candidates?.FirstOrDefault()?.Content?.Parts?
+            .Where(p => p.Thought != true).Select(p => p.Text) ?? []);
 
     public async Task<string> AnswerAsync(string system, IReadOnlyList<ChatTurn> turns, CancellationToken ct = default)
     {
-        var response = await Gemini.PostAsync<GenerateResponse>(http, config, Model, "generateContent", new
-        {
-            systemInstruction = new { parts = new[] { new { text = system } } },
-            contents = turns.Select(t => new { role = t.Role, parts = new[] { new { text = t.Text } } }),
-            // Minimal thinking: measured 228 tokens for a cited answer versus 532 at "low", which mostly went to thoughts.
-            generationConfig = new { maxOutputTokens = 800, thinkingConfig = new { thinkingLevel = "minimal" } },
-        }, ct);
-        var text = string.Concat(response.Candidates?.FirstOrDefault()?.Content?.Parts?
-            .Where(p => p.Thought != true).Select(p => p.Text) ?? []).Trim();
+        var response = await Gemini.PostAsync<GenerateResponse>(http, config, Model, "generateContent", Body(system, turns), ct);
+        var text = TextOf(response).Trim();
         return text.Length > 0 ? text
             : throw new HttpRequestException("Gemini returned no answer", null, HttpStatusCode.BadGateway);
     }
@@ -86,6 +97,64 @@ public static partial class Assistant
         return text.Append($"Question: {question}").ToString();
     }
 
+    /// <summary>Times each step of an answer (database, embedding and search, Gemini) without saving anything.</summary>
+    public static async Task TimeStepsAsync(IServiceProvider services, string question, Action<string> print)
+    {
+        var config = services.GetRequiredService<IConfiguration>();
+        if (Gemini.Keys(config).FirstOrDefault() is { } key)
+        {
+            using var list = new HttpClient();
+            list.DefaultRequestHeaders.Add("x-goog-api-key", key);
+            var names = await list.GetFromJsonAsync<JsonElement>("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200");
+            print("models that answer: " + string.Join(", ", names.GetProperty("models").EnumerateArray()
+                .Where(m => m.GetProperty("supportedGenerationMethods").EnumerateArray().Any(g => g.GetString() == "generateContent"))
+                .Select(m => m.GetProperty("name").GetString()!.Replace("models/", ""))
+                .Where(n => n.Contains("flash") || n.Contains("lite"))));
+        }
+        var db = services.GetRequiredService<AppDbContext>();
+        var embedder = services.GetRequiredService<IEmbedder>();
+        var answerer = services.GetRequiredService<IAnswerer>();
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        long Lap()
+        {
+            var ms = clock.ElapsedMilliseconds;
+            clock.Restart();
+            return ms;
+        }
+        await db.Conversations.CountAsync(c => c.UserId == "timing");
+        print($"database connection and first query: {Lap()} ms");
+        await QuestionsLeftAsync(db, "timing", DateTimeOffset.UtcNow);
+        await db.ChatMessages.Where(m => m.ConversationId == Guid.Empty).Take(HistoryMessages).ToListAsync();
+        print($"daily limit and history queries: {Lap()} ms");
+        var vector = await embedder.EmbedQueryAsync(question);
+        print($"Gemini embedding: {Lap()} ms");
+        var hits = await Knowledge.SearchAsync(db, vector, SourceCount);
+        print($"vector search: {Lap()} ms ({hits.Count} sources)");
+        var turns = new List<ChatTurn> { new("user", SourcesPrompt(hits, question)) };
+        var answer = await answerer.AnswerAsync(SystemPrompt, turns);
+        print($"Gemini answer ({(answerer as GeminiAnswerer)?.Model}): {Lap()} ms, {answer.Length} characters");
+        if (config["Gemini:TimingShowAnswers"] == "true") print("ANSWER: " + answer.ReplaceLineEndings(" "));
+
+        // The same answer from the other models named in Gemini:TimingModels (comma-separated).
+        foreach (var model in (config["Gemini:TimingModels"] ?? "").Split(',',
+                     StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            var settings = new ConfigurationBuilder().AddConfiguration(config)
+                .AddInMemoryCollection(new Dictionary<string, string?> { ["Gemini:AnswerModel"] = model }).Build();
+            Lap();
+            try
+            {
+                var other = await new GeminiAnswerer(new HttpClient(), settings).AnswerAsync(SystemPrompt, turns);
+                print($"Gemini answer ({model}): {Lap()} ms, {other.Length} characters");
+                if (config["Gemini:TimingShowAnswers"] == "true") print("ANSWER: " + other.ReplaceLineEndings(" "));
+            }
+            catch (HttpRequestException e)
+            {
+                print($"Gemini answer ({model}): {e.Message}");
+            }
+        }
+    }
+
     private static async Task<int> QuestionsLeftAsync(AppDbContext db, string userId, DateTimeOffset now)
     {
         var start = Points.StartOfToday(now);
@@ -99,7 +168,7 @@ public static partial class Assistant
         var group = api.MapGroup("/assistant").RequireAuthorization();
 
         group.MapPost("/ask", async (AskRequest request, ClaimsPrincipal user, AppDbContext db, IEmbedder embedder,
-            IAnswerer answerer, TimeProvider clock, CancellationToken ct) =>
+            IAnswerer answerer, IVoiceStream voice, TimeProvider clock, CancellationToken ct) =>
         {
             var userId = user.FindFirstValue(ClaimTypes.NameIdentifier)!;
             var question = request.Question?.Trim() ?? "";
@@ -118,6 +187,10 @@ public static partial class Assistant
                 return Results.Problem($"You have asked {DailyQuestions} questions today; the assistant resets at midnight.",
                     statusCode: StatusCodes.Status429TooManyRequests);
 
+            // Tom's voice may be asked to read this answer: wake it now, while Gemini writes.
+            voice.Warm();
+            // The question is embedded (a Gemini call) while the history is read from the database.
+            var embedding = embedder.EmbedQueryAsync(question, ct);
             var history = await db.ChatMessages.Where(m => m.ConversationId == conversation.Id)
                 .OrderByDescending(m => m.Id).Take(HistoryMessages).OrderBy(m => m.Id)
                 .Select(m => new ChatTurn(m.Role == "user" ? "user" : "model", m.Content)).ToListAsync(ct);
@@ -125,7 +198,7 @@ public static partial class Assistant
             string answer;
             try
             {
-                hits = await Knowledge.SearchAsync(db, embedder, question, SourceCount, ct);
+                hits = await Knowledge.SearchAsync(db, await embedding, SourceCount, ct);
                 answer = await answerer.AnswerAsync(SystemPrompt, [.. history, new("user", SourcesPrompt(hits, question))], ct);
             }
             catch (HttpRequestException e)

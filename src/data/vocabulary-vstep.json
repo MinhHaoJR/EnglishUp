@@ -1,0 +1,1588 @@
+[
+  {
+    "id": "v-vstep-speaker",
+    "word": "speaker",
+    "ipa": "/ˈspikɚ/",
+    "pos": "noun",
+    "meaning": "người nói; diễn giả",
+    "definition": "a person who talks in a recording, conversation, or event",
+    "examples": [
+      "Listen carefully to what the speaker says about the new library schedule."
+    ],
+    "level": "A2",
+    "topic": "VSTEP: Reading and listening questions"
+  },
+  {
+    "id": "v-vstep-imply",
+    "word": "imply",
+    "ipa": "/ɪmˈplaɪ/",
+    "pos": "verb",
+    "meaning": "ngụ ý",
+    "definition": "to suggest an idea indirectly without saying it openly",
+    "examples": [
+      "Her calm tone did not imply that she agreed with the sudden change."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Reading and listening questions"
+  },
+  {
+    "id": "v-vstep-refer-to",
+    "word": "refer to",
+    "ipa": "",
+    "pos": "phrasal verb",
+    "meaning": "nhắc đến, ám chỉ",
+    "definition": "to mention, describe, or point to someone or something",
+    "examples": [
+      "In this paragraph, the underlined word does not refer to the city council."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Reading and listening questions"
+  },
+  {
+    "id": "v-vstep-closest-meaning",
+    "word": "closest meaning",
+    "ipa": "",
+    "pos": "phrase",
+    "meaning": "nghĩa gần nhất",
+    "definition": "a word or expression that shares nearly the same sense",
+    "examples": [
+      "Choose the option with the closest meaning to the underlined word above."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Reading and listening questions"
+  },
+  {
+    "id": "v-vstep-main-idea",
+    "word": "main idea",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "ý chính",
+    "definition": "the most important point or message of a passage",
+    "examples": [
+      "Reading the first and last sentences helps students identify the main idea quickly."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Reading and listening questions"
+  },
+  {
+    "id": "v-vstep-title",
+    "word": "title",
+    "ipa": "/ˈtaɪtəl/",
+    "pos": "noun",
+    "meaning": "tiêu đề; chức danh",
+    "definition": "the name of a book, article, movie, or piece of work",
+    "examples": [
+      "Pick the best title for the short article about neighborhood parks."
+    ],
+    "level": "A2",
+    "topic": "VSTEP: Reading and listening questions"
+  },
+  {
+    "id": "v-vstep-except",
+    "word": "except",
+    "ipa": "/ɪkˈsɛpt/",
+    "pos": "adverb",
+    "meaning": "ngoại trừ, trừ ra",
+    "definition": "not including a particular person, item, or fact",
+    "examples": [
+      "All museum rooms stay open on Sunday, except the small hall upstairs."
+    ],
+    "level": "A2",
+    "topic": "VSTEP: Reading and listening questions"
+  },
+  {
+    "id": "v-vstep-not-mentioned",
+    "word": "not mentioned",
+    "ipa": "",
+    "pos": "phrase",
+    "meaning": "không được nhắc đến",
+    "definition": "not talked about or written down in a passage",
+    "examples": [
+      "Check each statement carefully to spot the detail that is not mentioned."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Reading and listening questions"
+  },
+  {
+    "id": "v-vstep-according-to-the-writer",
+    "word": "according to the writer",
+    "ipa": "",
+    "pos": "phrase",
+    "meaning": "theo tác giả",
+    "definition": "as stated or believed by the author of a text",
+    "examples": [
+      "Public parks improve urban life, according to the writer of the report."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Reading and listening questions"
+  },
+  {
+    "id": "v-vstep-professional",
+    "word": "professional",
+    "ipa": "/prəˈfɛʃənəl/",
+    "pos": "adjective",
+    "meaning": "chuyên nghiệp; thuộc về chuyên môn",
+    "definition": "showing high skill and training, or connected with a job",
+    "examples": [
+      "Our career counselor gave useful tips on writing a professional resume."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Education and work"
+  },
+  {
+    "id": "v-vstep-vocational-school",
+    "word": "vocational school",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "trường dạy nghề",
+    "definition": "a school that teaches practical skills for specific trades or jobs",
+    "examples": [
+      "Many teenagers attend a vocational school to learn electrical repair and cooking."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Education and work"
+  },
+  {
+    "id": "v-vstep-further-education",
+    "word": "further education",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "giáo dục sau phổ thông",
+    "definition": "learning programs for students after finishing secondary school, outside university degrees",
+    "examples": [
+      "More young adults in Vietnam enter further education to build practical job skills."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Education and work"
+  },
+  {
+    "id": "v-vstep-native-teacher",
+    "word": "native teacher",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "giáo viên bản ngữ",
+    "definition": "an instructor who speaks the language they teach as a first language",
+    "examples": [
+      "Practicing conversation with a native teacher helps learners speak more naturally."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Education and work"
+  },
+  {
+    "id": "v-vstep-trainer",
+    "word": "trainer",
+    "ipa": "/ˈtreɪnɚ/",
+    "pos": "noun",
+    "meaning": "huấn luyện viên; người đào tạo",
+    "definition": "a person who teaches people or animals a skill or sport",
+    "examples": [
+      "The company invited an experienced trainer to guide new staff through safety rules."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Education and work"
+  },
+  {
+    "id": "v-vstep-picture-book",
+    "word": "picture book",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "sách tranh",
+    "definition": "a book for young children filled mostly with drawings or photos",
+    "examples": [
+      "Sharing a colorful picture book at bedtime helps small children love reading."
+    ],
+    "level": "A2",
+    "topic": "VSTEP: Education and work"
+  },
+  {
+    "id": "v-vstep-homeschooling",
+    "word": "homeschooling",
+    "ipa": "/ˈhoʊmˌskulɪŋ/",
+    "pos": "noun",
+    "meaning": "giáo dục tại nhà",
+    "definition": "the practice of educating children at home instead of at school",
+    "examples": [
+      "Some families choose homeschooling so their children can study at a comfortable pace."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Education and work"
+  },
+  {
+    "id": "v-vstep-compulsory",
+    "word": "compulsory",
+    "ipa": "/kəmˈpʌlsəri/",
+    "pos": "adjective",
+    "meaning": "bắt buộc",
+    "definition": "required by law or by an official rule",
+    "examples": [
+      "Wearing a helmet on a motorbike is compulsory on all roads in Vietnam."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Education and work"
+  },
+  {
+    "id": "v-vstep-compulsory-subject",
+    "word": "compulsory subject",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "môn học bắt buộc",
+    "definition": "a school course that every student is required to take",
+    "examples": [
+      "Mathematics remains a compulsory subject for secondary students across the whole country."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Education and work"
+  },
+  {
+    "id": "v-vstep-extracurricular-activities",
+    "word": "extracurricular activities",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "hoạt động ngoại khóa",
+    "definition": "clubs, sports, or hobbies students join outside regular class hours",
+    "examples": [
+      "Joining extracurricular activities helps high school students make friends and build confidence."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Education and work"
+  },
+  {
+    "id": "v-vstep-lifelong-learning",
+    "word": "lifelong learning",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "học tập suốt đời",
+    "definition": "the habit of gaining new knowledge and skills throughout your life",
+    "examples": [
+      "In a changing job market, lifelong learning keeps adult workers sharp and adaptable."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Education and work"
+  },
+  {
+    "id": "v-vstep-natural-ability",
+    "word": "natural ability",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "năng khiếu bẩm sinh",
+    "definition": "a skill or talent that a person is born with",
+    "examples": [
+      "She showed a natural ability for music long before taking formal lessons."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Education and work"
+  },
+  {
+    "id": "v-vstep-hard-work",
+    "word": "hard work",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "sự chăm chỉ; công việc vất vả",
+    "definition": "great effort and focus, or a job needing much energy",
+    "examples": [
+      "Steady progress in English usually comes from daily reading and hard work."
+    ],
+    "level": "A2",
+    "topic": "VSTEP: Education and work"
+  },
+  {
+    "id": "v-vstep-shop-assistant",
+    "word": "shop assistant",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "nhân viên bán hàng",
+    "definition": "a worker whose job is helping customers inside a store",
+    "examples": [
+      "The helpful shop assistant found a warm coat in the exact size needed."
+    ],
+    "level": "A2",
+    "topic": "VSTEP: Education and work"
+  },
+  {
+    "id": "v-vstep-tutor",
+    "word": "tutor",
+    "ipa": "/ˈtutɚ/",
+    "pos": "noun",
+    "meaning": "gia sư; người hướng dẫn",
+    "definition": "a private teacher who helps one student or a small group",
+    "examples": [
+      "He works evenings as an English tutor for middle school students nearby."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Education and work"
+  },
+  {
+    "id": "v-vstep-self-employment",
+    "word": "self-employment",
+    "ipa": "/ˌsɛlfɪmˈplɔɪmənt/",
+    "pos": "noun",
+    "meaning": "tự làm chủ; tự kinh doanh",
+    "definition": "working independently for yourself rather than for a company",
+    "examples": [
+      "Many freelance graphic designers prefer self-employment because they can manage flexible schedules."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Education and work"
+  },
+  {
+    "id": "v-vstep-start-your-own-business",
+    "word": "start your own business",
+    "ipa": "",
+    "pos": "phrase",
+    "meaning": "tự mở doanh nghiệp riêng",
+    "definition": "to open and run a new company of your own",
+    "examples": [
+      "You need a realistic budget before deciding to start your own business."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Education and work"
+  },
+  {
+    "id": "v-vstep-gap-year",
+    "word": "gap year",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "năm tạm nghỉ để trải nghiệm",
+    "definition": "a year off from study or work to travel or volunteer",
+    "examples": [
+      "Taking a gap year after high school helped him explore future career paths."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Education and work"
+  },
+  {
+    "id": "v-vstep-study-abroad",
+    "word": "study abroad",
+    "ipa": "",
+    "pos": "phrase",
+    "meaning": "du học",
+    "definition": "to travel to another country to attend school or university",
+    "examples": [
+      "Thousands of Vietnamese students apply for scholarships to study abroad each year."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Education and work"
+  },
+  {
+    "id": "v-vstep-brain-drain",
+    "word": "brain drain",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "chảy máu chất xám",
+    "definition": "the loss of skilled workers moving away to other countries",
+    "examples": [
+      "Better local research funding and fair pay can help reduce brain drain."
+    ],
+    "level": "C1",
+    "topic": "VSTEP: Education and work"
+  },
+  {
+    "id": "v-vstep-foreign-company",
+    "word": "foreign company",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "công ty nước ngoài",
+    "definition": "a business organization based in or owned by another country",
+    "examples": [
+      "Working at a foreign company gave her daily practice in global communication."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Education and work"
+  },
+  {
+    "id": "v-vstep-historical-site",
+    "word": "historical site",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "di tích lịch sử",
+    "definition": "an important old place or monument linked to the past",
+    "examples": [
+      "Visitors should follow preservation rules when touring a protected historical site."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Travel and culture"
+  },
+  {
+    "id": "v-vstep-traditional-village",
+    "word": "traditional village",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "làng truyền thống",
+    "definition": "a rural community that keeps old customs and crafts alive",
+    "examples": [
+      "Our school trip visited a traditional village known for handwoven silk cloth."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Travel and culture"
+  },
+  {
+    "id": "v-vstep-handicraft",
+    "word": "handicraft",
+    "ipa": "/ˈhændiˌkræft/",
+    "pos": "noun",
+    "meaning": "nghề thủ công; đồ thủ công",
+    "definition": "an item made carefully by hand, or that manual skill",
+    "examples": [
+      "Travelers enjoy buying small bamboo handicraft souvenirs at the mountain market."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Travel and culture"
+  },
+  {
+    "id": "v-vstep-cultural-heritage",
+    "word": "cultural heritage",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "di sản văn hóa",
+    "definition": "traditions, monuments, and arts passed down from earlier generations",
+    "examples": [
+      "Folk songs and ancient temples remain vital parts of our cultural heritage."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Travel and culture"
+  },
+  {
+    "id": "v-vstep-cultural-values",
+    "word": "cultural values",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "giá trị văn hóa",
+    "definition": "shared beliefs and customs that guide how a community lives",
+    "examples": [
+      "Community festivals help younger citizens understand and protect local cultural values."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Travel and culture"
+  },
+  {
+    "id": "v-vstep-impressive",
+    "word": "impressive",
+    "ipa": "/ɪmˈprɛsɪv/",
+    "pos": "adjective",
+    "meaning": "gây ấn tượng mạnh",
+    "definition": "making people feel admiration because of beauty, size, or skill",
+    "examples": [
+      "The huge limestone caves in central Vietnam created an impressive sight for travelers."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Travel and culture"
+  },
+  {
+    "id": "v-vstep-impression",
+    "word": "impression",
+    "ipa": "/ɪmˈprɛʃən/",
+    "pos": "noun",
+    "meaning": "ấn tượng; cảm nhận",
+    "definition": "a feeling or opinion formed about someone or something",
+    "examples": [
+      "Warm hospitality from local hosts always leaves a lasting first impression."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Travel and culture"
+  },
+  {
+    "id": "v-vstep-local-food",
+    "word": "local food",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "món ăn địa phương",
+    "definition": "dishes and ingredients that are typical of a specific area",
+    "examples": [
+      "Whenever we visit a coastal town, we love trying fresh local food."
+    ],
+    "level": "A2",
+    "topic": "VSTEP: Travel and culture"
+  },
+  {
+    "id": "v-vstep-local-people",
+    "word": "local people",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "người dân địa phương",
+    "definition": "the residents who live in a particular town or region",
+    "examples": [
+      "Talking with local people helps tourists learn hidden stories about the town."
+    ],
+    "level": "A2",
+    "topic": "VSTEP: Travel and culture"
+  },
+  {
+    "id": "v-vstep-tour-guide",
+    "word": "tour guide",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "hướng dẫn viên du lịch",
+    "definition": "a person whose job is showing visitors around interesting places",
+    "examples": [
+      "Our cheerful tour guide shared lively stories about the old stone bridge."
+    ],
+    "level": "A2",
+    "topic": "VSTEP: Travel and culture"
+  },
+  {
+    "id": "v-vstep-spiritual-tourism",
+    "word": "spiritual tourism",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "du lịch tâm linh",
+    "definition": "traveling to peaceful or sacred places for inner reflection",
+    "examples": [
+      "Every spring, many domestic travelers join spiritual tourism trips to quiet mountain pagodas."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Travel and culture"
+  },
+  {
+    "id": "v-vstep-religious-tourism",
+    "word": "religious tourism",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "du lịch tôn giáo",
+    "definition": "traveling mainly to visit temples, churches, or holy festivals",
+    "examples": [
+      "Many historic towns welcome religious tourism during major annual temple ceremonies."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Travel and culture"
+  },
+  {
+    "id": "v-vstep-international-travel",
+    "word": "international travel",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "du lịch quốc tế",
+    "definition": "journeys made by people across borders to other countries",
+    "examples": [
+      "Direct flights have made international travel more convenient for students and families."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Travel and culture"
+  },
+  {
+    "id": "v-vstep-exhibition",
+    "word": "exhibition",
+    "ipa": "/ˌɛksəˈbɪʃən/",
+    "pos": "noun",
+    "meaning": "triển lãm",
+    "definition": "a public display where artworks, photos, or objects are shown",
+    "examples": [
+      "The city museum opened a photography exhibition about traditional floating markets."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Travel and culture"
+  },
+  {
+    "id": "v-vstep-art-gallery",
+    "word": "art gallery",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "phòng trưng bày nghệ thuật",
+    "definition": "a building or room where paintings and sculptures are displayed",
+    "examples": [
+      "On rainy afternoons, she enjoys walking through a quiet neighborhood art gallery."
+    ],
+    "level": "A2",
+    "topic": "VSTEP: Travel and culture"
+  },
+  {
+    "id": "v-vstep-sell-tickets",
+    "word": "sell tickets",
+    "ipa": "",
+    "pos": "phrase",
+    "meaning": "bán vé",
+    "definition": "to offer entry passes for a show or ride for money",
+    "examples": [
+      "The puppet theater will sell tickets online starting early next week."
+    ],
+    "level": "A2",
+    "topic": "VSTEP: Travel and culture"
+  },
+  {
+    "id": "v-vstep-debate",
+    "word": "debate",
+    "ipa": "/dɪˈbeɪt/",
+    "pos": "noun",
+    "meaning": "cuộc tranh luận",
+    "definition": "a serious public discussion in which people express opposing views",
+    "examples": [
+      "There is a lively debate about limiting smartphones inside middle school classrooms."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Society and family"
+  },
+  {
+    "id": "v-vstep-donate",
+    "word": "donate",
+    "ipa": "/ˈdoʊneɪt/",
+    "pos": "verb",
+    "meaning": "quyên góp, ủng hộ",
+    "definition": "to give money, goods, or blood to help people in need",
+    "examples": [
+      "Many city residents donate warm winter coats to rural mountain schools every year."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Society and family"
+  },
+  {
+    "id": "v-vstep-donation",
+    "word": "donation",
+    "ipa": "/doʊˈneɪʃən/",
+    "pos": "noun",
+    "meaning": "khoản quyên góp; sự ủng hộ",
+    "definition": "money or items given freely to support a helpful cause",
+    "examples": [
+      "Every small donation helps the community shelter buy warm meals for elderly residents."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Society and family"
+  },
+  {
+    "id": "v-vstep-ban",
+    "word": "ban",
+    "ipa": "/bæn/",
+    "pos": "verb",
+    "meaning": "cấm, ngăn cấm",
+    "definition": "to officially forbid something from being done or used",
+    "examples": [
+      "Several coastal cities plan to ban disposable plastic bags at busy markets."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Society and family"
+  },
+  {
+    "id": "v-vstep-celebrity",
+    "word": "celebrity",
+    "ipa": "/səˈlɛbrəti/",
+    "pos": "noun",
+    "meaning": "người nổi tiếng",
+    "definition": "a famous person, especially in entertainment, music, or sports",
+    "examples": [
+      "A young celebrity joined the charity run to raise money for rural libraries."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Society and family"
+  },
+  {
+    "id": "v-vstep-divorce",
+    "word": "divorce",
+    "ipa": "/dɪˈvɔrs/",
+    "pos": "noun",
+    "meaning": "sự ly hôn",
+    "definition": "the legal ending of a marriage between two people",
+    "examples": [
+      "Family counseling helps couples resolve conflicts peacefully before turning to divorce."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Society and family"
+  },
+  {
+    "id": "v-vstep-cohabitation",
+    "word": "cohabitation",
+    "ipa": "/koʊˌhæbəˈteɪʃən/",
+    "pos": "noun",
+    "meaning": "việc sống chung không kết hôn",
+    "definition": "living together as a romantic couple without being legally married",
+    "examples": [
+      "Sociologists study how public views on cohabitation differ between older and younger generations."
+    ],
+    "level": "C1",
+    "topic": "VSTEP: Society and family"
+  },
+  {
+    "id": "v-vstep-arranged-marriage",
+    "word": "arranged marriage",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "hôn nhân sắp đặt",
+    "definition": "a marriage in which parents or relatives choose the partner",
+    "examples": [
+      "Decades ago, an arranged marriage was quite common across many rural villages."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Society and family"
+  },
+  {
+    "id": "v-vstep-extended-family",
+    "word": "extended family",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "gia đình nhiều thế hệ",
+    "definition": "a large family group including grandparents, aunts, uncles, and cousins",
+    "examples": [
+      "During Lunar New Year, our whole extended family gathers to cook traditional dishes."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Society and family"
+  },
+  {
+    "id": "v-vstep-nuclear-family",
+    "word": "nuclear family",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "gia đình hạt nhân",
+    "definition": "a small family unit made up of parents and children",
+    "examples": [
+      "Living in a nuclear family has become common in modern cities worldwide."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Society and family"
+  },
+  {
+    "id": "v-vstep-overpopulation",
+    "word": "overpopulation",
+    "ipa": "/ˌoʊvɚˌpɑpjəˈleɪʃən/",
+    "pos": "noun",
+    "meaning": "tình trạng quá tải dân số",
+    "definition": "the problem of too many people living in one place",
+    "examples": [
+      "Rapid overpopulation puts heavy strain on affordable housing, clean water, and public hospitals."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Society and family"
+  },
+  {
+    "id": "v-vstep-population-growth",
+    "word": "population growth",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "sự gia tăng dân số",
+    "definition": "an increase in the number of people living in an area",
+    "examples": [
+      "Fast population growth in major cities requires smarter planning for schools and transit."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Society and family"
+  },
+  {
+    "id": "v-vstep-population-explosion",
+    "word": "population explosion",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "sự bùng nổ dân số",
+    "definition": "a sudden and very rapid increase in human numbers",
+    "examples": [
+      "Better healthcare and falling death rates led to a global population explosion."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Society and family"
+  },
+  {
+    "id": "v-vstep-charity",
+    "word": "charity",
+    "ipa": "/ˈtʃɛrəti/",
+    "pos": "noun",
+    "meaning": "việc từ thiện; tổ chức từ thiện",
+    "definition": "an organization helping people in need, or money freely given",
+    "examples": [
+      "Our university club raised funds for a local charity supporting rural patients."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Society and family"
+  },
+  {
+    "id": "v-vstep-volunteer-work",
+    "word": "volunteer work",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "công việc tình nguyện",
+    "definition": "helpful work done freely for a community without expecting pay",
+    "examples": [
+      "Doing volunteer work at a community library taught her patience and teamwork."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Society and family"
+  },
+  {
+    "id": "v-vstep-unpaid-work",
+    "word": "unpaid work",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "công việc không lương",
+    "definition": "useful work that a person does without receiving money",
+    "examples": [
+      "Many parents spend hours every day doing unpaid work such as cooking and caring for children."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Society and family"
+  },
+  {
+    "id": "v-vstep-role",
+    "word": "role",
+    "ipa": "/roʊl/",
+    "pos": "noun",
+    "meaning": "vai trò",
+    "definition": "the position or purpose someone has in a group or situation",
+    "examples": [
+      "Grandparents often play an important role in raising young children in Vietnamese families."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Society and family"
+  },
+  {
+    "id": "v-vstep-housework",
+    "word": "housework",
+    "ipa": "/ˈhaʊsˌwɝk/",
+    "pos": "noun",
+    "meaning": "việc nhà",
+    "definition": "regular tasks like cleaning and cooking done inside a home",
+    "examples": [
+      "Modern families increasingly share housework equally between husbands and wives after work."
+    ],
+    "level": "A2",
+    "topic": "VSTEP: Society and family"
+  },
+  {
+    "id": "v-vstep-household-chores",
+    "word": "household chores",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "việc vặt trong nhà",
+    "definition": "routine daily jobs such as washing dishes or sweeping floors",
+    "examples": [
+      "Teenagers learn responsibility when they help their parents with daily household chores."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Society and family"
+  },
+  {
+    "id": "v-vstep-conflict",
+    "word": "conflict",
+    "ipa": "/ˈkɑnflɪkt/",
+    "pos": "noun",
+    "meaning": "xung đột; mâu thuẫn",
+    "definition": "a serious disagreement or argument between people or groups",
+    "examples": [
+      "Calm communication helps parents and teenagers resolve conflict without shouting at home."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Society and family"
+  },
+  {
+    "id": "v-vstep-personality",
+    "word": "personality",
+    "ipa": "/ˌpɝsəˈnæləti/",
+    "pos": "noun",
+    "meaning": "tính cách; nhân cách",
+    "definition": "the set of qualities that make a person's character unique",
+    "examples": [
+      "Her warm personality helps new students feel welcome on their first day at university."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Society and family"
+  },
+  {
+    "id": "v-vstep-characteristic",
+    "word": "characteristic",
+    "ipa": "/ˌkɛrəktəˈrɪstɪk/",
+    "pos": "noun",
+    "meaning": "đặc điểm; nét đặc trưng",
+    "definition": "a typical quality or feature of a person or thing",
+    "examples": [
+      "Patience is an essential characteristic for anyone who wants to teach primary school children."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Society and family"
+  },
+  {
+    "id": "v-vstep-appearance",
+    "word": "appearance",
+    "ipa": "/əˈpɪrəns/",
+    "pos": "noun",
+    "meaning": "ngoại hình; sự xuất hiện",
+    "definition": "the way someone looks, or the act of becoming visible",
+    "examples": [
+      "Young people should value personal kindness more than physical appearance on social media."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Society and family"
+  },
+  {
+    "id": "v-vstep-misbehaviour",
+    "word": "misbehaviour",
+    "ipa": "/ˌmɪsbɪˈheɪvjɚ/",
+    "pos": "noun",
+    "meaning": "hành vi sai trái",
+    "definition": "bad or unacceptable behavior, especially by children or students",
+    "examples": [
+      "Clear classroom rules can reduce student misbehaviour and create a better learning environment."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Society and family"
+  },
+  {
+    "id": "v-vstep-pass-a-law",
+    "word": "pass a law",
+    "ipa": "",
+    "pos": "phrase",
+    "meaning": "thông qua đạo luật",
+    "definition": "to officially approve and create a new rule for a country",
+    "examples": [
+      "Parliament voted last month to pass a law protecting personal data on the internet."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Society and family"
+  },
+  {
+    "id": "v-vstep-youth-crime-rate",
+    "word": "youth crime rate",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "tỷ lệ tội phạm thanh thiếu niên",
+    "definition": "the proportion of illegal acts committed by young people",
+    "examples": [
+      "Community sports clubs and job training programs help lower the local youth crime rate."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Society and family"
+  },
+  {
+    "id": "v-vstep-satisfied-with",
+    "word": "satisfied with",
+    "ipa": "",
+    "pos": "phrase",
+    "meaning": "hài lòng với",
+    "definition": "pleased because something is as good as you expected",
+    "examples": [
+      "Most university graduates feel satisfied with the career support provided by their teachers."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Society and family"
+  },
+  {
+    "id": "v-vstep-satisfaction",
+    "word": "satisfaction",
+    "ipa": "/ˌsætɪsˈfækʃən/",
+    "pos": "noun",
+    "meaning": "sự hài lòng",
+    "definition": "a happy feeling when you achieve something or get what you want",
+    "examples": [
+      "Helping elderly neighbors gives volunteers a deep sense of satisfaction every weekend."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Society and family"
+  },
+  {
+    "id": "v-vstep-obesity",
+    "word": "obesity",
+    "ipa": "/oʊˈbisəti/",
+    "pos": "noun",
+    "meaning": "bệnh béo phì",
+    "definition": "a medical condition of having too much unhealthy body fat",
+    "examples": [
+      "Eating less sugary fast food and exercising regularly help prevent childhood obesity."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Health and lifestyle"
+  },
+  {
+    "id": "v-vstep-diet",
+    "word": "diet",
+    "ipa": "/ˈdaɪət/",
+    "pos": "noun",
+    "meaning": "chế độ ăn uống; chế độ ăn kiêng",
+    "definition": "the food a person regularly eats, or a special eating plan",
+    "examples": [
+      "Doctors recommend a balanced diet with fresh vegetables, fruit, and whole grains."
+    ],
+    "level": "A2",
+    "topic": "VSTEP: Health and lifestyle"
+  },
+  {
+    "id": "v-vstep-harmful-to",
+    "word": "harmful to",
+    "ipa": "",
+    "pos": "phrase",
+    "meaning": "có hại cho",
+    "definition": "causing damage, injury, or illness to someone or something",
+    "examples": [
+      "Staring at bright phone screens late at night is harmful to your sleep."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Health and lifestyle"
+  },
+  {
+    "id": "v-vstep-bad-habit",
+    "word": "bad habit",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "thói quen xấu",
+    "definition": "an unhealthy or annoying behavior that you repeat regularly",
+    "examples": [
+      "Skipping breakfast before morning classes is a bad habit among busy college students."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Health and lifestyle"
+  },
+  {
+    "id": "v-vstep-biotech-food",
+    "word": "biotech food",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "thực phẩm công nghệ sinh học",
+    "definition": "food produced using modern science to change plant or animal genes",
+    "examples": [
+      "Consumers still debate whether biotech food can safely solve global hunger without health risks."
+    ],
+    "level": "C1",
+    "topic": "VSTEP: Health and lifestyle"
+  },
+  {
+    "id": "v-vstep-natural-childbirth",
+    "word": "natural childbirth",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "sinh thường tự nhiên",
+    "definition": "giving birth to a baby without surgery or strong pain medicine",
+    "examples": [
+      "Many expectant mothers attend breathing classes to prepare calmly for natural childbirth."
+    ],
+    "level": "C1",
+    "topic": "VSTEP: Health and lifestyle"
+  },
+  {
+    "id": "v-vstep-caesarean-section",
+    "word": "caesarean section",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "phẫu thuật sinh mổ",
+    "definition": "a medical operation to deliver a baby through the mother's belly",
+    "examples": [
+      "Doctors sometimes advise a caesarean section when a normal delivery becomes unsafe."
+    ],
+    "level": "C1",
+    "topic": "VSTEP: Health and lifestyle"
+  },
+  {
+    "id": "v-vstep-fashion",
+    "word": "fashion",
+    "ipa": "/ˈfæʃən/",
+    "pos": "noun",
+    "meaning": "thời trang",
+    "definition": "popular styles of clothing, hair, or behavior at a certain time",
+    "examples": [
+      "Traditional silk clothing remains a proud part of modern fashion in Vietnam."
+    ],
+    "level": "A2",
+    "topic": "VSTEP: Health and lifestyle"
+  },
+  {
+    "id": "v-vstep-decline-in-reading",
+    "word": "decline in reading",
+    "ipa": "",
+    "pos": "phrase",
+    "meaning": "sự suy giảm thói quen đọc",
+    "definition": "a gradual decrease in how often people read books or articles",
+    "examples": [
+      "Public libraries are hosting weekend book clubs to reverse the decline in reading."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Health and lifestyle"
+  },
+  {
+    "id": "v-vstep-cut-down-trees",
+    "word": "cut down trees",
+    "ipa": "",
+    "pos": "phrase",
+    "meaning": "chặt hạ cây cối",
+    "definition": "to chop trees so that they fall to the ground",
+    "examples": [
+      "When companies cut down trees illegally, wild animals lose their forest homes."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Environment and disasters"
+  },
+  {
+    "id": "v-vstep-plastic-waste",
+    "word": "plastic waste",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "rác thải nhựa",
+    "definition": "used plastic items like bags and bottles thrown away as trash",
+    "examples": [
+      "Bringing reusable cloth bags to markets helps reduce plastic waste in coastal towns."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Environment and disasters"
+  },
+  {
+    "id": "v-vstep-electronic-waste",
+    "word": "electronic waste",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "rác thải điện tử",
+    "definition": "old or broken electronic devices such as phones and computers thrown away",
+    "examples": [
+      "Recycling centers collect old laptops and broken phones to handle electronic waste safely."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Environment and disasters"
+  },
+  {
+    "id": "v-vstep-waste-of-electricity",
+    "word": "waste of electricity",
+    "ipa": "",
+    "pos": "phrase",
+    "meaning": "sự lãng phí điện",
+    "definition": "using electrical power carelessly when it is not really needed",
+    "examples": [
+      "Leaving classroom air conditioners on overnight is a serious waste of electricity."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Environment and disasters"
+  },
+  {
+    "id": "v-vstep-alternative-energy",
+    "word": "alternative energy",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "năng lượng thay thế",
+    "definition": "power from sources other than coal or oil, like wind or sun",
+    "examples": [
+      "Investing in alternative energy helps countries reduce their reliance on imported coal and oil."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Environment and disasters"
+  },
+  {
+    "id": "v-vstep-green-energy",
+    "word": "green energy",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "năng lượng xanh",
+    "definition": "clean power from natural sources that causes little harm to nature",
+    "examples": [
+      "Coastal provinces are building wind farms to produce more green energy for local households."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Environment and disasters"
+  },
+  {
+    "id": "v-vstep-water-shortage",
+    "word": "water shortage",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "tình trạng thiếu nước",
+    "definition": "a situation where there is not enough clean water for people",
+    "examples": [
+      "Prolonged dry weather often causes a severe water shortage for farmers in the south."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Environment and disasters"
+  },
+  {
+    "id": "v-vstep-scarcity",
+    "word": "scarcity",
+    "ipa": "/ˈskɛrsəti/",
+    "pos": "noun",
+    "meaning": "sự khan hiếm",
+    "definition": "a state in which something important is very limited or hard to find",
+    "examples": [
+      "During long droughts, food scarcity forces rural communities to manage supplies very carefully."
+    ],
+    "level": "C1",
+    "topic": "VSTEP: Environment and disasters"
+  },
+  {
+    "id": "v-vstep-global-warming",
+    "word": "global warming",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "sự nóng lên toàn cầu",
+    "definition": "the gradual rise in Earth's average temperature caused by human activity",
+    "examples": [
+      "Planting urban trees and cutting car emissions are simple ways to slow global warming."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Environment and disasters"
+  },
+  {
+    "id": "v-vstep-greenhouse-effect",
+    "word": "greenhouse effect",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "hiệu ứng nhà kính",
+    "definition": "the warming of Earth when gases in the air trap heat",
+    "examples": [
+      "Science teachers explain how excess carbon dioxide increases the greenhouse effect around our planet."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Environment and disasters"
+  },
+  {
+    "id": "v-vstep-melting-ice",
+    "word": "melting ice",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "băng tan",
+    "definition": "frozen water in polar areas turning into liquid as temperatures rise",
+    "examples": [
+      "Scientists warn that melting ice in polar regions contributes directly to rising ocean levels."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Environment and disasters"
+  },
+  {
+    "id": "v-vstep-tsunami",
+    "word": "tsunami",
+    "ipa": "/tsuˈnɑmi/",
+    "pos": "noun",
+    "meaning": "sóng thần",
+    "definition": "a huge ocean wave usually caused by an underwater earthquake",
+    "examples": [
+      "Early warning sirens help coastal residents move to high ground before a tsunami arrives."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Environment and disasters"
+  },
+  {
+    "id": "v-vstep-earthquake",
+    "word": "earthquake",
+    "ipa": "/ˈɝθˌkweɪk/",
+    "pos": "noun",
+    "meaning": "động đất",
+    "definition": "a sudden violent shaking of the ground caused by shifting rocks",
+    "examples": [
+      "Students practice hiding under sturdy desks during safety drills for a sudden earthquake."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Environment and disasters"
+  },
+  {
+    "id": "v-vstep-natural-disaster",
+    "word": "natural disaster",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "thiên tai; thảm họa tự nhiên",
+    "definition": "a destructive event in nature like a flood, storm, or earthquake",
+    "examples": [
+      "Emergency teams deliver food and clean water quickly whenever a natural disaster strikes."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Environment and disasters"
+  },
+  {
+    "id": "v-vstep-congestion",
+    "word": "congestion",
+    "ipa": "/kənˈdʒɛstʃən/",
+    "pos": "noun",
+    "meaning": "sự ùn tắc; sự tắc nghẽn",
+    "definition": "a situation where streets or networks are too crowded to move smoothly",
+    "examples": [
+      "Widening bike lanes and improving bus schedules can ease morning congestion in large cities."
+    ],
+    "level": "C1",
+    "topic": "VSTEP: Environment and disasters"
+  },
+  {
+    "id": "v-vstep-public-transport",
+    "word": "public transport",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "giao thông công cộng",
+    "definition": "buses, trains, and subways that everyone can pay to use",
+    "examples": [
+      "Taking public transport to campus saves students money and cuts daily air pollution."
+    ],
+    "level": "A2",
+    "topic": "VSTEP: Environment and disasters"
+  },
+  {
+    "id": "v-vstep-sky-train",
+    "word": "sky train",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "tàu điện trên cao",
+    "definition": "an electric passenger train running on raised tracks above city streets",
+    "examples": [
+      "Commuters now ride the elevated sky train to cross crowded districts in twenty minutes."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Environment and disasters"
+  },
+  {
+    "id": "v-vstep-machine-translation",
+    "word": "machine translation",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "dịch máy; dịch thuật tự động",
+    "definition": "using computer software to change text automatically into another language",
+    "examples": [
+      "Travelers often rely on machine translation apps to read menus and street signs abroad."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Technology and crime"
+  },
+  {
+    "id": "v-vstep-cybercrime",
+    "word": "cybercrime",
+    "ipa": "/ˈsaɪbɚˌkraɪm/",
+    "pos": "noun",
+    "meaning": "tội phạm mạng",
+    "definition": "illegal activities committed using computers, smartphones, or the internet",
+    "examples": [
+      "Strong passwords and security updates protect bank customers against common forms of cybercrime."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Technology and crime"
+  },
+  {
+    "id": "v-vstep-hacker",
+    "word": "hacker",
+    "ipa": "/ˈhækɚ/",
+    "pos": "noun",
+    "meaning": "tin tặc; kẻ tấn công mạng",
+    "definition": "someone who secretly breaks into computer systems to steal data",
+    "examples": [
+      "A skilled hacker could steal private files if a company uses weak passwords."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Technology and crime"
+  },
+  {
+    "id": "v-vstep-spam",
+    "word": "spam",
+    "ipa": "/spæm/",
+    "pos": "noun",
+    "meaning": "thư rác; tin nhắn rác",
+    "definition": "unwanted advertisements or messages sent in bulk over email or phones",
+    "examples": [
+      "Modern email filters automatically block suspicious spam before it reaches your main inbox."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Technology and crime"
+  },
+  {
+    "id": "v-vstep-access",
+    "word": "access",
+    "ipa": "/ˈæksɛs/",
+    "pos": "noun",
+    "meaning": "quyền/cơ hội tiếp cận; sự truy cập",
+    "definition": "the ability or permission to reach, enter, or use something",
+    "examples": [
+      "Highland schools need stable internet access so students can join online lessons easily."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Technology and crime"
+  },
+  {
+    "id": "v-vstep-financial-problems",
+    "word": "financial problems",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "các vấn đề tài chính",
+    "definition": "difficulties related to not having enough money to pay expenses",
+    "examples": [
+      "Weekend jobs help some college students pay rent and avoid serious financial problems."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Causes, effects and money"
+  },
+  {
+    "id": "v-vstep-burden",
+    "word": "burden",
+    "ipa": "/ˈbɝdən/",
+    "pos": "noun",
+    "meaning": "gánh nặng",
+    "definition": "a heavy duty, cost, or worry that is hard to carry",
+    "examples": [
+      "Affordable public healthcare reduces the financial burden on elderly people and their families."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Causes, effects and money"
+  },
+  {
+    "id": "v-vstep-lack-of",
+    "word": "lack of",
+    "ipa": "",
+    "pos": "phrase",
+    "meaning": "sự thiếu hụt",
+    "definition": "a state of not having enough of something important",
+    "examples": [
+      "Many fresh graduates struggle to find good jobs because of a lack of experience."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Causes, effects and money"
+  },
+  {
+    "id": "v-vstep-measures",
+    "word": "measures",
+    "ipa": "/ˈmɛʒɚz/",
+    "pos": "noun",
+    "meaning": "các biện pháp",
+    "definition": "official actions taken to solve a problem or improve something",
+    "examples": [
+      "City leaders introduced new safety measures to protect pedestrians near busy primary schools."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Causes, effects and money"
+  },
+  {
+    "id": "v-vstep-factor",
+    "word": "factor",
+    "ipa": "/ˈfæktɚ/",
+    "pos": "noun",
+    "meaning": "yếu tố; nhân tố",
+    "definition": "one of the things that influence a result or situation",
+    "examples": [
+      "Regular sleep is an important factor in helping teenagers stay focused during exams."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Causes, effects and money"
+  },
+  {
+    "id": "v-vstep-negative-effect",
+    "word": "negative effect",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "tác động tiêu cực",
+    "definition": "a harmful or unwanted result caused by a situation or action",
+    "examples": [
+      "Constant traffic noise has a negative effect on people living near major highways."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Causes, effects and money"
+  },
+  {
+    "id": "v-vstep-positive-effect",
+    "word": "positive effect",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "tác động tích cực",
+    "definition": "a good or helpful result produced by an action or change",
+    "examples": [
+      "Daily morning walks have a positive effect on both physical health and mood."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Causes, effects and money"
+  },
+  {
+    "id": "v-vstep-importance",
+    "word": "importance",
+    "ipa": "/ɪmˈpɔrtəns/",
+    "pos": "noun",
+    "meaning": "tầm quan trọng",
+    "definition": "the quality of being valuable, necessary, or having great influence",
+    "examples": [
+      "Parents often remind children about the importance of saving money for future studies."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Causes, effects and money"
+  },
+  {
+    "id": "v-vstep-drawback",
+    "word": "drawback",
+    "ipa": "/ˈdrɔˌbæk/",
+    "pos": "noun",
+    "meaning": "nhược điểm; hạn chế",
+    "definition": "a disadvantage or problem that makes something less good",
+    "examples": [
+      "Online shopping saves time, though its main drawback is waiting several days for delivery."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Causes, effects and money"
+  },
+  {
+    "id": "v-vstep-advertising",
+    "word": "advertising",
+    "ipa": "/ˈædvɚˌtaɪzɪŋ/",
+    "pos": "noun",
+    "meaning": "ngành quảng cáo; hoạt động quảng cáo",
+    "definition": "the business of creating public notices to persuade people to buy",
+    "examples": [
+      "Small local shops use social media advertising to reach young customers in nearby towns."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Causes, effects and money"
+  },
+  {
+    "id": "v-vstep-advertisement",
+    "word": "advertisement",
+    "ipa": "/ˌædvɚˈtaɪzmənt/",
+    "pos": "noun",
+    "meaning": "mẩu quảng cáo; bài quảng cáo",
+    "definition": "a picture, short film, or notice promoting a product or service",
+    "examples": [
+      "That colorful street advertisement encouraged commuters to try the new electric bus route."
+    ],
+    "level": "A2",
+    "topic": "VSTEP: Causes, effects and money"
+  },
+  {
+    "id": "v-vstep-temporary",
+    "word": "temporary",
+    "ipa": "/ˈtɛmpəˌrɛri/",
+    "pos": "adjective",
+    "meaning": "tạm thời; nhất thời",
+    "definition": "lasting or intended to be used for only a short time",
+    "examples": [
+      "Workers set up a temporary wooden bridge while the old concrete road was repaired."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Causes, effects and money"
+  },
+  {
+    "id": "v-vstep-rising",
+    "word": "rising",
+    "ipa": "/ˈraɪzɪŋ/",
+    "pos": "adjective",
+    "meaning": "đang tăng lên; ngày càng tăng",
+    "definition": "growing higher in amount, level, temperature, or price",
+    "examples": [
+      "Young families worry about rising food prices when planning their monthly grocery budgets."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Causes, effects and money"
+  },
+  {
+    "id": "v-vstep-increasing",
+    "word": "increasing",
+    "ipa": "/ɪnˈkrisɪŋ/",
+    "pos": "adjective",
+    "meaning": "ngày càng tăng; gia tăng",
+    "definition": "becoming larger in number, amount, or strength over time",
+    "examples": [
+      "There is an increasing demand for fluent English speakers in international tourism jobs."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Causes, effects and money"
+  },
+  {
+    "id": "v-vstep-danger",
+    "word": "danger",
+    "ipa": "/ˈdeɪndʒɚ/",
+    "pos": "noun",
+    "meaning": "mối nguy hiểm; sự nguy hiểm",
+    "definition": "the possibility that someone or something may be harmed or killed",
+    "examples": [
+      "Bright warning signs alert drivers to the danger of falling rocks on mountain roads."
+    ],
+    "level": "A2",
+    "topic": "VSTEP: Causes, effects and money"
+  },
+  {
+    "id": "v-vstep-minimize",
+    "word": "minimize",
+    "ipa": "/ˈmɪnəˌmaɪz/",
+    "pos": "verb",
+    "meaning": "giảm thiểu; hạn chế tối đa",
+    "definition": "to reduce something harmful or unwanted to the smallest possible amount",
+    "examples": [
+      "Schools can minimize plastic waste by installing free drinking water stations for students."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Causes, effects and money"
+  },
+  {
+    "id": "v-vstep-force",
+    "word": "force",
+    "ipa": "/fɔrs/",
+    "pos": "verb",
+    "meaning": "ép buộc; bắt buộc",
+    "definition": "to make someone do something they do not want to do",
+    "examples": [
+      "Heavy floods often force families in low areas to move to safer shelters."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Causes, effects and money"
+  }
+]

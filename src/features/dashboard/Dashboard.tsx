@@ -1,5 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useApp } from '../../app/store';
+import { useAuth } from '../../services/auth';
 import { useT, useBi } from '../../i18n';
 import { Notice, useLive } from '../../components/shared';
 import SkillIcon from '../../components/SkillIcon';
@@ -11,7 +12,6 @@ import type { Skill } from '../../data/schema';
 import {
   vocabulary,
   listenings,
-  dictations,
   readings,
   speakingPrompts,
   writingPrompts,
@@ -20,12 +20,14 @@ import {
 } from '../../data/content';
 import { nextTask, targets, type Task } from '../roadmap/targets';
 import { roadmapFor } from '../../services/placement';
+import '../../styles/dashboard.css';
 
 /** Home as a route map: today's stops first, then every skill line, then the week. */
 export default function Dashboard() {
   const t = useT();
   const bi = useBi();
   const { settings } = useApp();
+  const email = useAuth((state) => state.email);
   const { value: attempts = [], error } = useLive(() =>
     db.attempts
       .orderBy('timestamp')
@@ -76,71 +78,67 @@ export default function Dashboard() {
   };
 
   const lineFacts: Record<Skill, string> = {
-    vocabulary: bi(
-      `${vocabulary.length} từ${dueCards ? ` · ${dueCards} thẻ đến hạn` : ''}`,
-      `${vocabulary.length} words${dueCards ? ` · ${dueCards} due` : ''}`,
-    ),
-    listening: bi(
-      `${listenings.length} bài nghe · ${dictations.length} câu chép`,
-      `${listenings.length} lessons · ${dictations.length} dictations`,
-    ),
+    vocabulary: bi(`${vocabulary.length} từ`, `${vocabulary.length} words`),
+    listening: bi(`${listenings.length} bài`, `${listenings.length} lessons`),
     speaking: bi(`${speakingPrompts.length} đề`, `${speakingPrompts.length} prompts`),
-    reading: bi(`${readings.length} bài đọc`, `${readings.length} passages`),
-    writing: bi(`${writingPrompts.length} đề viết`, `${writingPrompts.length} prompts`),
-    grammar: bi(`${structures.length} cấu trúc`, `${structures.length} patterns`),
+    reading: bi(`${readings.length} bài`, `${readings.length} passages`),
+    writing: bi(`${writingPrompts.length} đề`, `${writingPrompts.length} prompts`),
+    grammar: bi(`${structures.length} mẫu`, `${structures.length} patterns`),
   };
 
   return (
     <div className="home">
-      <header className="home-head">
-        <img
-          className="home-calendar"
-          src="/art/dash-calendar.webp"
-          width={192}
-          height={172}
-          alt=""
-          draggable={false}
-        />
-        <div>
-          <h1>{bi('Hôm nay', 'Today')}</h1>
-          <p className="home-date">{date}</p>
-        </div>
-        <svg className="home-plane" viewBox="0 0 120 40" aria-hidden="true">
-          <path className="trail" d="M2 36c20-2 40-10 62-16" />
-          <path className="plane" d="M118 2L74 18l14 4 4 14 8-12z" />
-        </svg>
-        <div className="home-signs">
-          <p className="sign-plate">
-            <SkillIcon skill="streak" size={18} />
-            <span>
-              <strong>{progress.streak}</strong> {bi('ngày liên tiếp', 'day streak')}
+      <div className="home-banner">
+        <BannerArt />
+        <header className="home-head">
+          <div className="home-head-main">
+            {/* Tutor Tom keeps the learner company from the first glance. */}
+            <span className="home-tom" aria-hidden="true">
+              <img src="/tutor/tom-avatar.webp" width={56} height={56} alt="" draggable={false} />
             </span>
-          </p>
-          <p className="sign-plate">
-            <SkillIcon skill="goal" size={18} />
-            <span>
-              <strong>{minutes}</strong>/{settings.dailyGoal} {t('minutes')}
-            </span>
-            <progress value={percent} max={100} aria-label={t('daily')} />
-          </p>
-        </div>
-      </header>
+            <div>
+              <h1>{bi('Hôm nay', 'Today')}</h1>
+              <p className="home-date">{date}</p>
+            </div>
+          </div>
+          <div className="home-signs">
+            <p className="sign-plate streak">
+              <SkillIcon skill="streak" size={18} />
+              <span>
+                <strong>{progress.streak}</strong> {bi('ngày liên tiếp', 'day streak')}
+              </span>
+            </p>
+            <p className="sign-plate goal">
+              <SkillIcon skill="goal" size={18} />
+              <span>
+                <strong>{minutes}</strong>/{settings.dailyGoal} {t('minutes')}
+              </span>
+              <progress value={percent} max={100} aria-label={t('daily')} />
+            </p>
+          </div>
+        </header>
 
-      <MyPath />
+        <MyPath />
+      </div>
 
       <section className="panel route" aria-labelledby="route-title">
-        <h2 id="route-title">
-          <SkillIcon skill="chart" size={24} />
-          {t('dailyPlan')}
-        </h2>
-        <div className="home-cheer" aria-hidden="true">
-          <p>{bi('Cố lên bạn nhé!', 'You can do it!')}</p>
-          <img src="/art/dash-kid.webp" width={182} height={218} alt="" draggable={false} />
+        <div className="route-head">
+          <h2 id="route-title">
+            <SkillIcon skill="chart" size={22} />
+            {t('dailyPlan')}
+          </h2>
+          <span className="route-summary">
+            {bi(
+              `${progress.todaySkills.size}/${plan.length} bước hôm nay`,
+              `${progress.todaySkills.size}/${plan.length} steps today`,
+            )}
+          </span>
         </div>
         <ol className="route-stops">
           {plan.map((step) => {
             const done = progress.todaySkills.has(step.skill);
             const current = step === next;
+            const locked = !email && step.skill !== 'vocabulary';
             return (
               <li
                 key={step.skill}
@@ -159,11 +157,12 @@ export default function Dashboard() {
                     <small>
                       {done ? bi('Đã xong hôm nay', 'Done today') : why(step.reason)} ·{' '}
                       {step.minutes} {t('minutes')}
+                      {locked ? ` · ${bi('Cần đăng nhập', 'Sign in required')}` : ''}
                     </small>
                   </span>
-                  {(done || current) && (
+                  {(done || current || locked) && (
                     <span className="route-mark" aria-hidden="true">
-                      <SkillIcon skill={done ? 'check' : 'arrow'} size={16} />
+                      <SkillIcon skill={locked ? 'lock' : done ? 'check' : 'arrow'} size={16} />
                     </span>
                   )}
                 </Link>
@@ -188,14 +187,17 @@ export default function Dashboard() {
       </section>
 
       <div className="home-grid">
-        <section className="panel" aria-labelledby="lines-title">
-          <h2 id="lines-title">
-            <SkillIcon skill="achievements" size={24} />
-            {bi('Kỹ năng', 'Skills')}
-          </h2>
+        <section className="panel home-skills" aria-labelledby="lines-title">
+          <div className="panel-head">
+            <h2 id="lines-title">
+              <SkillIcon skill="achievements" size={22} />
+              {bi('Kỹ năng', 'Skills')}
+            </h2>
+          </div>
           <ul className="line-list">
             {skills.map((skill) => {
               const stats = progress.perSkill.find((p) => p.skill === skill)!;
+              const unlocked = Boolean(email) || skill === 'vocabulary';
               return (
                 <li key={skill} data-skill={skill}>
                   <Link to={`/${skill}`}>
@@ -205,20 +207,20 @@ export default function Dashboard() {
                     <span className="line-name">
                       <strong>{t(skill)}</strong>
                       <small>{lineFacts[skill]}</small>
-                      {stats.count > 0 && (
+                      {unlocked && (
                         <span className="line-meter" aria-hidden="true">
                           <i style={{ width: `${stats.average}%` }} />
                         </span>
                       )}
                     </span>
                     <span className="line-score">
-                      {stats.count ? (
-                        <>
-                          <strong>{stats.average}%</strong>
-                          <small>{bi(`${stats.count} lượt`, `${stats.count} tries`)}</small>
-                        </>
+                      {!unlocked ? (
+                        <small className="lock-chip">
+                          <SkillIcon skill="lock" size={12} />
+                          {bi('Đăng nhập', 'Sign in')}
+                        </small>
                       ) : (
-                        <small>{bi('Chưa luyện', 'Not started')}</small>
+                        <strong>{stats.average}%</strong>
                       )}
                     </span>
                     <SkillIcon skill="chevron" size={18} />
@@ -227,15 +229,6 @@ export default function Dashboard() {
               );
             })}
           </ul>
-          <p className="home-note">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M9 18h6 M10 21h4 M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z" />
-            </svg>
-            {bi(
-              'Điểm là kết quả luyện tập, không phải đánh giá trình độ.',
-              'Scores reflect practice, not proficiency.',
-            )}
-          </p>
         </section>
 
         <div className="home-side">
@@ -302,16 +295,87 @@ export default function Dashboard() {
             )}
             {error && <Notice error>{error}</Notice>}
           </section>
+
+          <section className="panel home-shortcuts" aria-labelledby="shortcuts-title">
+            <h2 id="shortcuts-title">
+              <SkillIcon skill="bolt" size={20} />
+              {bi('Truy cập nhanh', 'Quick actions')}
+            </h2>
+            <div className="shortcut-links">
+              <Link to="/game" className="shortcut-item" data-skill="game">
+                <span className="line-tile small" aria-hidden="true">
+                  <SkillIcon skill="game" size={16} />
+                </span>
+                <span>
+                  <strong>{t('game')}</strong>
+                </span>
+                <SkillIcon skill={!email ? 'lock' : 'chevron'} size={16} />
+              </Link>
+              <Link to="/assistant" className="shortcut-item" data-skill="assistant">
+                <span className="line-tile small" aria-hidden="true">
+                  <SkillIcon skill="assistant" size={16} />
+                </span>
+                <span>
+                  <strong>{t('assistant')}</strong>
+                </span>
+                <SkillIcon skill={!email ? 'lock' : 'chevron'} size={16} />
+              </Link>
+              <Link to="/roadmap" className="shortcut-item" data-skill="roadmap">
+                <span className="line-tile small" aria-hidden="true">
+                  <SkillIcon skill="roadmap" size={16} />
+                </span>
+                <span>
+                  <strong>{t('roadmap')}</strong>
+                </span>
+                <SkillIcon skill="chevron" size={16} />
+              </Link>
+            </div>
+          </section>
         </div>
       </div>
-      <div className="home-foot" aria-hidden="true">
-        <img src="/art/dash-books.webp" width={310} height={146} alt="" draggable={false} />
-        <p>
-          <span>{bi('Học mỗi ngày', 'Learn every day,')}</span>
-          <span>{bi('vững tương lai', 'build your future')}</span>
-        </p>
-      </div>
     </div>
+  );
+}
+
+/** Behind the banner: soft waves, a dashed glowing curve and two aurora glows, as on the sign-in page. */
+function BannerArt() {
+  return (
+    <svg
+      className="home-banner-art"
+      aria-hidden="true"
+      viewBox="0 0 1200 360"
+      preserveAspectRatio="xMidYMid slice"
+      focusable="false"
+    >
+      <defs>
+        <radialGradient id="home-glow-amber" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#fbbf24" stopOpacity="0.55" />
+          <stop offset="100%" stopColor="#fbbf24" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id="home-glow-teal" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#2dd4bf" stopOpacity="0.5" />
+          <stop offset="100%" stopColor="#2dd4bf" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <ellipse cx="1030" cy="40" rx="260" ry="170" fill="url(#home-glow-amber)" />
+      <ellipse cx="160" cy="340" rx="300" ry="180" fill="url(#home-glow-teal)" />
+      <path
+        d="M0 250 C 180 200, 320 300, 520 250 S 860 170, 1200 230 L 1200 360 L 0 360 Z"
+        fill="rgba(255,255,255,0.06)"
+      />
+      <path
+        d="M0 300 C 220 260, 420 340, 640 300 S 980 240, 1200 290 L 1200 360 L 0 360 Z"
+        fill="rgba(255,255,255,0.05)"
+      />
+      <path
+        d="M-20 120 C 220 40, 420 200, 660 120 S 1000 30, 1220 110"
+        fill="none"
+        stroke="rgba(255,255,255,0.22)"
+        strokeWidth="2"
+        strokeDasharray="6 10"
+        strokeLinecap="round"
+      />
+    </svg>
   );
 }
 
@@ -320,6 +384,7 @@ function MyPath() {
   const bi = useBi();
   const navigate = useNavigate();
   const { settings, filter } = useApp();
+  const email = useAuth((state) => state.email);
   if (!settings.placement) return null;
   // Results from before the test picked a path fall back to the path the level suggests.
   const id = settings.roadmap?.id ?? roadmapFor(settings.placement.level);
@@ -329,6 +394,21 @@ function MyPath() {
   const total = path.stages.reduce((sum, stage) => sum + stage.tasks.length, 0);
   const finished = path.stages.flatMap((s) => s.tasks).filter((t) => done.includes(t.id)).length;
   const next = nextTask(path, done);
+  const firstTask = path.stages[0]?.tasks[0];
+  const lockedNext = Boolean(next && !email && firstTask && next.id !== firstTask.id);
+  const onboarding = settings.onboarding;
+  const purposeLabels = {
+    communication: bi('Giao tiếp & du lịch', 'Speaking & travel'),
+    work: bi('Công việc & sự nghiệp', 'Work & career'),
+    exam: bi('Học tập & chứng chỉ', 'Study & exams'),
+    personal: bi('Phát triển bản thân', 'Personal growth'),
+  } as const;
+  const selfLevelLabels = {
+    beginner: bi('Mới bắt đầu', 'Beginner'),
+    basic: bi('Nền tảng cơ bản', 'Basic'),
+    intermediate: bi('Trung cấp', 'Intermediate'),
+    advanced: bi('Khá tốt', 'Upper'),
+  } as const;
   const open = (task: Task) => {
     // Practice pages share the level filter, so the lesson list opens at the task's level.
     filter(task.level, 'all');
@@ -344,7 +424,15 @@ function MyPath() {
         <h2 id="my-path-title">
           {bi('Lộ trình của bạn', 'Your path')}: {path.from} → {path.to}
         </h2>
-        <p className="muted">{bi(path.title.vi, path.title.en)}</p>
+        {onboarding && (
+          <div className="my-path-profile">
+            <span className="pill">{purposeLabels[onboarding.purpose]}</span>
+            <span className="pill">{selfLevelLabels[onboarding.selfLevel]}</span>
+            <span className="pill">
+              {bi(`${onboarding.dailyMinutes} phút/ngày`, `${onboarding.dailyMinutes} min/day`)}
+            </span>
+          </div>
+        )}
         <div className="my-path-bar">
           <progress
             value={finished}
@@ -359,10 +447,19 @@ function MyPath() {
           <>
             <small>{bi('Nhiệm vụ tiếp theo', 'Next task')}</small>
             <span>{bi(next.vi, next.en)}</span>
-            <button type="button" className="primary" onClick={() => open(next)}>
-              {bi('Làm ngay', 'Start now')}
-              <SkillIcon skill="arrow" size={16} />
-            </button>
+            {lockedNext ? (
+              <Link className="button primary" to="/login?next=/roadmap">
+                <SkillIcon skill="lock" size={16} />
+                {bi('Đăng nhập để học tiếp', 'Sign in to continue')}
+              </Link>
+            ) : (
+              <button type="button" className="primary" onClick={() => open(next)}>
+                {!email
+                  ? bi('Học thử bài đầu tiên', 'Try first lesson')
+                  : bi('Làm ngay', 'Start now')}
+                <SkillIcon skill="arrow" size={16} />
+              </button>
+            )}
           </>
         ) : (
           <span>{bi('Bạn đã xong lộ trình này!', 'You have finished this path!')}</span>

@@ -6,7 +6,7 @@ import SkillIcon, { type IconName } from '../../components/SkillIcon';
 import { useApp } from '../../app/store';
 import { AuthError, changePassword, logout, useAuth } from '../../services/auth';
 import { syncNow, useSync } from '../../services/sync';
-import { db } from '../../services/storage';
+import { clearOwnedSettingsOnSignOut, db } from '../../services/storage';
 import { dayKey } from '../../services/srs';
 import { getProgress, skills } from '../../services/progress';
 import {
@@ -144,7 +144,15 @@ export default function Account() {
                 </li>
               ))}
               <li>
-                <button type="button" onClick={logout}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    logout();
+                    void clearOwnedSettingsOnSignOut().then((guest) => {
+                      if (guest) useApp.setState({ settings: guest });
+                    });
+                  }}
+                >
                   <span className="account-menu-tile" aria-hidden="true">
                     <SkillIcon skill="logout" size={18} />
                   </span>

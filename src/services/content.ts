@@ -139,3 +139,110 @@ export const hideContent = (kind: ContentKind, id: string, hidden: boolean) =>
 /** Removes the item from the library for good; hiding is the reversible choice. */
 export const deleteContent = (kind: ContentKind, id: string) =>
   send(address(kind, id), { method: 'DELETE' });
+
+/** Why the server left one item of a bulk import out: it is malformed, already in the library or repeated in the batch. */
+export type BulkSkip = {
+  index: number;
+  id: string;
+  reason: 'invalid' | 'exists' | 'duplicate';
+  errors?: unknown;
+};
+export type BulkResult = {
+  added: string[];
+  skipped: BulkSkip[];
+  /** Added items the tutor has not learned yet (Quản lý RAG → Đồng bộ mục chờ). */
+  pendingEmbedding: number;
+  /** Items never sent because a batch failed; 0 when everything went through. */
+  unsent: number;
+  /** HTTP status of the failed batch, or 0 for a network failure. */
+  failedStatus?: number;
+};
+export const BULK_BATCH = 500;
+export const FILL_BATCH = 40;
+
+const bulkReply = z.object({
+  added: z.array(z.string()),
+  skipped: z.array(
+    z.object({
+      index: z.number(),
+      id: z.string().optional().default(''),
+      reason: z.enum(['invalid', 'exists', 'duplicate']),
+      errors: z.unknown().optional(),
+    }),
+  ),
+  pendingEmbedding: z.number().optional().default(0),
+});
+
+/** Adds many items at once, 500 per request. A failed batch stops the rest and is reported, not thrown. */
+export async function bulkAddContent(kind: ContentKind, items: Item[]): Promise<BulkResult> {
+  const result: BulkResult = { added: [], skipped: [], pendingEmbedding: 0, unsent: 0 };
+  for (let start = 0; start < items.length; start += BULK_BATCH) {
+    const batch = items.slice(start, start + BULK_BATCH);
+    try {
+      const response = await authFetch(`/api/admin/content/${kind}/bulk`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ items: batch }),
+      });
+      if (!response.ok) throw new ApiError(response.status);
+      const reply = bulkReply.parse(await response.json());
+      result.added.push(...reply.added);
+      result.skipped.push(...reply.skipped.map((s) => ({ ...s, index: s.index + start })));
+      // Each batch reports the items it added that the tutor has not learned yet; the total is their sum.
+      result.pendingEmbedding += reply.pendingEmbedding;
+    } catch (e) {
+      result.unsent = items.length - start;
+      result.failedStatus = e instanceof ApiError ? e.status : 0;
+      break;
+    }
+  }
+  return result;
+}
+
+/** What the AI knows about the words a learner typed in: the rest of the entry. */
+export const filledWordSchema = z.object({
+  word: z.string().optional().default(''),
+  ipa: z.string().optional().default(''),
+  pos: z.string().optional().default(''),
+  meaning: z.string().optional().default(''),
+  definition: z.string().optional().default(''),
+  example: z.string().optional().default(''),
+  level: z.string().optional().default(''),
+});
+export type FilledWord = z.infer<typeof filledWordSchema>;
+export type WordHint = {
+  word: string;
+  meaning?: string;
+  pos?: string;
+  level?: string;
+  topic?: string;
+};
+
+/**
+ * Asks the AI to complete vocabulary entries, 40 per request, in order. `results[i]` belongs to `hints[i]`
+ * and is null when its batch failed (503: the AI is busy or out of quota; 502: it answered badly).
+ */
+export async function fillWords(
+  hints: WordHint[],
+  onProgress?: (done: number) => void,
+): Promise<{ results: (FilledWord | null)[]; failedStatus?: number }> {
+  const results: (FilledWord | null)[] = hints.map(() => null);
+  for (let start = 0; start < hints.length; start += FILL_BATCH) {
+    const batch = hints.slice(start, start + FILL_BATCH);
+    try {
+      const response = await authFetch('/api/admin/content/word/fill', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ items: batch }),
+      });
+      if (!response.ok) throw new ApiError(response.status);
+      const reply = z.object({ items: z.array(filledWordSchema) }).parse(await response.json());
+      if (reply.items.length !== batch.length) throw new ApiError(502);
+      reply.items.forEach((item, i) => (results[start + i] = item));
+      onProgress?.(start + batch.length);
+    } catch (e) {
+      return { results, failedStatus: e instanceof ApiError ? e.status : 0 };
+    }
+  }
+  return { results };
+}

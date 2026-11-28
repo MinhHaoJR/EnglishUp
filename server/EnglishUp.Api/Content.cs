@@ -45,7 +45,7 @@ public static partial class Content
     /// <summary>Seed files per kind, in the order the app lists them.</summary>
     public static readonly Dictionary<string, string[]> SeedFiles = new()
     {
-        ["word"] = ["vocabulary.json", "vocabulary-it.json", "vocabulary-phrasal.json", "vocabulary-collocations.json", "vocabulary-verbs.json", "vocabulary-synonyms.json"],
+        ["word"] = ["vocabulary.json", "vocabulary-it.json", "vocabulary-phrasal.json", "vocabulary-collocations.json", "vocabulary-verbs.json", "vocabulary-synonyms.json", "vocabulary-vstep.json"],
         ["structure"] = ["structures.json"],
         ["reading"] = ["reading.json"],
         ["listening"] = ["listening.json"],
@@ -197,6 +197,10 @@ public static partial class Content
             if (!data.TryGetProperty(field, out var value) || value.ValueKind is JsonValueKind.Null or JsonValueKind.Undefined
                 || (value.ValueKind == JsonValueKind.String && string.IsNullOrWhiteSpace(value.GetString())))
                 errors[$"data.{field}"] = ["Required."];
+        // The AI grading reads these on the server, so a wrong type is refused at the save, not at a learner's grading.
+        if (kind == "writing")
+            foreach (var (field, problem) in Writing.TaskProblems(data))
+                errors.TryAdd($"data.{field}", [problem]);
         return errors;
     }
 

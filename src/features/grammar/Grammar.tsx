@@ -8,6 +8,7 @@ import { SpeakButton } from '../../components/SpeakButton';
 import { structures, tenses } from '../../data/content';
 import { structureGroups, type Structure, type StructureGroup } from '../../data/schema';
 import { logAttempt } from '../../services/storage';
+import '../../styles/grammar.css';
 
 export const groupLabels: Record<StructureGroup, [string, string]> = {
   linking: ['Nối câu: nguyên nhân, mục đích, nhượng bộ', 'Linking: cause, purpose, contrast'],
@@ -132,7 +133,7 @@ function Patterns() {
   }
 
   const controls = (
-    <div className="filters">
+    <div className="filters grammar-filters">
       <label>
         {bi('Nhóm cấu trúc', 'Pattern group')}
         <select value={group} onChange={(e) => setGroup(e.target.value as StructureGroup | 'all')}>
@@ -157,7 +158,7 @@ function Patterns() {
   );
 
   const tabs = (
-    <div className="tabs">
+    <div className="tabs grammar-modes">
       <button aria-pressed={mode === 'learn'} onClick={() => setMode('learn')}>
         {bi('Học', 'Learn')}
       </button>
@@ -170,20 +171,24 @@ function Patterns() {
   if (mode === 'learn')
     return (
       <>
-        {tabs}
-        {controls}
-        <p className="muted" role="status">
-          {bi(
-            `Đang hiện ${shown.length} / ${structures.length} cấu trúc`,
-            `Showing ${shown.length} of ${structures.length} patterns`,
-          )}
-        </p>
+        <div className="grammar-bar">
+          {tabs}
+          {controls}
+          <p className="grammar-count" role="status">
+            {bi(
+              `Đang hiện ${shown.length} / ${structures.length} cấu trúc`,
+              `Showing ${shown.length} of ${structures.length} patterns`,
+            )}
+          </p>
+        </div>
         <div className="structure-list">
           {shown.map((s) => (
-            <article className="panel structure-card" key={s.id}>
+            <article className="panel structure-card" data-group={s.group} key={s.id}>
               <div className="structure-card-top">
                 <span className="lesson-number">#{Number(s.id.slice(1))}</span>
-                <span className="badge">{label(s.group)}</span>
+                <span className="badge" title={label(s.group)}>
+                  {label(s.group)}
+                </span>
               </div>
               <h2 lang="en">{s.formula}</h2>
               <p className="structure-meaning">{s.meaning}</p>
@@ -202,7 +207,7 @@ function Patterns() {
   const correct = quiz.length - wrong.length;
   return (
     <>
-      {tabs}
+      <div className="grammar-bar">{tabs}</div>
       {done ? (
         <section className="panel space-y-4" aria-labelledby="grammar-result">
           <h2 id="grammar-result">
@@ -236,8 +241,12 @@ function Patterns() {
           </div>
         </section>
       ) : question ? (
-        <section className="panel flashcard" aria-labelledby="grammar-question">
-          <p className="muted" id="grammar-question">
+        <section
+          className="panel flashcard"
+          data-group={question.structure.group}
+          aria-labelledby="grammar-question"
+        >
+          <p className="muted grammar-quiz-head" id="grammar-question">
             {bi('Câu', 'Question')} {index + 1} / {quiz.length} · {label(question.structure.group)}
           </p>
           <p className="structure-meaning">
@@ -307,50 +316,61 @@ export default function Grammar() {
       icon: 'grammar',
       vi: 'Cấu trúc câu',
       en: 'Sentence patterns',
-      noteVi: `${structures.length} mẫu câu kèm ví dụ, học rồi luyện điền chỗ trống`,
-      noteEn: `${structures.length} patterns with examples, then gap-fill practice`,
+      noteVi: `${structures.length} mẫu câu`,
+      noteEn: `${structures.length} patterns`,
     },
     {
       id: 'tenses',
       icon: 'roadmap',
       vi: 'Các thì',
       en: 'Tenses',
-      noteVi: `${tenses.length} thì: công thức, cách dùng, dấu hiệu và luyện nhanh`,
-      noteEn: `${tenses.length} tenses: form, uses, signal words and a quick check`,
+      noteVi: `${tenses.length} thì`,
+      noteEn: `${tenses.length} tenses`,
     },
   ] as const;
   return (
     <>
-      <PageTitle
-        title={t('grammar')}
-        description={bi(
-          'Cấu trúc câu và toàn bộ các thì trong tiếng Anh: xem công thức và ví dụ, rồi luyện tập.',
-          'Sentence patterns and every English tense: read the form and examples, then practise.',
-        )}
-      />
-      <div
-        className="grammar-parts"
-        role="tablist"
-        aria-label={bi('Phần ngữ pháp', 'Grammar parts')}
-      >
-        {parts.map((p) => (
-          <button
-            key={p.id}
-            type="button"
-            role="tab"
-            aria-selected={p.id === part}
-            onClick={() => setParams(p.id === 'tenses' ? { part: 'tenses' } : {})}
-          >
-            <span className="line-tile" aria-hidden="true">
-              <SkillIcon skill={p.icon} size={20} />
-            </span>
-            <span>
-              <strong>{bi(p.vi, p.en)}</strong>
-              <small>{bi(p.noteVi, p.noteEn)}</small>
-            </span>
-          </button>
-        ))}
-      </div>
+      <section className="grammar-hero">
+        <svg
+          className="grammar-hero-art"
+          viewBox="0 0 520 160"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d="M0 118 C60 78 120 158 180 118 S300 78 360 118 S480 158 540 108" />
+          <path d="M0 140 C60 100 120 180 180 140 S300 100 360 140 S480 180 540 130" />
+          <text x="372" y="62">
+            S + V + O
+          </text>
+          <text x="410" y="100">
+            to-V · V-ing
+          </text>
+        </svg>
+        <PageTitle title={t('grammar')} />
+        <div
+          className="grammar-parts"
+          role="tablist"
+          aria-label={bi('Phần ngữ pháp', 'Grammar parts')}
+        >
+          {parts.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              role="tab"
+              aria-selected={p.id === part}
+              onClick={() => setParams(p.id === 'tenses' ? { part: 'tenses' } : {})}
+            >
+              <span className="line-tile" aria-hidden="true">
+                <SkillIcon skill={p.icon} size={20} />
+              </span>
+              <span>
+                <strong>{bi(p.vi, p.en)}</strong>
+                <small>{bi(p.noteVi, p.noteEn)}</small>
+              </span>
+            </button>
+          ))}
+        </div>
+      </section>
       {part === 'tenses' ? <Tenses /> : <Patterns />}
     </>
   );

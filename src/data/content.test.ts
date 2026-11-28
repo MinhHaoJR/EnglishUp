@@ -10,7 +10,7 @@ import { wordSchema, questionSchema } from './schema';
 import { topics, topicVi } from '../i18n';
 import { topicSectionFor, topicSections } from './topicSections';
 test('expanded catalog has translated topics, complete IT entries and stable original IDs', () => {
-  expect(vocabulary).toHaveLength(3828);
+  expect(vocabulary).toHaveLength(3950);
   // The phrasal verbs (their own test below) are left out of the original catalog's counts.
   expect(
     vocabulary.filter(
@@ -19,10 +19,11 @@ test('expanded catalog has translated topics, complete IT entries and stable ori
         word.topic !== 'Exam: Phrasal verbs' &&
         !word.topic.startsWith('Writing: ') &&
         !word.topic.startsWith('Synonyms: ') &&
+        !word.topic.startsWith('VSTEP: ') &&
         !word.id.startsWith('v-verb-'),
     ),
   ).toHaveLength(1860);
-  expect(new Set(vocabulary.map((word) => word.topic)).size).toBe(79);
+  expect(new Set(vocabulary.map((word) => word.topic)).size).toBe(87);
   for (const topic of topics) {
     expect(topicVi[topic]).toBeTruthy();
     expect(vocabulary.some((word) => word.topic === topic)).toBe(true);
@@ -84,6 +85,32 @@ test('all original content meets counts and has unique IDs and valid answer choi
   expect(speakingPrompts.filter((p) => p.mode === 'read').length).toBeGreaterThanOrEqual(8);
   expect(speakingPrompts.filter((p) => p.mode === 'talk').length).toBeGreaterThanOrEqual(8);
   expect(writingPrompts.length).toBeGreaterThanOrEqual(10);
+  for (const p of writingPrompts) {
+    expect(p.questions, p.id).toHaveLength(4);
+    for (const q of p.questions!) expect(q, p.id).toMatch(/^[A-Z].*\?$/);
+    expect(new Set(p.questions).size, p.id).toBe(4);
+  }
+  // B1 to C2 follow the VSTEP paper: half email replies (120+ words), half essays (250+ words).
+  for (const level of ['B1', 'B2', 'C1', 'C2'] as const) {
+    const tasks = writingPrompts.filter((p) => p.level === level);
+    expect(tasks.filter((p) => p.exam === 'vstep1')).toHaveLength(25);
+    expect(tasks.filter((p) => p.exam === 'vstep2')).toHaveLength(25);
+  }
+  for (const p of writingPrompts.filter((p) => p.exam)) {
+    expect(p.source!.trim(), p.id).not.toBe('');
+    if (p.exam === 'vstep1') {
+      expect(p.minWords, p.id).toBe(120);
+      expect(p.context, p.id).toMatch(/Read part of the email below\.$/);
+      expect(p.source, p.id).toMatch(/\?/);
+    } else {
+      expect(p.minWords, p.id).toBe(250);
+      expect(p.context, p.id).toMatch(/^Read the following text from an article about .+\.$/);
+      expect(p.prompt, p.id).toMatch(
+        /^Write an essay to an educated reader.*examples to support your answer\.$/,
+      );
+    }
+  }
+  expect(writingPrompts.filter((p) => ['A1', 'A2'].includes(p.level) && p.exam)).toEqual([]);
   for (const list of [
     vocabulary,
     readings,
@@ -101,10 +128,18 @@ test('all original content meets counts and has unique IDs and valid answer choi
   for (const lesson of listenings)
     for (const q of lesson.questions)
       expect(lesson.lines.map((l) => l.text).join(' ')).toContain(q.evidence);
+  // Listening is all multiple choice: four distinct options, and the right one is not always first.
+  const listeningChoices = listenings.flatMap((lesson) => lesson.questions);
+  for (const q of listeningChoices) {
+    expect(q.type, q.id).toBe('choice');
+    expect(new Set(q.options?.map((o) => o.toLowerCase())).size, q.id).toBe(4);
+  }
+  const positions = new Set(listeningChoices.map((q) => q.options?.indexOf(q.answers[0])));
+  expect(positions).toEqual(new Set([0, 1, 2, 3]));
   expect(wordSchema.safeParse({ ...vocabulary[0], level: 'D2' }).success).toBe(false);
   expect(questionSchema.safeParse({ id: 'bad' }).success).toBe(false);
 });
-test('reading passages have 150–350 words, five questions and exact evidence', () => {
+test('reading passages have 150–350 words, five multiple-choice questions, exact evidence and a translation', () => {
   expect(readings.length).toBeGreaterThanOrEqual(6);
   for (const r of readings) {
     const count = r.text.split(/\s+/).length;
@@ -113,6 +148,23 @@ test('reading passages have 150–350 words, five questions and exact evidence',
     expect(r.questions).toHaveLength(5);
     for (const q of r.questions) expect(r.text).toContain(q.evidence);
   }
+  // Reading is all multiple choice: four distinct options, and the right one is not always first.
+  const readingChoices = readings.flatMap((r) => r.questions);
+  for (const q of readingChoices) {
+    expect(q.type, q.id).toBe('choice');
+    expect(new Set(q.options?.map((o) => o.toLowerCase())).size, q.id).toBe(4);
+  }
+  // Every passage has a Vietnamese translation with the same paragraphs, shown after checking.
+  for (const r of readings) {
+    const paragraphs = (text: string) => text.split(/\n\s*\n/).filter((p) => p.trim()).length;
+    expect(r.translation?.trim(), r.id).toBeTruthy();
+    expect(r.translation, r.id).toMatch(
+      /[àáảãạăắằẳẵặâấầẩẫậđèéẻẽẹêếềểễệìíỉĩịòóỏõọôốồổỗộơớờởỡợùúủũụưứừửữựỳýỷỹỵ]/i,
+    );
+    expect(paragraphs(r.translation!), r.id).toBe(paragraphs(r.text));
+  }
+  const positions = new Set(readingChoices.map((q) => q.options?.indexOf(q.answers[0])));
+  expect(positions).toEqual(new Set([0, 1, 2, 3]));
 });
 
 test('advanced vocabulary covers B2 and C1 across six learning topics', () => {
@@ -121,6 +173,7 @@ test('advanced vocabulary covers B2 and C1 across six learning topics', () => {
       word.topic !== 'Exam: Phrasal verbs' &&
       !word.topic.startsWith('Writing: ') &&
       !word.topic.startsWith('Synonyms: ') &&
+      !word.topic.startsWith('VSTEP: ') &&
       !word.id.startsWith('v-verb-'),
   );
   expect(catalog.filter((word) => word.level === 'B1')).toHaveLength(174);
@@ -208,6 +261,28 @@ test('the phrasal verbs are complete, in their own exam topic and shown in conte
   // Easiest first, so the 20-word clusters climb in level.
   const order = phrasal.map((word) => ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].indexOf(word.level));
   expect(order).toEqual([...order].sort((a, b) => a - b));
+});
+
+test('the VSTEP word list adds 122 new headwords in 8 topics of its own section', () => {
+  const vstep = vocabulary.filter((word) => word.topic.startsWith('VSTEP: '));
+  expect(vstep).toHaveLength(122);
+  expect(new Set(vstep.map((word) => word.topic)).size).toBe(8);
+  const bare = (w: string) =>
+    w
+      .toLowerCase()
+      .replace(/^(a|an|the|to)\s+/, '')
+      .replace(/-/g, ' ');
+  const others = new Set(
+    vocabulary.filter((word) => !word.topic.startsWith('VSTEP: ')).map((word) => bare(word.word)),
+  );
+  for (const word of vstep) {
+    expect(topicSectionFor(word.topic), word.word).toBe('vstep');
+    expect(topicVi[word.topic], word.topic).toMatch(/^VSTEP: /);
+    expect(others.has(bare(word.word)), word.word).toBe(false);
+    expect(word.examples[0].toLowerCase(), word.word).toContain(word.word.toLowerCase());
+    expect(['A2', 'B1', 'B2', 'C1']).toContain(word.level);
+  }
+  expect(new Set(vstep.map((word) => bare(word.word))).size).toBe(122);
 });
 
 test('the IELTS Writing collocations fill 18 themed topics in their own section, each headword once', () => {

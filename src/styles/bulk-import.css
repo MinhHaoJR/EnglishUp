@@ -1,0 +1,1123 @@
+/* Bulk import of learning content (admin > Học liệu). Scoped to the admin shell. */
+html body .admin-shell .bulk-import {
+  --bulk-display: 'Bricolage Grotesque', var(--font);
+  --bulk-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --bulk-new-bg: #dcf3ef;
+  --bulk-new-ink: #095c58;
+  --bulk-dup-bg: #fef0c7;
+  --bulk-dup-ink: #7c4a03;
+  --bulk-has-bg: #e4ecf6;
+  --bulk-has-ink: #334863;
+  --bulk-bad-bg: #fde2e2;
+  --bulk-bad-ink: #991b1b;
+  --bulk-bad-row: #fef5f5;
+  display: grid;
+  gap: 0;
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--panel);
+  font-family: var(--font);
+  font-weight: 400;
+  overflow: hidden;
+}
+
+html.dark body .admin-shell .bulk-import {
+  --bulk-new-bg: #0f3a3b;
+  --bulk-new-ink: #88ede1;
+  --bulk-dup-bg: #3c2d0c;
+  --bulk-dup-ink: #fcd34d;
+  --bulk-has-bg: #1f3049;
+  --bulk-has-ink: #c4d6ed;
+  --bulk-bad-bg: #441a20;
+  --bulk-bad-ink: #fecaca;
+  --bulk-bad-row: #27151b;
+}
+
+html body .admin-shell .content-toolbar > button.bulk-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  margin-left: auto;
+  border-radius: 10px;
+}
+
+html body .admin-shell .content-toolbar > button.bulk-open + button.primary {
+  margin-left: 0;
+}
+
+html body .admin-shell .bulk-import button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 0.875rem;
+  font-weight: 500;
+  box-shadow: none;
+  transition:
+    background-color 150ms var(--bulk-ease),
+    border-color 150ms var(--bulk-ease),
+    color 150ms var(--bulk-ease),
+    transform 120ms var(--bulk-ease);
+}
+
+html body .admin-shell .bulk-import button:hover:not(:disabled) {
+  background: var(--soft);
+  border-color: #1860c2;
+  color: var(--ink);
+}
+
+html.dark body .admin-shell .bulk-import button:hover:not(:disabled) {
+  border-color: #5aa0f2;
+}
+
+html body .admin-shell .bulk-import button:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+html body .admin-shell .bulk-import button.primary:not(:disabled),
+html.dark body .admin-shell .bulk-import button.primary:not(:disabled) {
+  background: #1860c2;
+  border-color: #1860c2;
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+html body .admin-shell .bulk-import button.primary:hover:not(:disabled),
+html.dark body .admin-shell .bulk-import button.primary:hover:not(:disabled) {
+  background: #124b9a;
+  border-color: #124b9a;
+  color: #ffffff;
+  filter: none;
+  box-shadow: none;
+  transform: translateY(-1px);
+}
+
+html body .admin-shell .bulk-import button.primary:active:not(:disabled),
+html.dark body .admin-shell .bulk-import button.primary:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+html body .admin-shell .bulk-import button.primary:disabled,
+html.dark body .admin-shell .bulk-import button.primary:disabled {
+  background: #1860c2;
+  border-color: #1860c2;
+  color: #ffffff;
+  box-shadow: none;
+}
+
+html body .admin-shell .bulk-import :focus-visible {
+  outline: 2px solid #1860c2;
+  outline-offset: 2px;
+}
+
+html.dark body .admin-shell .bulk-import :focus-visible {
+  outline-color: #7db8ff;
+}
+
+/* Header band */
+html body .admin-shell .bulk-head {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 18px 22px;
+  background: #0f3a6e;
+  color: #ffffff;
+}
+
+html.dark body .admin-shell .bulk-head {
+  background: #0c2649;
+}
+
+html body .admin-shell .bulk-head::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgb(255 255 255) 1px, transparent 1px);
+  background-size: 16px 16px;
+  opacity: 0.14;
+}
+
+html body .admin-shell .bulk-head > * {
+  position: relative;
+  z-index: 1;
+}
+
+html body .admin-shell .bulk-head :focus-visible {
+  outline: 2px solid #fde047;
+  outline-offset: 2px;
+}
+
+html body .admin-shell .bulk-head-lead {
+  display: flex;
+  flex: 1 1 180px;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+html body .admin-shell .bulk-head-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 14%);
+  color: #fde047;
+}
+
+html body .admin-shell .bulk-head-text {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+html body .admin-shell .bulk-head h3 {
+  margin: 0;
+  color: #ffffff;
+  font-family: var(--bulk-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+/* The title only takes focus from the script when the dialog opens; it is not a control. */
+html body .admin-shell .bulk-import .bulk-head h3:focus-visible {
+  outline: none;
+}
+
+html body .admin-shell .bulk-formats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+html body .admin-shell .bulk-format-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 12%);
+  border: 1px solid rgb(255 255 255 / 20%);
+  color: #e6f0fc;
+  font-family: var(--font);
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+html body .admin-shell .bulk-import button.bulk-close,
+html.dark body .admin-shell .bulk-import button.bulk-close {
+  flex: none;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid rgb(255 255 255 / 24%);
+  border-radius: 8px;
+  background: rgb(255 255 255 / 12%);
+  color: #ffffff;
+  font-weight: 500;
+}
+
+html body .admin-shell .bulk-import button.bulk-close:hover:not(:disabled),
+html.dark body .admin-shell .bulk-import button.bulk-close:hover:not(:disabled) {
+  background: rgb(255 255 255 / 22%);
+  border-color: rgb(255 255 255 / 34%);
+  color: #ffffff;
+}
+
+/* Body & visible steps */
+html body .admin-shell .bulk-body {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+  padding: 20px 22px;
+}
+
+html body .admin-shell .bulk-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+  gap: 8px;
+}
+
+html body .admin-shell .bulk-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+html body .admin-shell .bulk-step[data-state='current'] {
+  border-color: #1860c2;
+  background: #f4f8fd;
+  color: var(--ink);
+}
+
+html.dark body .admin-shell .bulk-step[data-state='current'] {
+  border-color: #5aa0f2;
+  background: #11223b;
+}
+
+html body .admin-shell .bulk-step[data-state='done'] {
+  border-color: #99e2d8;
+  background: #f2fbf9;
+  color: #0a5f5c;
+}
+
+html.dark body .admin-shell .bulk-step[data-state='done'] {
+  border-color: #1c5454;
+  background: #0f2e30;
+  color: #88ede1;
+}
+
+html body .admin-shell .bulk-step-badge {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--soft);
+  color: var(--muted);
+  font-family: var(--bulk-display);
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+html body .admin-shell .bulk-step[data-state='current'] .bulk-step-badge {
+  background: #1860c2;
+  color: #ffffff;
+}
+
+html body .admin-shell .bulk-step[data-state='done'] .bulk-step-badge {
+  background: #0e8581;
+  color: #ffffff;
+}
+
+html body .admin-shell .bulk-step-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.3;
+}
+
+html body .admin-shell .bulk-section {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+html body .admin-shell .bulk-step-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+html body .admin-shell .bulk-step-num {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  background: #e6f0fc;
+  color: #1860c2;
+  font-family: var(--bulk-display);
+  font-size: 0.82rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+html.dark body .admin-shell .bulk-step-num {
+  background: #152b4f;
+  color: #7db8ff;
+}
+
+html body .admin-shell .bulk-step-num.done {
+  background: #dcf3ef;
+  color: #0a5f5c;
+}
+
+html.dark body .admin-shell .bulk-step-num.done {
+  background: #0f3a3b;
+  color: #88ede1;
+}
+
+html body .admin-shell .bulk-hint,
+html body .admin-shell .bulk-defaults small,
+html body .admin-shell .bulk-fill small,
+html body .admin-shell .bulk-actions small {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+html body .admin-shell .bulk-hint {
+  max-width: 78ch;
+}
+
+/* Step 1: file picker & template */
+html body .admin-shell .bulk-pick {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: 14px;
+}
+
+html body .admin-shell .bulk-drop {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  min-height: 88px;
+  margin: 0;
+  padding: 16px 20px;
+  border: 1.5px dashed color-mix(in srgb, var(--primary) 45%, var(--border));
+  border-radius: 12px;
+  background: #f4f8fd;
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    border-color 150ms var(--bulk-ease),
+    background-color 150ms var(--bulk-ease);
+}
+
+html.dark body .admin-shell .bulk-drop {
+  background: #11223b;
+}
+
+html body .admin-shell .bulk-drop:hover,
+html body .admin-shell .bulk-drop.dragging {
+  border-color: #1860c2;
+  background: #e6f0fc;
+}
+
+html.dark body .admin-shell .bulk-drop:hover,
+html.dark body .admin-shell .bulk-drop.dragging {
+  border-color: #5aa0f2;
+  background: #162e52;
+}
+
+html body .admin-shell .bulk-drop:focus-within {
+  outline: 2px solid #1860c2;
+  outline-offset: 2px;
+}
+
+html.dark body .admin-shell .bulk-drop:focus-within {
+  outline-color: #7db8ff;
+}
+
+html body .admin-shell .bulk-drop-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: #e6f0fc;
+  color: #1860c2;
+}
+
+html.dark body .admin-shell .bulk-drop-icon {
+  background: #17335e;
+  color: #7db8ff;
+}
+
+html body .admin-shell .bulk-drop-text {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+html body .admin-shell .bulk-drop-text strong {
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+html body .admin-shell .bulk-drop-text small {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+html body .admin-shell .bulk-file-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  max-width: 100%;
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: #dcf3ef;
+  color: #0a5f5c;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+html.dark body .admin-shell .bulk-file-chip {
+  background: #0f3a3b;
+  color: #88ede1;
+}
+
+/* The real file input covers the drop zone, so a click anywhere opens the chooser. */
+html body .admin-shell .bulk-drop input[type='file'] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+html body .admin-shell .bulk-import button.bulk-template {
+  min-height: 88px;
+  min-width: 190px;
+  padding: 0 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+html body .admin-shell .bulk-import button.bulk-template svg {
+  flex: none;
+  color: #1860c2;
+}
+
+html.dark body .admin-shell .bulk-import button.bulk-template svg {
+  color: #5aa0f2;
+}
+
+html body .admin-shell .bulk-import button.bulk-template:hover:not(:disabled) {
+  border-color: #1860c2;
+  background: var(--panel);
+  transform: translateY(-1px);
+}
+
+html.dark body .admin-shell .bulk-import button.bulk-template:hover:not(:disabled) {
+  border-color: #5aa0f2;
+  background: var(--panel-elevated, var(--panel));
+}
+
+/* Step 2: word defaults */
+html body .admin-shell .bulk-defaults {
+  display: grid;
+  grid-template-columns: minmax(140px, 180px) minmax(200px, 260px) minmax(0, 1fr);
+  align-items: end;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--soft);
+}
+
+html body .admin-shell .bulk-defaults label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+html body .admin-shell .bulk-defaults select {
+  width: 100%;
+  max-width: none;
+  height: 44px;
+  min-height: 44px;
+  margin-top: 0;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+html body .admin-shell .bulk-defaults > small {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+html body .admin-shell .bulk-import .notice.error {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid #fca5a5;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #991b1b;
+  font-size: 0.875rem;
+  font-weight: 500;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+html.dark body .admin-shell .bulk-import .notice.error {
+  border-color: #7f1d1d;
+  background: #2c1518;
+  color: #fecaca;
+}
+
+/* Step 3: summary, AI fill, filters, table */
+html body .admin-shell .bulk-summary {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 0.92rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+html body .admin-shell .bulk-fill {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid #99e2d8;
+  border-radius: 12px;
+  background: #e5f5f3;
+}
+
+html.dark body .admin-shell .bulk-fill {
+  border-color: #1c5454;
+  background: #0f2e30;
+}
+
+html body .admin-shell .bulk-fill small {
+  color: #0a5f5c;
+}
+
+html.dark body .admin-shell .bulk-fill small {
+  color: #9be8df;
+}
+
+html body .admin-shell .bulk-import .bulk-fill > button {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid #0e8581;
+  border-radius: 8px;
+  background: #0e8581;
+  color: #ffffff;
+  font-weight: 500;
+}
+
+html body .admin-shell .bulk-import .bulk-fill > button:hover:not(:disabled) {
+  border-color: #0b6e6a;
+  background: #0b6e6a;
+  color: #ffffff;
+}
+
+html body .admin-shell .bulk-progress {
+  display: grid;
+  gap: 6px;
+  margin: 2px 0 0;
+  color: #0a5f5c;
+  font-family: var(--bulk-display);
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+html.dark body .admin-shell .bulk-progress {
+  color: #88ede1;
+}
+
+html body .admin-shell .bulk-progress progress {
+  width: 100%;
+  max-width: 360px;
+  height: 8px;
+  border-radius: 999px;
+  background: #c7eae4;
+  accent-color: #0e8581;
+}
+
+html.dark body .admin-shell .bulk-progress progress {
+  background: #173f41;
+  accent-color: #2dd4bf;
+}
+
+html body .admin-shell .bulk-progress progress::-webkit-progress-bar {
+  background: #c7eae4;
+}
+
+html.dark body .admin-shell .bulk-progress progress::-webkit-progress-bar {
+  background: #173f41;
+}
+
+html body .admin-shell .bulk-progress progress::-webkit-progress-value {
+  background: #0e8581;
+}
+
+html.dark body .admin-shell .bulk-progress progress::-webkit-progress-value {
+  background: #2dd4bf;
+}
+
+html body .admin-shell .bulk-progress progress::-moz-progress-bar {
+  background: #0e8581;
+}
+
+html.dark body .admin-shell .bulk-progress progress::-moz-progress-bar {
+  background: #2dd4bf;
+}
+
+html body .admin-shell .bulk-note {
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--soft);
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+html body .admin-shell .bulk-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+html body .admin-shell .bulk-import .bulk-filters button {
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 0.84rem;
+  font-weight: 500;
+}
+
+html body .admin-shell .bulk-import .bulk-filters button:hover:not(:disabled) {
+  border-color: #1860c2;
+  background: var(--soft);
+}
+
+html.dark body .admin-shell .bulk-import .bulk-filters button:hover:not(:disabled) {
+  border-color: #5aa0f2;
+}
+
+html body .admin-shell .bulk-import .bulk-filters button small {
+  margin-left: 4px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--soft);
+  color: var(--muted);
+  font-family: var(--bulk-display);
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+html body .admin-shell .bulk-filter-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+html body .admin-shell .bulk-filters button[data-status='new'] .bulk-filter-dot {
+  background: #0d7a5f;
+}
+
+html.dark body .admin-shell .bulk-filters button[data-status='new'] .bulk-filter-dot {
+  background: #34d399;
+}
+
+html body .admin-shell .bulk-filters button[data-status='duplicate'] .bulk-filter-dot {
+  background: #c26d0a;
+}
+
+html.dark body .admin-shell .bulk-filters button[data-status='duplicate'] .bulk-filter-dot {
+  background: #fbbf24;
+}
+
+html body .admin-shell .bulk-filters button[data-status='exists'] .bulk-filter-dot {
+  background: #475a72;
+}
+
+html.dark body .admin-shell .bulk-filters button[data-status='exists'] .bulk-filter-dot {
+  background: #9eb2cb;
+}
+
+html body .admin-shell .bulk-filters button[data-status='invalid'] .bulk-filter-dot {
+  background: #dc2626;
+}
+
+html.dark body .admin-shell .bulk-filters button[data-status='invalid'] .bulk-filter-dot {
+  background: #f87171;
+}
+
+html body .admin-shell .bulk-import .bulk-filters button[aria-pressed='true'],
+html.dark body .admin-shell .bulk-import .bulk-filters button[aria-pressed='true'],
+html body .admin-shell .bulk-import .bulk-filters button[aria-pressed='true']:hover:not(:disabled),
+html.dark
+  body
+  .admin-shell
+  .bulk-import
+  .bulk-filters
+  button[aria-pressed='true']:hover:not(:disabled) {
+  border-color: #1860c2;
+  background: #1860c2;
+  color: #ffffff;
+  font-weight: 500;
+}
+
+html body .admin-shell .bulk-import .bulk-filters button[aria-pressed='true'] small {
+  background: rgb(255 255 255 / 18%);
+  color: #ffffff;
+}
+
+html body .admin-shell .bulk-import .bulk-filters button[aria-pressed='true'] .bulk-filter-dot {
+  background: #ffffff;
+}
+
+/* Preview table */
+html body .admin-shell .bulk-table {
+  min-width: 0;
+  max-width: 100%;
+  max-height: min(52vh, 520px);
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel-solid, var(--panel));
+}
+
+html body .admin-shell .bulk-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+html body .admin-shell .bulk-row {
+  display: grid;
+  grid-template-columns: 48px 136px minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  color: var(--ink);
+  font-size: 0.875rem;
+}
+
+html body .admin-shell .bulk-rows .bulk-row:last-child {
+  border-bottom: 0;
+}
+
+html body .admin-shell .bulk-row-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  border-bottom: 1px solid var(--border);
+  background: var(--soft);
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+html body .admin-shell li.bulk-row.invalid {
+  background: var(--bulk-bad-row);
+}
+
+html body .admin-shell .bulk-n {
+  color: var(--muted);
+  font-family: var(--bulk-display);
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+html body .admin-shell .bulk-chip {
+  justify-self: start;
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+html body .admin-shell .bulk-chip.new {
+  background: var(--bulk-new-bg);
+  color: var(--bulk-new-ink);
+}
+
+html body .admin-shell .bulk-chip.duplicate {
+  background: var(--bulk-dup-bg);
+  color: var(--bulk-dup-ink);
+}
+
+html body .admin-shell .bulk-chip.exists {
+  background: var(--bulk-has-bg);
+  color: var(--bulk-has-ink);
+}
+
+html body .admin-shell .bulk-chip.invalid {
+  background: var(--bulk-bad-bg);
+  color: var(--bulk-bad-ink);
+}
+
+html body .admin-shell .bulk-what {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+html body .admin-shell .bulk-what strong {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+html body .admin-shell .bulk-reason {
+  color: var(--muted);
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+html body .admin-shell .bulk-what small {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+}
+
+html body .admin-shell .bulk-what code {
+  font-size: 0.78rem;
+  overflow-wrap: anywhere;
+}
+
+html body .admin-shell .bulk-ai {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--bulk-new-bg);
+  color: var(--bulk-new-ink);
+  font-size: 0.74rem;
+  font-weight: 500;
+}
+
+html body .admin-shell .bulk-row.invalid .bulk-reason {
+  color: var(--bulk-bad-ink);
+}
+
+html body .admin-shell .bulk-empty {
+  margin: 0;
+  padding: 20px;
+  text-align: center;
+}
+
+html body .admin-shell .bulk-import button.bulk-more {
+  width: 100%;
+  min-height: 44px;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 12px 12px;
+  background: var(--soft);
+  color: #1860c2;
+  font-weight: 500;
+}
+
+html.dark body .admin-shell .bulk-import button.bulk-more {
+  color: #7db8ff;
+}
+
+/* Step 4: actions & result */
+html body .admin-shell .bulk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+html body .admin-shell .bulk-result {
+  display: grid;
+  gap: 12px;
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--soft);
+  color: var(--ink);
+}
+
+html body .admin-shell .bulk-result h4 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--bulk-display);
+  font-size: 1.1rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+html body .admin-shell .bulk-result-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #dcf3ef;
+  color: #0a5f5c;
+}
+
+html.dark body .admin-shell .bulk-result-icon {
+  background: #0f3a3b;
+  color: #88ede1;
+}
+
+html body .admin-shell .bulk-result-skipped {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+html body .admin-shell .bulk-rag {
+  margin: 0;
+  padding: 12px 14px;
+  border-left: 3px solid #1860c2;
+  border-radius: 8px;
+  background: #e6f0fc;
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+html.dark body .admin-shell .bulk-rag {
+  border-left-color: #5aa0f2;
+  background: #132642;
+}
+
+@media (max-width: 768px) {
+  html body .admin-shell .bulk-pick {
+    grid-template-columns: 1fr;
+  }
+
+  html body .admin-shell .bulk-import button.bulk-template {
+    width: 100%;
+    min-width: 0;
+    min-height: 52px;
+  }
+
+  html body .admin-shell .bulk-defaults {
+    grid-template-columns: 1fr;
+    align-items: stretch;
+  }
+
+  html body .admin-shell .bulk-defaults > small {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 720px) {
+  html body .admin-shell .bulk-row-head {
+    display: none;
+  }
+
+  html body .admin-shell .bulk-row {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 6px 10px;
+  }
+
+  html body .admin-shell .bulk-n {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  html body .admin-shell .bulk-chip {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  html body .admin-shell .bulk-what,
+  html body .admin-shell .bulk-reason {
+    grid-column: 1 / -1;
+  }
+
+  html body .admin-shell .bulk-reason:empty {
+    display: none;
+  }
+
+  html body .admin-shell .content-toolbar > button.bulk-open {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  html body .admin-shell .bulk-head {
+    padding: 16px;
+  }
+
+  html body .admin-shell .bulk-body {
+    padding: 16px;
+  }
+
+  html body .admin-shell .bulk-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  html body .admin-shell .bulk-actions > button,
+  html body .admin-shell .bulk-import .bulk-fill > button {
+    width: 100%;
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body .admin-shell .bulk-import *,
+  html body .admin-shell .bulk-import *::before,
+  html body .admin-shell .bulk-import *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  html body .admin-shell .bulk-import button:hover:not(:disabled),
+  html body .admin-shell .bulk-import button:active:not(:disabled) {
+    transform: none !important;
+  }
+}

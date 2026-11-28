@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useApp } from '../../app/store';
 import { useBi } from '../../i18n';
 import { LevelTopic, Notice } from '../../components/shared';
 import { SpeakButton } from '../../components/SpeakButton';
@@ -7,6 +8,7 @@ import SkillIcon from '../../components/SkillIcon';
 import { tenses } from '../../data/content';
 import type { Tense } from '../../data/schema';
 import { logAttempt } from '../../services/storage';
+import '../../styles/tenses.css';
 
 /** The three times, in reading order, each with its own colour on the timeline. */
 const times: { id: Tense['group']; vi: string; en: string }[] = [
@@ -18,6 +20,7 @@ const times: { id: Tense['group']; vi: string; en: string }[] = [
 /** Every English tense: a timeline to pick one, then its form, uses, signal words, a tip and a quick check. */
 export default function Tenses() {
   const bi = useBi();
+  const language = useApp((s) => s.settings.language);
   const [params, setParams] = useSearchParams();
   const ordered = [...tenses].sort((a, b) => a.order - b.order);
   const current = ordered.find((t) => t.id === params.get('tense')) ?? ordered[0];
@@ -49,7 +52,7 @@ export default function Tenses() {
                       onClick={() => pick(t.id)}
                     >
                       <span>{bi(t.name.vi, t.name.en)}</span>
-                      <small lang="en">{t.name.en}</small>
+                      {language === 'vi' && <small lang="en">{t.name.en}</small>}
                     </button>
                   </li>
                 ))}
@@ -70,14 +73,17 @@ const formRows = [
 
 function TenseCard({ tense }: { tense: Tense }) {
   const bi = useBi();
+  const language = useApp((s) => s.settings.language);
   return (
     <article className="panel tense-card" data-time={tense.group} aria-labelledby="tense-title">
       <header>
         <LevelTopic level={tense.level} topic={bi(...timeName(tense.group))} />
         <h2 id="tense-title">{bi(tense.name.vi, tense.name.en)}</h2>
-        <p className="muted" lang="en">
-          {tense.name.en}
-        </p>
+        {language === 'vi' && (
+          <p className="muted" lang="en">
+            {tense.name.en}
+          </p>
+        )}
       </header>
 
       <section aria-labelledby="tense-form">

@@ -1,0 +1,368 @@
+/* Reading results: the sentences that answer each question, numbered, and the passage in Vietnamese. */
+.prose .evidence-mark {
+  padding: 2px 2px;
+  border-radius: 4px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  color: inherit;
+}
+.prose .evidence-mark.right {
+  background: color-mix(in srgb, #10b981 18%, transparent);
+}
+.prose .evidence-mark.wrong {
+  background: color-mix(in srgb, #f59e0b 26%, transparent);
+}
+.prose .evidence-tag {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.35em;
+  height: 1.35em;
+  margin-right: 4px;
+  padding: 0 4px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+  vertical-align: 0.15em;
+}
+.prose .evidence-tag.right {
+  background: #047857;
+}
+.prose .evidence-tag.wrong {
+  background: #b45309;
+}
+.evidence-legend {
+  margin: 12px 0 0;
+  font-size: 0.875rem;
+}
+.reading-translation {
+  display: grid;
+  gap: 10px;
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+.reading-translation h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+.reading-translation p {
+  margin: 0;
+  color: var(--ink);
+  line-height: 1.8;
+}
+html.dark .prose .evidence-mark.right {
+  background: color-mix(in srgb, #34d399 22%, transparent);
+}
+html.dark .prose .evidence-mark.wrong {
+  background: color-mix(in srgb, #fbbf24 22%, transparent);
+}
+
+/* ---------- Reading desk: ocean-blue skill colour, scoped to the reading page only ---------- */
+html body .workspace[data-skill='reading'] {
+  --rd-accent: #0891b2;
+  --rd-accent-ink: #0e7490;
+  --rd-wash: #cffafe;
+  --rd-pill-bg: #e0f2fe;
+  --rd-pill-ink: #0369a1;
+  --rd-underline: #06b6d4;
+  --rd-right: #059669;
+  --rd-right-ink: #047857;
+  --rd-right-soft: #d1fae5;
+  --rd-wrong: #d97706;
+  --rd-wrong-ink: #92400e;
+  --rd-wrong-soft: #fef3c7;
+  --rd-done-bg: #ccfbf1;
+  --rd-done-edge: #0d9488;
+  --rd-done-ink: #0f766e;
+  --rd-pick-bg: #e6f0fc;
+  --rd-pick-edge: #1860c2;
+  --rd-tr-bg: #f0fdfa;
+  --rd-tr-edge: #0d9488;
+}
+html.dark body .workspace[data-skill='reading'] {
+  --rd-accent: #22d3ee;
+  --rd-accent-ink: #67e8f9;
+  --rd-wash: #0c3342;
+  --rd-pill-bg: #0c2a3d;
+  --rd-pill-ink: #7dd3fc;
+  --rd-underline: #22d3ee;
+  --rd-right: #34d399;
+  --rd-right-ink: #6ee7b7;
+  --rd-right-soft: #0b3a2c;
+  --rd-wrong: #fbbf24;
+  --rd-wrong-ink: #fcd34d;
+  --rd-wrong-soft: #3d2f0a;
+  --rd-done-bg: #0f3a3a;
+  --rd-done-edge: #2dd4bf;
+  --rd-done-ink: #5eead4;
+  --rd-pick-bg: #14284a;
+  --rd-pick-edge: #6aa6ff;
+  --rd-tr-bg: #0f282f;
+  --rd-tr-edge: #2dd4bf;
+}
+
+/* Toolbar at the head of the passage: hint pill, "finished" button, speed. */
+html body .workspace[data-skill='reading'] .reading-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  margin: 0 0 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+html body .workspace[data-skill='reading'] .reading-hint {
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--rd-pill-bg);
+  color: var(--rd-pill-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+html body .workspace[data-skill='reading'] .reading-done {
+  min-height: 44px;
+  margin: 0 0 0 auto;
+  padding: 0 16px;
+  border: 1.5px solid var(--rd-accent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--rd-accent-ink);
+  font-weight: 700;
+}
+html body .workspace[data-skill='reading'] .reading-done:hover:not(:disabled) {
+  background: var(--rd-wash);
+}
+html body .workspace[data-skill='reading'] .reading-done:disabled {
+  opacity: 1;
+  border-style: dashed;
+  color: var(--muted);
+  border-color: var(--border);
+  cursor: default;
+}
+html body .workspace[data-skill='reading'] .reading-done:focus-visible,
+html body .workspace[data-skill='reading'] .prose .word-button:focus-visible,
+html body .workspace[data-skill='reading'] .question-station:focus-visible,
+html body .workspace[data-skill='reading'] .question-nav button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+html body .workspace[data-skill='reading'] .reading-wpm {
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--rd-wash);
+  color: var(--rd-accent-ink);
+  font-size: 0.875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+html.dark body .workspace[data-skill='reading'] .reading-wpm {
+  color: #a5f3fc;
+}
+
+/* Words: a soft ocean-blue underline on hover. */
+html body .workspace[data-skill='reading'] .prose .word-button {
+  border-radius: 2px;
+  text-decoration: underline transparent;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.15s ease-out;
+}
+html body .workspace[data-skill='reading'] .prose .word-button:hover {
+  background: none;
+  text-decoration-color: var(--rd-underline);
+}
+@media (prefers-reduced-motion: reduce) {
+  html body .workspace[data-skill='reading'] .prose .word-button {
+    transition: none;
+  }
+}
+
+/* Evidence after checking: right is emerald, wrong is amber; the border style and the number badge carry it without colour. */
+html body .workspace[data-skill='reading'] .prose .evidence-mark {
+  padding: 2px 3px;
+  border-bottom: 2px solid transparent;
+}
+html body .workspace[data-skill='reading'] .prose .evidence-mark.right {
+  background: color-mix(in srgb, var(--rd-right) 22%, transparent);
+  border-bottom-color: var(--rd-right);
+}
+html body .workspace[data-skill='reading'] .prose .evidence-mark.wrong {
+  background: color-mix(in srgb, var(--rd-wrong) 30%, transparent);
+  border-bottom: 2px dashed var(--rd-wrong);
+}
+html body .workspace[data-skill='reading'] .prose .evidence-tag {
+  min-width: 1.6em;
+  height: 1.6em;
+  font-size: 0.8125rem;
+}
+html body .workspace[data-skill='reading'] .prose .evidence-tag.right {
+  background: var(--rd-right-ink);
+}
+html body .workspace[data-skill='reading'] .prose .evidence-tag.wrong {
+  background: var(--rd-wrong-ink);
+}
+html.dark body .workspace[data-skill='reading'] .prose .evidence-tag {
+  color: #04151a;
+}
+html.dark body .workspace[data-skill='reading'] .prose .evidence-tag.right {
+  background: var(--rd-right);
+}
+html.dark body .workspace[data-skill='reading'] .prose .evidence-tag.wrong {
+  background: var(--rd-wrong);
+}
+
+/* Vietnamese translation box. */
+html body .workspace[data-skill='reading'] .reading-translation {
+  gap: 10px;
+  margin-top: 22px;
+  padding: 16px 18px;
+  border: 0;
+  border-left: 4px solid var(--rd-tr-edge);
+  border-radius: 0 12px 12px 0;
+  background: var(--rd-tr-bg);
+}
+html body .workspace[data-skill='reading'] .reading-translation h3 {
+  color: var(--rd-accent-ink);
+}
+
+/* Questions (shared component, styled for reading only). */
+html body .workspace[data-skill='reading'] .question-stations {
+  gap: 8px;
+}
+html body .workspace[data-skill='reading'] .question-station {
+  position: relative;
+  width: 44px;
+  min-height: 44px;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  background: var(--panel);
+  color: var(--ink);
+  font-weight: 700;
+}
+html body .workspace[data-skill='reading'] .question-station.done {
+  background: var(--rd-done-bg);
+  border-color: var(--rd-done-edge);
+  color: var(--rd-done-ink);
+}
+html body .workspace[data-skill='reading'] .question-station.right {
+  background: var(--rd-right-soft);
+  border-color: var(--rd-right);
+  color: var(--rd-right-ink);
+}
+html body .workspace[data-skill='reading'] .question-station.wrong {
+  background: var(--rd-wrong-soft);
+  border-color: var(--rd-wrong);
+  color: var(--rd-wrong-ink);
+}
+html body .workspace[data-skill='reading'] .question-station.right::after,
+html body .workspace[data-skill='reading'] .question-station.wrong::after {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 0.6875rem;
+  line-height: 1;
+}
+html body .workspace[data-skill='reading'] .question-station.right::after {
+  content: '✓';
+  background: var(--rd-right-ink);
+}
+html body .workspace[data-skill='reading'] .question-station.wrong::after {
+  content: '✕';
+  background: var(--rd-wrong-ink);
+}
+html.dark body .workspace[data-skill='reading'] .question-station.right::after,
+html.dark body .workspace[data-skill='reading'] .question-station.wrong::after {
+  color: #04151a;
+}
+html.dark body .workspace[data-skill='reading'] .question-station.right::after {
+  background: var(--rd-right);
+}
+html.dark body .workspace[data-skill='reading'] .question-station.wrong::after {
+  background: var(--rd-wrong);
+}
+html body .workspace[data-skill='reading'] .question-station[aria-current='step'] {
+  border-color: transparent;
+  background: linear-gradient(142deg, #0b2952 0%, #1860c2 48%, #0e8581 100%);
+  color: #fff;
+  box-shadow: 0 0 0 3px color-mix(in srgb, #1860c2 30%, transparent);
+}
+html.dark body .workspace[data-skill='reading'] .question-station[aria-current='step'] {
+  box-shadow: 0 0 0 3px color-mix(in srgb, #6aa6ff 45%, transparent);
+}
+
+html body .workspace[data-skill='reading'] .question-pager .question-option {
+  min-height: 52px;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel);
+}
+html
+  body
+  .workspace[data-skill='reading']
+  .question-pager
+  .question-option:hover:not(:has(input:disabled)) {
+  border-color: var(--rd-pick-edge);
+  background: color-mix(in srgb, var(--rd-pick-bg) 55%, var(--panel));
+}
+html body .workspace[data-skill='reading'] .question-pager .question-option:has(input:checked) {
+  border-color: var(--rd-pick-edge);
+  background: var(--rd-pick-bg);
+}
+html body .workspace[data-skill='reading'] .question-option:has(input:checked) .option-key {
+  border-color: var(--rd-pick-edge);
+  background: var(--rd-pick-edge);
+  color: #fff;
+}
+html.dark body .workspace[data-skill='reading'] .question-option:has(input:checked) .option-key {
+  color: #08152b;
+}
+/* After checking: right = emerald with a tick, your wrong pick = amber with a cross. */
+html body .workspace[data-skill='reading'] .question-pager label.question-option.right {
+  border-color: var(--rd-right);
+  background: var(--rd-right-soft);
+}
+html body .workspace[data-skill='reading'] .question-pager label.question-option.wrong {
+  border-color: var(--rd-wrong);
+  background: var(--rd-wrong-soft);
+}
+html body .workspace[data-skill='reading'] label.question-option.right .option-key {
+  border-color: var(--rd-right);
+  background: var(--rd-right);
+  color: #fff;
+}
+html body .workspace[data-skill='reading'] label.question-option.wrong .option-key {
+  border-color: var(--rd-wrong);
+  background: var(--rd-wrong);
+  color: #fff;
+}
+html.dark
+  body
+  .workspace[data-skill='reading']
+  label.question-option:is(.right, .wrong)
+  .option-key {
+  color: #04151a;
+}
+html body .workspace[data-skill='reading'] label.question-option.right::after,
+html body .workspace[data-skill='reading'] label.question-option.wrong::after {
+  margin-left: auto;
+  font-weight: 800;
+}
+html body .workspace[data-skill='reading'] label.question-option.right::after {
+  content: '✓';
+  color: var(--rd-right-ink);
+}
+html body .workspace[data-skill='reading'] label.question-option.wrong::after {
+  content: '✕';
+  color: var(--rd-wrong-ink);
+}

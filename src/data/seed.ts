@@ -4,6 +4,7 @@ import phrasalVerbs from './vocabulary-phrasal.json';
 import collocations from './vocabulary-collocations.json';
 import commonVerbs from './vocabulary-verbs.json';
 import synonyms from './vocabulary-synonyms.json';
+import vstepVocabulary from './vocabulary-vstep.json';
 import structures from './structures.json';
 import reading from './reading.json';
 import listening from './listening.json';
@@ -31,6 +32,7 @@ const files: Record<string, { id: string }[]> = {
     ...collocations,
     ...commonVerbs,
     ...synonyms,
+    ...vstepVocabulary,
   ],
   structure: structures,
   reading,

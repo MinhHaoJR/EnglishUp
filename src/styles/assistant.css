@@ -1,0 +1,1802 @@
+/* ==========================================================================
+   Tutor Tom Redesign: Ocean Cerulean + Seafoam Teal + Warm Honey
+   Overrides legacy rules in styles.css, theme.css & modern-ui.css cleanly.
+   ========================================================================== */
+
+/* Scoped colour system (90%+ calm neutrals; zero purple/lavender; zero neon glow) */
+html body :is(.chat-widget-panel, .tutor) {
+  --tutor-bg: #f7faff;
+  --tutor-surface: #ffffff;
+  --tutor-soft: #eff5fd;
+  --tutor-soft-2: #e3eefc;
+  --tutor-border: #dce7f5;
+  --tutor-ink: #0f1f33;
+  --tutor-muted: #4b607c;
+  --tutor-primary: #1860c2;
+  --tutor-primary-strong: #124b9a;
+  --tutor-primary-ink: #ffffff;
+  --tutor-teal: #0e8581;
+  --tutor-teal-soft: #e6f6f5;
+  --tutor-ready: #34d399;
+  --tutor-busy: #f5b82e;
+  --tutor-listen: #dc2626;
+  --tutor-listen-soft: #fef2f2;
+  --tutor-bubble-me: #1860c2;
+  --tutor-bubble-tom: #ffffff;
+  --tutor-bubble-tom-border: #dce7f5;
+  --tutor-head-bg: linear-gradient(135deg, #0f3a6e 0%, #1860c2 100%);
+  --tutor-head-border: transparent;
+  --tom-av-sky-1: #dbeafe;
+  --tom-av-sky-2: #e6f4f8;
+  --tom-av-rim: #93c5fd;
+  color: var(--tutor-ink);
+}
+
+html.dark body :is(.chat-widget-panel, .tutor) {
+  --tutor-bg: #0c1728;
+  --tutor-surface: #111f35;
+  --tutor-soft: #162844;
+  --tutor-soft-2: #1c3254;
+  --tutor-border: #223656;
+  --tutor-ink: #eef4fb;
+  --tutor-muted: #99aecb;
+  --tutor-primary: #1d6ce0;
+  --tutor-primary-strong: #1759bd;
+  --tutor-primary-ink: #ffffff;
+  --tutor-teal: #2dd4bf;
+  --tutor-teal-soft: #0f2e34;
+  --tutor-ready: #34d399;
+  --tutor-busy: #f5b82e;
+  --tutor-listen: #dc2626;
+  --tutor-listen-soft: #3a1920;
+  --tutor-bubble-me: #1d6ce0;
+  --tutor-bubble-tom: #14233b;
+  --tutor-bubble-tom-border: #223656;
+  --tutor-head-bg: #0c2444;
+  --tutor-head-border: #1d3b66;
+  --tom-av-sky-1: #13284a;
+  --tom-av-sky-2: #173a5e;
+  --tom-av-rim: #35588a;
+  color: var(--tutor-ink);
+}
+
+/* Skill colours for citations & suggestion cards */
+html body :is(.chat-widget-panel, .tutor) [data-skill='vocabulary'] {
+  --skill-accent: #059669;
+  --skill-tint: #dcfce7;
+}
+html body :is(.chat-widget-panel, .tutor) [data-skill='reading'] {
+  --skill-accent: #0891b2;
+  --skill-tint: #cffafe;
+}
+html body :is(.chat-widget-panel, .tutor) [data-skill='listening'] {
+  --skill-accent: #1d4ed8;
+  --skill-tint: #dbeafe;
+}
+html body :is(.chat-widget-panel, .tutor) [data-skill='speaking'] {
+  --skill-accent: #c2410c;
+  --skill-tint: #ffedd5;
+}
+html body :is(.chat-widget-panel, .tutor) [data-skill='writing'] {
+  --skill-accent: #be185d;
+  --skill-tint: #ffe4e6;
+}
+html body :is(.chat-widget-panel, .tutor) [data-skill='grammar'] {
+  --skill-accent: #b45309;
+  --skill-tint: #fef3c7;
+}
+html body :is(.chat-widget-panel, .tutor) [data-skill='roadmap'] {
+  --skill-accent: #0e8581;
+  --skill-tint: #ccfbf1;
+}
+html body :is(.chat-widget-panel, .tutor) [data-skill='assistant'] {
+  --skill-accent: #1860c2;
+  --skill-tint: #e6f0fc;
+}
+
+html.dark body :is(.chat-widget-panel, .tutor) [data-skill='vocabulary'] {
+  --skill-accent: #34d399;
+  --skill-tint: rgb(5 150 105 / 22%);
+}
+html.dark body :is(.chat-widget-panel, .tutor) [data-skill='reading'] {
+  --skill-accent: #38bdf8;
+  --skill-tint: rgb(8 145 178 / 22%);
+}
+html.dark body :is(.chat-widget-panel, .tutor) [data-skill='listening'] {
+  --skill-accent: #60a5fa;
+  --skill-tint: rgb(29 78 216 / 24%);
+}
+html.dark body :is(.chat-widget-panel, .tutor) [data-skill='speaking'] {
+  --skill-accent: #fb923c;
+  --skill-tint: rgb(234 88 12 / 22%);
+}
+html.dark body :is(.chat-widget-panel, .tutor) [data-skill='writing'] {
+  --skill-accent: #fb7185;
+  --skill-tint: rgb(225 29 72 / 22%);
+}
+html.dark body :is(.chat-widget-panel, .tutor) [data-skill='grammar'] {
+  --skill-accent: #fbbf24;
+  --skill-tint: rgb(217 119 6 / 24%);
+}
+html.dark body :is(.chat-widget-panel, .tutor) [data-skill='roadmap'] {
+  --skill-accent: #2dd4bf;
+  --skill-tint: rgb(14 133 129 / 24%);
+}
+html.dark body :is(.chat-widget-panel, .tutor) [data-skill='assistant'] {
+  --skill-accent: #60a5fa;
+  --skill-tint: rgb(24 96 194 / 24%);
+}
+
+/* ==========================================================================
+   1. Floating Chat Head & Corner Widget Panel
+   ========================================================================== */
+
+html body .chat-widget .chat-head {
+  padding: 2px;
+  border: 2px solid #1860c2;
+  background: #ffffff;
+  box-shadow: 0 10px 26px -8px rgb(15 58 110 / 32%);
+}
+
+html.dark body .chat-widget .chat-head {
+  border-color: #3b82f6;
+  background: #0c2444;
+  box-shadow: 0 12px 28px -8px rgb(0 0 0 / 60%);
+}
+
+html body .chat-widget .chat-head::before {
+  border-color: rgb(24 96 194 / 24%);
+}
+
+html body .chat-widget .chat-head[data-busy='true']::before {
+  border-color: #f5b82e;
+}
+
+html body .chat-widget .chat-head-dot {
+  right: 1px;
+  bottom: 1px;
+  width: 13px;
+  height: 13px;
+  background: #f5b82e;
+  border: 2px solid #ffffff;
+}
+
+html.dark body .chat-widget .chat-head-dot {
+  border-color: #0c2444;
+}
+
+html body .chat-widget .chat-widget-panel {
+  width: min(400px, calc(100vw - 24px));
+  max-width: calc(100vw - 16px);
+  max-height: min(620px, calc(100dvh - 104px));
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow:
+    0 18px 44px -12px rgb(15 58 110 / 26%),
+    0 2px 8px -2px rgb(15 58 110 / 10%);
+}
+
+html.dark body .chat-widget .chat-widget-panel {
+  box-shadow:
+    0 20px 50px -12px rgb(0 0 0 / 68%),
+    0 2px 10px -2px rgb(0 0 0 / 40%);
+}
+
+html body .chat-widget-panel .chat-window {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  border: 1px solid var(--tutor-border);
+  border-radius: 20px;
+  background: var(--tutor-bg);
+  color: var(--tutor-ink);
+}
+
+/* Two-part widget header: deep cerulean main row + slim auto-read sub-bar */
+html body .chat-widget-panel .chat-header {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+html body .chat-widget-panel .chat-header-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 11px 12px 11px 14px;
+  background: var(--tutor-head-bg);
+  border-bottom: 1px solid var(--tutor-head-border);
+  color: #ffffff;
+}
+
+html body :is(.chat-widget-panel, .tutor) .chat-header-avatar {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  padding: 2px;
+  border-radius: 50%;
+}
+
+html body .chat-widget-panel .chat-header-avatar {
+  background: rgb(255 255 255 / 20%);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 26%);
+}
+
+html body .tutor .chat-header-avatar {
+  flex: none;
+  justify-self: start;
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  min-height: 42px;
+  border-radius: 50%;
+  background: var(--tutor-soft-2);
+  box-shadow: 0 0 0 1px var(--tutor-border);
+}
+
+html body .tutor .chat-header-avatar .tutor-avatar {
+  width: 38px;
+  height: 38px;
+}
+
+html body .chat-widget-panel .chat-header-text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  line-height: 1.25;
+}
+
+html body .chat-widget-panel .chat-header-text strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.96875rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+html body :is(.chat-widget-panel, .tutor) .chat-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 0.78125rem;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+html body .chat-widget-panel .chat-status {
+  color: rgb(255 255 255 / 88%);
+}
+
+html body .tutor .chat-status {
+  color: var(--tutor-muted);
+}
+
+html body :is(.chat-widget-panel, .tutor) .chat-presence {
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  min-width: 8px;
+  min-height: 8px;
+  border-radius: 50%;
+  background: var(--tutor-ready);
+}
+
+html body :is(.chat-widget-panel, .tutor) .chat-presence.busy {
+  background: var(--tutor-busy);
+}
+
+html body .chat-widget-panel .chat-header-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+}
+
+html body .chat-widget-panel .chat-header-actions .icon-button {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 10px;
+  background: rgb(255 255 255 / 12%);
+  color: #ffffff;
+  box-shadow: none;
+  transition:
+    background-color 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html body .chat-widget-panel .chat-header-actions .icon-button:hover {
+  background: rgb(255 255 255 / 24%);
+  border-color: rgb(255 255 255 / 34%);
+  color: #ffffff;
+}
+
+html body .chat-widget-panel .chat-header-actions .icon-button:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   2. Shared Conversation, Welcome Intro, Bubbles, Citations & Composer Dock
+   ========================================================================== */
+
+html body :is(.chat-widget-panel, .tutor) .chat-scroll {
+  flex: 1;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 0;
+  box-sizing: border-box;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--tutor-muted) 32%, transparent) transparent;
+  background: var(--tutor-bg);
+}
+
+html body :is(.chat-widget-panel, .tutor) .chat-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+html body :is(.chat-widget-panel, .tutor) .chat-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html body :is(.chat-widget-panel, .tutor) .chat-scroll::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--tutor-muted) 32%, transparent);
+  border-radius: 999px;
+}
+
+html body :is(.chat-widget-panel, .tutor) .chat-scroll::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+html body .chat-widget-panel .chat-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 14px 12px 14px 14px;
+}
+
+/* Widget empty state */
+html body .chat-widget-panel .chat-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: stretch;
+  gap: 12px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 2px 0;
+  text-align: left;
+}
+
+html body .chat-widget-panel .chat-intro-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 14px;
+  border: 1px solid var(--tutor-border);
+  border-radius: 16px;
+  background: var(--tutor-surface);
+  text-align: left;
+}
+
+html body .chat-widget-panel .chat-intro-copy {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+html body .chat-widget-panel .chat-intro-copy strong {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--tutor-ink);
+}
+
+html body .chat-widget-panel .chat-intro-copy p {
+  margin: 0;
+  font-size: 0.84375rem;
+  line-height: 1.5;
+  color: var(--tutor-muted);
+  overflow-wrap: anywhere;
+}
+
+html body .chat-widget-panel .chat-suggestions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+html body .chat-widget-panel .chat-suggestions button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid var(--tutor-border);
+  border-radius: 14px;
+  background: var(--tutor-surface);
+  color: var(--tutor-ink);
+  font-size: 0.84375rem;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: left;
+  box-shadow: none;
+  transition:
+    border-color 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html body .chat-widget-panel .chat-suggestions button:hover {
+  border-color: var(--skill-accent, var(--tutor-primary));
+  background: var(--tutor-soft);
+  transform: translateY(-1px);
+}
+
+html body .chat-widget-panel .chat-suggestions .suggestion-tile {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--skill-tint, var(--tutor-soft));
+  color: var(--skill-accent, var(--tutor-primary));
+}
+
+html body .chat-widget-panel .chat-suggestions .suggestion-text {
+  flex: 1;
+  min-width: 0;
+}
+
+html body .chat-widget-panel .chat-suggestions button > svg:last-child {
+  flex: none;
+  color: var(--tutor-muted);
+}
+
+/* Conversation rows & bubbles */
+html body :is(.chat-widget-panel, .tutor) .chat-log {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+html body :is(.chat-widget-panel, .tutor) .chat-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 6px 8px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+html body :is(.chat-widget-panel, .tutor) .chat-row.assistant {
+  align-items: flex-start;
+}
+
+html body :is(.chat-widget-panel, .tutor) .chat-row.assistant > .tutor-avatar {
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+
+html body :is(.chat-widget-panel, .tutor) .chat-row.user {
+  justify-content: flex-end;
+}
+
+html body :is(.chat-widget-panel, .tutor) .chat-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+html body :is(.chat-widget-panel, .tutor) .chat-row.assistant .chat-stack {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: calc(100% - 36px);
+}
+
+html body .tutor .chat-row.assistant .chat-stack {
+  max-width: min(calc(100% - 40px), 680px);
+}
+
+html body :is(.chat-widget-panel, .tutor) .chat-row.user .chat-stack {
+  align-items: flex-end;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 82%;
+}
+
+html body :is(.chat-widget-panel, .tutor) .bubble {
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 10px 14px;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  box-shadow: none;
+}
+
+html body :is(.chat-widget-panel, .tutor) .chat-row.user .bubble {
+  border: 0;
+  border-radius: 18px 18px 4px 18px;
+  background: var(--tutor-bubble-me);
+  color: #ffffff;
+}
+
+html body :is(.chat-widget-panel, .tutor) .chat-row.assistant .bubble {
+  border: 1px solid var(--tutor-bubble-tom-border);
+  border-radius: 18px 18px 18px 4px;
+  background: var(--tutor-bubble-tom);
+  color: var(--tutor-ink);
+}
+
+html body :is(.chat-widget-panel, .tutor) .chat-row.assistant .bubble.typing {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 38px;
+  padding: 11px 14px;
+}
+
+html body :is(.chat-widget-panel, .tutor) .bubble.typing i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tutor-muted);
+  animation: chat-typing 1.15s infinite ease-in-out;
+}
+
+/* RAG Citation chips */
+html body :is(.chat-widget-panel, .tutor) .chat-row > .citations {
+  display: flex;
+  flex-wrap: wrap;
+  flex-basis: 100%;
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 2px 0 0;
+  padding: 0 0 0 36px;
+  box-sizing: border-box;
+  list-style: none;
+}
+
+html body .tutor .chat-row > .citations {
+  padding-left: 38px;
+}
+
+html body :is(.chat-widget-panel, .tutor) .citations li {
+  display: inline-flex;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+html body :is(.chat-widget-panel, .tutor) .citations li a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  min-height: 30px;
+  padding: 4px 9px 4px 6px;
+  border: 1px solid var(--tutor-border);
+  border-radius: 999px;
+  background: var(--tutor-surface);
+  color: var(--tutor-ink);
+  font-size: 0.78125rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+  transition:
+    border-color 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html body :is(.chat-widget-panel, .tutor) .citations li a:hover {
+  border-color: var(--skill-accent, var(--tutor-primary));
+  background: var(--tutor-soft);
+}
+
+html body :is(.chat-widget-panel, .tutor) .citations li a:hover .citation-arrow {
+  transform: translateX(2px);
+  color: var(--skill-accent, var(--tutor-primary));
+}
+
+html body :is(.chat-widget-panel, .tutor) .citation-n {
+  flex: none;
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: none;
+  color: var(--tutor-muted);
+  font-size: 0.71875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+html body :is(.chat-widget-panel, .tutor) .citation-tile {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: var(--skill-tint, var(--tutor-soft));
+  color: var(--skill-accent, var(--tutor-primary));
+}
+
+html body :is(.chat-widget-panel, .tutor) .citation-title {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html body :is(.chat-widget-panel, .tutor) .citation-arrow {
+  display: inline-flex;
+  flex: none;
+  color: var(--tutor-muted);
+  transition:
+    transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    color 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Composer dock (two-tier card: full-width input above bottom action bar) */
+html body :is(.chat-widget-panel, .tutor) .chat-dock {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 0;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 8px 14px 12px;
+  border-top: 1px solid var(--tutor-border);
+  background: var(--tutor-bg);
+}
+
+html body :is(.chat-widget-panel, .tutor) .chat-dock > form.chat-composer {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  flex-wrap: nowrap;
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 0;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 10px 10px 8px 14px;
+  border: 1.5px solid #d5e2f2;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgb(15 58 110 / 4%);
+  transition:
+    border-color 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html.dark body :is(.chat-widget-panel, .tutor) .chat-dock > form.chat-composer {
+  border-color: #243b5c;
+  background: #132238;
+  box-shadow: none;
+}
+
+html body .tutor .chat-dock > form.chat-composer {
+  padding: 12px 14px 10px 16px;
+  border-radius: 20px;
+}
+
+html body :is(.chat-widget-panel, .tutor) .chat-dock > form.chat-composer:focus-within {
+  border-color: #1860c2;
+  box-shadow: 0 0 0 3px rgb(24 96 194 / 12%);
+}
+
+html.dark body :is(.chat-widget-panel, .tutor) .chat-dock > form.chat-composer:focus-within {
+  border-color: #5aa0f2;
+  box-shadow: 0 0 0 3px rgb(90 160 242 / 16%);
+}
+
+html body :is(.chat-widget-panel, .tutor) .chat-dock > form.chat-composer .chat-input {
+  display: block;
+  flex: 0 0 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+html body :is(.chat-widget-panel, .tutor) .chat-dock > form.chat-composer .chat-input:focus-within {
+  border: 0;
+  box-shadow: none;
+}
+
+html body :is(.chat-widget-panel, .tutor) .chat-dock > form.chat-composer .chat-input textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 24px;
+  max-height: 112px;
+  margin: 0;
+  padding: 2px 2px 2px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--tutor-ink);
+  font-family: inherit;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  resize: none;
+  overflow-x: hidden;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--tutor-border) transparent;
+  box-shadow: none;
+  outline: none;
+  transition: none;
+}
+
+html
+  body
+  :is(.chat-widget-panel, .tutor)
+  .chat-dock
+  > form.chat-composer
+  .chat-input
+  textarea::-webkit-scrollbar {
+  width: 5px;
+}
+
+html
+  body
+  :is(.chat-widget-panel, .tutor)
+  .chat-dock
+  > form.chat-composer
+  .chat-input
+  textarea::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html
+  body
+  :is(.chat-widget-panel, .tutor)
+  .chat-dock
+  > form.chat-composer
+  .chat-input
+  textarea::-webkit-scrollbar-thumb {
+  background: var(--tutor-border);
+  border-radius: 999px;
+}
+
+html
+  body
+  :is(.chat-widget-panel, .tutor)
+  .chat-dock
+  > form.chat-composer
+  .chat-input
+  textarea::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+html
+  body
+  :is(.chat-widget-panel, .tutor)
+  .chat-dock
+  > form.chat-composer
+  .chat-input
+  textarea::placeholder {
+  color: var(--tutor-muted);
+  opacity: 1;
+}
+
+html
+  body
+  :is(.chat-widget-panel, .tutor)
+  .chat-dock
+  > form.chat-composer
+  .chat-input
+  textarea:is(:hover, :focus, :focus-visible) {
+  /* craft-ignore: outline-none (the enclosing composer card displays the focus ring via :focus-within) */
+  outline: none;
+  border: 0;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+html body :is(.chat-widget-panel, .tutor) .chat-dock > form.chat-composer .chat-composer-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-width: 0;
+  gap: 8px;
+  margin: 0;
+  padding: 4px 0 0;
+}
+
+html
+  body
+  :is(.chat-widget-panel, .tutor)
+  .chat-dock
+  > form.chat-composer
+  .chat-composer-actions
+  .icon-button {
+  position: relative;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  max-width: 36px;
+  max-height: 36px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: #1860c2;
+  color: #ffffff;
+  box-shadow: none;
+  transition:
+    background-color 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    color 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html
+  body
+  :is(.chat-widget-panel, .tutor)
+  .chat-dock
+  > form.chat-composer
+  .chat-composer-actions
+  .icon-button
+  svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+
+html
+  body
+  :is(.chat-widget-panel, .tutor)
+  .chat-dock
+  > form.chat-composer
+  .chat-composer-actions
+  .icon-button:hover:not(:disabled) {
+  background: #134ea0;
+  color: #ffffff;
+}
+
+html
+  body
+  :is(.chat-widget-panel, .tutor)
+  .chat-dock
+  > form.chat-composer
+  .chat-composer-actions
+  .icon-button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+html
+  body
+  :is(.chat-widget-panel, .tutor)
+  .chat-dock
+  > form.chat-composer
+  .chat-composer-actions
+  .icon-button:disabled {
+  opacity: 1;
+  background: #e2ebf7;
+  color: #7b93b2;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+html.dark
+  body
+  :is(.chat-widget-panel, .tutor)
+  .chat-dock
+  > form.chat-composer
+  .chat-composer-actions
+  .icon-button:disabled {
+  opacity: 1;
+  background: #1d304d;
+  color: #6482a8;
+  box-shadow: none;
+}
+
+html
+  body
+  :is(.chat-widget-panel, .tutor)
+  .chat-dock
+  > form.chat-composer
+  .chat-composer-actions
+  .icon-button:focus-visible {
+  outline: 2px solid var(--focus, #1860c2);
+  outline-offset: 2px;
+}
+
+html body :is(.chat-widget-panel, .tutor) .chat-footnote {
+  width: 100%;
+  margin: 6px 0 0;
+  padding: 0 4px;
+  color: var(--tutor-muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  text-align: center;
+}
+
+/* ==========================================================================
+   3. Full /assistant Page (272px History Sidebar + 820px Centered Chat)
+   ========================================================================== */
+
+html body .workspace[data-skill='assistant'] main {
+  max-width: none;
+  padding: 16px 20px 20px;
+  height: calc(100vh - 62px);
+  height: calc(100dvh - 62px);
+  min-height: 540px;
+  display: flex;
+  flex-direction: column;
+}
+
+html body .tutor {
+  position: relative;
+  display: grid;
+  grid-template-columns: 272px minmax(0, 1fr);
+  gap: 16px;
+  flex: 1;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+/* History sidebar (272px on desktop) */
+html body .tutor .tutor-rail {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 14px;
+  min-height: 0;
+  padding: 14px;
+  border: 1px solid var(--tutor-border);
+  border-radius: 18px;
+  background: var(--tutor-surface);
+  box-shadow: none;
+  overflow: hidden;
+}
+
+.tutor-rail-head {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--tutor-border);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--tutor-ink);
+}
+
+.tutor-drawer-backdrop {
+  display: none;
+}
+
+html body .tutor .tutor-new {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--tutor-primary);
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  box-shadow: none;
+  transition: background-color 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html body .tutor .tutor-new:hover {
+  background: var(--tutor-primary-strong);
+  color: #ffffff;
+}
+
+html body .tutor .tutor-history {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  min-height: 0;
+  margin: 0 -4px;
+  padding: 0 4px 4px;
+  overflow-y: auto;
+}
+
+html body .tutor .tutor-group h2 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 6px 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--tutor-muted);
+}
+
+html body .tutor .tutor-group h2 svg {
+  color: var(--tutor-muted);
+}
+
+html body .tutor .tutor-group ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+html body .tutor .tutor-frame {
+  position: relative;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 8px;
+  padding: 8px 6px 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  transition:
+    background-color 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html body .tutor .tutor-frame-icon {
+  grid-row: 1 / span 2;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--tutor-soft);
+  color: var(--tutor-primary);
+  box-shadow: none;
+}
+
+html body .tutor .tutor-frame > button {
+  grid-column: 2;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--tutor-ink);
+  font-size: 0.84375rem;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: left;
+}
+
+html body .tutor .tutor-frame > button:hover {
+  background: none;
+}
+
+html body .tutor .tutor-frame:has(> button:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+html body .tutor .tutor-frame time {
+  grid-column: 2;
+  margin-top: 2px;
+  font-size: 0.71875rem;
+  color: var(--tutor-muted);
+}
+
+html body .tutor .tutor-frame .icon-button {
+  position: relative;
+  z-index: 1;
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--tutor-muted);
+  opacity: 0;
+  transition:
+    opacity 140ms ease,
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+html body .tutor .tutor-frame .icon-button:hover {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+html body .tutor .tutor-frame:hover,
+html body .tutor .tutor-frame:focus-within {
+  background: var(--tutor-soft);
+}
+
+html body .tutor .tutor-frame:hover .icon-button,
+html body .tutor .tutor-frame:focus-within .icon-button,
+html body .tutor .tutor-frame.active .icon-button,
+html body .tutor .tutor-frame:has([aria-current='true']) .icon-button {
+  opacity: 1;
+}
+
+html body .tutor .tutor-frame.active,
+html body .tutor .tutor-frame:has([aria-current='true']) {
+  border-color: color-mix(in srgb, var(--tutor-primary) 26%, var(--tutor-border));
+  background: var(--tutor-soft-2);
+}
+
+html body .tutor .tutor-frame.active > button,
+html body .tutor .tutor-frame:has([aria-current='true']) > button {
+  font-weight: 700;
+  color: var(--tutor-primary-strong);
+}
+
+html.dark body .tutor .tutor-frame.active > button,
+html.dark body .tutor .tutor-frame:has([aria-current='true']) > button {
+  color: #dbeafe;
+}
+
+html body .tutor .tutor-frame.active .tutor-frame-icon,
+html body .tutor .tutor-frame:has([aria-current='true']) .tutor-frame-icon {
+  background: var(--tutor-primary);
+  color: #ffffff;
+}
+
+html body .tutor .tutor-rail-empty {
+  margin: 4px 6px;
+  font-size: 0.84375rem;
+  color: var(--tutor-muted);
+}
+
+/* Main chat column */
+html body .tutor .tutor-main {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 0;
+  box-sizing: border-box;
+  border: 1px solid var(--tutor-border);
+  border-radius: 18px;
+  background: var(--tutor-bg);
+  box-shadow: none;
+  overflow: hidden;
+}
+
+/* Slim top bar inside /assistant */
+html body .tutor .tutor-main-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  margin: 0;
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--tutor-border);
+  border-radius: 0;
+  background: var(--tutor-surface);
+}
+
+/* Overrides legacy .tutor-main-head > div { display: grid; flex: 1; } in theme.css */
+html body .tutor .tutor-main-head > .tutor-head-identity {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+html body .tutor .tutor-main-head > .tutor-head-controls {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+html body .tutor .tutor-drawer-btn {
+  display: none;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid var(--tutor-border);
+  border-radius: 10px;
+  background: var(--tutor-surface);
+  color: var(--tutor-ink);
+}
+
+html body .tutor .tutor-drawer-btn:hover {
+  border-color: var(--tutor-primary);
+  background: var(--tutor-soft);
+  color: var(--tutor-primary);
+}
+
+html body .tutor .tutor-head-text {
+  display: grid;
+  justify-items: start;
+  gap: 1px;
+  min-width: 0;
+}
+
+html body .tutor .tutor-main-head h1 {
+  margin: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  color: var(--tutor-ink);
+  white-space: nowrap;
+}
+
+html body .tutor .tutor-quota {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  min-height: 30px;
+  padding: 4px 10px;
+  border: 1px solid var(--tutor-border);
+  border-radius: 999px;
+  background: var(--tutor-soft);
+  color: var(--tutor-primary-strong);
+  font-size: 0.78125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+html.dark body .tutor .tutor-quota {
+  color: #93c5fd;
+}
+
+html body .tutor .tutor-thread {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 0;
+  box-sizing: border-box;
+}
+
+html body .tutor .chat-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 24px max(20px, calc((100% - 820px) / 2));
+}
+
+html body .tutor .chat-log {
+  gap: 18px;
+}
+
+html body .tutor .chat-dock {
+  padding: 10px max(20px, calc((100% - 820px) / 2)) 14px;
+  border-top: 1px solid var(--tutor-border);
+  background: var(--tutor-bg);
+}
+
+html body :is(.chat-widget-panel, .tutor) .chat-scroll .notice {
+  margin: 0;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+
+/* Clean welcome with 2x2 suggestion cards */
+html body .tutor .tutor-empty {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  margin: auto 0;
+  padding: 16px 0;
+}
+
+html body .tutor .tutor-empty h2 {
+  margin: 0;
+  font-size: clamp(1.25rem, 2vw, 1.5rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--tutor-ink);
+}
+
+html body .tutor .tutor-starters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+html body .tutor .tutor-starters li {
+  max-width: 100%;
+  min-width: 0;
+}
+
+html body .tutor .tutor-starters button {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 2px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 76px;
+  padding: 14px 16px;
+  border: 1px solid var(--tutor-border);
+  border-radius: 14px;
+  background: var(--tutor-surface);
+  box-shadow: none;
+  line-height: 1.4;
+  text-align: left;
+  transition:
+    border-color 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html body .tutor .tutor-starters button:hover:not(:disabled) {
+  border-color: var(--skill-accent, var(--tutor-primary));
+  background: var(--tutor-soft);
+  transform: translateY(-1px);
+}
+
+html body .tutor .tutor-starters .line-tile {
+  grid-row: 1 / span 2;
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--skill-tint, var(--tutor-soft));
+  color: var(--skill-accent, var(--tutor-primary));
+}
+
+html body .tutor .tutor-starters strong {
+  grid-column: 2;
+  font-size: 0.78125rem;
+  font-weight: 700;
+  color: var(--skill-accent, var(--tutor-primary));
+}
+
+html body .tutor .tutor-starters button > span:not(.line-tile) {
+  grid-column: 2;
+  font-size: 0.90625rem;
+  font-weight: 500;
+  color: var(--tutor-ink);
+}
+
+html body .tutor .tutor-starters button > svg:last-child {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  color: var(--tutor-muted);
+}
+
+/* ==========================================================================
+   4. Responsive Breakpoints (<= 860px Drawer, 390px, 320px)
+   ========================================================================== */
+
+@media (max-width: 860px) {
+  html body .workspace[data-skill='assistant'] main {
+    padding: 12px;
+    height: calc(100vh - 58px);
+    height: calc(100dvh - 58px);
+    min-height: 460px;
+  }
+
+  html body .tutor {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  html body .tutor .tutor-main-head > .tutor-head-identity {
+    grid-template-columns: auto auto minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  html body .tutor .tutor-drawer-btn {
+    display: inline-grid;
+  }
+
+  .tutor-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 44;
+    display: block;
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    background: rgb(12 23 40 / 48%);
+  }
+
+  html body .tutor .tutor-rail {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 45;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    width: min(300px, 86vw);
+    height: 100dvh;
+    border-radius: 0 18px 18px 0;
+    border-left: 0;
+    background: var(--tutor-surface);
+    transform: translateX(-105%);
+    transition: transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  html body .tutor .tutor-rail.open {
+    transform: translateX(0);
+    box-shadow: 0 20px 48px -12px rgb(12 23 40 / 35%);
+  }
+
+  .tutor-rail-head {
+    display: flex;
+  }
+
+  .tutor-rail-head .icon-button {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-grid;
+    place-items: center;
+    padding: 0;
+    border: 1px solid var(--tutor-border);
+    border-radius: 10px;
+    background: var(--tutor-surface);
+    color: var(--tutor-ink);
+  }
+
+  html body .tutor .tutor-group h2,
+  html body .tutor .tutor-rail-empty {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+  }
+
+  html body .tutor .tutor-group ul {
+    display: grid;
+  }
+
+  html body .tutor .tutor-frame {
+    width: 100%;
+    min-height: 44px;
+    padding: 6px 6px 6px 10px;
+    box-shadow: none;
+  }
+
+  html body .tutor .tutor-frame > button {
+    min-width: 44px;
+    min-height: 44px;
+    -webkit-box-pack: center;
+  }
+
+  html body .tutor .tutor-frame > button::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  html body .tutor .tutor-frame .icon-button {
+    opacity: 1;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  html body .tutor .tutor-main-head {
+    padding: 10px 12px;
+  }
+
+  html body .tutor .chat-scroll {
+    padding: 16px 14px;
+  }
+
+  html body .tutor .chat-dock {
+    padding: 8px 12px 12px;
+  }
+
+  html body .tutor .chat-row.assistant > .tutor-avatar {
+    display: none;
+  }
+
+  html body .tutor .chat-row.assistant .chat-stack {
+    max-width: min(100%, 680px);
+  }
+
+  html body .tutor .chat-row > .citations {
+    padding-left: 0;
+  }
+
+  html body :is(.chat-widget-panel, .tutor) .chat-row > .citations {
+    gap: 8px;
+  }
+
+  html body :is(.chat-widget-panel, .tutor) .citations li {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  html body :is(.chat-widget-panel, .tutor) .citations li a {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 8px 12px 8px 8px;
+  }
+
+  html body :is(.chat-widget-panel, .tutor) .notice a {
+    padding: 13px 4px;
+    margin-inline: -4px;
+  }
+
+  html body .chat-widget-panel .chat-header-actions {
+    isolation: isolate;
+    gap: 6px;
+  }
+
+  html body .chat-widget-panel .chat-header-actions .icon-button::after {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    z-index: -1;
+  }
+}
+
+@media (hover: none) {
+  html body .tutor .tutor-frame .icon-button {
+    opacity: 1;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 640px) {
+  html body .tutor .tutor-starters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  html body :is(.chat-widget-panel, .tutor) .chat-dock > form.chat-composer .chat-input textarea {
+    font-size: 16px;
+  }
+}
+
+@media (pointer: coarse), (max-width: 640px) {
+  html
+    body
+    :is(.chat-widget-panel, .tutor)
+    .chat-dock
+    > form.chat-composer
+    .chat-composer-actions
+    .icon-button {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+    max-width: 40px;
+    max-height: 40px;
+  }
+
+  html
+    body
+    :is(.chat-widget-panel, .tutor)
+    .chat-dock
+    > form.chat-composer
+    .chat-composer-actions
+    .icon-button::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: 14px;
+  }
+}
+
+/* Narrow phone & 320px safety for ChatWidget */
+@media (max-width: 420px) {
+  html body .chat-widget-panel .chat-header-main {
+    gap: 8px;
+    padding: 10px;
+  }
+
+  html body .chat-widget-panel .chat-header-avatar .tutor-avatar {
+    width: 34px;
+    height: 34px;
+  }
+
+  html body .chat-widget-panel .chat-header-text strong {
+    font-size: 0.90625rem;
+  }
+
+  html body .chat-widget-panel .chat-header-actions {
+    gap: 4px;
+  }
+
+  html body .chat-widget-panel .chat-header-actions .icon-button {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    min-height: 32px;
+    border-radius: 9px;
+  }
+
+  html body .chat-widget-panel .chat-header-actions .icon-button::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+    z-index: -1;
+  }
+
+  html body .chat-widget-panel .chat-header-voice {
+    padding: 6px 10px 8px;
+  }
+
+  html body .chat-widget-panel .chat-scroll {
+    padding: 14px 12px 14px 14px;
+  }
+
+  html body .chat-widget-panel .chat-dock {
+    padding: 8px 10px 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body :is(.tutor .tutor-rail, .tutor .tutor-starters button),
+  html body .chat-widget-panel .chat-suggestions button,
+  html body :is(.chat-widget-panel, .tutor) .citations li a,
+  html body :is(.chat-widget-panel, .tutor) .citation-arrow,
+  html body :is(.chat-widget-panel, .tutor) .chat-dock > form.chat-composer,
+  html
+    body
+    :is(.chat-widget-panel, .tutor)
+    .chat-dock
+    > form.chat-composer
+    .chat-composer-actions
+    .icon-button {
+    transition: none;
+  }
+
+  html body .tutor .tutor-starters button:hover:not(:disabled),
+  html body .chat-widget-panel .chat-suggestions button:hover,
+  html
+    body
+    :is(.chat-widget-panel, .tutor)
+    .chat-dock
+    > form.chat-composer
+    .chat-composer-actions
+    .icon-button:active:not(:disabled) {
+    transform: none;
+  }
+
+  html body :is(.chat-widget-panel, .tutor) .bubble.typing i {
+    animation: none;
+  }
+}

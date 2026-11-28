@@ -1,11 +1,70 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { useBi } from '../../i18n';
 import { Notice } from '../../components/shared';
 import SkillIcon from '../../components/SkillIcon';
-import { AuthError, login, register, useAuth, type AuthErrorKind } from '../../services/auth';
+import { TutorAvatar } from '../assistant/Chat';
+import { useApp } from '../../app/store';
+import { hasCompletedMandatoryOnboarding } from '../../app/gate';
+import {
+  AuthError,
+  fetchProviders,
+  getRememberedLogin,
+  login,
+  loginWithGoogle,
+  register,
+  useAuth,
+  type AuthErrorKind,
+} from '../../services/auth';
+import { prepareAccountSettings } from '../../services/storage';
 import { syncNow } from '../../services/sync';
 import { refreshAdmin, useAdmin } from '../../services/admin';
+import '../../styles/signin-google.css';
+
+interface GoogleCredentialResponse {
+  credential?: string;
+}
+
+interface GoogleIdConfiguration {
+  client_id: string;
+  callback: (response: GoogleCredentialResponse) => void;
+  ux_mode?: 'popup' | 'redirect';
+  auto_select?: boolean;
+  context?: 'signin' | 'signup' | 'use';
+}
+
+interface GoogleButtonConfiguration {
+  type?: 'standard' | 'icon';
+  theme?: 'outline' | 'filled_blue' | 'filled_black';
+  size?: 'large' | 'medium' | 'small';
+  text?: 'signin_with' | 'signup_with' | 'continue_with' | 'signin';
+  shape?: 'rectangular' | 'pill' | 'circle' | 'square';
+  logo_alignment?: 'left' | 'center';
+  width?: number;
+  locale?: string;
+}
+
+interface GoogleAccountsId {
+  initialize: (config: GoogleIdConfiguration) => void;
+  renderButton: (parent: HTMLElement, options: GoogleButtonConfiguration) => void;
+}
+
+declare global {
+  interface Window {
+    google?: {
+      accounts?: {
+        id?: GoogleAccountsId;
+      };
+    };
+  }
+}
+
+const GSI_SCRIPT_SRC = 'https://accounts.google.com/gsi/client';
+
+function measureGoogleButtonWidth(container: HTMLElement): number {
+  const measured = Math.floor(container.getBoundingClientRect().width || container.clientWidth);
+  return measured > 0 ? Math.min(400, measured) : 400;
+}
 
 /** Only same-site paths, so a crafted link cannot send a learner to another site after signing in. */
 export function safeNext(raw: string | null) {
@@ -51,29 +110,226 @@ export default function SignIn() {
   const [params] = useSearchParams();
   const next = safeNext(params.get('next'));
   const email = useAuth((state) => state.email);
+  const { settings, update } = useApp();
+  const [remembered] = useState(() => getRememberedLogin());
   const [mode, setMode] = useState<'login' | 'register'>(
     params.get('mode') === 'register' ? 'register' : 'login',
   );
-  const [form, setForm] = useState({ email: '', password: '' });
+  const [form, setForm] = useState({ email: remembered.email, password: '' });
+  const [remember, setRemember] = useState(remembered.remember);
   const [reveal, setReveal] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<AuthErrorKind | ''>('');
+  const [syncing, setSyncing] = useState(false);
+  const [error, setError] = useState<{ source: 'email' | 'google'; kind: AuthErrorKind } | null>(
+    null,
+  );
+  const [googleClientId, setGoogleClientId] = useState<string | null>(null);
+  const [gsiReady, setGsiReady] = useState(false);
+  const [googleFailed, setGoogleFailed] = useState(false);
+
+  const googleButtonRef = useRef<HTMLDivElement | null>(null);
+  const rememberRef = useRef(remember);
+  const busyRef = useRef(busy);
+  const lastWidthRef = useRef<number | null>(null);
+
+  const creating = mode === 'register';
+  const isDark = settings.theme === 'dark';
+  const language = settings.language;
+  const showGoogle =
+    typeof googleClientId === 'string' && googleClientId.length > 0 && !googleFailed;
 
   const { isAdmin, checkedFor } = useAdmin();
   const checked = !!email && checkedFor === email;
   useEffect(() => {
-    if (email && checkedFor !== email) void refreshAdmin();
-  }, [email, checkedFor]);
+    if (email && !syncing && checkedFor !== email) void refreshAdmin();
+  }, [email, syncing, checkedFor]);
 
-  // Admins go to their own page; learners go back to the lesson that sent them (never the admin page).
-  if (email)
-    return checked ? (
-      <Navigate to={isAdmin ? '/admin' : next.startsWith('/admin') ? '/' : next} replace />
-    ) : (
-      <p role="status" className="signin-wait">
-        {bi('Đang mở…', 'Opening…')}
-      </p>
+  useEffect(() => {
+    rememberRef.current = remember;
+  }, [remember]);
+
+  useEffect(() => {
+    let cancelled = false;
+    void fetchProviders().then(({ googleClientId: clientId }) => {
+      if (!cancelled && clientId) setGoogleClientId(clientId);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!googleClientId || googleFailed) return;
+    if (window.google?.accounts?.id) {
+      setGsiReady(true);
+      return;
+    }
+
+    let active = true;
+    const markReady = () => {
+      if (!active) return;
+      if (window.google?.accounts?.id) setGsiReady(true);
+      else setGoogleFailed(true);
+    };
+    const markError = () => {
+      if (!active) return;
+      setGoogleFailed(true);
+    };
+
+    const existing = document.head.querySelector<HTMLScriptElement>(
+      `script[src="${GSI_SCRIPT_SRC}"]`,
     );
+    if (existing) {
+      if (existing.dataset.gsiStatus === 'error') {
+        setGoogleFailed(true);
+        return;
+      }
+      if (existing.dataset.gsiStatus === 'loaded') {
+        markReady();
+        return;
+      }
+      const prevOnLoad = existing.onload;
+      const prevOnError = existing.onerror;
+      existing.onload = (event) => {
+        existing.dataset.gsiStatus = 'loaded';
+        prevOnLoad?.call(existing, event);
+        markReady();
+      };
+      existing.onerror = (...args) => {
+        existing.dataset.gsiStatus = 'error';
+        prevOnError?.apply(existing, args);
+        markError();
+      };
+      return () => {
+        active = false;
+      };
+    }
+
+    const script = document.createElement('script');
+    script.src = GSI_SCRIPT_SRC;
+    script.async = true;
+    script.defer = true;
+    script.onload = () => {
+      script.dataset.gsiStatus = 'loaded';
+      markReady();
+    };
+    script.onerror = () => {
+      script.dataset.gsiStatus = 'error';
+      markError();
+    };
+    document.head.appendChild(script);
+
+    return () => {
+      active = false;
+    };
+  }, [googleClientId, googleFailed]);
+
+  const completeSignIn = useCallback(
+    async (authenticate: () => Promise<void>, source: 'email' | 'google') => {
+      if (busyRef.current) return;
+      busyRef.current = true;
+      setBusy(true);
+      setSyncing(true);
+      setError(null);
+      try {
+        await authenticate();
+        const signedInEmail = useAuth.getState().email;
+        if (signedInEmail) await prepareAccountSettings(signedInEmail);
+        await syncNow();
+        await useApp.getState().load();
+        await refreshAdmin();
+      } catch (e: unknown) {
+        setError({ source, kind: e instanceof AuthError ? e.kind : 'network' });
+      } finally {
+        busyRef.current = false;
+        setBusy(false);
+        setSyncing(false);
+      }
+    },
+    [],
+  );
+
+  const handleGoogleResponse = useCallback(
+    ({ credential }: GoogleCredentialResponse) => {
+      if (!credential) {
+        setError({ source: 'google', kind: 'invalid' });
+        return;
+      }
+      void completeSignIn(() => loginWithGoogle(credential, rememberRef.current), 'google');
+    },
+    [completeSignIn],
+  );
+
+  useEffect(() => {
+    if (email || !googleClientId || googleFailed || !gsiReady) return;
+    const container = googleButtonRef.current;
+    const gsi = window.google?.accounts?.id;
+    if (!container || !gsi) return;
+
+    const width = measureGoogleButtonWidth(container);
+    const buttonConfig: GoogleButtonConfiguration = {
+      type: 'standard',
+      theme: isDark ? 'filled_black' : 'outline',
+      size: 'large',
+      text: creating ? 'signup_with' : 'continue_with',
+      shape: 'pill',
+      logo_alignment: 'left',
+      width,
+      locale: language === 'vi' ? 'vi' : 'en',
+    };
+
+    gsi.initialize({
+      client_id: googleClientId,
+      callback: handleGoogleResponse,
+      ux_mode: 'popup',
+      auto_select: false,
+      context: creating ? 'signup' : 'signin',
+    });
+
+    container.replaceChildren();
+    gsi.renderButton(container, buttonConfig);
+    lastWidthRef.current = width;
+
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => {
+      const nextWidth = measureGoogleButtonWidth(container);
+      if (nextWidth === lastWidthRef.current) return;
+      lastWidthRef.current = nextWidth;
+      container.replaceChildren();
+      gsi.renderButton(container, { ...buttonConfig, width: nextWidth });
+    });
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [
+    email,
+    googleClientId,
+    googleFailed,
+    gsiReady,
+    creating,
+    isDark,
+    language,
+    handleGoogleResponse,
+  ]);
+
+  // First-time accounts without completed mandatory onboarding land on /welcome first; onboarded accounts go straight to learning.
+  if (email) {
+    if (!checked || syncing) {
+      return (
+        <p role="status" className="signin-wait">
+          {bi('Đang mở…', 'Opening…')}
+        </p>
+      );
+    }
+    const accountOnboarded = hasCompletedMandatoryOnboarding(settings, email);
+    const target = isAdmin
+      ? '/admin'
+      : !accountOnboarded
+        ? '/welcome'
+        : next.startsWith('/admin')
+          ? '/'
+          : next;
+    return <Navigate to={target} replace />;
+  }
 
   const messages: Record<AuthErrorKind, string> = {
     invalid: bi(
@@ -98,147 +354,246 @@ export default function SignIn() {
       'Cannot reach the EnglishUp server. Lessons on this device still work; try again when you are online.',
     ),
   };
-  const creating = mode === 'register';
+  const googleMessages: Partial<Record<AuthErrorKind, string>> = {
+    locked: bi(
+      'Tài khoản này đang bị khoá. Hãy liên hệ quản trị viên.',
+      'This account is locked. Please contact the administrator.',
+    ),
+    invalid: bi(
+      'Không đăng nhập được bằng Google. Hãy thử lại.',
+      'Google sign-in did not work. Please try again.',
+    ),
+    network: messages.network,
+  };
+  const errorText = error
+    ? error.source === 'google'
+      ? (googleMessages[error.kind] ?? messages[error.kind])
+      : messages[error.kind]
+    : '';
   const stops = [
     {
       icon: 'sync' as const,
-      text: bi(
-        'Đồng bộ tiến độ giữa điện thoại và máy tính',
-        'Sync progress between phone and computer',
-      ),
+      text: bi('Đồng bộ tiến độ đa thiết bị', 'Sync progress across devices'),
     },
     {
       icon: 'achievements' as const,
-      text: bi(
-        'Nhận điểm, huy hiệu và lên bảng xếp hạng',
-        'Earn points and badges, join the leaderboard',
-      ),
+      text: bi('Tích điểm, huy hiệu & bảng xếp hạng', 'Earn points, badges & leaderboard'),
     },
     {
       icon: 'assistant' as const,
-      text: bi(
-        'Hỏi trợ giảng Tom và chơi Đua 60 giây',
-        'Ask Tutor Tom and play the 60-second race',
-      ),
+      text: bi('Mở đủ 6 kỹ năng & hỏi AI Tom', 'Unlock all 6 skills & ask AI Tom'),
     },
   ];
 
   return (
     <div className="signin">
-      <section className="signin-sign" aria-labelledby="signin-title">
-        <Link className="signin-brand" to="/">
-          <span className="brand-mark" aria-hidden="true">
-            e<span>↗</span>
-          </span>
-          EnglishUp
-        </Link>
-        <h1 id="signin-title">{bi('Mang tiến độ học theo bạn', 'Take your progress with you')}</h1>
-        <ol className="signin-stops">
-          {stops.map((stop) => (
-            <li key={stop.icon}>
-              <span className="signin-stop-tile" aria-hidden="true">
-                <SkillIcon skill={stop.icon} />
-              </span>
-              {stop.text}
-            </li>
-          ))}
-        </ol>
-        <p className="signin-free">
-          {bi(
-            'Không cần tài khoản để học: mọi bài vẫn lưu trên thiết bị này.',
-            'No account is needed to practise: every lesson saves on this device.',
-          )}
-        </p>
-      </section>
+      <div className="signin-shell">
+        <section className="signin-sign" aria-labelledby="signin-title">
+          <div className="signin-cover-fx" aria-hidden="true">
+            <span className="signin-cover-glow g1" />
+            <span className="signin-cover-glow g2" />
+            <span className="signin-cover-grid" />
+            <svg className="signin-cover-arc" viewBox="0 0 420 120" preserveAspectRatio="none">
+              <path
+                className="signin-arc-path"
+                d="M12 96 C 110 20, 240 110, 408 26"
+                fill="none"
+                stroke="rgba(255,255,255,0.28)"
+                strokeWidth="2.5"
+                strokeDasharray="8 7"
+                strokeLinecap="round"
+              />
+            </svg>
+          </div>
 
-      <section className="signin-panel">
-        <div className="tabs" aria-label={bi('Chọn cách vào', 'Choose how to continue')}>
-          {(['login', 'register'] as const).map((value) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={mode === value}
-              onClick={() => {
-                setMode(value);
-                setError('');
+          <Link className="signin-brand" to="/welcome">
+            <span className="brand-mark" aria-hidden="true">
+              e<span>↗</span>
+            </span>
+            EnglishUp
+          </Link>
+
+          <div className="signin-sign-inner">
+            <h1 id="signin-title">
+              {bi('Mang tiến độ học theo bạn', 'Take your progress with you')}
+            </h1>
+
+            {/* Compact interactive Tutor Tom greeting */}
+            <div className="signin-mascot-card">
+              <div className="signin-mascot-avatar">
+                <TutorAvatar size={52} busy={creating} interactive />
+              </div>
+              <strong>
+                {creating
+                  ? bi(
+                      'Tom sẽ tạo lộ trình riêng cho bạn!',
+                      'Tom will tailor your personal roadmap!',
+                    )
+                  : bi('Trợ giảng Tom sẵn sàng đồng hành', 'Tutor Tom is ready to help')}
+              </strong>
+            </div>
+
+            <ol className="signin-stops">
+              {stops.map((stop) => (
+                <li key={stop.icon}>
+                  <span className="signin-stop-tile" aria-hidden="true">
+                    <SkillIcon skill={stop.icon} />
+                  </span>
+                  <span>{stop.text}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          <span className="signin-corner-spacer" aria-hidden="true" />
+        </section>
+
+        <section className="signin-panel">
+          <div className="signin-panel-top">
+            <div className="signin-quick-controls">
+              <button
+                type="button"
+                className="topbar-chip"
+                aria-label={bi('Chuyển ngôn ngữ giao diện', 'Switch interface language')}
+                onClick={() => void update({ language: settings.language === 'vi' ? 'en' : 'vi' })}
+              >
+                <SkillIcon skill="globe" size={14} />
+                {settings.language.toUpperCase()}
+              </button>
+              <button
+                type="button"
+                className="topbar-icon"
+                aria-label={
+                  settings.theme === 'dark'
+                    ? bi('Chuyển sang giao diện sáng', 'Switch to light theme')
+                    : bi('Chuyển sang giao diện tối', 'Switch to dark theme')
+                }
+                onClick={() => void update({ theme: settings.theme === 'dark' ? 'light' : 'dark' })}
+              >
+                <SkillIcon skill={settings.theme === 'dark' ? 'sun' : 'moon'} size={16} />
+              </button>
+            </div>
+          </div>
+
+          <div className="signin-panel-inner">
+            <div className="tabs" aria-label={bi('Chọn cách vào', 'Choose how to continue')}>
+              {(['login', 'register'] as const).map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={mode === value}
+                  onClick={() => {
+                    setMode(value);
+                    setError(null);
+                  }}
+                >
+                  {value === 'login'
+                    ? bi('Đăng nhập', 'Sign in')
+                    : bi('Tạo tài khoản', 'Create account')}
+                </button>
+              ))}
+            </div>
+
+            <h2 className="signin-heading">
+              {creating
+                ? bi('Bắt đầu lưu tiến độ', 'Start saving your progress')
+                : bi('Chào mừng bạn quay lại', 'Welcome back')}
+            </h2>
+
+            <form
+              className="signin-form"
+              onSubmit={(event) => {
+                event.preventDefault();
+                const cleanEmail = form.email.trim();
+                void completeSignIn(
+                  () => (creating ? register : login)(cleanEmail, form.password, remember),
+                  'email',
+                );
               }}
             >
-              {value === 'login'
-                ? bi('Đăng nhập', 'Sign in')
-                : bi('Tạo tài khoản', 'Create account')}
-            </button>
-          ))}
-        </div>
-        <h2>
-          {creating
-            ? bi('Bắt đầu lưu tiến độ', 'Start saving your progress')
-            : bi('Chào mừng bạn quay lại', 'Welcome back')}
-        </h2>
-        <form
-          className="signin-form"
-          onSubmit={(event) => {
-            event.preventDefault();
-            setBusy(true);
-            setError('');
-            (creating ? register : login)(form.email.trim(), form.password)
-              .then(syncNow)
-              .catch((e: unknown) => setError(e instanceof AuthError ? e.kind : 'network'))
-              .finally(() => setBusy(false));
-          }}
-        >
-          <label>
-            Email
-            <input
-              type="email"
-              required
-              autoComplete="email"
-              autoFocus
-              value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
-            />
-          </label>
-          <label htmlFor="signin-password">{bi('Mật khẩu', 'Password')}</label>
-          <div className="signin-password">
-            <input
-              id="signin-password"
-              type={reveal ? 'text' : 'password'}
-              required
-              minLength={creating ? 8 : undefined}
-              autoComplete={creating ? 'new-password' : 'current-password'}
-              aria-describedby={creating ? 'password-rules' : undefined}
-              value={form.password}
-              onChange={(e) => setForm({ ...form, password: e.target.value })}
-            />
-            <button
-              type="button"
-              aria-pressed={reveal}
-              aria-label={bi('Hiện mật khẩu', 'Show password')}
-              onClick={() => setReveal((shown) => !shown)}
-            >
-              <SkillIcon skill={reveal ? 'eyeOff' : 'eye'} />
-            </button>
+              <label>
+                Email
+                <input
+                  type="email"
+                  name="email"
+                  required
+                  placeholder="name@example.com"
+                  autoComplete="email"
+                  autoFocus
+                  value={form.email}
+                  onChange={(e) => setForm({ ...form, email: e.target.value })}
+                />
+              </label>
+              <label htmlFor="signin-password">{bi('Mật khẩu', 'Password')}</label>
+              <div className="signin-password">
+                <input
+                  id="signin-password"
+                  name="password"
+                  type={reveal ? 'text' : 'password'}
+                  required
+                  placeholder="••••••••"
+                  minLength={creating ? 8 : undefined}
+                  autoComplete={creating ? 'new-password' : 'current-password'}
+                  aria-describedby={creating ? 'password-rules' : undefined}
+                  value={form.password}
+                  onChange={(e) => setForm({ ...form, password: e.target.value })}
+                />
+                <button
+                  type="button"
+                  aria-pressed={reveal}
+                  aria-label={bi('Hiện mật khẩu', 'Show password')}
+                  onClick={() => setReveal((shown) => !shown)}
+                >
+                  <SkillIcon skill={reveal ? 'eyeOff' : 'eye'} />
+                </button>
+              </div>
+              {creating && <PasswordRules id="password-rules" password={form.password} />}
+              <label className="signin-remember">
+                <input
+                  type="checkbox"
+                  checked={remember}
+                  onChange={(e) => {
+                    rememberRef.current = e.target.checked;
+                    setRemember(e.target.checked);
+                  }}
+                />
+                <span>{bi('Ghi nhớ mật khẩu', 'Remember password')}</span>
+              </label>
+              {error?.source === 'email' && <Notice error>{errorText}</Notice>}
+              <button className="primary" disabled={busy}>
+                {busy
+                  ? bi('Đang gửi…', 'Sending…')
+                  : creating
+                    ? bi('Tạo tài khoản', 'Create account')
+                    : bi('Đăng nhập', 'Sign in')}
+              </button>
+            </form>
+
+            {showGoogle && (
+              <div className="signin-google" data-busy={busy ? 'true' : undefined}>
+                <div className="signin-divider">
+                  <span>{bi('hoặc', 'or')}</span>
+                </div>
+                <div
+                  ref={googleButtonRef}
+                  className="signin-google-btn"
+                  aria-busy={busy || undefined}
+                />
+                {error?.source === 'google' && <Notice error>{errorText}</Notice>}
+              </div>
+            )}
+
+            <div className="signin-panel-foot">
+              <Link className="signin-back" to="/welcome">
+                {bi('Học tiếp không cần tài khoản', 'Keep practising without an account')}
+                <SkillIcon skill="arrow" size={18} />
+              </Link>
+            </div>
           </div>
-          {creating && <PasswordRules id="password-rules" password={form.password} />}
-          {error && <Notice error>{messages[error]}</Notice>}
-          <button className="primary" disabled={busy}>
-            {busy
-              ? bi('Đang gửi…', 'Sending…')
-              : creating
-                ? bi('Tạo tài khoản', 'Create account')
-                : bi('Đăng nhập', 'Sign in')}
-          </button>
-        </form>
-        <p className="signin-note">
-          {bi(
-            'Email chỉ dùng để đăng nhập. Bảng xếp hạng chỉ hiện tên hiển thị bạn chọn.',
-            'Your email is only for signing in. The leaderboard shows only the display name you choose.',
-          )}
-        </p>
-        <Link className="signin-back" to={next}>
-          {bi('Học tiếp không cần tài khoản', 'Keep practising without an account')}
-          <SkillIcon skill="arrow" size={18} />
-        </Link>
-      </section>
+
+          <span className="signin-corner-spacer" aria-hidden="true" />
+        </section>
+      </div>
     </div>
   );
 }

@@ -1,0 +1,490 @@
+/* Lesson browser shared by listening, speaking, reading and writing.
+   Each page sets its own accent; everything else reads those three variables. */
+
+html body .workspace[data-skill='listening'] {
+  --lb-accent: #1d4ed8;
+  --lb-accent-2: #3b82f6;
+  --lb-soft: #dbeafe;
+}
+html body .workspace[data-skill='speaking'] {
+  --lb-accent: #d97706;
+  --lb-accent-2: #f59e0b;
+  --lb-soft: #fef3c7;
+}
+html body .workspace[data-skill='reading'] {
+  --lb-accent: #0891b2;
+  --lb-accent-2: #06b6d4;
+  --lb-soft: #cffafe;
+}
+html body .workspace[data-skill='writing'] {
+  --lb-accent: #e11d48;
+  --lb-accent-2: #1860c2;
+  --lb-soft: #ffe4e6;
+}
+html.dark body .workspace[data-skill='listening'] {
+  --lb-accent: #60a5fa;
+  --lb-accent-2: #93c5fd;
+  --lb-soft: #172a4d;
+}
+html.dark body .workspace[data-skill='speaking'] {
+  --lb-accent: #fbbf24;
+  --lb-accent-2: #f59e0b;
+  --lb-soft: #3a2c0c;
+}
+html.dark body .workspace[data-skill='reading'] {
+  --lb-accent: #22d3ee;
+  --lb-accent-2: #67e8f9;
+  --lb-soft: #0b3340;
+}
+html.dark body .workspace[data-skill='writing'] {
+  --lb-accent: #fb7185;
+  --lb-accent-2: #60a5fa;
+  --lb-soft: #3f1423;
+}
+
+html
+  body
+  .workspace:is(
+    [data-skill='listening'],
+    [data-skill='speaking'],
+    [data-skill='reading'],
+    [data-skill='writing']
+  )
+  .lesson-browser {
+  --lb-brand: linear-gradient(142deg, #0b2952 0%, #1860c2 48%, #0e8581 100%);
+  --lb-chip: #eef4fb;
+  --lb-chip-ink: #0f1f33;
+  --lb-open: #e6f0fc;
+  --lb-open-ink: #124b9a;
+  --lb-done: #d1fae5;
+  --lb-done-ink: #065f46;
+}
+html.dark
+  body
+  .workspace:is(
+    [data-skill='listening'],
+    [data-skill='speaking'],
+    [data-skill='reading'],
+    [data-skill='writing']
+  )
+  .lesson-browser {
+  --lb-brand: linear-gradient(142deg, #071936 0%, #12468a 50%, #0b515b 100%);
+  --lb-chip: #13233b;
+  --lb-chip-ink: #eef4fb;
+  --lb-open: #17304f;
+  --lb-open-ink: #bcd8ff;
+  --lb-done: #0c3a2c;
+  --lb-done-ink: #a7f3d0;
+}
+
+/* Level band: the chosen level is the brand gradient, the others stay quiet. */
+html
+  body
+  .workspace:is(
+    [data-skill='listening'],
+    [data-skill='speaking'],
+    [data-skill='reading'],
+    [data-skill='writing']
+  )
+  .lesson-browser
+  .level-band
+  button[data-level] {
+  border: 1px solid transparent;
+  background: var(--lb-chip);
+  color: var(--lb-chip-ink);
+  box-shadow: none;
+}
+html
+  body
+  .workspace:is(
+    [data-skill='listening'],
+    [data-skill='speaking'],
+    [data-skill='reading'],
+    [data-skill='writing']
+  )
+  .lesson-browser
+  .level-band
+  button[data-level]:hover {
+  border-color: var(--lb-accent);
+  background: var(--lb-chip);
+}
+html
+  body
+  .workspace:is(
+    [data-skill='listening'],
+    [data-skill='speaking'],
+    [data-skill='reading'],
+    [data-skill='writing']
+  )
+  .lesson-browser
+  .level-band
+  button[data-level]
+  strong,
+html
+  body
+  .workspace:is(
+    [data-skill='listening'],
+    [data-skill='speaking'],
+    [data-skill='reading'],
+    [data-skill='writing']
+  )
+  .lesson-browser
+  .level-band
+  button[data-level]
+  small {
+  color: var(--lb-chip-ink);
+}
+html
+  body
+  .workspace:is(
+    [data-skill='listening'],
+    [data-skill='speaking'],
+    [data-skill='reading'],
+    [data-skill='writing']
+  )
+  .lesson-browser
+  .level-band
+  button[data-level]
+  .level-meter {
+  background: color-mix(in srgb, var(--lb-accent) 20%, transparent);
+}
+html
+  body
+  .workspace:is(
+    [data-skill='listening'],
+    [data-skill='speaking'],
+    [data-skill='reading'],
+    [data-skill='writing']
+  )
+  .lesson-browser
+  .level-band
+  button[data-level]
+  .level-meter
+  > span {
+  background: linear-gradient(90deg, var(--lb-accent), var(--lb-accent-2));
+}
+html
+  body
+  .workspace:is(
+    [data-skill='listening'],
+    [data-skill='speaking'],
+    [data-skill='reading'],
+    [data-skill='writing']
+  )
+  .lesson-browser
+  .level-band
+  button[data-level][aria-pressed='true'] {
+  border-color: transparent;
+  background: var(--lb-brand);
+  color: #ffffff;
+  box-shadow: 0 10px 22px -6px rgb(24 96 194 / 45%);
+}
+html
+  body
+  .workspace:is(
+    [data-skill='listening'],
+    [data-skill='speaking'],
+    [data-skill='reading'],
+    [data-skill='writing']
+  )
+  .lesson-browser
+  .level-band
+  button[data-level][aria-pressed='true']
+  :is(strong, small) {
+  color: #ffffff;
+}
+html
+  body
+  .workspace:is(
+    [data-skill='listening'],
+    [data-skill='speaking'],
+    [data-skill='reading'],
+    [data-skill='writing']
+  )
+  .lesson-browser
+  .level-band
+  button[data-level][aria-pressed='true']
+  .level-meter {
+  background: rgb(255 255 255 / 26%);
+}
+html
+  body
+  .workspace:is(
+    [data-skill='listening'],
+    [data-skill='speaking'],
+    [data-skill='reading'],
+    [data-skill='writing']
+  )
+  .lesson-browser
+  .level-band
+  button[data-level][aria-pressed='true']
+  .level-meter
+  > span {
+  background: #fde047;
+}
+
+/* "done" stays for screen readers; sighted users read done/total and the bar. */
+html
+  body
+  .workspace:is(
+    [data-skill='listening'],
+    [data-skill='speaking'],
+    [data-skill='reading'],
+    [data-skill='writing']
+  )
+  .lesson-browser
+  .level-done-word {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Next lesson: the one thing to press first. */
+html
+  body
+  .workspace:is(
+    [data-skill='listening'],
+    [data-skill='speaking'],
+    [data-skill='reading'],
+    [data-skill='writing']
+  )
+  .lesson-browser
+  .lesson-tools
+  .lesson-next {
+  min-height: 44px;
+  border: 0;
+  background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%);
+  color: #0b192c;
+  font-weight: 600;
+  box-shadow: 0 10px 22px -10px rgb(245 158 11 / 70%);
+}
+html
+  body
+  .workspace:is(
+    [data-skill='listening'],
+    [data-skill='speaking'],
+    [data-skill='reading'],
+    [data-skill='writing']
+  )
+  .lesson-browser
+  .lesson-tools
+  .lesson-next:is(:hover, :focus-visible):not(:disabled) {
+  background: linear-gradient(135deg, #fef08a 0%, #fbbf24 100%);
+  color: #0b192c;
+  box-shadow: 0 12px 24px -10px rgb(245 158 11 / 80%);
+}
+html
+  body
+  .workspace:is(
+    [data-skill='listening'],
+    [data-skill='speaking'],
+    [data-skill='reading'],
+    [data-skill='writing']
+  )
+  .lesson-browser
+  .lesson-tools
+  .lesson-next
+  :is(svg, strong, span) {
+  color: #0b192c;
+}
+
+/* Cards: a 4px skill stripe on top, one line of preview so rows stay level. */
+html
+  body
+  .workspace:is(
+    [data-skill='listening'],
+    [data-skill='speaking'],
+    [data-skill='reading'],
+    [data-skill='writing']
+  )
+  .lesson-browser
+  .lesson-grid
+  > .lesson-card {
+  position: relative;
+  overflow: hidden;
+  padding-top: 22px;
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+html
+  body
+  .workspace:is(
+    [data-skill='listening'],
+    [data-skill='speaking'],
+    [data-skill='reading'],
+    [data-skill='writing']
+  )
+  .lesson-browser
+  .lesson-grid
+  > .lesson-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: linear-gradient(90deg, var(--lb-accent), var(--lb-accent-2));
+  pointer-events: none;
+}
+html
+  body
+  .workspace:is(
+    [data-skill='listening'],
+    [data-skill='speaking'],
+    [data-skill='reading'],
+    [data-skill='writing']
+  )
+  .lesson-browser
+  .lesson-grid
+  > .lesson-card:is(:hover, :focus-within) {
+  transform: translateY(-3px);
+  border-color: var(--lb-accent);
+  box-shadow: 0 14px 28px -14px color-mix(in srgb, var(--lb-accent) 55%, transparent);
+}
+html
+  body
+  .workspace:is(
+    [data-skill='listening'],
+    [data-skill='speaking'],
+    [data-skill='reading'],
+    [data-skill='writing']
+  )
+  .lesson-browser
+  .lesson-card
+  p.lesson-preview {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+  overflow: hidden;
+}
+html
+  body
+  .workspace:is(
+    [data-skill='listening'],
+    [data-skill='speaking'],
+    [data-skill='reading'],
+    [data-skill='writing']
+  )
+  .lesson-browser
+  .lesson-card
+  .level-chip {
+  background: color-mix(in srgb, var(--lb-accent) 72%, #0b192c);
+  color: #ffffff;
+  font-weight: 800;
+  border-color: transparent;
+}
+html.dark
+  body
+  .workspace:is(
+    [data-skill='listening'],
+    [data-skill='speaking'],
+    [data-skill='reading'],
+    [data-skill='writing']
+  )
+  .lesson-browser
+  .lesson-card
+  .level-chip {
+  background: var(--lb-accent);
+  color: #0b192c;
+}
+html
+  body
+  .workspace:is(
+    [data-skill='listening'],
+    [data-skill='speaking'],
+    [data-skill='reading'],
+    [data-skill='writing']
+  )
+  .lesson-browser
+  .lesson-card
+  .lesson-done {
+  background: var(--lb-done);
+  color: var(--lb-done-ink);
+}
+html
+  body
+  .workspace:is(
+    [data-skill='listening'],
+    [data-skill='speaking'],
+    [data-skill='reading'],
+    [data-skill='writing']
+  )
+  .lesson-browser
+  .lesson-card
+  .primary.lesson-open:not(:disabled) {
+  border: 0;
+  background: var(--lb-open);
+  color: var(--lb-open-ink);
+  font-weight: 600;
+}
+html
+  body
+  .workspace:is(
+    [data-skill='listening'],
+    [data-skill='speaking'],
+    [data-skill='reading'],
+    [data-skill='writing']
+  )
+  .lesson-browser
+  .lesson-card:is(:hover, :focus-within)
+  .primary.lesson-open:not(:disabled),
+html
+  body
+  .workspace:is(
+    [data-skill='listening'],
+    [data-skill='speaking'],
+    [data-skill='reading'],
+    [data-skill='writing']
+  )
+  .lesson-browser
+  .lesson-card
+  .primary.lesson-open:is(:hover, :focus-visible):not(:disabled) {
+  background: var(--lb-brand);
+  color: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html
+    body
+    .workspace:is(
+      [data-skill='listening'],
+      [data-skill='speaking'],
+      [data-skill='reading'],
+      [data-skill='writing']
+    )
+    .lesson-browser
+    :is(.lesson-card, .level-band button[data-level]) {
+    transition: none;
+  }
+  html
+    body
+    .workspace:is(
+      [data-skill='listening'],
+      [data-skill='speaking'],
+      [data-skill='reading'],
+      [data-skill='writing']
+    )
+    .lesson-browser
+    :is(.lesson-card:is(:hover, :focus-within), .level-band button[data-level]:hover) {
+    transform: none;
+  }
+}
+
+@media (max-width: 720px) {
+  html
+    body
+    .workspace:is(
+      [data-skill='listening'],
+      [data-skill='speaking'],
+      [data-skill='reading'],
+      [data-skill='writing']
+    )
+    .lesson-browser
+    :is(.lesson-card .primary.lesson-open, .lesson-more) {
+    min-height: 44px;
+  }
+}

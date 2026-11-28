@@ -57,10 +57,10 @@ public static class Points
             .SumAsync(p => p.Points);
 
     public static void MapPoints(this IEndpointRouteBuilder api) =>
-        api.MapGet("/points", async (ClaimsPrincipal user, AppDbContext db) =>
+        api.MapGet("/points", async (ClaimsPrincipal user, AppDbContext db, TimeProvider clock) =>
         {
             var userId = user.FindFirstValue(ClaimTypes.NameIdentifier)!;
-            var today = Today(DateTimeOffset.UtcNow);
+            var today = Today(clock.GetUtcNow());
             var mine = db.PointLedger.Where(p => p.UserId == userId);
             return Results.Ok(new PointsDto(
                 await mine.SumAsync(p => p.Points),

@@ -73,7 +73,12 @@ export async function syncNow() {
   try {
     const local = await exportData();
     const records = storeNames.flatMap((store) =>
-      (store === 'settings' ? [local.settings] : local[store]).map((data) => ({
+      (store === 'settings'
+        ? (local.settings.updated ?? 0) > 0
+          ? [local.settings]
+          : []
+        : local[store]
+      ).map((data) => ({
         store,
         id: data.id,
         version: versionOf(store, data),

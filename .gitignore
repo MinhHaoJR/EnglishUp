@@ -7,3 +7,6 @@ coverage/
 playwright-report/
 test-results/
 *.progress.json
+
+# Piper text-to-speech binary and voice models (downloaded locally, never committed)
+server/tools/

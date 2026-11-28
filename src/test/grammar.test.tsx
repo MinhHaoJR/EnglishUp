@@ -112,3 +112,14 @@ test('the grammar page has a tenses part: pick a tense, read its form, take the 
     });
   });
 });
+
+test('tenses view omits duplicate English subtitle in English mode', async () => {
+  useApp.setState({ settings: { ...defaults, language: 'en' }, ready: true });
+  show();
+  await userEvent.click(screen.getByRole('tab', { name: /Tenses/ }));
+  const card = screen.getByRole('article');
+  expect(
+    within(card).getByRole('heading', { name: 'Present simple', level: 2 }),
+  ).toBeInTheDocument();
+  expect(within(card).queryAllByText('Present simple')).toHaveLength(1);
+});

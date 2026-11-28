@@ -3,7 +3,8 @@ import ts from 'typescript-eslint';
 import hooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
 export default ts.config(
-  { ignores: ['dist/**', 'node_modules/**'] },
+  // server/tools holds downloaded tools (Piper, the VieNeu Python environment), never project code.
+  { ignores: ['dist/**', 'node_modules/**', 'server/tools/**'] },
   js.configs.recommended,
   ...ts.configs.recommended,
   {

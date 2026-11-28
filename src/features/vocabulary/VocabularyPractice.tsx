@@ -56,15 +56,18 @@ export default function VocabularyPractice({
   const [sessionGroup, setSessionGroup] = useState('');
   const [answer, setAnswer] = useState('');
   const [revealed, setRevealed] = useState(false);
+  /** In "listen and spell", the Vietnamese meaning shows only after the learner asks for a hint. */
+  const [hint, setHint] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   const [finished, setFinished] = useState(false);
-  const [rated, setRated] = useState(0);
-  const [skipped, setSkipped] = useState(0);
+  // What happened to each card this session, for the results board.
+  const [results, setResults] = useState<{ word: Word; rating?: Rating }[]>([]);
   const saving = useRef(false);
   const started = useRef(0);
   const heading = useRef<HTMLHeadingElement>(null);
   const chooser = useRef<HTMLHeadingElement>(null);
+  const resultHeading = useRef<HTMLHeadingElement>(null);
   const groups = studyGroups(words);
   const visited = visitedWords(words, saved?.progress, saved?.reviews ?? []);
   const selected = selectedStudyGroup(words, saved?.progress, saved?.reviews ?? []);
@@ -91,9 +94,10 @@ export default function VocabularyPractice({
       ].sort((a, b) => a.meaning.localeCompare(b.meaning))
     : [];
   useEffect(() => {
-    onActiveChange(!!card);
+    // A session owns the page from the first card to its results board.
+    onActiveChange(!!card || finished);
     heading.current?.focus();
-    if (!card && finished) chooser.current?.focus();
+    if (!card && finished) resultHeading.current?.focus();
     stopSpeech();
   }, [card, finished, onActiveChange]);
   useEffect(
@@ -128,21 +132,23 @@ export default function VocabularyPractice({
       setIndex(0);
       setAnswer('');
       setRevealed(false);
+      setHint(false);
       setFinished(false);
-      setRated(0);
-      setSkipped(0);
+      setResults([]);
       started.current = Date.now();
+      // The session replaces the page, so start reading it from the top.
+      document.getElementById('main')?.scrollIntoView?.({ block: 'start' });
     });
   }
   function advance(rating?: Rating) {
     if (!card) return;
     void run(async () => {
       await advanceStudyWord(scope, sessionGroup, card, started.current, rating);
-      if (rating) setRated((value) => value + 1);
-      else setSkipped((value) => value + 1);
+      setResults((list) => [...list, { word: card, rating }]);
       setIndex((value) => value + 1);
       setAnswer('');
       setRevealed(false);
+      setHint(false);
       started.current = Date.now();
       if (index + 1 === queue.length) setFinished(true);
     });
@@ -190,43 +196,46 @@ export default function VocabularyPractice({
         aria-label={bi('Thẻ từ', 'Word card')}
       >
         {notices}
+        {/* One row of controls, so the whole card fits on a laptop screen. */}
         <div className="study-topbar">
-          <div className="pile-counters" aria-live="polite">
-            <span className="pile-count todo">
-              {bi('Cần học', 'To learn')} <strong>{counts.todo.length}</strong>
-            </span>
-            <span className="pile-count done">
-              {bi('Đã nhớ', 'Remembered')} <strong>{counts.done.length}</strong>
-            </span>
-          </div>
           <button
-            className="quiet"
+            className="quiet study-back"
             disabled={busy}
+            aria-label={bi('Quay về, giữ tiến độ', 'Back, keep progress')}
             onClick={() => {
               setQueue([]);
               setFinished(false);
               requestAnimationFrame(() => chooser.current?.focus());
             }}
           >
-            {bi('Kết thúc sớm (giữ tiến độ)', 'End early (keep progress)')}
+            <span aria-hidden="true">←</span> {bi('Quay về', 'Back')}
           </button>
-        </div>
-        <div className="study-footer">
-          <button disabled={busy} className="quiet" onClick={() => advance()}>
-            {bi('Bỏ qua / Tiếp tục →', 'Skip word →')}
-          </button>
-          <span className="muted keys-hint" aria-hidden="true">
-            {mode === 'flashcards'
-              ? bi('Phím cách: xem đáp án · 1–4: đánh giá', 'Space: reveal · 1–4: rate')
-              : bi('1–4: đánh giá', '1–4: rate')}
-          </span>
+          {/* Shortcuts, counters and "Skip" sit on the right, "Skip" in the corner. */}
+          <div className="study-topbar-end">
+            <span className="muted keys-hint" aria-hidden="true">
+              {mode === 'flashcards'
+                ? bi('Phím cách: xem đáp án · 1–4: đánh giá', 'Space: reveal · 1–4: rate')
+                : bi('1–4: đánh giá', '1–4: rate')}
+            </span>
+            <div className="pile-counters" aria-live="polite">
+              <span className="pile-count todo">
+                {bi('Cần học', 'To learn')} <strong>{counts.todo.length}</strong>
+              </span>
+              <span className="pile-count done">
+                {bi('Đã nhớ', 'Remembered')} <strong>{counts.done.length}</strong>
+              </span>
+            </div>
+            <button disabled={busy} className="quiet study-skip" onClick={() => advance()}>
+              {bi('Bỏ qua / Tiếp tục →', 'Skip word →')}
+            </button>
+          </div>
         </div>
         <progress
           value={activeGroup?.words.filter((word) => visited.has(word.id)).length ?? index}
           max={activeGroup?.words.length ?? queue.length}
           aria-label={t('progress')}
         />
-        <div className="study-card">
+        <div className={revealed ? 'study-card revealed' : 'study-card'}>
           <p className="study-card-meta">
             <span className="badge">
               {card.level} · {bi(topicVi[card.topic] ?? card.topic, card.topic)}
@@ -252,7 +261,24 @@ export default function VocabularyPractice({
                 <span className="muted">{`${card.ipa ? `${card.ipa} · ` : ''}${card.pos}`}</span>
               )}
               <SpeakButton text={card.word} />
+              {mode === 'spell' && !revealed && (
+                <button
+                  type="button"
+                  className="study-hint-toggle"
+                  aria-expanded={hint}
+                  aria-controls="study-hint-meaning"
+                  onClick={() => setHint((open) => !open)}
+                >
+                  <SkillIcon skill="bulb" size={16} />
+                  {hint ? bi('Ẩn gợi ý', 'Hide hint') : bi('Gợi ý', 'Hint')}
+                </button>
+              )}
             </div>
+          )}
+          {mode === 'spell' && !revealed && hint && (
+            <p className="study-hint-meaning" id="study-hint-meaning">
+              {bi('Nghĩa', 'Meaning')}: <strong>{card.meaning}</strong>
+            </p>
           )}
           <fieldset disabled={busy}>
             <legend className="sr-only">{bi('Trả lời thẻ từ', 'Answer the word card')}</legend>
@@ -353,6 +379,61 @@ export default function VocabularyPractice({
     );
   }
 
+  if (finished) {
+    const strong = results.filter((r) => r.rating === 'good' || r.rating === 'easy').length;
+    const weak = results.filter((r) => r.rating === 'again' || r.rating === 'hard').length;
+    const skippedCount = results.filter((r) => !r.rating).length;
+    const stats: [string, number, string][] = [
+      [bi('Đã học', 'Studied'), results.length - skippedCount, 'studied'],
+      [bi('Nhớ tốt', 'Remembered well'), strong, 'strong'],
+      [bi('Cần ôn lại', 'Needs review'), weak, 'weak'],
+      [bi('Bỏ qua', 'Skipped'), skippedCount, 'skipped'],
+    ];
+    return (
+      <section className="panel vocabulary-study study-result" aria-labelledby="study-result-title">
+        {notices}
+        <div className="study-result-head">
+          <h2 id="study-result-title" ref={resultHeading} tabIndex={-1}>
+            <SkillIcon skill="achievements" size={26} />
+            {t('result')}
+          </h2>
+          {activeGroup && (
+            <span className="badge">
+              {bi('Cụm', 'Group')} {activeGroup.number}
+            </span>
+          )}
+        </div>
+        <dl className="study-result-stats">
+          {stats.map(([label, value, tone]) => (
+            <div key={tone} data-tone={tone}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+        {results.length > 0 && (
+          <ul className="study-result-words" aria-label={bi('Từng từ', 'Each word')}>
+            {results.map(({ word, rating }) => (
+              <li key={word.id} data-rating={rating ?? 'skipped'}>
+                <span lang="en">{word.word}</span>
+                <small>{rating ? t(rating) : bi('Bỏ qua', 'Skipped')}</small>
+              </li>
+            ))}
+          </ul>
+        )}
+        <button
+          className="primary study-result-back"
+          onClick={() => {
+            setFinished(false);
+            requestAnimationFrame(() => chooser.current?.focus());
+          }}
+        >
+          <span aria-hidden="true">←</span> {bi('Quay về', 'Back')}
+        </button>
+      </section>
+    );
+  }
+
   const selectedPiles = selected ? piles(selected) : { todo: [], done: [] };
   return (
     <div className="vocabulary-study">
@@ -361,7 +442,7 @@ export default function VocabularyPractice({
         <div className="panel-head">
           <h2 id="study-title" ref={chooser} tabIndex={-1}>
             <SkillIcon skill="cap" size={28} />
-            <span>{finished ? t('result') : bi('Chọn cụm từ để học', 'Choose a word group')}</span>
+            <span>{bi('Chọn cụm từ để học', 'Choose a word group')}</span>
           </h2>
           {selected && (
             <span className="study-count">
@@ -373,14 +454,6 @@ export default function VocabularyPractice({
             </span>
           )}
         </div>
-        {finished && (
-          <Notice>
-            {bi(
-              `Lượt này: ${rated} từ đã đánh giá, ${skipped} từ bỏ qua.`,
-              `This session: ${rated} rated, ${skipped} skipped.`,
-            )}
-          </Notice>
-        )}
         {selected ? (
           <>
             <div
@@ -468,14 +541,6 @@ export default function VocabularyPractice({
                     )}
                   </p>
                 )}
-                <img
-                  className="pile-art"
-                  src="/art/study-robot.webp"
-                  width={220}
-                  height={275}
-                  alt=""
-                  draggable={false}
-                />
               </section>
             </div>
 
@@ -522,14 +587,6 @@ export default function VocabularyPractice({
                 </button>
               )}
             </div>
-            <img
-              className="study-books"
-              src="/art/study-books.webp"
-              width={386}
-              height={130}
-              alt=""
-              draggable={false}
-            />
           </>
         ) : (
           <p>

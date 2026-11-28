@@ -1,8 +1,17 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useBi } from '../../i18n';
 import { useAuth } from '../../services/auth';
-import { ChatPanel, ChatWindow, IconButton, SignInNotice, TutorAvatar, useChat } from './Chat';
+import { stopTutor } from '../../services/tutorVoice';
+import {
+  AutoReadToggle,
+  ChatPanel,
+  ChatWindow,
+  IconButton,
+  SignInNotice,
+  TutorAvatar,
+  useChat,
+} from './Chat';
 import { useChatHead } from './chatHead';
 
 /**
@@ -20,13 +29,24 @@ export default function ChatWidget() {
   const toggle = useRef<HTMLButtonElement>(null);
   const place = useChatHead();
 
+  useEffect(() => () => stopTutor(), []);
+
   function minimize() {
+    stopTutor();
     setOpen(false);
     toggle.current?.focus();
   }
 
   if (pathname === '/assistant') return null;
   const label = bi('Trợ giảng Tom', 'Tutor Tom');
+  const maxHeight =
+    typeof window !== 'undefined' ? Math.max(320, Math.min(620, window.innerHeight - 104)) : 620;
+  const panelHeight = Math.min(place.panel.height, maxHeight);
+  const panelTop =
+    place.panel.top < place.head.top
+      ? place.panel.top + (place.panel.height - panelHeight)
+      : place.panel.top;
+  const panelStyle = { ...place.panel, top: panelTop, height: panelHeight };
 
   return (
     <div className="chat-widget">
@@ -34,7 +54,7 @@ export default function ChatWidget() {
         <section
           id="chat-widget-panel"
           className="chat-widget-panel"
-          style={place.panel}
+          style={panelStyle}
           role="dialog"
           aria-label={label}
           onKeyDown={(e) => e.key === 'Escape' && minimize()}
@@ -54,6 +74,7 @@ export default function ChatWidget() {
                   icon="expand"
                   label={bi('Mở trang trợ giảng', 'Open the tutor page')}
                   onClick={() => {
+                    stopTutor();
                     setOpen(false);
                     navigate('/assistant');
                   }}
@@ -68,6 +89,11 @@ export default function ChatWidget() {
                   }}
                 />
               </>
+            }
+            headerExtra={
+              email ? (
+                <AutoReadToggle enabled={chat.autoRead} onToggle={chat.toggleAutoRead} />
+              ) : undefined
             }
           >
             {email ? (
@@ -84,6 +110,8 @@ export default function ChatWidget() {
         ref={toggle}
         className={place.dragging ? 'chat-head dragging' : 'chat-head'}
         style={place.head}
+        data-busy={chat.busy ? 'true' : undefined}
+        data-open={open ? 'true' : undefined}
         aria-label={label}
         aria-describedby="chat-head-hint"
         title={`${label} · ${bi('kéo để di chuyển', 'drag to move')}`}
@@ -96,7 +124,7 @@ export default function ChatWidget() {
           else setOpen(true);
         }}
       >
-        <TutorAvatar size={56} />
+        <TutorAvatar size={56} busy={chat.busy} interactive />
         {chat.busy && <span className="chat-head-dot" aria-hidden="true" />}
       </button>
       <span id="chat-head-hint" className="sr-only">

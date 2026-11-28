@@ -15,6 +15,12 @@ builder.Services.AddSingleton<ContentStore>();
 builder.Services.AddResponseCompression(options => options.EnableForHttps = true);
 builder.Services.AddHttpClient<IEmbedder, GeminiEmbedder>();
 builder.Services.AddHttpClient<IAnswerer, GeminiAnswerer>();
+builder.Services.AddHttpClient<IWritingGrader, GeminiWritingGrader>();
+builder.Services.AddHttpClient<IWordFiller, GeminiWordFiller>();
+builder.Services.AddSingleton<Writing.Quota>();
+builder.Services.AddAppRateLimits();
+builder.Services.AddSingleton<IGoogleTokenValidator, GoogleTokenValidator>();
+builder.Services.AddSpeech();
 // Optional fields (e.g. an attempt without learningLanguage) stay absent, matching the client schemas.
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull);
@@ -28,6 +34,61 @@ builder.Services
     .AddEntityFrameworkStores<AppDbContext>();
 
 var app = builder.Build();
+
+// `dotnet run --project EnglishUp.Api -- assistant-timing "question"` times each step of a tutor answer against the real
+// database and Gemini (one embedding and one answer from the free quota), saves nothing, then exits.
+if (args.Contains("assistant-timing"))
+{
+    var question = args.SkipWhile(a => a != "assistant-timing").Skip(1).FirstOrDefault()
+        ?? "\"routine\" và \"habit\" khác nhau thế nào?";
+    using var scope = app.Services.CreateScope();
+    await Assistant.TimeStepsAsync(scope.ServiceProvider, question, Console.WriteLine);
+    return;
+}
+
+// `dotnet run --project EnglishUp.Api -- speech-check "Xin chào"` reads a sentence with the server's Vietnamese voice
+// three times (the first run loads it) and prints the timings, without saving any audio, then exits.
+if (args.Contains("speech-check"))
+{
+    var engine = app.Services.GetRequiredService<ISpeechEngine>();
+    var text = args.SkipWhile(a => a != "speech-check").Skip(1).FirstOrDefault() ?? "Xin chào, mình là trợ giảng Tom.";
+    Console.WriteLine($"Ready: {engine.Ready}");
+    for (var run = 1; run <= 3 && engine.Ready; run++)
+    {
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        var wav = await engine.SpeakAsync(text, CancellationToken.None);
+        Console.WriteLine($"Run {run}: {(wav is null ? "failed" : $"{wav.Length - 44} bytes, {(wav.Length - 44) / 44100.0:0.0} s of audio")} in {clock.ElapsedMilliseconds} ms");
+    }
+
+    // The voice that reads whole answers: start it as the API does, then read a mixed sentence with each voice.
+    var stream = app.Services.GetRequiredService<VieNeuVoice>();
+    await stream.StartAsync(CancellationToken.None);
+    for (var wait = 0; wait < 300 && !stream.Ready; wait++) await Task.Delay(1000);
+    Console.WriteLine($"VieNeu ready: {stream.Ready} {string.Join(", ", stream.Voices)}");
+    const string mixed = "Từ routine chỉ thói quen hằng ngày. Ví dụ: She follows a morning routine before work. Bạn hiểu chưa?";
+    foreach (var voice in stream.Voices)
+    {
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        await using var audio = await stream.OpenAsync(mixed, voice, CancellationToken.None);
+        if (audio is null)
+        {
+            Console.WriteLine($"{voice}: refused");
+            continue;
+        }
+        var buffer = new byte[16384];
+        long total = 0;
+        long first = -1;
+        int read;
+        while ((read = await audio.ReadAsync(buffer)) > 0)
+        {
+            if (first < 0) first = clock.ElapsedMilliseconds;
+            total += read;
+        }
+        Console.WriteLine($"{voice}: first audio after {first} ms, {total / 2.0 / stream.SampleRate:0.0} s of audio in {clock.ElapsedMilliseconds} ms");
+    }
+    await stream.StopAsync(CancellationToken.None);
+    return;
+}
 
 if (app.Environment.IsDevelopment())
 {
@@ -143,17 +204,23 @@ if (args.Contains("admin"))
 app.UseWhen(context => context.Request.Path.StartsWithSegments("/api/content"),
     branch => branch.UseResponseCompression());
 
+app.UseRateLimiter();
+
 // The React app reaches these through the Vite /api proxy, so no CORS policy is needed.
 var api = app.MapGroup("/api");
-api.MapIdentityApi<IdentityUser>();
+api.MapIdentityApi<IdentityUser>().LimitRegistration();
+api.MapGoogleAuth();
 api.MapSync();
 api.MapPoints();
 api.MapCommunity();
 api.MapGame();
 api.MapKnowledge();
 api.MapAssistant();
+api.MapWriting();
 api.MapAdmin();
 api.MapContent();
+api.MapContentImport();
+api.MapSpeech();
 api.MapGet("/health", () => Results.Ok(new { status = "ok" }));
 
 app.Run();

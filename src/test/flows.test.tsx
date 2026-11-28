@@ -54,7 +54,7 @@ test('large library pages are bounded and search and topic changes return to pag
   fireEvent.click(screen.getByRole('button', { name: /Word library/ }));
   expect(screen.getAllByRole('article')).toHaveLength(30);
   fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
-  expect(screen.getByText('Page 2/128 · 3828 matching words')).toBeInTheDocument();
+  expect(screen.getByText('Page 2/132 · 3950 matching words')).toBeInTheDocument();
   fireEvent.change(screen.getByRole('searchbox', { name: 'Search words' }), {
     target: { value: 'pineapple' },
   });
@@ -64,7 +64,7 @@ test('large library pages are bounded and search and topic changes return to pag
   fireEvent.change(screen.getByRole('searchbox', { name: 'Search words' }), {
     target: { value: '' },
   });
-  expect(screen.getByText('Page 1/128 · 3828 matching words')).toBeInTheDocument();
+  expect(screen.getByText('Page 1/132 · 3950 matching words')).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Change topic' }));
   fireEvent.click(screen.getByRole('button', { name: 'People and family 50 words' }));
   expect(screen.getByText('Page 1/2 · 50 matching words')).toBeInTheDocument();
@@ -160,21 +160,20 @@ test('Vietnamese topics and accent-free search include custom imported topics', 
   expect(screen.getAllByRole('article')).toHaveLength(1);
   expect(screen.getByRole('heading', { name: /widget/ })).toBeInTheDocument();
 });
-test('reading completes all question types, shows evidence and logs score', async () => {
+test('reading answers multiple choice, then marks the answers in the passage, translates it and logs the score', async () => {
   show(<Reading />);
   fireEvent.click(screen.getAllByRole('button', { name: /Start practice/ })[0]);
+  const lesson = byLevel(readings)[0];
+  // Nothing is marked or translated before checking.
+  expect(screen.queryByRole('heading', { name: 'Vietnamese translation' })).not.toBeInTheDocument();
+  expect(screen.queryAllByTitle(/^Question \d/)).toHaveLength(0);
   // Questions come one at a time; the pager moves on with "Next question".
-  for (const q of byLevel(readings)[0].questions) {
-    if (q.type === 'short')
-      fireEvent.change(screen.getByRole('textbox'), { target: { value: q.answers[0] } });
-    else
-      fireEvent.click(
-        within(
-          screen.getByRole('group', {
-            name: `${byLevel(readings)[0].questions.indexOf(q) + 1}. ${q.prompt}`,
-          }),
-        ).getByRole('radio', { name: q.answers[0] }),
-      );
+  for (const q of lesson.questions) {
+    fireEvent.click(
+      within(
+        screen.getByRole('group', { name: `${lesson.questions.indexOf(q) + 1}. ${q.prompt}` }),
+      ).getByRole('radio', { name: q.answers[0] }),
+    );
     const next = screen.getByRole('button', { name: /Next question/ });
     if (!next.hasAttribute('disabled')) fireEvent.click(next);
   }
@@ -182,6 +181,12 @@ test('reading completes all question types, shows evidence and logs score', asyn
   await verifyAttempt('reading');
   expect((await db.attempts.toArray())[0].score).toBe(100);
   expect(await screen.findByText(/Session complete · 100/)).toBeInTheDocument();
+  // Each question's answer sentence is marked in the passage, and the Vietnamese translation appears below it.
+  const marks = screen.getAllByTitle(/^Question \d/);
+  expect(marks.length).toBeGreaterThan(0);
+  const titles = marks.map((m) => m.title).join(', ');
+  lesson.questions.forEach((_, n) => expect(titles).toContain(`Question ${n + 1}`));
+  expect(screen.getByRole('heading', { name: 'Vietnamese translation' })).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Continue →' }));
   expect(screen.getByRole('heading', { name: byLevel(readings)[1].title })).toBeInTheDocument();
   expect(screen.queryByText(/Session complete/)).not.toBeInTheDocument();
@@ -195,9 +200,7 @@ test('listening gates transcript until answers are submitted', async () => {
   // The list shows the easiest level first.
   const [first, second] = listenings.filter((lesson) => lesson.level === 'A1');
   for (const q of first.questions) {
-    if (q.type === 'blank')
-      fireEvent.change(screen.getByRole('textbox'), { target: { value: q.answers[0] } });
-    else fireEvent.click(screen.getByRole('radio', { name: q.answers[0] }));
+    fireEvent.click(screen.getByRole('radio', { name: q.answers[0] }));
     const next = screen.getByRole('button', { name: /Next question/ });
     if (!next.hasAttribute('disabled')) fireEvent.click(next);
   }
@@ -231,6 +234,12 @@ test('writing autosaves, submits feedback, and restores a draft after remount', 
   const view = show(<Writing />);
   fireEvent.click(screen.getAllByRole('button', { name: /Start practice/ })[0]);
   const editor = screen.getByRole('textbox', { name: 'Draft' });
+  // The ideas box under the task stays closed until clicked, then lists the prompt's guiding questions.
+  const hints = screen.getByText('Ideas').closest('details')!;
+  expect(hints).not.toHaveAttribute('open');
+  fireEvent.click(screen.getByText('Ideas'));
+  expect(hints).toHaveAttribute('open');
+  for (const q of byLevel(writingPrompts)[0].questions!) expect(hints).toHaveTextContent(q);
   await waitFor(() => expect(editor).toBeEnabled());
   const text =
     'Dear Mai, I am agree with your plan. We can visit the park because the weather is nice. Shall we meet at three?';
@@ -259,6 +268,12 @@ test('dashboard reconstructs progress from persisted attempts after remount', as
   });
   let view = show(<Dashboard />);
   expect(await screen.findByText('Persisted reading')).toBeInTheDocument();
+  expect(document.querySelector('.home-banner')).not.toBeNull();
+  expect(document.querySelector('.home-eyebrow')).toBeNull();
+  expect(document.querySelector('.home-note')).toBeNull();
+  const skillsList = document.querySelector('.line-list')! as HTMLElement;
+  expect(within(skillsList).getByText('0%')).toBeInTheDocument();
+  expect(within(skillsList).queryByText(/tries|Not started/)).toBeNull();
   view.unmount();
   view = show(<Dashboard />);
   expect(await screen.findByText('Persisted reading')).toBeInTheDocument();
@@ -354,9 +369,7 @@ test('the last filtered reading returns to lessons without starting an unrelated
     const group = screen.getByRole('group', {
       name: `${last.questions.indexOf(q) + 1}. ${q.prompt}`,
     });
-    if (q.type === 'short' || q.type === 'blank')
-      fireEvent.change(within(group).getByRole('textbox'), { target: { value: q.answers[0] } });
-    else fireEvent.click(within(group).getByRole('radio', { name: q.answers[0] }));
+    fireEvent.click(within(group).getByRole('radio', { name: q.answers[0] }));
     const next = screen.getByRole('button', { name: /Câu tiếp/ });
     if (!next.hasAttribute('disabled')) fireEvent.click(next);
   }
@@ -370,7 +383,27 @@ test('the last filtered reading returns to lessons without starting an unrelated
 
 test('C1 vocabulary filters, exports and persists a review through backup and restore', async () => {
   const view = show(<Vocabulary />);
-  fireEvent.change(screen.getByRole('combobox', { name: 'Level' }), { target: { value: 'C1' } });
+  // Practice opens on the topic directory, which holds the level filter; no separate topic bar.
+  expect(screen.queryByRole('region', { name: 'Current topic' })).not.toBeInTheDocument();
+  // The directory can be closed to the topic bar and reopened from it.
+  fireEvent.click(screen.getByRole('button', { name: 'Close list' }));
+  expect(
+    screen.queryByRole('region', { name: 'Choose a vocabulary topic' }),
+  ).not.toBeInTheDocument();
+  fireEvent.click(
+    within(screen.getByRole('region', { name: 'Current topic' })).getByRole('button', {
+      name: 'Change topic',
+    }),
+  );
+  fireEvent.change(
+    within(screen.getByRole('region', { name: 'Choose a vocabulary topic' })).getByRole(
+      'combobox',
+      {
+        name: 'Level',
+      },
+    ),
+    { target: { value: 'C1' } },
+  );
   fireEvent.click(screen.getByRole('button', { name: /Word library/ }));
   fireEvent.click(screen.getByRole('button', { name: 'Change topic' }));
   fireEvent.click(screen.getByRole('button', { name: 'Work & study' }));
