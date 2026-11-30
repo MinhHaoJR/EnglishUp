@@ -1,6 +1,6 @@
 # Thiết kế cơ sở dữ liệu EnglishUp
 
-Đề xuất cho đề tài "Xây dựng ứng dụng EnglishUp hỗ trợ học tiếng Anh với trợ giảng AI dựa trên RAG". Bảng đánh dấu **Đã có** nằm trong migration hiện tại; bảng **Đề xuất** sẽ được thêm theo lộ trình trong [PLAN.md](../PLAN.md) và có thể điều chỉnh khi cài đặt.
+Đề xuất cho đề tài "Xây dựng ứng dụng EnglishUp hỗ trợ học tiếng Anh với trợ giảng AI dựa trên RAG". Bảng đánh dấu **Đã có** nằm trong migration hiện tại; bảng **Đề xuất** sẽ được thêm theo lộ trình trong [PLAN.md](plans/PLAN.md) và có thể điều chỉnh khi cài đặt.
 
 ## 1. Nguyên tắc
 

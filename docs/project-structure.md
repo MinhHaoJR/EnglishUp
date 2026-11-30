@@ -53,9 +53,7 @@ Trình duyệt chỉ gọi API qua `/api`; Vite proxy chuyển yêu cầu sang A
 ```text
 .
 ├── AGENTS.md                 # hướng dẫn repo, kiến trúc, quy ước và kiểm tra
-├── DESIGN.md                 # design system và lịch sử cập nhật giao diện
 ├── README.md                 # chạy app, cách dùng, kiến trúc và giới hạn
-├── PLAN.md                   # milestone, nhật ký thay đổi và kế hoạch đồ án
 ├── package.json              # scripts/dependencies client
 ├── package-lock.json         # lockfile npm
 ├── index.html                # HTML entry
@@ -72,6 +70,7 @@ Trình duyệt chỉ gọi API qua `/api`; Vite proxy chuyển yêu cầu sang A
 │   ├── icons/                 # favicon, PWA và Apple touch icons
 │   └── tutor/                 # Tom, ảnh London và avatar/hero chat
 ├── scripts/
+│   ├── README.md              # bản đồ các script sinh nội dung
 │   ├── content/               # nguồn text cho từ vựng/collocation/synonym
 │   ├── create-*.py            # sinh nội dung và guide theo chủ đề
 │   ├── expand-vocabulary.mjs  # tạo catalog tiếng Anh mở rộng
@@ -86,18 +85,24 @@ Trình duyệt chỉ gọi API qua `/api`; Vite proxy chuyển yêu cầu sang A
 │   ├── styles.css             # CSS bố cục nền
 │   └── styles/theme.css       # design tokens, theme và style feature
 ├── server/
-│   ├── EnglishUp.Api/         # API, Identity, content, sync, game, community, RAG
+│   ├── EnglishUp.Api/         # API, Identity, content, sync, game, community, RAG, giọng đọc
 │   │   └── Data/Migrations/   # EF Core migrations và model snapshot
-│   └── EnglishUp.Api.Tests/   # xUnit tests; fake Gemini components
+│   ├── EnglishUp.Api.Tests/   # xUnit tests; fake Gemini components
+│   ├── tts/                   # giọng VieNeu (vieneu_server.py) và preset Hải Đăng, Quỳnh Anh
+│   └── tools/                 # Piper, VieNeu đã tải về (không đưa lên git)
 └── docs/
+    ├── README.md              # mục lục tài liệu
     ├── CONTENT.md             # schema và cách biên soạn nội dung gốc
     ├── DATABASE.md            # bảng server/client và quy tắc dữ liệu
     ├── TESTING.md             # kiểm tra tự động và checklist thiết bị
     ├── languages.md           # catalog Nhật/Trung
+    ├── project-structure.md   # tệp này
+    ├── design/                # DESIGN.md và ảnh xem trước giao diện
+    ├── plans/                 # PLAN.md, kế hoạch đưa lên Vercel, kế hoạch game
     ├── eval/                  # bộ câu hỏi và kết quả đánh giá RAG
     ├── screenshots/           # ảnh màn hình theo feature và README ảnh
-    ├── skills-index.md        # index skill thiết kế; ghi nhận nguồn skill repo thiếu
-    └── *.jpg, *.docx          # preview UI và tài liệu kiến trúc
+    ├── skills-index.md        # index skill thiết kế (chưa đưa lên git)
+    └── CauTrucBackend.docx    # tài liệu kiến trúc backend (chưa đưa lên git)
 ```
 
 ### Các thư mục feature
@@ -209,12 +214,19 @@ Access/refresh tokens lưu trong `localStorage`, không lưu trong Dexie hay bac
 | `Gemini.cs` | abstraction/client Gemini và embedder/answerer |
 | `Evaluation.cs` | lệnh đánh giá tutor/RAG |
 | `Demo.cs` | tạo/xóa learner demo cho leaderboard |
+| `ContentImport.cs` | nhập hàng loạt `/api/admin/content/{kind}/bulk`, bỏ trùng, AI điền từ |
+| `GoogleAuth.cs` | `/api/auth/providers`, `/api/auth/google` (đăng nhập bằng Google) |
+| `Writing.cs` | chấm bài viết bằng Gemini và hạn mức chấm |
+| `RateLimits.cs` | giới hạn tần suất đăng ký, chấm viết, giọng đọc |
+| `Speech.cs` | `/api/tts/status`, `/api/tts` (Piper), `/api/tts/stream`; chọn giọng theo `Tts:Provider` |
+| `VieNeuVoice.cs` | chạy giọng Hải Đăng / Quỳnh Anh (VieNeu, Python) cạnh API trên máy cá nhân |
+| `GeminiVoice.cs` | giọng đọc Gemini cho bản online (Charon, Kore) |
 
 `server/EnglishUp.Api.Tests/` có xUnit tests trên database in-memory và fake embedder/answerer; tests không gọi Gemini thật. Secret/configuration nhạy cảm phải ở user-secrets hoặc environment variables.
 
 ## 8. Giao diện và PWA
 
-- `DESIGN.md` mô tả design system. Bản “Calm canvas” ngày 22/11/2026 là cập nhật mới nhất: nền trung tính, card viền mảnh, indigo cho hành động, màu skill chỉ làm dấu nhận diện; giữ điểm nhấn riêng như overview, placement và hình Tom. Các phần cũ trong file là lịch sử và cần đọc theo thời gian.
+- `docs/design/DESIGN.md` mô tả design system. Bản “Calm canvas” ngày 22/11/2026 là cập nhật mới nhất: nền trung tính, card viền mảnh, indigo cho hành động, màu skill chỉ làm dấu nhận diện; giữ điểm nhấn riêng như overview, placement và hình Tom. Các phần cũ trong file là lịch sử và cần đọc theo thời gian.
 - `src/styles.css` là lớp CSS cấu trúc; `src/styles/theme.css` chứa tokens, light/dark mode, layout và feature styles.
 - Font Be Vietnam Pro được tự host từ `@fontsource/be-vietnam-pro`; Nhật/Trung dùng fallback hệ điều hành.
 - `public/art/`, `public/tutor/`, `public/bg/`, `public/icons/` là asset cục bộ.
@@ -239,6 +251,9 @@ Access/refresh tokens lưu trong `localStorage`, không lưu trong Dexie hay bac
 
 ### Tài liệu trong `docs/`
 
+- `README.md`: mục lục tài liệu.
+- `design/`: `DESIGN.md` (design system) và các ảnh `*-preview.jpg`.
+- `plans/`: `PLAN.md` (milestone, nhật ký thay đổi), `DEPLOY-VERCEL.md` (đưa lên Vercel + Render), `GAMIFICATION-PLAN.md` (vừa học vừa chơi, bạn bè).
 - `CONTENT.md`: schema và hướng dẫn tác giả nội dung.
 - `DATABASE.md`: thiết kế bảng, quan hệ, quy tắc sync/điểm và hạn chế.
 - `TESTING.md`: automated coverage và checklist thiết bị.
@@ -247,7 +262,6 @@ Access/refresh tokens lưu trong `localStorage`, không lưu trong Dexie hay bac
 - `screenshots/`: ảnh các màn hình, kèm danh mục giải thích trong `screenshots/README.md`.
 - `CauTrucBackend.docx`: tài liệu kiến trúc backend trong repo.
 - `skills-index.md`: index skill thiết kế; bản hiện tại báo nguồn skills chưa có trong repository.
-- Các ảnh `*-preview.jpg`: tư liệu xem trước giao diện/nội dung.
 
 ## 10. Giới hạn và lưu ý khi đọc tài liệu
 

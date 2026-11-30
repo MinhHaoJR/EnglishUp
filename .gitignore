@@ -10,3 +10,9 @@ test-results/
 
 # Piper text-to-speech binary and voice models (downloaded locally, never committed)
 server/tools/
+
+# Python caches from scripts/ and server/tts/
+__pycache__/
+
+# Extra build outputs made while measuring performance
+dist-*/
