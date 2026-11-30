@@ -1366,6 +1366,16 @@ html.dark body .admin-shell .admin-tag.board {
   color: #2dd4bf;
 }
 
+html body .admin-shell .admin-tag.learner {
+  background: var(--soft);
+  color: var(--muted);
+}
+
+html.dark body .admin-shell .admin-tag.learner {
+  background: rgb(148 163 184 / 16%);
+  color: var(--muted);
+}
+
 /* Col 4 & 5: facts & seen */
 html body .admin-shell .admin-facts,
 html body .admin-shell .admin-seen {
@@ -1487,6 +1497,56 @@ html body .admin-shell .admin-actions button.admin-unlock {
   border-color: #34d399;
   color: #065f46;
   background: #d1fae5;
+}
+
+html body .admin-shell .admin-actions button.admin-role-grant {
+  border-color: #bfdbfe;
+  background: #eff6ff;
+  color: #1860c2;
+}
+
+html body .admin-shell .admin-actions button.admin-role-grant:hover:not(:disabled) {
+  border-color: #60a5fa;
+  background: #dbeafe;
+}
+
+html.dark body .admin-shell .admin-actions button.admin-role-grant {
+  border-color: rgb(59 130 246 / 38%);
+  background: rgb(24 96 194 / 18%);
+  color: #93c5fd;
+}
+
+html.dark body .admin-shell .admin-actions button.admin-role-grant:hover:not(:disabled) {
+  border-color: #60a5fa;
+  background: rgb(24 96 194 / 28%);
+}
+
+html body .admin-shell .admin-actions button.admin-role-confirm {
+  border-color: #1860c2;
+  background: #1860c2;
+  color: #ffffff;
+}
+
+html body .admin-shell .admin-actions button.admin-role-confirm:hover:not(:disabled) {
+  border-color: #134ea0;
+  background: #134ea0;
+}
+
+html body .admin-shell .admin-actions button.admin-role-revoke {
+  border-color: #fcd34d;
+  background: #fffbeb;
+  color: #b45309;
+}
+
+html body .admin-shell .admin-actions button.admin-role-revoke:hover:not(:disabled) {
+  border-color: #f59e0b;
+  background: #fef3c7;
+}
+
+html.dark body .admin-shell .admin-actions button.admin-role-revoke {
+  border-color: rgb(245 158 11 / 40%);
+  background: rgb(217 119 6 / 18%);
+  color: #fcd34d;
 }
 
 html body .admin-shell .admin-actions button.admin-unlock:hover:not(:disabled) {

@@ -163,6 +163,19 @@ test('locking asks for confirmation, then calls the API', async () => {
   expect(JSON.parse((call![1] as RequestInit).body as string)).toEqual({ locked: true });
 });
 
+test('approving an account for admin access asks for confirmation and calls /api/admin/users/:id/admin', async () => {
+  show();
+  const row = (await screen.findByText('lan@example.test')).closest('li')!;
+  expect(within(row).getByText('Học viên')).toBeInTheDocument();
+  await userEvent.click(within(row).getByRole('button', { name: 'Duyệt quản trị' }));
+  expect(fetchMock.mock.calls.some(([p]) => String(p).includes('/admin/users/b/admin'))).toBe(
+    false,
+  );
+  await userEvent.click(within(row).getByRole('button', { name: 'Xác nhận duyệt' }));
+  const call = fetchMock.mock.calls.find(([p]) => p === '/api/admin/users/b/admin');
+  expect(JSON.parse((call![1] as RequestInit).body as string)).toEqual({ isAdmin: true });
+});
+
 test('search filters on the server', async () => {
   show();
   await screen.findByText('lan@example.test');

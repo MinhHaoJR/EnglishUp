@@ -106,6 +106,9 @@ async function post(path: string, body?: unknown) {
 export const setLocked = (id: string, locked: boolean) =>
   post(`/api/admin/users/${encodeURIComponent(id)}/lock`, { locked });
 
+export const setAdminRole = (id: string, isAdmin: boolean) =>
+  post(`/api/admin/users/${encodeURIComponent(id)}/admin`, { isAdmin });
+
 export const hideFromLeaderboard = (id: string) =>
   post(`/api/admin/users/${encodeURIComponent(id)}/hide`);
 

@@ -14,6 +14,7 @@ import {
   fetchUsers,
   hideFromLeaderboard,
   refreshAdmin,
+  setAdminRole,
   setLocked,
   useAdmin,
   type AdminUser,
@@ -46,6 +47,7 @@ export default function Admin() {
   const [error, setError] = useState<number | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [confirming, setConfirming] = useState<string | null>(null);
+  const [confirmingAdmin, setConfirmingAdmin] = useState<string | null>(null);
 
   async function load(term = search) {
     try {
@@ -97,6 +99,7 @@ export default function Admin() {
   async function act(user: AdminUser, action: () => Promise<void>) {
     setBusy(user.id);
     setConfirming(null);
+    setConfirmingAdmin(null);
     try {
       await action();
       await load();
@@ -375,7 +378,11 @@ export default function Admin() {
                           {displayName && <small>{displayName}</small>}
                         </div>
                         <div className="admin-tags">
-                          {u.isAdmin && <em className="admin-tag">{bi('Quản trị', 'Admin')}</em>}
+                          {u.isAdmin ? (
+                            <em className="admin-tag">{bi('Quản trị', 'Admin')}</em>
+                          ) : (
+                            <em className="admin-tag learner">{bi('Học viên', 'Learner')}</em>
+                          )}
                           {u.locked && (
                             <em className="admin-tag locked">{bi('Bị khoá', 'Locked')}</em>
                           )}
@@ -408,6 +415,41 @@ export default function Admin() {
                             </button>
                           )}
                           {!self &&
+                            (u.isAdmin ? (
+                              <button
+                                type="button"
+                                className="admin-role-revoke"
+                                disabled={busy === u.id}
+                                onClick={() => void act(u, () => setAdminRole(u.id, false))}
+                              >
+                                <SkillIcon skill="shield" size={15} />
+                                {bi('Huỷ quản trị', 'Revoke admin')}
+                              </button>
+                            ) : confirmingAdmin === u.id ? (
+                              <button
+                                type="button"
+                                className="admin-role-confirm"
+                                disabled={busy === u.id}
+                                onClick={() => void act(u, () => setAdminRole(u.id, true))}
+                              >
+                                <SkillIcon skill="check" size={15} />
+                                {bi('Xác nhận duyệt', 'Confirm admin')}
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                className="admin-role-grant"
+                                disabled={busy === u.id}
+                                onClick={() => {
+                                  setConfirming(null);
+                                  setConfirmingAdmin(u.id);
+                                }}
+                              >
+                                <SkillIcon skill="shield" size={15} />
+                                {bi('Duyệt quản trị', 'Grant admin')}
+                              </button>
+                            ))}
+                          {!self &&
                             (u.locked ? (
                               <button
                                 type="button"
@@ -432,7 +474,10 @@ export default function Admin() {
                               <button
                                 type="button"
                                 className="danger-outline"
-                                onClick={() => setConfirming(u.id)}
+                                onClick={() => {
+                                  setConfirmingAdmin(null);
+                                  setConfirming(u.id);
+                                }}
                               >
                                 <SkillIcon skill="lock" size={15} />
                                 {bi('Khoá', 'Lock')}

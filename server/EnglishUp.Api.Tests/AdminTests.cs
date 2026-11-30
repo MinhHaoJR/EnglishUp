@@ -146,4 +146,34 @@ public class AdminTests
             scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>(),
             scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>(), "nobody@example.test"));
     }
+
+    [Fact]
+    public async Task ApprovingAndRevokingAdmin_UpdatesRole_AndAdminsCannotDemoteThemselves()
+    {
+        var (factory, admin) = await Setup();
+        using var _ = factory;
+        var learner = await Learner(factory, email: "candidate@gmail.com");
+        Assert.False((await learner.GetFromJsonAsync<MeDto>("/api/me"))!.IsAdmin);
+        Assert.Equal(HttpStatusCode.Forbidden, (await learner.GetAsync("/api/admin/overview")).StatusCode);
+
+        var users = await admin.GetFromJsonAsync<List<AdminUserDto>>("/api/admin/users");
+        var target = users!.Single(u => u.Email == "candidate@gmail.com");
+        var self = users.Single(u => u.IsAdmin);
+
+        Assert.Equal(HttpStatusCode.BadRequest,
+            (await admin.PostAsJsonAsync($"/api/admin/users/{self.Id}/admin", new { isAdmin = false })).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound,
+            (await admin.PostAsJsonAsync("/api/admin/users/nobody/admin", new { isAdmin = true })).StatusCode);
+
+        Assert.Equal(HttpStatusCode.NoContent,
+            (await admin.PostAsJsonAsync($"/api/admin/users/{target.Id}/admin", new { isAdmin = true })).StatusCode);
+        Assert.True((await learner.GetFromJsonAsync<MeDto>("/api/me"))!.IsAdmin);
+        Assert.True((await admin.GetFromJsonAsync<List<AdminUserDto>>("/api/admin/users?search=candidate"))![0].IsAdmin);
+        Assert.Equal(2, (await admin.GetFromJsonAsync<OverviewDto>("/api/admin/overview"))!.Admins);
+
+        Assert.Equal(HttpStatusCode.NoContent,
+            (await admin.PostAsJsonAsync($"/api/admin/users/{target.Id}/admin", new { isAdmin = false })).StatusCode);
+        Assert.False((await learner.GetFromJsonAsync<MeDto>("/api/me"))!.IsAdmin);
+        Assert.Equal(1, (await admin.GetFromJsonAsync<OverviewDto>("/api/admin/overview"))!.Admins);
+    }
 }

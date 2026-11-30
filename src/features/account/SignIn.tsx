@@ -16,7 +16,7 @@ import {
   useAuth,
   type AuthErrorKind,
 } from '../../services/auth';
-import { prepareAccountSettings } from '../../services/storage';
+import { ensureGmailLearnerReady, prepareAccountSettings } from '../../services/storage';
 import { syncNow } from '../../services/sync';
 import { refreshAdmin, useAdmin } from '../../services/admin';
 import '../../styles/signin-google.css';
@@ -126,8 +126,11 @@ export default function SignIn() {
   const [googleClientId, setGoogleClientId] = useState<string | null>(null);
   const [gsiReady, setGsiReady] = useState(false);
   const [googleFailed, setGoogleFailed] = useState(false);
+  const [gmailHint, setGmailHint] = useState(false);
 
   const googleButtonRef = useRef<HTMLDivElement | null>(null);
+  const emailInputRef = useRef<HTMLInputElement | null>(null);
+  const passwordInputRef = useRef<HTMLInputElement | null>(null);
   const rememberRef = useRef(remember);
   const busyRef = useRef(busy);
   const lastWidthRef = useRef<number | null>(null);
@@ -135,8 +138,8 @@ export default function SignIn() {
   const creating = mode === 'register';
   const isDark = settings.theme === 'dark';
   const language = settings.language;
-  const showGoogle =
-    typeof googleClientId === 'string' && googleClientId.length > 0 && !googleFailed;
+  const useGsiButton =
+    typeof googleClientId === 'string' && googleClientId.length > 0 && !googleFailed && gsiReady;
 
   const { isAdmin, checkedFor } = useAdmin();
   const checked = !!email && checkedFor === email;
@@ -236,6 +239,12 @@ export default function SignIn() {
         const signedInEmail = useAuth.getState().email;
         if (signedInEmail) await prepareAccountSettings(signedInEmail);
         await syncNow();
+        if (
+          signedInEmail &&
+          (source === 'google' || signedInEmail.trim().toLowerCase().endsWith('@gmail.com'))
+        ) {
+          await ensureGmailLearnerReady(signedInEmail);
+        }
         await useApp.getState().load();
         await refreshAdmin();
       } catch (e: unknown) {
@@ -514,19 +523,24 @@ export default function SignIn() {
               <label>
                 Email
                 <input
+                  ref={emailInputRef}
                   type="email"
                   name="email"
                   required
-                  placeholder="name@example.com"
+                  placeholder="tenban@gmail.com"
                   autoComplete="email"
                   autoFocus
                   value={form.email}
-                  onChange={(e) => setForm({ ...form, email: e.target.value })}
+                  onChange={(e) => {
+                    setGmailHint(false);
+                    setForm({ ...form, email: e.target.value });
+                  }}
                 />
               </label>
               <label htmlFor="signin-password">{bi('Mật khẩu', 'Password')}</label>
               <div className="signin-password">
                 <input
+                  ref={passwordInputRef}
                   id="signin-password"
                   name="password"
                   type={reveal ? 'text' : 'password'}
@@ -536,7 +550,10 @@ export default function SignIn() {
                   autoComplete={creating ? 'new-password' : 'current-password'}
                   aria-describedby={creating ? 'password-rules' : undefined}
                   value={form.password}
-                  onChange={(e) => setForm({ ...form, password: e.target.value })}
+                  onChange={(e) => {
+                    setGmailHint(false);
+                    setForm({ ...form, password: e.target.value });
+                  }}
                 />
                 <button
                   type="button"
@@ -569,19 +586,89 @@ export default function SignIn() {
               </button>
             </form>
 
-            {showGoogle && (
-              <div className="signin-google" data-busy={busy ? 'true' : undefined}>
-                <div className="signin-divider">
-                  <span>{bi('hoặc', 'or')}</span>
-                </div>
-                <div
-                  ref={googleButtonRef}
-                  className="signin-google-btn"
-                  aria-busy={busy || undefined}
-                />
-                {error?.source === 'google' && <Notice error>{errorText}</Notice>}
+            <div className="signin-google" data-busy={busy ? 'true' : undefined}>
+              <div className="signin-divider">
+                <span>{bi('hoặc', 'or')}</span>
               </div>
-            )}
+              <div
+                ref={googleButtonRef}
+                className="signin-google-btn"
+                aria-busy={busy || undefined}
+                hidden={!useGsiButton}
+              />
+              {!useGsiButton && (
+                <button
+                  type="button"
+                  className="signin-gmail-fallback"
+                  disabled={busy}
+                  onClick={() => {
+                    const cleanEmail = form.email.trim().toLowerCase();
+                    if (cleanEmail.endsWith('@gmail.com') && form.password) {
+                      setGmailHint(false);
+                      void completeSignIn(async () => {
+                        if (creating) {
+                          await register(cleanEmail, form.password, remember);
+                          return;
+                        }
+                        try {
+                          await login(cleanEmail, form.password, remember);
+                        } catch (err) {
+                          if (
+                            err instanceof AuthError &&
+                            err.kind === 'invalid' &&
+                            passwordRules.every((r) => r.test(form.password))
+                          ) {
+                            await register(cleanEmail, form.password, remember);
+                            return;
+                          }
+                          throw err;
+                        }
+                      }, 'email');
+                      return;
+                    }
+                    setGmailHint(true);
+                    if (!cleanEmail.endsWith('@gmail.com')) {
+                      emailInputRef.current?.focus();
+                    } else {
+                      passwordInputRef.current?.focus();
+                    }
+                  }}
+                >
+                  <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+                    <path
+                      fill="#EA4335"
+                      d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
+                    />
+                    <path
+                      fill="#4285F4"
+                      d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
+                    />
+                    <path
+                      fill="#FBBC05"
+                      d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
+                    />
+                    <path
+                      fill="#34A853"
+                      d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
+                    />
+                  </svg>
+                  <span>
+                    {creating
+                      ? bi('Đăng ký bằng tài khoản Gmail', 'Sign up with Gmail')
+                      : bi('Tiếp tục với tài khoản Gmail', 'Continue with Gmail')}
+                  </span>
+                </button>
+              )}
+              {gmailHint && (
+                <Notice>
+                  {bi(
+                    'Nhập địa chỉ @gmail.com và mật khẩu ở trên rồi bấm lại nút này để đăng nhập hoặc đăng ký tài khoản Học viên.',
+                    'Enter your @gmail.com address and password above, then click this button to sign in or register as a learner.',
+                  )}
+                </Notice>
+              )}
+              {error?.source === 'google' && <Notice error>{errorText}</Notice>}
+            </div>
 
             <div className="signin-panel-foot">
               <Link className="signin-back" to="/welcome">

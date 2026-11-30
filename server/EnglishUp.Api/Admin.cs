@@ -14,6 +14,7 @@ public record AdminUserDto(
     string Id, string Email, string? DisplayName, bool ShowOnLeaderboard, bool IsAdmin, bool Locked,
     DateTimeOffset? LastSeenAt, bool Online, int Points, int Attempts);
 public record LockRequest(bool Locked);
+public record AdminRoleRequest(bool IsAdmin);
 
 /// <summary>
 /// Presence (who has the app open) and the admin area. Learners' clients send a heartbeat every
@@ -166,6 +167,30 @@ public static class Admin
             if (profile is null) return Results.NotFound();
             profile.ShowOnLeaderboard = false;
             await db.SaveChangesAsync();
+            return Results.NoContent();
+        });
+
+        admin.MapPost("/users/{id}/admin", async (string id, AdminRoleRequest input, ClaimsPrincipal user,
+            UserManager<IdentityUser> users, RoleManager<IdentityRole> roles) =>
+        {
+            if (id == UserId(user) && !input.IsAdmin)
+                return Results.ValidationProblem(new Dictionary<string, string[]>
+                {
+                    ["id"] = ["Admins cannot remove their own admin role."],
+                });
+            var account = await users.FindByIdAsync(id);
+            if (account is null) return Results.NotFound();
+            if (input.IsAdmin)
+            {
+                if (!await roles.RoleExistsAsync(Role)) await roles.CreateAsync(new IdentityRole(Role));
+                if (!await users.IsInRoleAsync(account, Role)) await users.AddToRoleAsync(account, Role);
+            }
+            else
+            {
+                if (await users.IsInRoleAsync(account, Role)) await users.RemoveFromRoleAsync(account, Role);
+            }
+            // A new stamp refreshes the account's role claims on its next token refresh.
+            await users.UpdateSecurityStampAsync(account);
             return Results.NoContent();
         });
     }

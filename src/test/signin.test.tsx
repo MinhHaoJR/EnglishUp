@@ -302,19 +302,41 @@ function stubGoogleScript(options?: { fail?: boolean }) {
   return { initialize, renderButton, appended };
 }
 
-test('no Google block when /api/auth/providers returns { google: null }', async () => {
+test('shows built-in Gmail sign-in/sign-up button when /api/auth/providers returns { google: null } and routes new Gmail accounts directly to the learning app as learners', async () => {
   const { appended } = stubGoogleScript();
-  fetchMock.mockImplementation((path: string) =>
-    path === '/api/auth/providers'
-      ? Promise.resolve(json({ google: null }))
-      : Promise.resolve(json({}, 500)),
-  );
+  fetchMock.mockImplementation((path: string) => {
+    if (path === '/api/auth/providers') return Promise.resolve(json({ google: null }));
+    if (path === '/api/register') return Promise.resolve(json({}, 200));
+    if (path === '/api/login')
+      return Promise.resolve(json({ accessToken: 'a', refreshToken: 'r', expiresIn: 3600 }));
+    if (path === '/api/sync')
+      return Promise.resolve(json({ serverTime: 100, attempts: [], records: [] }));
+    if (path === '/api/points') return Promise.resolve(json({ total: 0, streak: 0, badges: [] }));
+    if (path === '/api/me')
+      return Promise.resolve(json({ email: 'newlearner@gmail.com', isAdmin: false }));
+    return Promise.resolve(json({}, 500));
+  });
 
   show('/login');
   await waitFor(() => expect(fetchMock).toHaveBeenCalledWith('/api/auth/providers'));
-  expect(document.querySelector('.signin-google')).toBeNull();
-  expect(screen.queryByText(/^(hoặc|or)$/)).toBeNull();
+  expect(document.querySelector('.signin-google')).not.toBeNull();
+  expect(screen.getByText('hoặc')).toBeInTheDocument();
+  expect(
+    screen.getByRole('button', { name: 'Tiếp tục với tài khoản Gmail' }),
+  ).toBeInTheDocument();
   expect(appended).toHaveLength(0);
+
+  await userEvent.click(screen.getByRole('button', { name: 'Tạo tài khoản', pressed: false }));
+  const gmailBtn = screen.getByRole('button', { name: 'Đăng ký bằng tài khoản Gmail' });
+  expect(gmailBtn).toBeInTheDocument();
+
+  await userEvent.type(screen.getByRole('textbox', { name: 'Email' }), 'newlearner@gmail.com');
+  await userEvent.type(screen.getByLabelText('Mật khẩu'), 'Learn#2026');
+  await userEvent.click(gmailBtn);
+
+  expect(await screen.findByText('Home page')).toBeInTheDocument();
+  expect(useAuth.getState().email).toBe('newlearner@gmail.com');
+  expect(useAdmin.getState().isAdmin).toBe(false);
 });
 
 test('with a client id, initialize and renderButton are called with that client_id and the right text for sign in vs create account', async () => {
@@ -471,7 +493,7 @@ test('a 403 LockedOut reply shows the locked Google message', async () => {
   expect(useAuth.getState().email).toBeNull();
 });
 
-test('hides the Google block when the GSI script fails to load', async () => {
+test('keeps built-in Gmail fallback button when the GSI script fails to load', async () => {
   stubGoogleScript({ fail: true });
   fetchMock.mockImplementation((path: string) =>
     path === '/api/auth/providers'
@@ -481,5 +503,9 @@ test('hides the Google block when the GSI script fails to load', async () => {
 
   show('/login');
   await waitFor(() => expect(fetchMock).toHaveBeenCalledWith('/api/auth/providers'));
-  await waitFor(() => expect(document.querySelector('.signin-google')).toBeNull());
+  await waitFor(() =>
+    expect(
+      screen.getByRole('button', { name: 'Tiếp tục với tài khoản Gmail' }),
+    ).toBeInTheDocument(),
+  );
 });
