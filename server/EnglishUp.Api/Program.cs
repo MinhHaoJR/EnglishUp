@@ -18,6 +18,8 @@ builder.Services.AddHttpClient<IAnswerer, GeminiAnswerer>();
 builder.Services.AddHttpClient<IWritingGrader, GeminiWritingGrader>();
 builder.Services.AddHttpClient<IWordFiller, GeminiWordFiller>();
 builder.Services.AddSingleton<Writing.Quota>();
+builder.Services.AddHttpClient<IExaminer, GeminiExaminer>();
+builder.Services.AddSingleton<SpeakingExam.Sessions>();
 builder.Services.AddAppRateLimits();
 builder.Services.AddSingleton<IGoogleTokenValidator, GoogleTokenValidator>();
 builder.Services.AddSpeech(builder.Configuration);
@@ -98,6 +100,48 @@ if (args.Contains("speech-check"))
         }
     }
     if (stream is IHostedService started) await started.StopAsync(CancellationToken.None);
+    return;
+}
+
+// `dotnet run --project EnglishUp.Api -- exam-check [--full] <answer.wav> ...` runs an AI speaking test with recorded
+// answers (16 kHz 16-bit mono WAV) against Gemini: each file answers the next question, then the test is marked. It
+// prints the transcripts, the questions and the report, uses one Gemini call per answer and one to mark, saves nothing.
+if (args.Contains("exam-check"))
+{
+    var files = args.SkipWhile(a => a != "exam-check").Skip(1).Where(a => !a.StartsWith("--")).ToList();
+    var examiner = app.Services.GetRequiredService<IExaminer>();
+    var session = new SpeakingExam.Session(Guid.NewGuid(), "check", args.Contains("--full") ? "full" : "short", "vi",
+        SpeakingExam.Plan(SpeakingExam.Bank, args.Contains("--full") ? "full" : "short", new Random(7)), DateTimeOffset.UtcNow);
+    Console.WriteLine($"Examiner: {SpeakingExam.PromptFor(session.Current).Text}");
+    foreach (var file in files)
+    {
+        var wav = await File.ReadAllBytesAsync(file);
+        var audio = ExamAudio.Measure(ExamAudio.Read(wav) ?? throw new InvalidDataException($"{file} is not 16 kHz mono WAV."));
+        var step = session.Current;
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        var heard = SpeakingExam.ParseHeard(await examiner.HearAsync(SpeakingExam.HearPrompt, SpeakingExam.HearingPrompt(step), wav))
+            ?? throw new InvalidDataException("Unreadable hearing.");
+        Console.WriteLine($"Learner ({audio.Seconds:0.0} s, {audio.SpeechSeconds:0.0} s speech, {audio.LongPauses} long pauses, " +
+            $"heard in {clock.ElapsedMilliseconds} ms): {heard.Transcript}");
+        Console.WriteLine($"  sounds: {string.Join("; ", heard.Sounds.Select(s => $"{s.Word} as {s.Heard} ({s.Kind})"))}");
+        Console.WriteLine($"  delivery: {heard.Delivery}  follow-up: {heard.FollowUp}");
+        if (SpeakingExam.CountWords(heard.Transcript) > 0)
+            session.Turns.Add(new(step.Part, step.Question, heard.Transcript, audio.Seconds, audio, heard.Sounds, heard.Delivery));
+        var next = SpeakingExam.Advance(session, heard, session.Turns.Count);
+        Console.WriteLine($"Examiner: {next?.Text ?? SpeakingExam.ClosingLine}");
+        if (next is null) break;
+    }
+    if (session.Turns.Count >= 2)
+    {
+        var sounds = SpeakingExam.Tally(session.Turns.SelectMany(t => t.Sounds));
+        var stats = SpeakingExam.Measure(session, null);
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        var json = await examiner.MarkAsync(SpeakingExam.MarkPrompt, SpeakingExam.MarkingPrompt(session, sounds, stats));
+        var report = SpeakingExam.ParseReport(json, session.Turns.Count, sounds, stats);
+        Console.WriteLine($"Marked in {clock.ElapsedMilliseconds} ms:");
+        Console.WriteLine(report is null ? json : JsonSerializer.Serialize(report, new JsonSerializerOptions(JsonSerializerOptions.Web)
+            { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
+    }
     return;
 }
 
@@ -243,6 +287,7 @@ api.MapGame();
 api.MapKnowledge();
 api.MapAssistant();
 api.MapWriting();
+api.MapSpeakingExam();
 api.MapAdmin();
 api.MapContent();
 api.MapContentImport();

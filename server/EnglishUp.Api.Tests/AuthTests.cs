@@ -43,6 +43,8 @@ public class ApiFactory : WebApplicationFactory<Program>
             services.AddSingleton<IWritingGrader>(new FakeWritingGrader());
             services.RemoveAll<IWordFiller>();
             services.AddSingleton<IWordFiller>(new FakeWordFiller());
+            services.RemoveAll<IExaminer>();
+            services.AddSingleton<IExaminer>(new FakeExaminer());
         });
     }
 

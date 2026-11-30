@@ -132,6 +132,8 @@ public class SpeechTests
         Assert.True(status.GetProperty("vi").GetBoolean());
         Assert.True(status.GetProperty("mixed").GetBoolean());
         Assert.Equal(["Hải Đăng", "Quỳnh Anh"], status.GetProperty("voices").EnumerateArray().Select(v => v.GetString()));
+        // VieNeu is a Vietnamese voice: English-only texts such as the examiner's questions use the browser's voice.
+        Assert.False(status.GetProperty("english").GetBoolean());
 
         using var none = new SpeechFactory(ready: true);
         var piperOnly = await none.CreateClient().GetFromJsonAsync<JsonElement>("/api/tts/status");

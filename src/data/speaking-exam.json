@@ -1,0 +1,270 @@
+{
+  "part1": [
+    {
+      "topic": "work or studies",
+      "opening": true,
+      "questions": [
+        "Do you work, or are you a student at the moment?",
+        "What do you enjoy most about your work or your studies?",
+        "Is there anything about it you would like to change?",
+        "What would you like to be doing in five years' time?"
+      ]
+    },
+    {
+      "topic": "your hometown",
+      "opening": true,
+      "questions": [
+        "Where is your hometown?",
+        "What do you like most about living there?",
+        "How has your hometown changed since you were a child?",
+        "Would you recommend your hometown to a visitor? Why?"
+      ]
+    },
+    {
+      "topic": "your home",
+      "opening": true,
+      "questions": [
+        "Do you live in a house or an apartment?",
+        "Which room do you spend the most time in?",
+        "What would you change about your home if you could?",
+        "Would you like to live somewhere else in the future?"
+      ]
+    },
+    {
+      "topic": "daily routines",
+      "opening": false,
+      "questions": [
+        "What time do you usually get up on a weekday?",
+        "Which part of the day do you like best? Why?",
+        "Has your daily routine changed in recent years?",
+        "Do you prefer a fixed routine or doing something different every day?"
+      ]
+    },
+    {
+      "topic": "food",
+      "opening": false,
+      "questions": [
+        "What kind of food do you enjoy eating?",
+        "Do you prefer eating at home or eating out?",
+        "Is there any food you disliked as a child but like now?",
+        "How often do you cook for yourself?"
+      ]
+    },
+    {
+      "topic": "music",
+      "opening": false,
+      "questions": [
+        "What kind of music do you like listening to?",
+        "When do you usually listen to music?",
+        "Have you ever learned to play a musical instrument?",
+        "Has your taste in music changed as you have grown older?"
+      ]
+    },
+    {
+      "topic": "reading",
+      "opening": false,
+      "questions": [
+        "Do you enjoy reading?",
+        "What did you like to read when you were younger?",
+        "Do you prefer printed books or reading on a screen?",
+        "Is there a book you would like to read again? Why?"
+      ]
+    },
+    {
+      "topic": "the weather",
+      "opening": false,
+      "questions": [
+        "What is the weather usually like where you live?",
+        "Which season of the year do you like most?",
+        "Does the weather ever change your mood?",
+        "What do you like to do on rainy days?"
+      ]
+    },
+    {
+      "topic": "getting around",
+      "opening": false,
+      "questions": [
+        "How do you usually travel to work or school?",
+        "Is public transport good in your city?",
+        "Do you enjoy long journeys? Why or why not?",
+        "How could transport in your area be improved?"
+      ]
+    },
+    {
+      "topic": "phones and apps",
+      "opening": false,
+      "questions": [
+        "How much time do you spend on your phone each day?",
+        "Which app do you use most often?",
+        "Do you think you use your phone too much?",
+        "Could you spend a whole day without your phone?"
+      ]
+    },
+    {
+      "topic": "weekends",
+      "opening": false,
+      "questions": [
+        "What do you usually do at the weekend?",
+        "Do you prefer relaxing or keeping busy at the weekend?",
+        "What did you do last weekend?",
+        "Are your weekends different now from when you were a child?"
+      ]
+    },
+    {
+      "topic": "friends",
+      "opening": false,
+      "questions": [
+        "Do you have many close friends?",
+        "How do you usually spend time with your friends?",
+        "Is it easy to make new friends where you live?",
+        "Do you prefer meeting friends in person or chatting online?"
+      ]
+    }
+  ],
+  "part2": [
+    {
+      "id": "helped",
+      "topic": "Describe a time when you helped someone.",
+      "points": [
+        "who you helped",
+        "what the situation was",
+        "how you helped them",
+        "and explain how you felt afterwards"
+      ],
+      "followUp": "Do you often help other people?",
+      "theme": "helping others",
+      "part3": [
+        "Why do some people enjoy helping others?",
+        "Should schools teach children to help in their community?",
+        "Do you think people help each other less than they did in the past?",
+        "What kinds of volunteer work are common in your country?"
+      ]
+    },
+    {
+      "id": "skill",
+      "topic": "Describe a useful skill you have learned.",
+      "points": [
+        "what the skill is",
+        "when and how you learned it",
+        "how often you use it",
+        "and explain why it is useful to you"
+      ],
+      "followUp": "Would you like to learn another new skill soon?",
+      "theme": "learning new skills",
+      "part3": [
+        "Which skills are most important for young people today?",
+        "Is it better to learn a skill from a teacher or from videos online?",
+        "Why do some adults stop learning new things?",
+        "How will the skills people need for work change in the future?"
+      ]
+    },
+    {
+      "id": "place",
+      "topic": "Describe a place you visited that you would like to visit again.",
+      "points": [
+        "where it is",
+        "when you went there",
+        "what you did there",
+        "and explain why you would like to go back"
+      ],
+      "followUp": "Do you usually travel with friends or with family?",
+      "theme": "travel and tourism",
+      "part3": [
+        "Why do people like travelling to other countries?",
+        "How can tourism change a local area?",
+        "Is it better to travel alone or in a group?",
+        "Do you think people will travel more or less in the future?"
+      ]
+    },
+    {
+      "id": "object",
+      "topic": "Describe an object you use every day that is important to you.",
+      "points": [
+        "what the object is",
+        "how long you have had it",
+        "how you use it",
+        "and explain why it matters to you"
+      ],
+      "followUp": "Do you enjoy buying new things?",
+      "theme": "things people own and buy",
+      "part3": [
+        "Why do some people buy things they do not really need?",
+        "How much do advertisements influence what people buy?",
+        "Is it better to repair old things or replace them?",
+        "How have people's shopping habits changed in recent years?"
+      ]
+    },
+    {
+      "id": "person",
+      "topic": "Describe a person who has had a positive influence on you.",
+      "points": [
+        "who this person is",
+        "how you know them",
+        "what they did",
+        "and explain how they have influenced you"
+      ],
+      "followUp": "Do you still keep in touch with this person?",
+      "theme": "role models",
+      "part3": [
+        "What qualities make someone a good role model?",
+        "Do famous people have a responsibility to behave well?",
+        "Who has more influence on teenagers, parents or friends?",
+        "How can teachers help students who have lost interest in learning?"
+      ]
+    },
+    {
+      "id": "celebration",
+      "topic": "Describe a celebration or festival you enjoyed.",
+      "points": [
+        "what it was",
+        "when and where it took place",
+        "who you were with",
+        "and explain why you enjoyed it"
+      ],
+      "followUp": "Do you like organising parties?",
+      "theme": "festivals and traditions",
+      "part3": [
+        "Why are traditional festivals important to a country?",
+        "How are celebrations different now compared with the past?",
+        "Have some festivals become too commercial?",
+        "Should young people learn about the traditions of other cultures?"
+      ]
+    },
+    {
+      "id": "goal",
+      "topic": "Describe a goal you would like to achieve in the future.",
+      "points": [
+        "what the goal is",
+        "when you decided on it",
+        "what you need to do to achieve it",
+        "and explain why it is important to you"
+      ],
+      "followUp": "Do you usually write your plans down?",
+      "theme": "goals and ambition",
+      "part3": [
+        "Is it important for young people to have clear goals?",
+        "Why do some people give up on their goals?",
+        "Does success depend more on hard work or on luck?",
+        "How can parents support their children's ambitions?"
+      ]
+    },
+    {
+      "id": "app",
+      "topic": "Describe a website or app that you find useful.",
+      "points": [
+        "what it is",
+        "how you found out about it",
+        "what you use it for",
+        "and explain why you find it useful"
+      ],
+      "followUp": "Do you often try out new apps?",
+      "theme": "technology in daily life",
+      "part3": [
+        "How has the internet changed the way people learn?",
+        "Are there any disadvantages to doing everything online?",
+        "Should children's screen time be limited?",
+        "What new technology do you think will be common in the future?"
+      ]
+    }
+  ]
+}

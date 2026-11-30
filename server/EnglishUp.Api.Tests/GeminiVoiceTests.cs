@@ -70,6 +70,8 @@ public class GeminiVoiceTests
         var status = await gemini.CreateClient().GetFromJsonAsync<JsonElement>("/api/tts/status");
         Assert.True(status.GetProperty("mixed").GetBoolean());
         Assert.Equal(["Charon", "Kore"], status.GetProperty("voices").EnumerateArray().Select(v => v.GetString()));
+        // Gemini's voices are native English, so the speaking test's examiner reads its questions with them.
+        Assert.True(status.GetProperty("english").GetBoolean());
         var first = status.GetProperty("voiceOptions")[0];
         Assert.Equal("Charon", first.GetProperty("id").GetString());
         Assert.Equal("Giọng nam", first.GetProperty("vi").GetString());

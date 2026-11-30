@@ -351,6 +351,8 @@ public static class Speech
         {
             vi = engine.Ready || stream.Ready,
             mixed = stream.Ready,
+            // The streaming voice reads English like a native speaker (Gemini; VieNeu is a Vietnamese voice).
+            english = stream.Ready && stream.English,
             voices = stream.Ready ? stream.Voices : [],
             // The same voices with the names to show; the app's voice picker reads these.
             voiceOptions = stream.Ready ? stream.Options : [],

@@ -14,14 +14,18 @@ public static class RateLimits
     /// </summary>
     public const int RegistrationsPerHour = 20;
     public const int GradingRequestsPerMinute = 10;
+    /// <summary>Requests a minute to the AI speaking test; a test sends one answer every few seconds at most.</summary>
+    public const int ExamRequestsPerMinute = 30;
 
     public static IServiceCollection AddAppRateLimits(this IServiceCollection services) =>
         services.AddRateLimiter(options =>
         {
             options.OnRejected = (context, _) =>
             {
-                // The app reads 429 from grading as "used up for today", so too many requests there answer 503.
-                var grading = context.HttpContext.Request.Path.StartsWithSegments("/api/writing");
+                // The app reads 429 from grading and the speaking test as "used up for today", so too many requests
+                // there answer 503.
+                var path = context.HttpContext.Request.Path;
+                var grading = path.StartsWithSegments("/api/writing") || path.StartsWithSegments("/api/speaking/exam");
                 context.HttpContext.Response.StatusCode =
                     grading ? StatusCodes.Status503ServiceUnavailable : StatusCodes.Status429TooManyRequests;
                 return ValueTask.CompletedTask;
@@ -32,6 +36,9 @@ public static class RateLimits
             options.AddPolicy(Writing.RateLimit, http => Window(
                 http.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "anonymous",
                 Setting(http, "RateLimits:GradingRequestsPerMinute", GradingRequestsPerMinute), TimeSpan.FromMinutes(1)));
+            options.AddPolicy(SpeakingExam.RateLimit, http => Window(
+                http.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "anonymous",
+                Setting(http, "RateLimits:ExamRequestsPerMinute", ExamRequestsPerMinute), TimeSpan.FromMinutes(1)));
             options.AddPolicy(Speech.RateLimit, Speech.Partition);
         });
 

@@ -29,6 +29,12 @@ public interface IVoiceStream
     /// out, and the first reading then stutters). Returns at once; does nothing when the voice is off or was just used.
     /// </summary>
     void Warm();
+
+    /// <summary>
+    /// True when the voice reads English like a native speaker, so an English-only text such as an examiner's question
+    /// sounds right in it; VieNeu is a Vietnamese voice, so the app reads such texts with the browser's English voice.
+    /// </summary>
+    bool English => false;
 }
 
 /// <summary>

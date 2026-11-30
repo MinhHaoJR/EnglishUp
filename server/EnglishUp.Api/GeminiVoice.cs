@@ -21,6 +21,9 @@ public sealed class GeminiVoice(HttpClient http, IConfiguration config, ILogger<
 
     public string Model => config["Gemini:VoiceModel"] ?? "gemini-3.8-flash-tts";
     public bool Ready => Gemini.Keys(config).Count > 0;
+
+    /// <summary>Gemini's voices are native English voices that also read Vietnamese.</summary>
+    public bool English => true;
     public int SampleRate => 24000;
 
     public IReadOnlyList<VoiceOption> Options =>
