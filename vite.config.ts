@@ -32,6 +32,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,woff,woff2,png,svg}'],
+        // The face check's MediaPipe runtime loads only in the AI speaking test, never at install.
+        globIgnores: ['**/vision_wasm_internal-*', '**/vision_bundle-*'],
         // The Japanese/Chinese vocabulary chunk (still bundled JSON) is larger than Workbox's 2 MB default.
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         navigateFallback: '/index.html',

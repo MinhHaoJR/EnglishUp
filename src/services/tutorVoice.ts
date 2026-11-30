@@ -223,14 +223,24 @@ export interface TutorVoiceOption {
   en: string;
 }
 
-/** What the server can read aloud: `vi` any Vietnamese voice, `mixed` the voice that reads whole answers. */
+/**
+ * What the server can read aloud: `vi` any Vietnamese voice, `mixed` the voice that reads whole answers, `english`
+ * whether that voice is a native English one (Gemini; VieNeu is Vietnamese).
+ */
 export interface ServerVoiceStatus {
   vi: boolean;
   mixed: boolean;
+  english: boolean;
   voices: string[];
   options: TutorVoiceOption[];
 }
-const NO_SERVER_VOICE: ServerVoiceStatus = { vi: false, mixed: false, voices: [], options: [] };
+const NO_SERVER_VOICE: ServerVoiceStatus = {
+  vi: false,
+  mixed: false,
+  english: false,
+  voices: [],
+  options: [],
+};
 let serverVoice: Promise<ServerVoiceStatus> | null = null;
 /** The last answer, so a reading can choose its way at once; undefined until the server was asked. */
 let knownServerVoice: ServerVoiceStatus | undefined;
@@ -268,6 +278,7 @@ export function serverVoiceStatus(): Promise<ServerVoiceStatus> {
       return {
         vi: raw?.vi === true,
         mixed: raw?.mixed === true,
+        english: raw?.english === true,
         voices,
         options: parseVoiceOptions(raw?.voiceOptions, voices),
       };

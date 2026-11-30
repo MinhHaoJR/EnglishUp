@@ -627,6 +627,14 @@ function PrivacySection() {
     },
     {
       icon: 'speaking',
+      title: bi('Thi nói với AI', 'AI speaking test'),
+      text: bi(
+        'Mỗi câu trả lời bằng giọng nói được gửi qua máy chủ EnglishUp tới Google Gemini để chép lời và chấm, rồi bỏ đi, không lưu lại. Hình camera chỉ dùng để nhận diện khuôn mặt ngay trên máy bạn, không gửi đi đâu.',
+        'Each spoken answer goes through the EnglishUp server to Google Gemini to be transcribed and marked, then is discarded, never stored. The camera picture is only used for the face check on your own device and is never sent.',
+      ),
+    },
+    {
+      icon: 'speaking',
       title: bi('Ghi âm', 'Recordings'),
       text: bi(
         'Bản ghi chỉ nằm trong bộ nhớ khi bạn luyện nói, không bao giờ được lưu hay gửi lên máy chủ EnglishUp. Nếu bạn bật nhận dạng giọng nói, trình duyệt có thể gửi âm thanh tới dịch vụ của nó.',

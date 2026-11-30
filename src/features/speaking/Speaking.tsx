@@ -1,7 +1,7 @@
 import { LessonBrowser, byLevel } from '../../components/LessonBrowser';
 import { LessonContinue } from '../../components/LessonContinue';
 import { nextLesson } from '../../services/lessonNavigation';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { speakingPrompts } from '../../data/content';
 import type { SpeakingPrompt } from '../../data/schema';
 import { useApp } from '../../app/store';
@@ -16,6 +16,8 @@ import { logAttempt } from '../../services/storage';
 import { useRecorder } from '../../services/useRecorder';
 import { speakingMetrics } from '../../services/speaking';
 import { stopSpeech } from '../../services/speech';
+// The AI speaking test loads its camera, recording and face check code only when its tab is opened.
+const ExamRoom = lazy(() => import('./exam/ExamRoom'));
 function SpeakingSession({
   prompt,
   onBack,
@@ -401,19 +403,28 @@ export default function Speaking() {
         <button aria-pressed={mode === 'talk'} onClick={() => setMode('talk')}>
           {bi('Nói theo chủ đề', 'Topic talk')} · 60–120s
         </button>
+        <button aria-pressed={mode === 'exam'} onClick={() => setMode('exam')}>
+          {bi('Thi nói IELTS với AI', 'IELTS test with AI')}
+        </button>
       </div>
-      <LessonBrowser
-        skill="speaking"
-        all={modeAll}
-        onOpen={setActive}
-        describe={(p) => ({
-          preview: p.text,
-          meta:
-            p.mode === 'read'
-              ? `${p.text.split(/\s+/).length} ${bi('từ', 'words')}`
-              : `${p.cues.length} ${bi('gợi ý', 'cues')}`,
-        })}
-      />
+      {mode === 'exam' ? (
+        <Suspense fallback={<p className="muted">{t('loading')}</p>}>
+          <ExamRoom />
+        </Suspense>
+      ) : (
+        <LessonBrowser
+          skill="speaking"
+          all={modeAll}
+          onOpen={setActive}
+          describe={(p) => ({
+            preview: p.text,
+            meta:
+              p.mode === 'read'
+                ? `${p.text.split(/\s+/).length} ${bi('từ', 'words')}`
+                : `${p.cues.length} ${bi('gợi ý', 'cues')}`,
+          })}
+        />
+      )}
     </>
   );
 }

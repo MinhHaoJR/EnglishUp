@@ -763,6 +763,7 @@ describe('preferences and recognition helpers', () => {
       Response.json({
         vi: true,
         mixed: true,
+        english: true,
         voices: ['Charon', 'Kore', 42],
         voiceOptions: [
           { id: 'Charon', vi: 'Giọng nam', en: 'Male voice', extra: 1 },
@@ -780,6 +781,8 @@ describe('preferences and recognition helpers', () => {
     expect(status).toEqual({
       vi: true,
       mixed: true,
+      // Gemini's voices are native English: the speaking test's examiner reads with them.
+      english: true,
       voices: ['Charon', 'Kore'],
       options: [
         { id: 'Charon', vi: 'Giọng nam', en: 'Male voice' },
@@ -804,6 +807,7 @@ describe('preferences and recognition helpers', () => {
     expect(await serverVoiceStatus()).toEqual({
       vi: true,
       mixed: true,
+      english: false,
       voices: ['Hải Đăng', 'Quỳnh Anh'],
       options: [
         { id: 'Hải Đăng', vi: 'Hải Đăng', en: 'Hải Đăng' },

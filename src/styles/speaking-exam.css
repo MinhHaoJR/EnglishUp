@@ -1,0 +1,672 @@
+/* AI speaking test room (src/features/speaking/exam): two tiles facing each other, the console, the script and the
+   result form. Colours come from theme.css tokens, so light and dark follow the app's theme. */
+html body .exam-room {
+  display: grid;
+  gap: 16px;
+  margin-top: 16px;
+}
+html body .exam-room .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* The two tiles. */
+html body .exam-room .exam-stage {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+html body .exam-room .exam-tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 10;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 16px;
+}
+html body .exam-room .exam-tile.examiner {
+  background: var(--grad-brand);
+  color: #ffffff;
+}
+html body .exam-room .exam-tile.learner {
+  background: #0f1426;
+  color: #e7e9f6;
+  transition: box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+html body .exam-room .exam-tile.learner.away {
+  box-shadow: inset 0 0 0 3px #f5b544;
+}
+html body .exam-room .exam-tile video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* A mirror, as people expect to see themselves. */
+  transform: scaleX(-1);
+}
+html body .exam-room .exam-tile video.hidden {
+  display: none;
+}
+html body .exam-room .exam-camera-off {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 16px;
+  color: #b8bdd8;
+  text-align: center;
+}
+html body .exam-room .exam-camera-off p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+html body .exam-room .exam-avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+html body .exam-room .exam-avatar img {
+  position: relative;
+  width: min(40%, 190px);
+  height: auto;
+  filter: drop-shadow(0 10px 18px rgb(9 19 34 / 28%));
+}
+/* While the examiner speaks, a ring travels out from the robot: the room's one moving moment. */
+html body .exam-room .exam-avatar::before {
+  content: '';
+  position: absolute;
+  width: min(52%, 250px);
+  aspect-ratio: 1;
+  border: 3px solid rgb(255 255 255 / 0%);
+  border-radius: 50%;
+}
+html body .exam-room .exam-tile.speaking .exam-avatar::before {
+  border-color: rgb(255 255 255 / 70%);
+  animation: exam-voice 1.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+/* craft-ignore: no-reduced-motion (the reduced-motion block at the end of this file stops it) */
+@keyframes exam-voice {
+  from {
+    transform: scale(0.82);
+    opacity: 0.95;
+  }
+  to {
+    transform: scale(1.18);
+    opacity: 0;
+  }
+}
+html body .exam-room .exam-tile figcaption {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  left: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+html body .exam-room .exam-tile figcaption strong {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgb(9 19 34 / 62%);
+  color: #ffffff;
+  font-size: 0.875rem;
+}
+html body .exam-room .exam-chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #13243a;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+html body .exam-room .exam-chip.face-present {
+  background: #e4f4ea;
+  color: #0f5132;
+}
+html body .exam-room .exam-chip.face-absent,
+html body .exam-room .exam-chip.face-many {
+  background: #fdf1dc;
+  color: #7a4600;
+}
+html body .exam-room .exam-stage.compact .exam-tile {
+  aspect-ratio: auto;
+  height: 150px;
+}
+html body .exam-room .exam-stage.compact .exam-avatar img {
+  width: auto;
+  height: 112px;
+}
+
+/* Shared pieces. */
+html body .exam-room .exam-part-chip {
+  display: inline-block;
+  justify-self: start;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary-strong);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+html body .exam-room .exam-meter {
+  display: block;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--soft);
+}
+html body .exam-room .exam-meter > span {
+  display: block;
+  height: 100%;
+  background: var(--secondary);
+  transform-origin: left center;
+  transition: transform 80ms linear;
+}
+html body .exam-room .exam-meter.small {
+  display: inline-block;
+  width: 120px;
+  height: 6px;
+  margin-left: 6px;
+}
+html body .exam-room .exam-buttons,
+html body .exam-room .exam-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Setup, before the test. */
+html body .exam-room .exam-setup {
+  display: grid;
+  gap: 18px;
+  padding: 22px 24px;
+}
+html body .exam-room .exam-setup h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+html body .exam-room .exam-setup > p {
+  margin: 0;
+  max-width: 70ch;
+  line-height: 1.55;
+}
+html body .exam-room .exam-devices {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+html body .exam-room .exam-device-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-weight: 600;
+}
+html body .exam-room .exam-devices .notice {
+  margin: 0;
+}
+html body .exam-room .exam-hint,
+html body .exam-room .exam-privacy {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+html body .exam-room .exam-modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+html body .exam-room .exam-modes legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-weight: 700;
+}
+html body .exam-room .exam-mode {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+}
+html body .exam-room .exam-mode.on {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+html body .exam-room .exam-mode:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+html body .exam-room .exam-mode input {
+  margin-top: 4px;
+}
+html body .exam-room .exam-mode small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+html body .exam-room .exam-options {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+html body .exam-room .exam-options label:not(.checkbox) {
+  display: grid;
+  gap: 4px;
+  font-weight: 600;
+}
+
+/* The console during the test. */
+html body .exam-room .exam-console {
+  display: grid;
+  gap: 14px;
+  padding: 20px 22px;
+}
+html body .exam-room .exam-console-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+html body .exam-room .exam-progress {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+html body .exam-room .exam-question {
+  max-width: 60ch;
+  margin: 0;
+  color: var(--ink);
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+html body .exam-room .exam-cue {
+  display: grid;
+  gap: 6px;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--soft);
+}
+html body .exam-room .exam-cue-topic {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+html body .exam-room .exam-cue-say {
+  margin: 0;
+  color: var(--muted);
+  font-weight: 600;
+}
+html body .exam-room .exam-cue ul {
+  margin: 0;
+  padding-left: 1.2rem;
+  list-style: disc;
+  line-height: 1.6;
+}
+html body .exam-room .exam-notes {
+  display: grid;
+  gap: 4px;
+  margin-top: 6px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+html body .exam-room .exam-notes textarea {
+  width: 100%;
+  min-height: 72px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--ink);
+  resize: vertical;
+}
+html body .exam-room .exam-controls {
+  display: grid;
+  gap: 10px;
+}
+html body .exam-room .exam-status {
+  margin: 0;
+  font-weight: 600;
+}
+html body .exam-room .exam-confirm {
+  display: grid;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+html body .exam-room .exam-confirm p {
+  margin: 0;
+}
+
+/* The script. */
+html body .exam-room .exam-script {
+  display: grid;
+  gap: 10px;
+  padding: 20px 22px;
+}
+html body .exam-room .exam-script h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+html body .exam-room .exam-script > p {
+  margin: 0;
+}
+html body .exam-room .exam-script-box.live {
+  max-height: 360px;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+}
+html body .exam-room .exam-lines {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html body .exam-room .exam-line {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  gap: 4px 14px;
+}
+html body .exam-room .exam-line .exam-part-chip {
+  grid-column: 1 / -1;
+  margin-top: 4px;
+}
+html body .exam-room .exam-who {
+  padding-top: 2px;
+  color: var(--primary-strong);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+html body .exam-room .exam-line.learner .exam-who {
+  color: #b23a0a;
+}
+html.dark body .exam-room .exam-line.learner .exam-who {
+  color: #fb923c;
+}
+html body .exam-room .exam-said {
+  display: grid;
+  gap: 4px;
+  max-width: 72ch;
+}
+html body .exam-room .exam-said p {
+  margin: 0;
+  line-height: 1.55;
+}
+html body .exam-room .exam-note {
+  display: grid;
+  gap: 6px;
+  margin-top: 4px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--soft);
+}
+html body .exam-room .exam-note summary {
+  color: var(--primary-strong);
+  font-weight: 600;
+  cursor: pointer;
+}
+html body .exam-room .exam-note details p {
+  margin-top: 6px;
+}
+
+/* The result form. */
+html body .exam-room .exam-report {
+  display: grid;
+  gap: 20px;
+  padding: 22px 24px;
+}
+html body .exam-room .exam-report-head h2 {
+  margin: 0 0 4px;
+  font-size: 1.3rem;
+}
+html body .exam-room .exam-report-head p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+html body .exam-room .exam-bands {
+  display: grid;
+  grid-template-columns: 1.3fr repeat(4, 1fr);
+  gap: 10px;
+  margin: 0;
+}
+html body .exam-room .exam-band {
+  display: grid;
+  align-content: space-between;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+html body .exam-room .exam-band dt {
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+html body .exam-room .exam-band dd {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1.9rem;
+  font-weight: 800;
+  /* craft-ignore: tight-leading (band digits, one line, no descenders) */
+  line-height: 1;
+}
+html body .exam-room .exam-band.overall {
+  border-color: transparent;
+  background: var(--grad-brand);
+}
+html body .exam-room .exam-band.overall dt {
+  color: #e6f0fc;
+}
+html body .exam-room .exam-band.overall dd {
+  color: #ffffff;
+  font-size: 2.6rem;
+}
+html body .exam-room .exam-summary {
+  max-width: 72ch;
+  margin: 0;
+  font-size: 1.02rem;
+  line-height: 1.6;
+}
+html body .exam-room .exam-block {
+  display: grid;
+  gap: 8px;
+}
+html body .exam-room .exam-block h3 {
+  margin: 0;
+  font-size: 1.02rem;
+}
+html body .exam-room .exam-block > p {
+  max-width: 72ch;
+  margin: 0;
+  line-height: 1.55;
+}
+html body .exam-room .exam-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html body .exam-room .exam-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+html body .exam-room .exam-list svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--success);
+}
+html body .exam-room .exam-comments {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+html body .exam-room .exam-comments dt {
+  font-weight: 700;
+}
+html body .exam-room .exam-comments dd {
+  max-width: 72ch;
+  margin: 2px 0 0;
+  line-height: 1.55;
+}
+html body .exam-room .exam-table-wrap {
+  overflow-x: auto;
+}
+html body .exam-room .exam-sounds {
+  width: 100%;
+  max-width: 560px;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+html body .exam-room .exam-sounds th,
+html body .exam-room .exam-sounds td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+html body .exam-room .exam-sounds th {
+  color: var(--muted);
+  font-weight: 600;
+}
+html body .exam-room .exam-skills {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html body .exam-room .exam-skills li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+html body .exam-room .exam-skills p {
+  margin: 2px 0 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+html body .exam-room .exam-skills .button {
+  flex: none;
+}
+html body .exam-room .exam-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  margin: 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+html body .exam-room .exam-stats div {
+  display: grid;
+  gap: 2px;
+}
+html body .exam-room .exam-stats dt {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+html body .exam-room .exam-stats dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+/* Phones: the learner's picture sits in the examiner's tile, as in a video call. */
+@media (max-width: 720px) {
+  html body .exam-room .exam-stage {
+    position: relative;
+    grid-template-columns: 1fr;
+  }
+  html body .exam-room .exam-tile.examiner {
+    aspect-ratio: 4 / 3;
+  }
+  html body .exam-room .exam-tile.learner {
+    position: absolute;
+    z-index: 1;
+    top: 10px;
+    right: 10px;
+    width: 34%;
+    aspect-ratio: 3 / 4;
+    border: 2px solid rgb(255 255 255 / 85%);
+    border-radius: 12px;
+  }
+  html body .exam-room .exam-tile.learner figcaption {
+    right: 6px;
+    bottom: 6px;
+    left: 6px;
+  }
+  html body .exam-room .exam-tile.learner figcaption strong {
+    display: none;
+  }
+  html body .exam-room .exam-tile.learner .exam-chip {
+    padding: 2px 6px;
+    font-size: 0.68rem;
+    line-height: 1.3;
+  }
+  html body .exam-room .exam-stage.compact .exam-tile.examiner {
+    height: 150px;
+  }
+  html body .exam-room .exam-stage.compact .exam-tile.learner {
+    height: auto;
+    width: 26%;
+  }
+  html body .exam-room .exam-modes {
+    grid-template-columns: 1fr;
+  }
+  html body .exam-room .exam-setup,
+  html body .exam-room .exam-console,
+  html body .exam-room .exam-script,
+  html body .exam-room .exam-report {
+    padding: 16px;
+  }
+  html body .exam-room .exam-question {
+    font-size: 1.15rem;
+  }
+  html body .exam-room .exam-bands {
+    grid-template-columns: 1fr 1fr;
+  }
+  html body .exam-room .exam-band.overall {
+    grid-column: 1 / -1;
+  }
+  html body .exam-room .exam-line {
+    grid-template-columns: 1fr;
+  }
+  html body .exam-room .exam-skills li {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body .exam-room .exam-tile.speaking .exam-avatar::before {
+    animation: none;
+    transform: none;
+    opacity: 1;
+  }
+  html body .exam-room .exam-meter > span,
+  html body .exam-room .exam-tile.learner {
+    transition: none;
+  }
+  html body .exam-room .exam-script-box.live {
+    scroll-behavior: auto;
+  }
+}
