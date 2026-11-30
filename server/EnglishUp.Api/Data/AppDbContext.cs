@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -6,8 +7,10 @@ using Pgvector;
 namespace EnglishUp.Api.Data;
 
 public class AppDbContext(DbContextOptions<AppDbContext> options)
-    : IdentityDbContext<IdentityUser>(options)
+    : IdentityDbContext<IdentityUser>(options), IDataProtectionKeyContext
 {
+    /// <summary>Keys that sign bearer tokens on the deployed server, so learners stay signed in across restarts.</summary>
+    public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
     public DbSet<Attempt> Attempts => Set<Attempt>();
     public DbSet<SyncRecord> SyncRecords => Set<SyncRecord>();
     public DbSet<PointEntry> PointLedger => Set<PointEntry>();

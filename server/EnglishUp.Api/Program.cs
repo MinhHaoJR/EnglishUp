@@ -21,6 +21,7 @@ builder.Services.AddSingleton<Writing.Quota>();
 builder.Services.AddAppRateLimits();
 builder.Services.AddSingleton<IGoogleTokenValidator, GoogleTokenValidator>();
 builder.Services.AddSpeech(builder.Configuration);
+builder.Services.AddHosting(builder.Configuration, builder.Environment);
 // Optional fields (e.g. an attempt without learningLanguage) stay absent, matching the client schemas.
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull);
@@ -97,6 +98,19 @@ if (args.Contains("speech-check"))
         }
     }
     if (stream is IHostedService started) await started.StopAsync(CancellationToken.None);
+    return;
+}
+
+// `dotnet run --project EnglishUp.Api -- migrate` applies the EF Core migrations the database does not have yet, then
+// exits. The deployed API never migrates by itself: run this once from a computer whose ConnectionStrings:Default points
+// at the shared Supabase database, before deploying code that needs the new tables.
+if (args.Contains("migrate"))
+{
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    var pending = (await db.Database.GetPendingMigrationsAsync()).ToList();
+    Console.WriteLine(pending.Count == 0 ? "The database is up to date." : "Applying: " + string.Join(", ", pending));
+    if (pending.Count > 0) await db.Database.MigrateAsync();
     return;
 }
 
@@ -208,6 +222,8 @@ if (args.Contains("admin"))
     Environment.ExitCode = done ? 0 : 1;
     return;
 }
+
+app.UseHosting();
 
 // The lesson library is a few megabytes of public JSON, so it is compressed; responses that carry
 // tokens or personal data are left alone, because compressing secrets over HTTPS invites BREACH.
