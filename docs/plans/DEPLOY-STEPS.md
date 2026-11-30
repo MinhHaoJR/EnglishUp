@@ -23,7 +23,7 @@ Ký hiệu: ☑ xong, ◐ đang làm, ☐ chưa làm. "Bạn" là chủ dự án
 ## Bước 2. Chuẩn bị mã cho bản online
 
 - Người làm: Claude (server), Antigravity (giao diện, kiểm thử)
-- ☑ Claude: `server/Dockerfile`, `.dockerignore`, `vercel.json` (tạm trỏ tới `https://englishup-api.onrender.com`, đúng địa chỉ nếu dịch vụ Render tên `englishup-api`).
+- ☑ Claude: `server/Dockerfile`, `.dockerignore`, `vercel.json` (trỏ tới `https://englishup-api-y7j3.onrender.com`).
 - ☑ Claude: lưu khoá Data Protection vào Supabase ở môi trường Production (để người học không bị đăng xuất mỗi lần Render khởi động lại), migration `DataProtectionKeys` (chỉ thêm một bảng trống).
 - ☑ Claude: đọc đúng địa chỉ IP người học sau proxy khi `ForwardedHeaders__Enabled=true`, gửi `Cache-Control: no-store` cho mọi phản hồi `/api` (trừ thư viện bài học), lệnh `migrate`; test `HostingTests`.
 - ☑ Antigravity: khi bắt đầu luyện từ vựng, ẩn các tab thư viện ngay trước khi vẽ (`useLayoutEffect` cho `onActiveChange` trong `VocabularyPractice.tsx`), để không còn một khung hình lẫn lộn và test `vocabularyStudy` hết chập chờn.
@@ -49,18 +49,18 @@ Lưu ý: API trên máy bạn (chế độ Development) tự áp migration mỗi
 ## Bước 5. Tạo API trên Render
 
 - Người làm: bạn (Claude hướng dẫn trực tiếp)
-- ☐ Render → **New** → **Web Service** → chọn repo `EnglishUp`.
-- ☐ Language **Docker**, Dockerfile Path `server/Dockerfile`, Region **Singapore**, Instance Type **Free**, Health Check Path `/api/health`.
-- ☐ Đặt tên dịch vụ **`englishup-api`** (để địa chỉ là `https://englishup-api.onrender.com`, khớp `vercel.json`).
-- ☐ Nhập biến môi trường (bảng ở mục 4.3 của DEPLOY-VERCEL.md): `ASPNETCORE_ENVIRONMENT`, `ConnectionStrings__Default` (chuỗi Session pooler), `Gemini__ApiKey`, `Gemini__ApiKeys__0`, `Authentication__Google__ClientId`, `Tts__Provider=gemini`, `Gemini__VoiceModel`, `ForwardedHeaders__Enabled=true`.
-- ☐ Advanced: Docker Build Context Directory `.`, Auto-Deploy **On Commit**, Build Filters → Included Paths `server/**` và `src/data/**` (sửa giao diện không làm Render build lại).
-- ☐ Create Web Service, chờ build xong.
+- ☑ Render → **New** → **Web Service** → chọn repo `EnglishUp`.
+- ☑ Language **Docker**, Dockerfile Path `server/Dockerfile`, Region **Singapore**, Instance Type **Free**, Health Check Path `/api/health`.
+- ☑ Đặt tên dịch vụ **`englishup-api`**; Render thêm đuôi nên địa chỉ thật là `https://englishup-api-y7j3.onrender.com` (1/12/2026: `/api/health` trả `ok`, giọng Charon/Kore, thư viện bài học 4,8 MB).
+- ☑ Nhập biến môi trường (bảng ở mục 4.3 của DEPLOY-VERCEL.md): `ASPNETCORE_ENVIRONMENT`, `ConnectionStrings__Default` (chuỗi Session pooler), `Gemini__ApiKey`, `Gemini__ApiKeys__0`, `Authentication__Google__ClientId`, `Tts__Provider=gemini`, `Gemini__VoiceModel`, `ForwardedHeaders__Enabled=true`.
+- ☑ Advanced: Docker Build Context Directory `.`, Auto-Deploy **On Commit**, Build Filters → Included Paths `server/**` và `src/data/**` (sửa giao diện không làm Render build lại).
+- ☑ Create Web Service, chờ build xong.
 - Xong khi: mở `https://<tên>.onrender.com/api/health` thấy `{"status":"ok"}`. Gửi địa chỉ này cho Claude.
 
 ## Bước 6. Trỏ `vercel.json` tới Render
 
 - Người làm: Claude
-- ☐ Điền `https://<tên>.onrender.com` vào luật rewrite `/api`, commit, đẩy lên GitHub.
+- ☑ Điền `https://<tên>.onrender.com` vào luật rewrite `/api`, commit, đẩy lên GitHub.
 - Xong khi: GitHub có `vercel.json` với địa chỉ thật.
 
 ## Bước 7. Tạo ứng dụng web trên Vercel
