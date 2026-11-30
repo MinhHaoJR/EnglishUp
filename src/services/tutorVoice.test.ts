@@ -5,12 +5,14 @@ import {
   isSpeechRecognitionSupported,
   isSpeechSynthesisSupported,
   readAutoRead,
+  readTutorVoice,
   readVoiceLang,
   resetTutorVoiceCache,
   saveAutoRead,
   saveTutorVoice,
   saveVoiceLang,
   serverChunks,
+  serverVoiceStatus,
   speakableText,
   speakTutor,
   stopTutor,
@@ -532,6 +534,53 @@ describe('one server voice for the whole answer', () => {
     expect(onEnd).toHaveBeenCalledTimes(1);
   });
 
+  it('falls back to the server first voice when nothing is saved or the saved voice is not offered', async () => {
+    const { synth } = createFakeSynth([viVoice, enVoice]);
+    vi.stubGlobal('speechSynthesis', synth);
+    saveTutorVoice('Quỳnh Anh');
+    const calls: { path: string; body?: unknown }[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const path = String(input);
+        calls.push({
+          path,
+          body: init?.body ? JSON.parse(String(init.body)) : undefined,
+        });
+        if (path === '/api/tts/status') {
+          return Response.json({
+            vi: true,
+            mixed: true,
+            voices: ['Charon', 'Kore'],
+            voiceOptions: [
+              { id: 'Charon', vi: 'Giọng nam', en: 'Male voice' },
+              { id: 'Kore', vi: 'Giọng nữ', en: 'Female voice' },
+            ],
+          });
+        }
+        return new Response(
+          new ReadableStream<Uint8Array>({
+            start(controller) {
+              for (const piece of pcm(new Array(24000).fill(0), [])) controller.enqueue(piece);
+              controller.close();
+            },
+          }),
+          { headers: { 'X-Sample-Rate': '24000' } },
+        );
+      }),
+    );
+
+    const onEnd = vi.fn();
+    speakTutor(answer, { onEnd });
+    await vi.waitFor(() => expect(sources.length).toBeGreaterThanOrEqual(1));
+    const stream = calls.find((call) => call.path === '/api/tts/stream');
+    expect(stream?.body).toEqual({
+      text: 'Từ routine là thói quen. Ví dụ: "She follows a morning routine."',
+      voice: 'Charon',
+    });
+    for (const source of sources) source.onended?.();
+  });
+
   it('stops the stream and the scheduled audio when the learner stops', async () => {
     const { synth } = createFakeSynth([viVoice, enVoice]);
     vi.stubGlobal('speechSynthesis', synth);
@@ -703,8 +752,77 @@ describe('serverChunks', () => {
 
 describe('preferences and recognition helpers', () => {
   afterEach(() => {
+    resetTutorVoiceCache();
     localStorage.clear();
     vi.unstubAllGlobals();
+  });
+
+  it('parses voiceOptions keeping valid string triples and falls back to voices when missing', async () => {
+    resetTutorVoiceCache();
+    const fetchSpy = vi.fn(async () =>
+      Response.json({
+        vi: true,
+        mixed: true,
+        voices: ['Charon', 'Kore', 42],
+        voiceOptions: [
+          { id: 'Charon', vi: 'Giọng nam', en: 'Male voice', extra: 1 },
+          { id: 'Kore', vi: 'Giọng nữ', en: 'Female voice' },
+          { id: 'Broken', vi: 123, en: 'Broken' },
+          { id: 'MissingEn', vi: 'Thiếu' },
+          null,
+          'Kore',
+        ],
+      }),
+    );
+    vi.stubGlobal('fetch', fetchSpy);
+
+    const status = await serverVoiceStatus();
+    expect(status).toEqual({
+      vi: true,
+      mixed: true,
+      voices: ['Charon', 'Kore'],
+      options: [
+        { id: 'Charon', vi: 'Giọng nam', en: 'Male voice' },
+        { id: 'Kore', vi: 'Giọng nữ', en: 'Female voice' },
+      ],
+    });
+    // Cached: a second call reuses the promise without issuing another fetch.
+    expect(await serverVoiceStatus()).toEqual(status);
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+
+    resetTutorVoiceCache();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        Response.json({
+          vi: true,
+          mixed: true,
+          voices: ['Hải Đăng', 'Quỳnh Anh'],
+        }),
+      ),
+    );
+    expect(await serverVoiceStatus()).toEqual({
+      vi: true,
+      mixed: true,
+      voices: ['Hải Đăng', 'Quỳnh Anh'],
+      options: [
+        { id: 'Hải Đăng', vi: 'Hải Đăng', en: 'Hải Đăng' },
+        { id: 'Quỳnh Anh', vi: 'Quỳnh Anh', en: 'Quỳnh Anh' },
+      ],
+    });
+  });
+
+  it('reads and saves tutorVoice without restricting to a hard-coded list', () => {
+    expect(readTutorVoice()).toBeNull();
+    saveTutorVoice('Kore');
+    expect(readTutorVoice()).toBe('Kore');
+    saveTutorVoice('Quỳnh Anh');
+    expect(readTutorVoice()).toBe('Quỳnh Anh');
+
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+    expect(readTutorVoice()).toBeNull();
   });
 
   it('reads and saves autoRead and voiceLang safely even if localStorage throws', () => {

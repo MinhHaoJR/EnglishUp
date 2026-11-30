@@ -15,6 +15,9 @@ public interface IVoiceStream
 {
     bool Ready { get; }
     IReadOnlyList<string> Voices { get; }
+
+    /// <summary>The voices with the names the app shows; by default each id stands for itself.</summary>
+    IReadOnlyList<VoiceOption> Options => [.. Voices.Select(v => new VoiceOption(v, v, v))];
     /// <summary>Samples a second of the streamed 16-bit little-endian mono PCM.</summary>
     int SampleRate { get; }
 
@@ -65,6 +68,14 @@ public sealed class VieNeuVoice : BackgroundService, IVoiceStream
 
     public bool Ready => ready;
     public IReadOnlyList<string> Voices { get; private set; } = [];
+
+    /// <summary>The two presets in server/tts/voices, named as the learner sees them.</summary>
+    public IReadOnlyList<VoiceOption> Options => [.. Voices.Select(v => v switch
+    {
+        "Hải Đăng" => new VoiceOption(v, "Hải Đăng (nam)", "Hai Dang (male)"),
+        "Quỳnh Anh" => new VoiceOption(v, "Quỳnh Anh (nữ)", "Quynh Anh (female)"),
+        _ => new VoiceOption(v, v, v),
+    })];
     public int SampleRate { get; private set; } = 24000;
 
     private long lastUse;

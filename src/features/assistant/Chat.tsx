@@ -13,7 +13,6 @@ import {
   type ChatMessage,
 } from '../../services/assistant';
 import {
-  TUTOR_VOICES,
   appendTranscript,
   extractTranscript,
   getSpeechRecognitionConstructor,
@@ -26,12 +25,14 @@ import {
   saveAutoRead,
   saveTutorVoice,
   saveVoiceLang,
+  serverVoiceStatus,
   speakTutor,
   stopTutor,
   warmTutorVoices,
   type RecognitionErrorCode,
   type RecognitionInstance,
   type RecognitionLang,
+  type ServerVoiceStatus,
   type TutorSpeechHandle,
 } from '../../services/tutorVoice';
 import '../../styles/tutor-voice.css';
@@ -534,17 +535,20 @@ function selectTutorVoice(voice: string) {
 /** Segmented picker for Tom's continuous bilingual server voice. */
 export function TutorVoicePicker() {
   const bi = useBi();
-  const [voice, setVoice] = useState<string>(readTutorVoice);
-  const activeIndex = Math.max(
-    0,
-    TUTOR_VOICES.findIndex((item) => item.id === voice),
-  );
-  const [focusIndex, setFocusIndex] = useState(activeIndex);
+  const [status, setStatus] = useState<ServerVoiceStatus | null>(null);
+  const [voice, setVoice] = useState<string | null>(readTutorVoice);
+  const [focusIndex, setFocusIndex] = useState<number | null>(null);
   const optionRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   useEffect(() => {
-    setFocusIndex(activeIndex);
-  }, [activeIndex]);
+    let active = true;
+    void serverVoiceStatus().then((next) => {
+      if (active) setStatus(next);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     const onVoiceChange = (nextVoice: string) => setVoice(nextVoice);
@@ -554,21 +558,35 @@ export function TutorVoicePicker() {
     };
   }, []);
 
+  const options = status?.mixed ? status.options : [];
+  const activeIndex = Math.max(
+    0,
+    options.findIndex((item) => item.id === voice),
+  );
+  const selectedId = options[activeIndex]?.id ?? null;
+  const rovingIndex = focusIndex !== null && focusIndex < options.length ? focusIndex : activeIndex;
+
+  useEffect(() => {
+    setFocusIndex(null);
+  }, [activeIndex, options.length]);
+
+  if (!status || !status.mixed || options.length < 2) return null;
+
   function pickVoice(id: string) {
-    if (id === voice) return;
+    if (id === selectedId) return;
     selectTutorVoice(id);
   }
 
   function handleKeyDown(index: number, e: React.KeyboardEvent<HTMLButtonElement>) {
     let nextIndex: number | null = null;
     if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-      nextIndex = (index + 1) % TUTOR_VOICES.length;
+      nextIndex = (index + 1) % options.length;
     } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-      nextIndex = (index - 1 + TUTOR_VOICES.length) % TUTOR_VOICES.length;
+      nextIndex = (index - 1 + options.length) % options.length;
     } else if (e.key === 'Home') {
       nextIndex = 0;
     } else if (e.key === 'End') {
-      nextIndex = TUTOR_VOICES.length - 1;
+      nextIndex = options.length - 1;
     }
     if (nextIndex === null) return;
     e.preventDefault();
@@ -583,12 +601,12 @@ export function TutorVoicePicker() {
       aria-label={bi('Giọng đọc của Tom', "Tom's voice")}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) {
-          setFocusIndex(activeIndex);
+          setFocusIndex(null);
         }
       }}
     >
-      {TUTOR_VOICES.map((item, index) => {
-        const selected = item.id === voice;
+      {options.map((item, index) => {
+        const selected = item.id === selectedId;
         return (
           <button
             key={item.id}
@@ -599,7 +617,7 @@ export function TutorVoicePicker() {
             role="radio"
             className="tutor-voice-option"
             aria-checked={selected}
-            tabIndex={index === focusIndex ? 0 : -1}
+            tabIndex={index === rovingIndex ? 0 : -1}
             onClick={() => pickVoice(item.id)}
             onKeyDown={(e) => handleKeyDown(index, e)}
           >
@@ -761,7 +779,7 @@ export function ChatPanel({
   const { messages, busy, error, left, question, autoRead, setQuestion } = chat;
 
   const [speakingIndex, setSpeakingIndex] = useState<number | null>(null);
-  const [tutorVoice, setTutorVoice] = useState<string>(readTutorVoice);
+  const [tutorVoice, setTutorVoice] = useState<string | null>(readTutorVoice);
   const [listening, setListening] = useState(false);
   const [recLang, setRecLang] = useState<RecognitionLang>(readVoiceLang);
   const [voiceStatus, setVoiceStatus] = useState<{
@@ -831,7 +849,7 @@ export function ChatPanel({
       const handle = speakTutor(msg.content, {
         enAccent: accent,
         rate: 1,
-        voice: tutorVoice,
+        voice: tutorVoice ?? undefined,
         // Tom's voice can take a moment on a busy computer: say so, so the silence is not taken for a fault.
         onPreparing: (preparing) => {
           if (!mountedRef.current) return;

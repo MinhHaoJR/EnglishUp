@@ -306,12 +306,29 @@ public static class Speech
     public record SpeakRequest(string? Text);
     public record StreamRequest(string? Text, string? Voice);
 
-    public static IServiceCollection AddSpeech(this IServiceCollection services)
+    /// <summary>
+    /// Tts:Provider picks Tom's voice: "vieneu" (default; Hải Đăng and Quỳnh Anh, on a computer with the RAM for it),
+    /// "gemini" (Gemini's speech model, for a deployed server) or "none" (the browser's voices only).
+    /// </summary>
+    public static IServiceCollection AddSpeech(this IServiceCollection services, IConfiguration config)
     {
         services.AddSingleton<ISpeechEngine, PiperSpeech>();
-        services.AddSingleton<VieNeuVoice>();
-        services.AddSingleton<IVoiceStream>(sp => sp.GetRequiredService<VieNeuVoice>());
-        services.AddHostedService(sp => sp.GetRequiredService<VieNeuVoice>());
+        switch (config["Tts:Provider"]?.Trim().ToLowerInvariant())
+        {
+            case "gemini":
+                services.AddSingleton(sp => new GeminiVoice(new HttpClient { Timeout = TimeSpan.FromMinutes(3) },
+                    config, sp.GetRequiredService<ILogger<GeminiVoice>>()));
+                services.AddSingleton<IVoiceStream>(sp => sp.GetRequiredService<GeminiVoice>());
+                break;
+            case "none":
+                services.AddSingleton<IVoiceStream, NoVoice>();
+                break;
+            default:
+                services.AddSingleton<VieNeuVoice>();
+                services.AddSingleton<IVoiceStream>(sp => sp.GetRequiredService<VieNeuVoice>());
+                services.AddHostedService(sp => sp.GetRequiredService<VieNeuVoice>());
+                break;
+        }
         return services;
     }
 
@@ -335,6 +352,8 @@ public static class Speech
             vi = engine.Ready || stream.Ready,
             mixed = stream.Ready,
             voices = stream.Ready ? stream.Voices : [],
+            // The same voices with the names to show; the app's voice picker reads these.
+            voiceOptions = stream.Ready ? stream.Options : [],
         }));
 
         // Reads a whole answer with one voice, Vietnamese and English alike, as raw 16-bit mono PCM streamed while it

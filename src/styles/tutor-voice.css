@@ -119,8 +119,11 @@ html body :is(.chat-widget-panel, .tutor) button.tutor-voice-option:first-child 
   border-radius: 999px 0 0 999px;
 }
 
-html body :is(.chat-widget-panel, .tutor) button.tutor-voice-option:last-child {
+html body :is(.chat-widget-panel, .tutor) button.tutor-voice-option:not(:first-child) {
   margin-left: -1px;
+}
+
+html body :is(.chat-widget-panel, .tutor) button.tutor-voice-option:last-child {
   border-radius: 0 999px 999px 0;
 }
 
@@ -624,6 +627,7 @@ html body :is(.chat-widget-panel, .tutor) button.tutor-voice-option:focus-visibl
 @media (pointer: coarse), (max-width: 640px) {
   html body :is(.chat-widget-panel, .tutor) button.tutor-voice-option,
   html body .chat-widget-panel .chat-header-voice button.tutor-voice-option {
+    min-width: 44px;
     min-height: 36px;
     padding: 5px 10px;
   }

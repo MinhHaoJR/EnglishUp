@@ -15,7 +15,7 @@ export interface SpeakTutorOptions {
   enAccent?: 'en-US' | 'en-GB';
   /** Something the learner should know about the reading, such as a missing voice; may come after a short wait. */
   onNotice?: (notice: TutorVoiceNotice) => void;
-  /** The server voice that reads whole answers (see TUTOR_VOICES); the learner's saved choice by default. */
+  /** The server voice that reads whole answers (see ServerVoiceStatus.options); the learner's saved choice by default. */
   voice?: string;
   /** True while Tom's voice is being prepared and nothing is heard yet; false once it sounds or gives up. */
   onPreparing?: (preparing: boolean) => void;
@@ -140,22 +140,15 @@ export function saveVoiceLang(lang: RecognitionLang): void {
   }
 }
 
-/** Tom's two server voices (VieNeu-TTS, Apache-2.0). Each reads Vietnamese and English in one continuous voice. */
-export const TUTOR_VOICES = [
-  { id: 'Hải Đăng', vi: 'Hải Đăng (nam)', en: 'Hai Dang (male)' },
-  { id: 'Quỳnh Anh', vi: 'Quỳnh Anh (nữ)', en: 'Quynh Anh (female)' },
-] as const;
 const TUTOR_VOICE_STORAGE_KEY = 'englishup.tutorVoice';
 
-/** The learner's chosen server voice; Hải Đăng until they pick another. */
-export function readTutorVoice(): string {
+/** The learner's saved server voice id, or null when nothing has been chosen yet. */
+export function readTutorVoice(): string | null {
   try {
     const saved = localStorage.getItem(TUTOR_VOICE_STORAGE_KEY);
-    return TUTOR_VOICES.some((voice) => voice.id === saved)
-      ? (saved as string)
-      : TUTOR_VOICES[0].id;
+    return saved || null;
   } catch {
-    return TUTOR_VOICES[0].id;
+    return null;
   }
 }
 
@@ -224,13 +217,20 @@ export function resetTutorVoiceCache(): void {
   sharedAudio = null;
 }
 
+export interface TutorVoiceOption {
+  id: string;
+  vi: string;
+  en: string;
+}
+
 /** What the server can read aloud: `vi` any Vietnamese voice, `mixed` the voice that reads whole answers. */
 export interface ServerVoiceStatus {
   vi: boolean;
   mixed: boolean;
   voices: string[];
+  options: TutorVoiceOption[];
 }
-const NO_SERVER_VOICE: ServerVoiceStatus = { vi: false, mixed: false, voices: [] };
+const NO_SERVER_VOICE: ServerVoiceStatus = { vi: false, mixed: false, voices: [], options: [] };
 let serverVoice: Promise<ServerVoiceStatus> | null = null;
 /** The last answer, so a reading can choose its way at once; undefined until the server was asked. */
 let knownServerVoice: ServerVoiceStatus | undefined;
@@ -239,19 +239,37 @@ let knownAt = 0;
 const RECHECK_MS = 15_000;
 const staleNo = () => knownServerVoice?.mixed === false && Date.now() - knownAt > RECHECK_MS;
 
+function parseVoiceOptions(raw: unknown, voices: string[]): TutorVoiceOption[] {
+  if (!Array.isArray(raw)) {
+    return voices.map((id) => ({ id, vi: id, en: id }));
+  }
+  const options: TutorVoiceOption[] = [];
+  for (const entry of raw) {
+    if (typeof entry !== 'object' || entry === null) continue;
+    const item = entry as Record<string, unknown>;
+    if (typeof item.id === 'string' && typeof item.vi === 'string' && typeof item.en === 'string') {
+      options.push({ id: item.id, vi: item.vi, en: item.en });
+    }
+  }
+  return options;
+}
+
 /** Asks the server which voices it runs; a "none" is asked again next time (the voice may still be loading). */
 export function serverVoiceStatus(): Promise<ServerVoiceStatus> {
   if (staleNo()) serverVoice = null;
   serverVoice ??= fetch('/api/tts/status')
     .then((response) => (response.ok ? response.json() : null))
     .then((body: unknown): ServerVoiceStatus => {
-      const status = body as Partial<ServerVoiceStatus> | null;
+      const raw =
+        typeof body === 'object' && body !== null ? (body as Record<string, unknown>) : null;
+      const voices = Array.isArray(raw?.voices)
+        ? raw.voices.filter((voice): voice is string => typeof voice === 'string')
+        : [];
       return {
-        vi: status?.vi === true,
-        mixed: status?.mixed === true,
-        voices: Array.isArray(status?.voices)
-          ? status.voices.filter((voice): voice is string => typeof voice === 'string')
-          : [],
+        vi: raw?.vi === true,
+        mixed: raw?.mixed === true,
+        voices,
+        options: parseVoiceOptions(raw?.voiceOptions, voices),
       };
     })
     .catch(() => NO_SERVER_VOICE)
@@ -1025,7 +1043,7 @@ function speakStreamed(
     if (!live()) return;
     if (!status.mixed || !status.voices.length) return fallBack();
     const wanted = opts?.voice ?? readTutorVoice();
-    const voice = status.voices.includes(wanted) ? wanted : status.voices[0];
+    const voice = wanted && status.voices.includes(wanted) ? wanted : status.voices[0];
     const spoken = speakableText(text).slice(0, STREAM_MAX_TEXT);
     if (!spoken) return finish();
 

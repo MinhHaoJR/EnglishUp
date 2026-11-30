@@ -463,9 +463,21 @@ describe('Tutor Tom voice features', () => {
     vi.stubGlobal('AudioContext', FakeAudioContext);
 
     const streamVoices: string[] = [];
+    let statusCalls = 0;
     fetchMock.mockImplementation((path: string, init?: RequestInit) => {
       if (path === '/api/tts/status') {
-        return Promise.resolve(json({ vi: true, mixed: true, voices: ['Hải Đăng', 'Quỳnh Anh'] }));
+        statusCalls += 1;
+        return Promise.resolve(
+          json({
+            vi: true,
+            mixed: true,
+            voices: ['Hải Đăng', 'Quỳnh Anh'],
+            voiceOptions: [
+              { id: 'Hải Đăng', vi: 'Hải Đăng (nam)', en: 'Hai Dang (male)' },
+              { id: 'Quỳnh Anh', vi: 'Quỳnh Anh (nữ)', en: 'Quynh Anh (female)' },
+            ],
+          }),
+        );
       }
       if (path === '/api/tts/stream') {
         const payload = JSON.parse(String(init?.body)) as { voice: string };
@@ -499,7 +511,7 @@ describe('Tutor Tom voice features', () => {
       </MemoryRouter>,
     );
 
-    const group = screen.getByRole('radiogroup', { name: 'Giọng đọc của Tom' });
+    const group = await screen.findByRole('radiogroup', { name: 'Giọng đọc của Tom' });
     const haiDang = within(group).getByRole('radio', { name: 'Hải Đăng (nam)' });
     const quynhAnh = within(group).getByRole('radio', { name: 'Quỳnh Anh (nữ)' });
 
@@ -520,10 +532,14 @@ describe('Tutor Tom voice features', () => {
     expect(quynhAnh).toHaveAttribute('aria-checked', 'true');
     expect(haiDang).toHaveAttribute('aria-checked', 'false');
     expect(localStorage.getItem('englishup.tutorVoice')).toBe('Quỳnh Anh');
+    // Re-rendering Assistant must not re-request /api/tts/status.
+    await userEvent.click(screen.getByRole('button', { name: 'Tự đọc câu trả lời' }));
+    expect(statusCalls).toBe(1);
 
     // Also verifies widget view reflects the saved choice, stops active reading on change, and sends the picked voice.
     unmount();
     localStorage.removeItem('englishup.tutorVoice');
+    localStorage.removeItem('englishup.tutorAutoRead');
     resetTutorVoiceCache();
 
     render(
@@ -532,7 +548,7 @@ describe('Tutor Tom voice features', () => {
       </MemoryRouter>,
     );
     await userEvent.click(screen.getByRole('button', { name: 'Trợ giảng Tom' }));
-    const widgetGroup = screen.getByRole('radiogroup', { name: 'Giọng đọc của Tom' });
+    const widgetGroup = await screen.findByRole('radiogroup', { name: 'Giọng đọc của Tom' });
     const widgetHaiDang = within(widgetGroup).getByRole('radio', { name: 'Hải Đăng (nam)' });
     const widgetQuynhAnh = within(widgetGroup).getByRole('radio', { name: 'Quỳnh Anh (nữ)' });
     expect(widgetHaiDang).toHaveAttribute('aria-checked', 'true');
@@ -554,5 +570,106 @@ describe('Tutor Tom voice features', () => {
 
     await userEvent.click(listenBtn);
     await waitFor(() => expect(streamVoices).toContain('Quỳnh Anh'));
+  });
+
+  it('shows Gemini voice options (Charon / Kore), defaults to Giọng nam, and saves Kore when picking Giọng nữ', async () => {
+    fetchMock.mockImplementation((path: string) => {
+      if (path === '/api/tts/status') {
+        return Promise.resolve(
+          json({
+            vi: true,
+            mixed: true,
+            voices: ['Charon', 'Kore'],
+            voiceOptions: [
+              { id: 'Charon', vi: 'Giọng nam', en: 'Male voice' },
+              { id: 'Kore', vi: 'Giọng nữ', en: 'Female voice' },
+            ],
+          }),
+        );
+      }
+      if (path === '/api/assistant/conversations') return Promise.resolve(json([]));
+      return Promise.resolve(json({}, 404));
+    });
+
+    const { unmount } = render(
+      <MemoryRouter>
+        <Assistant />
+      </MemoryRouter>,
+    );
+
+    const group = await screen.findByRole('radiogroup', { name: 'Giọng đọc của Tom' });
+    const male = within(group).getByRole('radio', { name: 'Giọng nam' });
+    const female = within(group).getByRole('radio', { name: 'Giọng nữ' });
+    expect(male).toHaveAttribute('aria-checked', 'true');
+    expect(female).toHaveAttribute('aria-checked', 'false');
+
+    await userEvent.click(female);
+    expect(female).toHaveAttribute('aria-checked', 'true');
+    expect(male).toHaveAttribute('aria-checked', 'false');
+    expect(localStorage.getItem('englishup.tutorVoice')).toBe('Kore');
+
+    // A saved voice from another provider that is not offered here falls back to the first option.
+    unmount();
+    resetTutorVoiceCache();
+    localStorage.setItem('englishup.tutorVoice', 'Quỳnh Anh');
+
+    render(
+      <MemoryRouter>
+        <Assistant />
+      </MemoryRouter>,
+    );
+    const nextGroup = await screen.findByRole('radiogroup', { name: 'Giọng đọc của Tom' });
+    expect(within(nextGroup).getByRole('radio', { name: 'Giọng nam' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
+    expect(within(nextGroup).getByRole('radio', { name: 'Giọng nữ' })).toHaveAttribute(
+      'aria-checked',
+      'false',
+    );
+  });
+
+  it('hides the voice picker when mixed is false or fewer than 2 voices are offered', async () => {
+    let statusResponse = json({ vi: true, mixed: false, voices: [] });
+    let statusPromise!: Promise<Response>;
+    fetchMock.mockImplementation((path: string) => {
+      if (path === '/api/tts/status') {
+        statusPromise = Promise.resolve(statusResponse);
+        return statusPromise;
+      }
+      if (path === '/api/assistant/conversations') return Promise.resolve(json([]));
+      return Promise.resolve(json({}, 404));
+    });
+
+    const { unmount } = render(
+      <MemoryRouter>
+        <Assistant />
+      </MemoryRouter>,
+    );
+    await waitFor(() => expect(statusPromise).toBeDefined());
+    await act(async () => {
+      await statusPromise;
+    });
+    expect(screen.getByRole('button', { name: 'Tự đọc câu trả lời' })).toBeInTheDocument();
+    expect(screen.queryByRole('radiogroup', { name: 'Giọng đọc của Tom' })).not.toBeInTheDocument();
+
+    unmount();
+    resetTutorVoiceCache();
+    statusResponse = json({
+      vi: true,
+      mixed: true,
+      voices: ['Hải Đăng'],
+      voiceOptions: [{ id: 'Hải Đăng', vi: 'Hải Đăng (nam)', en: 'Hai Dang (male)' }],
+    });
+
+    render(
+      <MemoryRouter>
+        <Assistant />
+      </MemoryRouter>,
+    );
+    await act(async () => {
+      await statusPromise;
+    });
+    expect(screen.queryByRole('radiogroup', { name: 'Giọng đọc của Tom' })).not.toBeInTheDocument();
   });
 });

@@ -20,7 +20,7 @@ builder.Services.AddHttpClient<IWordFiller, GeminiWordFiller>();
 builder.Services.AddSingleton<Writing.Quota>();
 builder.Services.AddAppRateLimits();
 builder.Services.AddSingleton<IGoogleTokenValidator, GoogleTokenValidator>();
-builder.Services.AddSpeech();
+builder.Services.AddSpeech(builder.Configuration);
 // Optional fields (e.g. an attempt without learningLanguage) stay absent, matching the client schemas.
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull);
@@ -60,11 +60,14 @@ if (args.Contains("speech-check"))
         Console.WriteLine($"Run {run}: {(wav is null ? "failed" : $"{wav.Length - 44} bytes, {(wav.Length - 44) / 44100.0:0.0} s of audio")} in {clock.ElapsedMilliseconds} ms");
     }
 
-    // The voice that reads whole answers: start it as the API does, then read a mixed sentence with each voice.
-    var stream = app.Services.GetRequiredService<VieNeuVoice>();
-    await stream.StartAsync(CancellationToken.None);
+    // The voice that reads whole answers (Tts:Provider): start it as the API does, then read a mixed sentence with
+    // each voice. With --sample-folder <dir> each reading is also saved there as <voice>.wav for a listening test;
+    // the app itself never stores audio.
+    var stream = app.Services.GetRequiredService<IVoiceStream>();
+    if (stream is IHostedService hosted) await hosted.StartAsync(CancellationToken.None);
     for (var wait = 0; wait < 300 && !stream.Ready; wait++) await Task.Delay(1000);
-    Console.WriteLine($"VieNeu ready: {stream.Ready} {string.Join(", ", stream.Voices)}");
+    Console.WriteLine($"{stream.GetType().Name} ready: {stream.Ready} {string.Join(", ", stream.Voices)}");
+    var sampleFolder = args.SkipWhile(a => a != "--sample-folder").Skip(1).FirstOrDefault();
     const string mixed = "Từ routine chỉ thói quen hằng ngày. Ví dụ: She follows a morning routine before work. Bạn hiểu chưa?";
     foreach (var voice in stream.Voices)
     {
@@ -76,17 +79,24 @@ if (args.Contains("speech-check"))
             continue;
         }
         var buffer = new byte[16384];
-        long total = 0;
+        using var pcm = new MemoryStream();
         long first = -1;
         int read;
         while ((read = await audio.ReadAsync(buffer)) > 0)
         {
             if (first < 0) first = clock.ElapsedMilliseconds;
-            total += read;
+            pcm.Write(buffer, 0, read);
         }
-        Console.WriteLine($"{voice}: first audio after {first} ms, {total / 2.0 / stream.SampleRate:0.0} s of audio in {clock.ElapsedMilliseconds} ms");
+        Console.WriteLine($"{voice}: first audio after {first} ms, {pcm.Length / 2.0 / stream.SampleRate:0.0} s of audio in {clock.ElapsedMilliseconds} ms");
+        if (sampleFolder is not null && pcm.Length > 0)
+        {
+            Directory.CreateDirectory(sampleFolder);
+            var file = Path.Combine(sampleFolder, $"{voice}.wav");
+            await File.WriteAllBytesAsync(file, PiperSpeech.Wav(pcm.ToArray(), stream.SampleRate));
+            Console.WriteLine($"  saved {file}");
+        }
     }
-    await stream.StopAsync(CancellationToken.None);
+    if (stream is IHostedService started) await started.StopAsync(CancellationToken.None);
     return;
 }
 

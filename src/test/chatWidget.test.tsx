@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { Link, MemoryRouter } from 'react-router-dom';
 import ChatWidget from '../features/assistant/ChatWidget';
 import { useAuth } from '../services/auth';
+import { resetTutorVoiceCache } from '../services/tutorVoice';
 
 // jsdom has no PointerEvent; a MouseEvent that carries a pointer id is enough for the drag handlers.
 if (!('PointerEvent' in window)) {
@@ -21,6 +22,7 @@ const json = (body: unknown, status = 200) =>
 
 let fetchMock: ReturnType<typeof vi.fn>;
 beforeEach(() => {
+  resetTutorVoiceCache();
   localStorage.setItem(
     'englishup.session',
     JSON.stringify({
@@ -87,7 +89,8 @@ it('Shift+Enter adds a line instead of sending', async () => {
   const box = screen.getByRole('textbox', { name: 'Câu hỏi của bạn' });
   await userEvent.type(box, 'dòng một{Shift>}{Enter}{/Shift}dòng hai');
   expect(box).toHaveValue('dòng một\ndòng hai');
-  expect(fetchMock).not.toHaveBeenCalled();
+  expect(fetchMock).not.toHaveBeenCalledWith('/api/assistant/ask', expect.anything());
+  expect(fetchMock.mock.calls.filter(([path]) => path !== '/api/tts/status')).toEqual([]);
 });
 
 it('closes with Escape and returns focus to the corner button', async () => {
@@ -131,7 +134,12 @@ it('sends a suggested question and splits a long answer into bubbles', async () 
   expect(first).toHaveClass('bubble');
   expect(second).toHaveClass('bubble');
   expect(first.parentElement).toBe(second.parentElement);
-  const body = JSON.parse((fetchMock.mock.calls[0] as [string, RequestInit])[1].body as string);
+  const askCall = fetchMock.mock.calls.find(([path]) => path === '/api/assistant/ask') as [
+    string,
+    RequestInit,
+  ];
+  expect(askCall).toBeDefined();
+  const body = JSON.parse(askCall[1].body as string);
   expect(body.question).toBe('"routine" và "habit" khác nhau thế nào?');
   expect(screen.queryByRole('button', { name: /khác nhau thế nào/ })).not.toBeInTheDocument();
 });
@@ -235,12 +243,14 @@ it('links grammar questions, synonym notes and speaking lessons to the pages tha
 
 it('renders animated internal parts inside TutorAvatar and toggles busy state while replying', async () => {
   let resolveAsk!: (response: Response) => void;
-  fetchMock.mockImplementation(
-    () =>
-      new Promise<Response>((resolve) => {
-        resolveAsk = resolve;
-      }),
-  );
+  fetchMock.mockImplementation((path: string) => {
+    if (path === '/api/tts/status') {
+      return Promise.resolve(json({ vi: false, mixed: false, voices: [] }));
+    }
+    return new Promise<Response>((resolve) => {
+      resolveAsk = resolve;
+    });
+  });
 
   show();
   const headAvatar = toggle().querySelector('svg.tutor-avatar');
@@ -280,12 +290,14 @@ it('renders animated internal parts inside TutorAvatar and toggles busy state wh
 
 it('clears the input immediately while ask is pending and omits the old disclaimer footnote', async () => {
   let resolveAsk!: (response: Response) => void;
-  fetchMock.mockImplementation(
-    () =>
-      new Promise<Response>((resolve) => {
-        resolveAsk = resolve;
-      }),
-  );
+  fetchMock.mockImplementation((path: string) => {
+    if (path === '/api/tts/status') {
+      return Promise.resolve(json({ vi: false, mixed: false, voices: [] }));
+    }
+    return new Promise<Response>((resolve) => {
+      resolveAsk = resolve;
+    });
+  });
 
   show();
   await userEvent.click(toggle());
@@ -318,12 +330,14 @@ it('clears the input immediately while ask is pending and omits the old disclaim
 
 it('restores the unsent question when ask rejects unless the learner already typed something new', async () => {
   let rejectAsk!: (reason?: unknown) => void;
-  fetchMock.mockImplementation(
-    () =>
-      new Promise<Response>((_resolve, reject) => {
-        rejectAsk = reject;
-      }),
-  );
+  fetchMock.mockImplementation((path: string) => {
+    if (path === '/api/tts/status') {
+      return Promise.resolve(json({ vi: false, mixed: false, voices: [] }));
+    }
+    return new Promise<Response>((_resolve, reject) => {
+      rejectAsk = reject;
+    });
+  });
 
   show();
   await userEvent.click(toggle());
