@@ -322,6 +322,8 @@ html body .workspace[data-skill='grammar'] .structure-card {
   border-left: 0;
   border-radius: 16px;
   box-shadow: var(--shadow-sm);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 220px;
 }
 html body .workspace[data-skill='grammar'] .structure-card::before {
   content: '';

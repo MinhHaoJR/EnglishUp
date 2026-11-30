@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { defaults, db, settingsSchema, type Settings } from '../services/storage';
 import type { Level } from '../data/schema';
-import { loadContent } from '../services/content';
+import { loadContent, useContent } from '../services/content';
 type State = {
   settings: Settings;
   ready: boolean;
@@ -22,11 +22,23 @@ export const useApp = create<State>((set, get) => ({
   topic: 'all',
   refresh: 0,
   load: async () => {
-    // The lessons come from the server (or the offline copy) before any page renders.
+    const settingsPromise = db.settings.get('main').then(
+      (value) => ({ ok: true as const, value }),
+      () => ({ ok: false as const }),
+    );
+    // The lessons come from the server (or the cached offline copy) before any page renders.
     await loadContent();
+    const result = await settingsPromise;
+    if (!result.ok) {
+      set({
+        ready: true,
+        error: 'Không thể mở bộ nhớ / Storage unavailable. Enable browser storage and reload.',
+      });
+      return;
+    }
     try {
       set({
-        settings: settingsSchema.parse((await db.settings.get('main')) ?? defaults),
+        settings: settingsSchema.parse(result.value ?? defaults),
         ready: true,
         error: '',
       });
@@ -51,3 +63,9 @@ export const useApp = create<State>((set, get) => ({
   filter: (level, topic) => set({ level, topic }),
   bump: () => set((s) => ({ refresh: s.refresh + 1 })),
 }));
+
+useContent.subscribe((state, previous) => {
+  if (state.revision !== previous.revision && useApp.getState().ready) {
+    useApp.getState().bump();
+  }
+});

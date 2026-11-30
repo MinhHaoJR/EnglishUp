@@ -1,7 +1,7 @@
 import { LessonBrowser, byLevel } from '../../components/LessonBrowser';
 import { LessonContinue } from '../../components/LessonContinue';
 import { nextLesson } from '../../services/lessonNavigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { listenings, dictations } from '../../data/content';
 import type { ListeningLesson } from '../../data/schema';
 import { useApp } from '../../app/store';
@@ -281,10 +281,17 @@ function DictationSession({
 export default function Listening() {
   const t = useT();
   const bi = useBi();
-  const allLessons = byLevel(listenings);
-  const allSentences = byLevel(dictations);
+  const refresh = useApp((s) => s.refresh);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const allLessons = useMemo(() => byLevel(listenings), [refresh]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const allSentences = useMemo(() => byLevel(dictations), [refresh]);
   const lessons = useFiltered(allLessons);
   const sentences = useFiltered(allSentences);
+  const dictationLessons = useMemo(
+    () => allSentences.map((d, i) => ({ ...d, title: `${bi('Câu', 'Sentence')} ${i + 1}` })),
+    [allSentences, bi],
+  );
   const [tab, setTab] = useState('lessons');
   const [active, setActive] = useState<ListeningLesson>();
   const [dictation, setDictation] = useState<(typeof dictations)[number]>();
@@ -331,7 +338,7 @@ export default function Listening() {
       ) : (
         <LessonBrowser
           skill="listening"
-          all={allSentences.map((d, i) => ({ ...d, title: `${bi('Câu', 'Sentence')} ${i + 1}` }))}
+          all={dictationLessons}
           onOpen={(d) => setDictation(dictations.find((x) => x.id === d.id))}
           keyOf={(d) => `Dictation ${d.id}`}
           describe={(d) => ({ meta: `${d.text.split(/\s+/).length} ${bi('từ', 'words')}` })}

@@ -64,11 +64,57 @@ const rowSchema = z.object({
 export type ContentRow = z.infer<typeof rowSchema>;
 const rowsSchema = z.array(rowSchema);
 
-/** The whole library; the server's ETag lets the browser answer a repeat visit with a 304 instead of 1 MB. */
-export async function fetchContentRows() {
+function isContentRow(value: unknown): value is ContentRow {
+  if (!value || typeof value !== 'object') return false;
+  const row = value as Record<string, unknown>;
+  return (
+    typeof row.kind === 'string' &&
+    typeof row.id === 'string' &&
+    typeof row.hidden === 'boolean' &&
+    typeof row.updatedAt === 'string'
+  );
+}
+
+function validateRows(value: unknown): ContentRow[] | null {
+  if (!Array.isArray(value)) return null;
+  for (let i = 0; i < value.length; i++) {
+    if (!isContentRow(value[i])) return null;
+  }
+  return value;
+}
+
+function parseRowsOrThrow(value: unknown): ContentRow[] {
+  return validateRows(value) ?? rowsSchema.parse(value);
+}
+
+function sameRowsSnapshot(a: ContentRow[], b: ContentRow[]) {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) {
+    if (
+      a[i].id !== b[i].id ||
+      a[i].kind !== b[i].kind ||
+      a[i].hidden !== b[i].hidden ||
+      a[i].updatedAt !== b[i].updatedAt
+    ) {
+      return false;
+    }
+  }
+  return true;
+}
+
+async function fetchContentResponse() {
   const response = await fetch('/api/content', { signal: AbortSignal.timeout(10_000) });
   if (!response.ok) throw new ApiError(response.status);
-  return rowsSchema.parse(await response.json());
+  return {
+    response,
+    etag: response.headers.get('etag') ?? undefined,
+  };
+}
+
+/** The whole library; the server's ETag lets the browser answer a repeat visit with a 304 instead of 1 MB. */
+export async function fetchContentRows() {
+  const { response } = await fetchContentResponse();
+  return parseRowsOrThrow(await response.json());
 }
 
 /** Validates a row against the app's schema; null when it would break a page. */
@@ -80,43 +126,126 @@ export function parseRow(row: ContentRow): Item | null {
 
 /** Rebuilds every list from the rows, in the server's order. Hidden and invalid rows are skipped. */
 export function applyContent(rows: ContentRow[]) {
+  const buckets: Record<ContentKind, Item[]> = {
+    word: [],
+    structure: [],
+    reading: [],
+    listening: [],
+    dictation: [],
+    speaking: [],
+    writing: [],
+    translation: [],
+    relation: [],
+    quiz: [],
+    roadmap: [],
+    tense: [],
+    guide: [],
+  };
+  for (let i = 0; i < rows.length; i++) {
+    const row = rows[i];
+    if (!row || row.hidden) continue;
+    const entry = contentKinds[row.kind as ContentKind];
+    if (!entry) continue;
+    const parsed = entry.schema.safeParse(row.data);
+    if (parsed.success && parsed.data.id === row.id) {
+      buckets[row.kind as ContentKind].push(parsed.data);
+    }
+  }
   for (const kind of Object.keys(contentKinds) as ContentKind[]) {
-    const next = rows
-      .filter((row) => row.kind === kind && !row.hidden)
-      .map(parseRow)
-      .filter((item): item is Item => item !== null);
     const list = contentKinds[kind].items as Item[];
-    list.splice(0, list.length, ...next);
+    list.splice(0, list.length, ...buckets[kind]);
   }
 }
 
 /** live: from the server; offline: the copy saved on this device; missing: neither, so there are no lessons. */
 export type ContentStatus = 'loading' | 'live' | 'offline' | 'missing';
-export const useContent = create<{ status: ContentStatus }>(() => ({ status: 'loading' }));
+export const useContent = create<{ status: ContentStatus; revision: number }>(() => ({
+  status: 'loading',
+  revision: 0,
+}));
 
 let loading: Promise<void> | null = null;
+let loadGeneration = 0;
+
 /**
  * Loads the library once per app start (or again with force). Each download is saved in Dexie, so learners
  * keep practising offline; only the very first visit needs the network.
  */
 export function loadContent(force = false) {
-  if (!loading || force)
+  if (!loading || force) {
+    const gen = ++loadGeneration;
     loading = (async () => {
+      const cachePromise = force
+        ? Promise.resolve(undefined)
+        : db.lessons.get('library').catch(() => undefined);
+      const netPromise = fetchContentResponse();
+      // Attach a noop catch so background/fallback paths never surface unhandled rejections.
+      netPromise.catch(() => undefined);
+
+      const cached = await cachePromise;
+      if (gen !== loadGeneration) return;
+      const cachedRows = validateRows(cached?.rows);
+
+      if (cachedRows && !force) {
+        applyContent(cachedRows);
+        useContent.setState((s) => ({ status: 'offline', revision: s.revision + 1 }));
+        // Keep the first paint instant using the offline library while refreshing in the background.
+        void (async () => {
+          try {
+            const { response, etag } = await netPromise;
+            if (gen !== loadGeneration) {
+              void Promise.resolve(response.body?.cancel?.()).catch(() => undefined);
+              return;
+            }
+            if (etag && cached?.etag && etag === cached.etag) {
+              void Promise.resolve(response.body?.cancel?.()).catch(() => undefined);
+              useContent.setState({ status: 'live' });
+              return;
+            }
+            const freshRows = parseRowsOrThrow(await response.json());
+            if (gen !== loadGeneration) return;
+            if (!sameRowsSnapshot(cachedRows, freshRows)) {
+              applyContent(freshRows);
+              useContent.setState((s) => ({ status: 'live', revision: s.revision + 1 }));
+            } else {
+              useContent.setState({ status: 'live' });
+            }
+            void db.lessons
+              .put({ id: 'library', rows: freshRows, etag, saved: Date.now() })
+              .catch(() => undefined);
+          } catch {
+            // Keep the already-applied offline library when the network fails.
+          }
+        })();
+        return;
+      }
+
       try {
-        const rows = await fetchContentRows();
+        const { response, etag } = await netPromise;
+        const rows = parseRowsOrThrow(await response.json());
+        if (gen !== loadGeneration) return;
         applyContent(rows);
-        useContent.setState({ status: 'live' });
-        await db.lessons.put({ id: 'library', rows, saved: Date.now() }).catch(() => undefined);
+        useContent.setState((s) => ({ status: 'live', revision: s.revision + 1 }));
+        if (force) {
+          await db.lessons
+            .put({ id: 'library', rows, etag, saved: Date.now() })
+            .catch(() => undefined);
+        } else {
+          void db.lessons
+            .put({ id: 'library', rows, etag, saved: Date.now() })
+            .catch(() => undefined);
+        }
       } catch {
-        const saved = rowsSchema.safeParse(
-          (await db.lessons.get('library').catch(() => undefined))?.rows,
-        );
-        if (saved.success) {
-          applyContent(saved.data);
-          useContent.setState({ status: 'offline' });
+        const fallback = cached ?? (await db.lessons.get('library').catch(() => undefined));
+        const fallbackRows = validateRows(fallback?.rows);
+        if (gen !== loadGeneration) return;
+        if (fallbackRows) {
+          applyContent(fallbackRows);
+          useContent.setState((s) => ({ status: 'offline', revision: s.revision + 1 }));
         } else useContent.setState({ status: 'missing' });
       }
     })();
+  }
   return loading;
 }
 

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useApp } from '../../app/store';
 import { useBi } from '../../i18n';
@@ -21,8 +21,10 @@ const times: { id: Tense['group']; vi: string; en: string }[] = [
 export default function Tenses() {
   const bi = useBi();
   const language = useApp((s) => s.settings.language);
+  const refresh = useApp((s) => s.refresh);
   const [params, setParams] = useSearchParams();
-  const ordered = [...tenses].sort((a, b) => a.order - b.order);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const ordered = useMemo(() => [...tenses].sort((a, b) => a.order - b.order), [refresh]);
   const current = ordered.find((t) => t.id === params.get('tense')) ?? ordered[0];
   if (!current)
     return <Notice>{bi('Chưa có nội dung về các thì.', 'There is no tense content yet.')}</Notice>;

@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useBi } from '../../i18n';
 import { Notice, PageTitle } from '../../components/shared';
@@ -14,17 +15,31 @@ import '../../styles/roadmap.css';
 export default function Roadmap() {
   const bi = useBi();
   const navigate = useNavigate();
-  const { settings, update, filter } = useApp();
+  const settings = useApp((s) => s.settings);
+  const update = useApp((s) => s.update);
+  const filter = useApp((s) => s.filter);
+  const refresh = useApp((s) => s.refresh);
   const email = useAuth((state) => state.email);
   const [params, setParams] = useSearchParams();
   const followed = settings.roadmap?.id;
   // The address wins, then the path being followed, then the one the level test points to.
   const suggested = settings.placement ? roadmapFor(settings.placement.level) : undefined;
   const id = params.get('path') ?? followed ?? suggested ?? roadmaps[0]?.id;
-  const path = roadmaps.find((r) => r.id === id) ?? roadmaps[0];
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const path = useMemo(() => roadmaps.find((r) => r.id === id) ?? roadmaps[0], [id, refresh]);
+  const doneList = settings.roadmap?.done[path?.id ?? ''];
+  const summary = useMemo(() => {
+    if (!path) return null;
+    const done = new Set(doneList ?? []);
+    const tasks = path.stages.flatMap((s) => s.tasks);
+    const finished = tasks.filter((t) => done.has(t.id)).length;
+    const share = tasks.length ? Math.round((finished / tasks.length) * 100) : 0;
+    const upNext = nextTask(path, [...done])?.id;
+    return { done, tasks, finished, share, upNext };
+  }, [path, doneList]);
 
   const title = <PageTitle title={bi('Lộ trình học', 'Learning paths')} />;
-  if (!path)
+  if (!path || !summary)
     return (
       <>
         {title}
@@ -32,12 +47,7 @@ export default function Roadmap() {
       </>
     );
 
-  const done = new Set(settings.roadmap?.done[path.id] ?? []);
-  const tasks = path.stages.flatMap((s) => s.tasks);
-  const finished = tasks.filter((t) => done.has(t.id)).length;
-  const share = tasks.length ? Math.round((finished / tasks.length) * 100) : 0;
-  // The first unticked task is the one to do now; it is highlighted in its stage.
-  const upNext = nextTask(path, [...done])?.id;
+  const { done, tasks, finished, share, upNext } = summary;
 
   /** Ticks or unticks a task; ticking also makes this the path being followed. */
   function toggle(task: Task) {

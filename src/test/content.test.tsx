@@ -1,12 +1,16 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
+import { useApp } from '../app/store';
 import ContentManager from '../features/admin/ContentManager';
-import { readings, vocabulary } from '../data/content';
+import Grammar from '../features/grammar/Grammar';
+import WordRelations from '../features/vocabulary/WordRelations';
+import { readings, structures, vocabulary } from '../data/content';
+import { wordRelations } from '../data/wordRelations';
 import { seedRows } from '../data/seed';
 import { applyContent, loadContent, useContent, type ContentRow } from '../services/content';
 import { useAuth } from '../services/auth';
-import { db, resetData } from '../services/storage';
+import { db, defaults, resetData } from '../services/storage';
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
@@ -53,6 +57,54 @@ test('the library follows the server rows; hidden and invalid rows never reach l
   expect(readings).toHaveLength(seedReadings - 1);
 });
 
+test('cached Dexie library renders first while background refresh updates live rows without unhandled rejections', async () => {
+  const sampleStructure = seedRows.find((r) => r.kind === 'structure')!;
+  const initialRows: ContentRow[] = [sampleStructure];
+  await db.lessons.put({ id: 'library', rows: initialRows, etag: '"v1"', saved: Date.now() });
+  let resolveFetch!: (response: Response) => void;
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(
+      () =>
+        new Promise<Response>((resolve) => {
+          resolveFetch = resolve;
+        }),
+    ),
+  );
+
+  useApp.setState({ ready: true });
+  await loadContent();
+  expect(useContent.getState().status).toBe('offline');
+  expect(structures).toHaveLength(1);
+
+  const updatedRows: ContentRow[] = [
+    sampleStructure,
+    {
+      kind: 'structure',
+      id: 's102',
+      data: {
+        ...(sampleStructure.data as Record<string, unknown>),
+        id: 's102',
+        formula: 'Background updated pattern',
+      },
+      hidden: false,
+      updatedAt: '2026-11-28T12:00:00Z',
+    },
+  ];
+  const beforeBump = useApp.getState().refresh;
+  resolveFetch(
+    new Response(JSON.stringify(updatedRows), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json', etag: '"v2"' },
+    }),
+  );
+
+  await waitFor(() => expect(useContent.getState().status).toBe('live'));
+  expect(structures).toHaveLength(2);
+  expect(structures.some((s) => s.id === 's102')).toBe(true);
+  expect(useApp.getState().refresh).toBe(beforeBump + 1);
+});
+
 test('each download is kept on the device, so lessons still load offline', async () => {
   vi.stubGlobal(
     'fetch',
@@ -78,6 +130,58 @@ test('each download is kept on the device, so lessons still load offline', async
   await db.lessons.clear();
   await loadContent(true);
   expect(useContent.getState().status).toBe('missing');
+});
+
+test('Grammar and WordRelations re-render with updated lessons after content revision bumps', () => {
+  const initialStructures = structures.length;
+  const initialRelations = wordRelations.length;
+  useApp.setState({ settings: defaults, ready: true });
+  const view = render(
+    <MemoryRouter>
+      <Grammar />
+      <WordRelations />
+    </MemoryRouter>,
+  );
+  expect(
+    screen.getByText(`Đang hiện ${initialStructures} / ${initialStructures} cấu trúc`),
+  ).toBeInTheDocument();
+
+  const sampleStructure = seedRows.find((r) => r.kind === 'structure')!;
+  const extraStructure: ContentRow = {
+    kind: 'structure',
+    id: 's101',
+    data: {
+      ...(sampleStructure.data as Record<string, unknown>),
+      id: 's101',
+      formula: 'Refresh test + V-ing',
+    },
+    hidden: false,
+    updatedAt: at,
+  };
+  const sampleRelation = seedRows.find((r) => r.kind === 'relation')!;
+  const extraRelation: ContentRow = {
+    kind: 'relation',
+    id: 'rel-c2-refreshtest',
+    data: {
+      ...(sampleRelation.data as Record<string, unknown>),
+      id: 'rel-c2-refreshtest',
+      word: 'refreshtest',
+      level: 'C2',
+    },
+    hidden: false,
+    updatedAt: at,
+  };
+  act(() => {
+    applyContent([...seedRows, extraStructure, extraRelation]);
+    useContent.setState((s) => ({ status: 'live', revision: s.revision + 1 }));
+  });
+
+  expect(
+    screen.getByText(`Đang hiện ${initialStructures + 1} / ${initialStructures + 1} cấu trúc`),
+  ).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Refresh test + V-ing' })).toBeInTheDocument();
+  expect(screen.getByText(`${initialRelations + 1} mục từ · A1–C2`)).toBeInTheDocument();
+  view.unmount();
 });
 
 describe('content manager', () => {

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useApp } from '../app/store';
 import { useBi, useT, topics as topicOrder, topicVi } from '../i18n';
 import { levelSchema, type Level, type Skill } from '../data/schema';
@@ -18,16 +18,19 @@ export const byLevel = <T extends { level: Level }>(items: T[]) =>
 
 /** Best saved score per lesson title. Speaking labels add "(alignment)" or "(self-assessed)". */
 function useBestScores(skill: Skill) {
-  const { value: attempts = [] } = useLive(
+  const { value: attempts } = useLive(
     () => db.attempts.where('skill').equals(skill).toArray(),
     [skill],
   );
-  const best = new Map<string, number>();
-  for (const attempt of attempts) {
-    const title = attempt.label.replace(/ \((alignment|self-assessed)\)$/, '');
-    best.set(title, Math.max(best.get(title) ?? 0, attempt.score));
-  }
-  return best;
+  return useMemo(() => {
+    const best = new Map<string, number>();
+    if (!attempts) return best;
+    for (const attempt of attempts) {
+      const title = attempt.label.replace(/ \((alignment|self-assessed)\)$/, '');
+      best.set(title, Math.max(best.get(title) ?? 0, attempt.score));
+    }
+    return best;
+  }, [attempts]);
 }
 
 /**
@@ -52,33 +55,66 @@ export function LessonBrowser<T extends Lesson>({
 }) {
   const t = useT();
   const bi = useBi();
-  const { level, topic, filter, settings } = useApp();
+  const level = useApp((s) => s.level);
+  const topic = useApp((s) => s.topic);
+  const filter = useApp((s) => s.filter);
+  const language = useApp((s) => s.settings.language);
   const best = useBestScores(skill);
   const [query, setQuery] = useState('');
   const [todoOnly, setTodoOnly] = useState(false);
   const [paging, setPaging] = useState({ key: '', count: PAGE });
 
-  const inTopic = all.filter((lesson) => topic === 'all' || lesson.topic === topic);
+  const inTopic = useMemo(
+    () => (topic === 'all' ? all : all.filter((lesson) => lesson.topic === topic)),
+    [all, topic],
+  );
+  const levelStats = useMemo(() => {
+    const stats = new Map<'all' | Level, { total: number; done: number }>([
+      ['all', { total: 0, done: 0 }],
+    ]);
+    for (const value of levelSchema.options) stats.set(value, { total: 0, done: 0 });
+    const allStat = stats.get('all')!;
+    for (const lesson of inTopic) {
+      const isDone = best.has(keyOf(lesson));
+      allStat.total++;
+      if (isDone) allStat.done++;
+      const entry = stats.get(lesson.level);
+      if (entry) {
+        entry.total++;
+        if (isDone) entry.done++;
+      }
+    }
+    return stats;
+  }, [inTopic, best, keyOf]);
   const needle = query.trim().toLowerCase();
-  const visible = inTopic.filter(
-    (lesson) =>
-      (level === 'all' || lesson.level === level) &&
-      (!needle || lesson.title.toLowerCase().includes(needle)) &&
-      (!todoOnly || !best.has(keyOf(lesson))),
+  const visible = useMemo(
+    () =>
+      inTopic.filter(
+        (lesson) =>
+          (level === 'all' || lesson.level === level) &&
+          (!needle || lesson.title.toLowerCase().includes(needle)) &&
+          (!todoOnly || !best.has(keyOf(lesson))),
+      ),
+    [inTopic, level, needle, todoOnly, best, keyOf],
   );
   const key = `${level}|${topic}|${needle}|${todoOnly}`;
   const count = paging.key === key ? paging.count : PAGE;
-  const next = visible.find((lesson) => !best.has(keyOf(lesson)));
-  const present = topicOrder.filter((name) => all.some((lesson) => lesson.topic === name));
-  const topicName = (name: string) => (settings.language === 'vi' ? (topicVi[name] ?? name) : name);
+  const next = useMemo(
+    () => visible.find((lesson) => !best.has(keyOf(lesson))),
+    [visible, best, keyOf],
+  );
+  const present = useMemo(() => {
+    const presentTopics = new Set(all.map((lesson) => lesson.topic));
+    return topicOrder.filter((name) => presentTopics.has(name));
+  }, [all]);
+  const topicName = (name: string) => (language === 'vi' ? (topicVi[name] ?? name) : name);
 
   return (
     <div className="lesson-browser">
       <div className="lesson-controls">
         <nav className="level-band" aria-label={bi('Chọn trình độ', 'Choose a level')}>
           {(['all', ...levelSchema.options] as const).map((value) => {
-            const group = value === 'all' ? inTopic : inTopic.filter((l) => l.level === value);
-            const done = group.filter((lesson) => best.has(keyOf(lesson))).length;
+            const { total, done } = levelStats.get(value) ?? { total: 0, done: 0 };
             return (
               <button
                 key={value}
@@ -89,11 +125,10 @@ export function LessonBrowser<T extends Lesson>({
               >
                 <strong>{value === 'all' ? bi('Tất cả', 'All') : value}</strong>
                 <small>
-                  {done}/{group.length}{' '}
-                  <span className="level-done-word">{bi('đã làm', 'done')}</span>
+                  {done}/{total} <span className="level-done-word">{bi('đã làm', 'done')}</span>
                 </small>
                 <span className="level-meter" aria-hidden="true">
-                  <span style={{ width: `${group.length ? (done / group.length) * 100 : 0}%` }} />
+                  <span style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
                 </span>
               </button>
             );

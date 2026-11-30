@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Word } from '../../data/schema';
 import { useBi, useT, topicVi } from '../../i18n';
 import { Notice, useLive } from '../../components/shared';
@@ -68,15 +68,44 @@ export default function VocabularyPractice({
   const heading = useRef<HTMLHeadingElement>(null);
   const chooser = useRef<HTMLHeadingElement>(null);
   const resultHeading = useRef<HTMLHeadingElement>(null);
-  const groups = studyGroups(words);
-  const visited = visitedWords(words, saved?.progress, saved?.reviews ?? []);
-  const selected = selectedStudyGroup(words, saved?.progress, saved?.reviews ?? []);
-  const remaining = selected?.words.filter((word) => !visited.has(word.id)) ?? [];
-  const nextGroup = groups.find(
-    (group) => group.id !== selected?.id && group.words.some((word) => !visited.has(word.id)),
+  const groups = useMemo(() => studyGroups(words), [words]);
+  const reviews = saved?.reviews;
+  const progress = saved?.progress;
+  const visited = useMemo(
+    () => visitedWords(words, progress, reviews ?? []),
+    [words, progress, reviews],
   );
-  const remembered = new Set(
-    (saved?.reviews ?? []).filter((review) => review.repetitions > 0).map((review) => review.id),
+  const selected = useMemo(
+    () => selectedStudyGroup(words, progress, reviews ?? [], groups, visited),
+    [words, progress, reviews, groups, visited],
+  );
+  const remaining = useMemo(
+    () => selected?.words.filter((word) => !visited.has(word.id)) ?? [],
+    [selected, visited],
+  );
+  const nextGroup = useMemo(
+    () =>
+      groups.find(
+        (group) => group.id !== selected?.id && group.words.some((word) => !visited.has(word.id)),
+      ),
+    [groups, selected, visited],
+  );
+  const remembered = useMemo(
+    () =>
+      new Set(
+        (reviews ?? []).filter((review) => review.repetitions > 0).map((review) => review.id),
+      ),
+    [reviews],
+  );
+  const groupSeenCounts = useMemo(
+    () =>
+      new Map(
+        groups.map((group) => [
+          group.id,
+          group.words.reduce((n, word) => n + (visited.has(word.id) ? 1 : 0), 0),
+        ]),
+      ),
+    [groups, visited],
   );
   const card = queue[index];
   const activeGroup = groups.find((group) => group.id === sessionGroup);
@@ -462,7 +491,7 @@ export default function VocabularyPractice({
               aria-label={bi('Cụm từ vựng', 'Word group')}
             >
               {groups.map((group) => {
-                const seen = group.words.filter((word) => visited.has(word.id)).length;
+                const seen = groupSeenCounts.get(group.id) ?? 0;
                 const state = seen === group.words.length ? 'done' : seen > 0 ? 'started' : 'fresh';
                 return (
                   <button

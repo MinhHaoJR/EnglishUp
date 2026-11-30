@@ -6060,3 +6060,39 @@ html body .signin-back:hover {
     padding: 20px 18px;
   }
 }
+
+.route-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 90;
+  pointer-events: none;
+  background: var(--grad-brand);
+  transform-origin: left center;
+  animation: routeProgressPulse 1.1s ease-in-out infinite;
+}
+
+@keyframes routeProgressPulse {
+  0% {
+    opacity: 0.72;
+    transform: scaleX(0.18);
+  }
+  55% {
+    opacity: 1;
+    transform: scaleX(0.78);
+  }
+  100% {
+    opacity: 0.84;
+    transform: scaleX(0.94);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-progress {
+    animation: none !important;
+    transform: none;
+    opacity: 0.9;
+  }
+}

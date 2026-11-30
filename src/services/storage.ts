@@ -91,7 +91,7 @@ export const vocabularyStudySchema = z.object({
 });
 export type VocabularyStudy = z.infer<typeof vocabularyStudySchema>;
 /** The last learning library downloaded from the server, for offline practice; not part of backups. */
-export type Library = { id: 'library'; rows: unknown[]; saved: number };
+export type Library = { id: 'library'; rows: unknown[]; saved: number; etag?: string };
 export class EnglishDB extends Dexie {
   settings!: Table<Settings, string>;
   attempts!: Table<Attempt, string>;
@@ -213,6 +213,42 @@ export async function prepareAccountSettings(email: string): Promise<Settings> {
   };
   await db.settings.put(fresh);
   return fresh;
+}
+
+/**
+ * Ensures a Gmail / Google learner account has a default starter learning profile so signing in
+ * with Gmail lands directly on the learning workspace (/) as a learner instead of /welcome.
+ */
+export async function ensureGmailLearnerReady(email: string): Promise<Settings> {
+  const normalized = email.trim().toLowerCase();
+  const current = (await db.settings.get('main')) ?? defaults;
+  if (
+    current.accountEmail?.trim().toLowerCase() === normalized &&
+    current.placement &&
+    current.onboarding?.version === 2
+  ) {
+    return current;
+  }
+  const now = Date.now();
+  const readySettings: Settings = {
+    ...current,
+    id: 'main',
+    accountEmail: normalized,
+    onboarding: current.onboarding?.version === 2
+      ? current.onboarding
+      : {
+          purpose: 'communication',
+          selfLevel: 'beginner',
+          dailyMinutes: 30,
+          completedAt: now,
+          version: 2,
+        },
+    placement: current.placement ?? { level: 'A1', score: 40, at: now },
+    roadmap: current.roadmap ?? { id: 'rm-a1-a2', done: {} },
+    updated: Math.max(now, (current.updated ?? 0) + 1),
+  };
+  await db.settings.put(readySettings);
+  return readySettings;
 }
 
 /** Clears local onboarding/placement state on sign-out so subsequent guests must complete mandatory onboarding. */

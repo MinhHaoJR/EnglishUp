@@ -1,7 +1,7 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { Layout } from '../app/App';
+import { Layout, shouldPreloadRoutes } from '../app/App';
 import { useApp } from '../app/store';
 import { seedRows } from '../data/seed';
 import { useContent } from '../services/content';
@@ -139,4 +139,36 @@ test('folds the sidebar away for full-width study and remembers the choice', asy
   await userEvent.click(showBtn);
   expect(document.getElementById('app-sidebar')).not.toHaveClass('folded');
   expect(localStorage.getItem('englishup.navHidden')).toBe('0');
+});
+
+test('respects navigator.connection.saveData and slow networks when deciding whether to preload routes', () => {
+  const original = Object.getOwnPropertyDescriptor(navigator, 'connection');
+  try {
+    Object.defineProperty(navigator, 'connection', {
+      configurable: true,
+      value: { saveData: true, effectiveType: '4g' },
+    });
+    expect(shouldPreloadRoutes()).toBe(false);
+
+    Object.defineProperty(navigator, 'connection', {
+      configurable: true,
+      value: { saveData: false, effectiveType: '2g' },
+    });
+    expect(shouldPreloadRoutes()).toBe(false);
+
+    Object.defineProperty(navigator, 'connection', {
+      configurable: true,
+      value: { saveData: false, effectiveType: 'slow-2g' },
+    });
+    expect(shouldPreloadRoutes()).toBe(false);
+
+    Object.defineProperty(navigator, 'connection', {
+      configurable: true,
+      value: { saveData: false, effectiveType: '4g' },
+    });
+    expect(shouldPreloadRoutes()).toBe(true);
+  } finally {
+    if (original) Object.defineProperty(navigator, 'connection', original);
+    else delete (navigator as unknown as { connection?: unknown }).connection;
+  }
 });

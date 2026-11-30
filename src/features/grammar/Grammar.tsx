@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useApp } from '../../app/store';
 import SkillIcon from '../../components/SkillIcon';
 import Tenses from './Tenses';
 import { useBi, useT } from '../../i18n';
@@ -54,9 +55,36 @@ function Example({ structure, blank = false }: { structure: Structure; blank?: b
   );
 }
 
+const StructureCard = memo(function StructureCard({
+  structure: s,
+  groupLabel,
+}: {
+  structure: Structure;
+  groupLabel: string;
+}) {
+  return (
+    <article className="panel structure-card" data-group={s.group}>
+      <div className="structure-card-top">
+        <span className="lesson-number">#{Number(s.id.slice(1))}</span>
+        <span className="badge" title={groupLabel}>
+          {groupLabel}
+        </span>
+      </div>
+      <h2 lang="en">{s.formula}</h2>
+      <p className="structure-meaning">{s.meaning}</p>
+      <div className="structure-example-row">
+        <Example structure={s} />
+        <SpeakButton text={s.example} />
+      </div>
+      <p className="muted">{s.translation}</p>
+    </article>
+  );
+});
+
 /** The 100 sentence patterns: browse and search them, then fill the gaps. */
 function Patterns() {
   const bi = useBi();
+  const refresh = useApp((s) => s.refresh);
   const [mode, setMode] = useState<'learn' | 'practice'>('learn');
   const [group, setGroup] = useState<StructureGroup | 'all'>('all');
   const [query, setQuery] = useState('');
@@ -65,7 +93,8 @@ function Patterns() {
 
   const inGroup = useMemo(
     () => structures.filter((s) => group === 'all' || s.group === group),
-    [group],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [group, refresh],
   );
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -183,21 +212,7 @@ function Patterns() {
         </div>
         <div className="structure-list">
           {shown.map((s) => (
-            <article className="panel structure-card" data-group={s.group} key={s.id}>
-              <div className="structure-card-top">
-                <span className="lesson-number">#{Number(s.id.slice(1))}</span>
-                <span className="badge" title={label(s.group)}>
-                  {label(s.group)}
-                </span>
-              </div>
-              <h2 lang="en">{s.formula}</h2>
-              <p className="structure-meaning">{s.meaning}</p>
-              <div className="structure-example-row">
-                <Example structure={s} />
-                <SpeakButton text={s.example} />
-              </div>
-              <p className="muted">{s.translation}</p>
-            </article>
+            <StructureCard key={s.id} structure={s} groupLabel={label(s.group)} />
           ))}
         </div>
       </>
@@ -308,6 +323,7 @@ function Patterns() {
 export default function Grammar() {
   const bi = useBi();
   const t = useT();
+  useApp((s) => s.refresh);
   const [params, setParams] = useSearchParams();
   const part = params.get('part') === 'tenses' ? 'tenses' : 'patterns';
   const parts = [

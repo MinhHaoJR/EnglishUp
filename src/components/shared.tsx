@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useInRouterContext, useLocation } from 'react-router-dom';
 import SkillIcon, { isIconName, type IconName } from './SkillIcon';
 import { liveQuery } from 'dexie';
@@ -62,9 +62,18 @@ export function Filters({
   );
 }
 export function useFiltered<T extends { level: string; topic: string }>(items: T[]) {
-  const { level, topic } = useApp();
-  return items.filter(
-    (x) => (level === 'all' || x.level === level) && (topic === 'all' || x.topic === topic),
+  const level = useApp((s) => s.level);
+  const topic = useApp((s) => s.topic);
+  const refresh = useApp((s) => s.refresh);
+  return useMemo(
+    () =>
+      level === 'all' && topic === 'all'
+        ? [...items]
+        : items.filter(
+            (x) => (level === 'all' || x.level === level) && (topic === 'all' || x.topic === topic),
+          ),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [items, level, topic, refresh],
   );
 }
 export function PageTitle({

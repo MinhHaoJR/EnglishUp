@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useApp } from '../../app/store';
 import { SpeakButton } from '../../components/SpeakButton';
 import SkillIcon from '../../components/SkillIcon';
 import { levelSchema, type Level } from '../../data/schema';
@@ -31,6 +32,7 @@ const partsOfSpeech: Record<WordRelation['pos'], [string, string]> = {
 
 export default function WordRelations() {
   const bi = useBi();
+  const refresh = useApp((s) => s.refresh);
   const [level, setLevel] = useState<Level | 'all'>('all');
   const [search, setSearch] = useState('');
   const [mode, setMode] = useState<RelationMode>('mixed');
@@ -48,7 +50,11 @@ export default function WordRelations() {
   const questionHeading = useRef<HTMLHeadingElement>(null);
   const libraryHeading = useRef<HTMLHeadingElement>(null);
   const resultsHeading = useRef<HTMLHeadingElement>(null);
-  const filtered = useMemo(() => filterRelations(wordRelations, level, search), [level, search]);
+  const filtered = useMemo(
+    () => filterRelations(wordRelations, level, search),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [level, search, refresh],
+  );
   const pages = Math.ceil(filtered.length / 12);
   const visible = filtered.slice(page * 12, page * 12 + 12);
   const question = session[index];

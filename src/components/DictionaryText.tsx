@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useApp } from '../app/store';
 import { vocabulary } from '../data/content';
 import { db } from '../services/storage';
 import { useBi } from '../i18n';
@@ -11,6 +12,7 @@ import type { EvidenceSegment } from '../services/evidence';
  */
 export function DictionaryText({ text, segments }: { text: string; segments?: EvidenceSegment[] }) {
   const bi = useBi();
+  useApp((s) => s.refresh);
   const [selected, setSelected] = useState('');
   const seen = new Set<number>();
   /* Each word keeps its punctuation on the same line ("started." never wraps before the dot). */

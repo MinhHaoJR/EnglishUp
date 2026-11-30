@@ -43,6 +43,28 @@ export default defineConfig({
   // Same-origin /api keeps the browser free of CORS rules; run the ASP.NET Core API on 5080.
   server: {
     proxy: { '/api': 'http://localhost:5080' },
+    // Pre-transform route entries when vite dev starts so the first click does not compile from cold.
+    warmup: {
+      clientFiles: [
+        './src/main.tsx',
+        './src/app/App.tsx',
+        './src/features/dashboard/Dashboard.tsx',
+        './src/features/roadmap/Roadmap.tsx',
+        './src/features/vocabulary/Vocabulary.tsx',
+        './src/features/listening/Listening.tsx',
+        './src/features/speaking/Speaking.tsx',
+        './src/features/reading/Reading.tsx',
+        './src/features/writing/Writing.tsx',
+        './src/features/grammar/Grammar.tsx',
+        './src/features/assistant/Assistant.tsx',
+        './src/features/assistant/ChatWidget.tsx',
+        './src/features/achievements/Achievements.tsx',
+        './src/features/game/Game.tsx',
+        './src/features/settings/Settings.tsx',
+        './src/features/account/Account.tsx',
+        './src/features/languages/LanguageWorkspace.tsx',
+      ],
+    },
     // Visual Studio locks files under server/.vs, which crashes Vite's watcher; the client never imports server/.
     watch: { ignored: ['**/server/**'] },
   },

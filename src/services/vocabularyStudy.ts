@@ -18,20 +18,23 @@ export function visitedWords(
   reviews: Review[],
 ) {
   // Import previous learning on first use; explicit replays then use the saved traversal.
-  return new Set(
-    progress?.visitedIds ??
-      words
-        .filter((word) => reviews.some((review) => review.id === word.id))
-        .map((word) => word.id),
-  );
+  if (progress?.visitedIds) return new Set(progress.visitedIds);
+  const reviewedIds = new Set(reviews.map((review) => review.id));
+  const visited = new Set<string>();
+  for (const word of words) {
+    if (reviewedIds.has(word.id)) visited.add(word.id);
+  }
+  return visited;
 }
 export function selectedStudyGroup(
   words: Word[],
   progress: VocabularyStudy | undefined,
   reviews: Review[],
+  precomputedGroups?: ReturnType<typeof studyGroups>,
+  precomputedVisited?: Set<string>,
 ) {
-  const groups = studyGroups(words);
-  const visited = visitedWords(words, progress, reviews);
+  const groups = precomputedGroups ?? studyGroups(words);
+  const visited = precomputedVisited ?? visitedWords(words, progress, reviews);
   return (
     groups.find((group) => group.id === progress?.selectedGroupId) ??
     groups.find((group) => group.words.some((word) => !visited.has(word.id))) ??

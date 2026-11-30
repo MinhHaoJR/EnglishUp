@@ -1,7 +1,7 @@
 import { LessonBrowser, byLevel } from '../../components/LessonBrowser';
 import { LessonContinue } from '../../components/LessonContinue';
 import { nextLesson } from '../../services/lessonNavigation';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { writingPrompts } from '../../data/content';
 import type { WritingPrompt } from '../../data/schema';
 import { useApp } from '../../app/store';
@@ -322,7 +322,9 @@ const genreNames: Record<WritingPrompt['genre'], [string, string]> = {
 export default function Writing() {
   const t = useT();
   const bi = useBi();
-  const all = byLevel(writingPrompts);
+  const refresh = useApp((s) => s.refresh);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const all = useMemo(() => byLevel(writingPrompts), [refresh]);
   const prompts = useFiltered(all);
   const [active, setActive] = useState<WritingPrompt>();
   if (active)

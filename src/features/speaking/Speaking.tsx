@@ -1,7 +1,7 @@
 import { LessonBrowser, byLevel } from '../../components/LessonBrowser';
 import { LessonContinue } from '../../components/LessonContinue';
 import { nextLesson } from '../../services/lessonNavigation';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { speakingPrompts } from '../../data/content';
 import type { SpeakingPrompt } from '../../data/schema';
 import { useApp } from '../../app/store';
@@ -355,11 +355,14 @@ function SpeakingSession({
 export default function Speaking() {
   const t = useT();
   const bi = useBi();
-  const all = byLevel(speakingPrompts);
+  const refresh = useApp((s) => s.refresh);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const all = useMemo(() => byLevel(speakingPrompts), [refresh]);
   const prompts = useFiltered(all);
   const [mode, setMode] = useState('read');
   const [active, setActive] = useState<SpeakingPrompt>();
-  const filtered = prompts.filter((p) => p.mode === mode);
+  const filtered = useMemo(() => prompts.filter((p) => p.mode === mode), [prompts, mode]);
+  const modeAll = useMemo(() => all.filter((p) => p.mode === mode), [all, mode]);
   const returnTo = useRef('');
   useEffect(() => {
     if (active || !returnTo.current) return;
@@ -401,7 +404,7 @@ export default function Speaking() {
       </div>
       <LessonBrowser
         skill="speaking"
-        all={all.filter((p) => p.mode === mode)}
+        all={modeAll}
         onOpen={setActive}
         describe={(p) => ({
           preview: p.text,

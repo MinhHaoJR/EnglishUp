@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useApp } from '../../app/store';
 import SkillIcon, { type IconName } from '../../components/SkillIcon';
@@ -28,12 +28,24 @@ import TranslationPractice from './TranslationPractice';
 import WordRelations from './WordRelations';
 import { groupWords, searchWords, paginateWords } from '../../services/vocabulary';
 import '../../styles/vocabulary-topics.css';
+
+const knownTopics = new Set<string>(topicSections.flatMap((entry) => [...entry.topics]));
+const topicRank = new Map<string, number>(
+  topicSections.flatMap((entry) => [...entry.topics]).map((name, index) => [name, index]),
+);
+const normalizeTopic = (value: string) =>
+  value.normalize('NFD').replace(/\p{M}/gu, '').replace(/[đĐ]/g, 'd').toLowerCase();
+
 export default function Vocabulary() {
   const t = useT();
   const bi = useBi();
-  const { level, topic, filter } = useApp();
+  const level = useApp((s) => s.level);
+  const topic = useApp((s) => s.topic);
+  const filter = useApp((s) => s.filter);
+  const refresh = useApp((s) => s.refresh);
+  const language = useApp((s) => s.settings.language);
   const { value: customWords, error } = useLive(() => db.words.toArray());
-  const custom = customWords ?? [];
+  const custom = useMemo(() => customWords ?? [], [customWords]);
   const [practicing, setPracticing] = useState(false);
   const [picking, setPicking] = useState(false);
   // The learner closed the practice tab's own directory; "Change topic" opens it again.
@@ -42,7 +54,8 @@ export default function Vocabulary() {
     topic === 'all' ? 'everyday' : topicSectionFor(topic),
   );
   const [topicSearch, setTopicSearch] = useState('');
-  const all = [...vocabulary, ...custom];
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const all = useMemo(() => [...vocabulary, ...custom], [custom, refresh]);
   const filtered = useFiltered(all);
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedTab = searchParams.get('tab');
@@ -65,43 +78,74 @@ export default function Vocabulary() {
   const [message, setMessage] = useState('');
   const [pagination, setPagination] = useState({ key: '', page: 0 });
   const topicLabel = (name: string) => bi(topicVi[name] ?? name, name);
-  const topicGroups = groupWords(all);
-  const knownTopics = new Set<string>(topicSections.flatMap((entry) => [...entry.topics]));
-  const customTopics = topicGroups
-    .map((group) => group.topic)
-    .filter((name) => !knownTopics.has(name));
-  const normalizeTopic = (value: string) =>
-    value.normalize('NFD').replace(/\p{M}/gu, '').replace(/[đĐ]/g, 'd').toLowerCase();
-  const topicRank = new Map<string, number>(
-    topicSections.flatMap((entry) => [...entry.topics]).map((name, index) => [name, index]),
+  const directoryIsHome = topic === 'all' && tab === 'practice' && !directoryClosed;
+  const showDirectory =
+    tab !== 'relations' && !(tab === 'practice' && practicing) && (directoryIsHome || picking);
+
+  const topicGroups = useMemo(() => groupWords(all), [all]);
+  const customTopics = useMemo(
+    () => topicGroups.map((group) => group.topic).filter((name) => !knownTopics.has(name)),
+    [topicGroups],
   );
-  const activeTopics = topicGroups
-    .filter((group) =>
-      topicSearch.trim()
-        ? normalizeTopic(topicLabel(group.topic)).includes(normalizeTopic(topicSearch.trim())) ||
-          normalizeTopic(group.topic).includes(normalizeTopic(topicSearch.trim()))
-        : section === 'custom'
-          ? customTopics.includes(group.topic)
-          : topicSectionFor(group.topic) === section,
-    )
-    .sort(
-      (a, b) =>
-        (topicRank.get(a.topic) ?? Number.MAX_SAFE_INTEGER) -
-          (topicRank.get(b.topic) ?? Number.MAX_SAFE_INTEGER) ||
-        topicLabel(a.topic).localeCompare(topicLabel(b.topic)),
-    );
+  const levelSummary = useMemo(() => {
+    const allCounts: Record<string, number> = { all: all.length };
+    const topicCounts = new Map<string, Record<string, number>>();
+    if (!showDirectory) return { allCounts, topicCounts };
+    for (const group of topicGroups) {
+      const counts: Record<string, number> = { all: group.words.length };
+      for (const word of group.words) {
+        counts[word.level] = (counts[word.level] ?? 0) + 1;
+        allCounts[word.level] = (allCounts[word.level] ?? 0) + 1;
+      }
+      topicCounts.set(group.topic, counts);
+    }
+    return { allCounts, topicCounts };
+  }, [all, topicGroups, showDirectory]);
+  const activeTopics = useMemo(() => {
+    if (!showDirectory) return [];
+    const needle = normalizeTopic(topicSearch.trim());
+    const labelOf = (name: string) => (language === 'vi' ? (topicVi[name] ?? name) : name);
+    return topicGroups
+      .filter((group) =>
+        needle
+          ? normalizeTopic(labelOf(group.topic)).includes(needle) ||
+            normalizeTopic(group.topic).includes(needle)
+          : section === 'custom'
+            ? customTopics.includes(group.topic)
+            : topicSectionFor(group.topic) === section,
+      )
+      .sort(
+        (a, b) =>
+          (topicRank.get(a.topic) ?? Number.MAX_SAFE_INTEGER) -
+            (topicRank.get(b.topic) ?? Number.MAX_SAFE_INTEGER) ||
+          labelOf(a.topic).localeCompare(labelOf(b.topic)),
+      );
+  }, [showDirectory, topicSearch, language, topicGroups, section, customTopics]);
   useEffect(() => {
     if (topic !== 'all') {
       setSection(topicSectionFor(topic));
       setTopicSearch('');
     }
   }, [topic]);
-  const searchResults = searchWords(filtered, search);
   const pageKey = JSON.stringify([level, topic, search]);
-  // Reset the stored cursor too, so returning to a previous search cannot restore a stale page.
-  if (pagination.key !== pageKey) setPagination({ key: pageKey, page: 0 });
-  const pageData = paginateWords(searchResults, pagination.key === pageKey ? pagination.page : 0);
-  const libraryGroups = groupWords(pageData.words);
+  // Reset the stored cursor only after leaving a non-zero page, avoiding render-phase double passes.
+  useEffect(() => {
+    setPagination((prev) =>
+      prev.key === pageKey || prev.page === 0 ? prev : { key: pageKey, page: 0 },
+    );
+  }, [pageKey]);
+  const currentPage = pagination.key === pageKey ? pagination.page : 0;
+  const libraryView = useMemo(() => {
+    if (tab !== 'library') return null;
+    const searchResults = searchWords(filtered, search);
+    const pageData = paginateWords(searchResults, currentPage);
+    const libraryGroups = groupWords(pageData.words);
+    const groupCounts = new Map<string, number>();
+    for (const word of searchResults) {
+      groupCounts.set(word.topic, (groupCounts.get(word.topic) ?? 0) + 1);
+    }
+    return { searchResults, pageData, libraryGroups, groupCounts };
+  }, [tab, filtered, search, currentPage]);
   const changePage = (page: number) => {
     setPagination({ key: pageKey, page });
     // The pager sits under the list, so a new page starts reading from the search row.
@@ -122,7 +166,6 @@ export default function Vocabulary() {
     </label>
   );
   // Practice opens on the directory itself; elsewhere it opens from the topic bar's "Change topic".
-  const directoryIsHome = topic === 'all' && tab === 'practice' && !directoryClosed;
   const topicDirectory = (
     <section
       className="vocabulary-topics panel"
@@ -153,8 +196,7 @@ export default function Vocabulary() {
             }}
           >
             <SkillIcon skill="dashboard" size={18} />
-            {t('allTopics')} ·{' '}
-            {all.filter((word) => level === 'all' || word.level === level).length}
+            {t('allTopics')} · {levelSummary.allCounts[level] ?? 0}
           </button>
           {levelSelect}
           <button
@@ -202,9 +244,7 @@ export default function Vocabulary() {
       </div>
       <div className="topic-grid">
         {activeTopics.map((group) => {
-          const count = group.words.filter(
-            (word) => level === 'all' || word.level === level,
-          ).length;
+          const count = levelSummary.topicCounts.get(group.topic)?.[level] ?? 0;
           return (
             <button
               key={group.topic}
@@ -299,7 +339,7 @@ export default function Vocabulary() {
         <WordRelations />
       ) : tab === 'translation' ? (
         <TranslationPractice words={filtered} />
-      ) : tab === 'library' ? (
+      ) : tab === 'library' && libraryView ? (
         <>
           {/* Search and export share one row; the pager sits under the word list. */}
           <div className="panel library-tools" id="library-tools">
@@ -317,7 +357,7 @@ export default function Vocabulary() {
               {bi('Xuất CSV', 'Export CSV')}
             </button>
           </div>
-          {libraryGroups.map((group) => (
+          {libraryView.libraryGroups.map((group) => (
             <section
               key={group.topic}
               aria-label={topicLabel(group.topic)}
@@ -329,7 +369,7 @@ export default function Vocabulary() {
                 </span>
                 <span>{topicLabel(group.topic)}</span>{' '}
                 <span className="word-group-count">
-                  {searchResults.filter((word) => word.topic === group.topic).length} {t('words')}
+                  {libraryView.groupCounts.get(group.topic) ?? group.words.length} {t('words')}
                 </span>
               </h2>
               <div className="lesson-grid">
@@ -382,7 +422,7 @@ export default function Vocabulary() {
               </div>
             </section>
           ))}
-          {!libraryGroups.length && (
+          {!libraryView.libraryGroups.length && (
             <>
               <Empty />
               {search && (
@@ -390,27 +430,31 @@ export default function Vocabulary() {
               )}
             </>
           )}
-          {searchResults.length > 0 && (
+          {libraryView.searchResults.length > 0 && (
             <nav
               className="library-pager"
               aria-label={bi('Phân trang từ vựng', 'Vocabulary pages')}
             >
               {/* Same pager as the word relations tab: previous, page count, next. */}
-              <button disabled={pageData.page === 0} onClick={() => changePage(pageData.page - 1)}>
+              <button
+                disabled={libraryView.pageData.page === 0}
+                onClick={() => changePage(libraryView.pageData.page - 1)}
+              >
                 <span aria-hidden="true">←</span> {bi('Trang trước', 'Previous page')}
               </button>
               <span className="library-pager-count" aria-hidden="true">
-                {bi('Trang', 'Page')} {pageData.page + 1} / {pageData.pageCount}
+                {bi('Trang', 'Page')} {libraryView.pageData.page + 1} /{' '}
+                {libraryView.pageData.pageCount}
               </span>
               <span className="sr-only" role="status">
                 {bi(
-                  `Trang ${pageData.page + 1}/${pageData.pageCount} · ${searchResults.length} từ phù hợp`,
-                  `Page ${pageData.page + 1}/${pageData.pageCount} · ${searchResults.length} matching words`,
+                  `Trang ${libraryView.pageData.page + 1}/${libraryView.pageData.pageCount} · ${libraryView.searchResults.length} từ phù hợp`,
+                  `Page ${libraryView.pageData.page + 1}/${libraryView.pageData.pageCount} · ${libraryView.searchResults.length} matching words`,
                 )}
               </span>
               <button
-                disabled={pageData.page + 1 === pageData.pageCount}
-                onClick={() => changePage(pageData.page + 1)}
+                disabled={libraryView.pageData.page + 1 === libraryView.pageData.pageCount}
+                onClick={() => changePage(libraryView.pageData.page + 1)}
               >
                 {bi('Trang sau', 'Next page')} <span aria-hidden="true">→</span>
               </button>

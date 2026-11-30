@@ -1,4 +1,4 @@
-import { useEffect, useState, type KeyboardEvent } from 'react';
+import { useEffect, useMemo, useState, type KeyboardEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useBi } from '../../i18n';
 import { Notice, PageTitle, useLive } from '../../components/shared';
@@ -74,7 +74,7 @@ export default function Achievements() {
   const lastSynced = useSync((state) => state.lastSynced);
   const total = useSync((state) => state.points?.total);
   const { value: attempts = [] } = useLive(() => db.attempts.toArray());
-  const { streak } = getProgress(attempts);
+  const { streak } = useMemo(() => getProgress(attempts), [attempts]);
   const [searchParams, setSearchParams] = useSearchParams();
   const tab: Tab = searchParams.get('tab') === 'leaderboard' ? 'leaderboard' : 'badges';
   const [period, setPeriod] = useState<Period>('week');

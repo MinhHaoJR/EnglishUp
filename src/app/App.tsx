@@ -1,10 +1,11 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, useTransition, type MouseEvent } from 'react';
 import {
   NavLink,
   Outlet,
   createBrowserRouter,
   RouterProvider,
   useLocation,
+  useNavigate,
   Link,
   Navigate,
 } from 'react-router-dom';
@@ -20,28 +21,117 @@ function readNavHidden() {
     return false;
   }
 }
-const Dashboard = lazy(() => import('../features/dashboard/Dashboard'));
+const loadDashboard = () => import('../features/dashboard/Dashboard');
+const loadLanguageWorkspace = () => import('../features/languages/LanguageWorkspace');
+const loadSettings = () => import('../features/settings/Settings');
+const loadVocabulary = () => import('../features/vocabulary/Vocabulary');
+const loadReading = () => import('../features/reading/Reading');
+const loadListening = () => import('../features/listening/Listening');
+const loadSpeaking = () => import('../features/speaking/Speaking');
+const loadWriting = () => import('../features/writing/Writing');
+const loadAccount = () => import('../features/account/Account');
+const loadSignIn = () => import('../features/account/SignIn');
+const loadAchievements = () => import('../features/achievements/Achievements');
+const loadGame = () => import('../features/game/Game');
+const loadAssistant = () => import('../features/assistant/Assistant');
+const loadGrammar = () => import('../features/grammar/Grammar');
+const loadAdminPage = () => import('../features/admin/Admin');
+const loadRoadmap = () => import('../features/roadmap/Roadmap');
+const loadOnboarding = () => import('../features/onboarding/Onboarding');
+const loadWelcome = () => import('../features/welcome/Welcome');
+const loadChatWidget = () => import('../features/assistant/ChatWidget');
+
+const routeLoaders: Record<string, () => Promise<unknown>> = {
+  '/': loadDashboard,
+  '/roadmap': loadRoadmap,
+  '/vocabulary': loadVocabulary,
+  '/listening': loadListening,
+  '/speaking': loadSpeaking,
+  '/reading': loadReading,
+  '/writing': loadWriting,
+  '/grammar': loadGrammar,
+  '/assistant': loadAssistant,
+  '/game': loadGame,
+  '/achievements': loadAchievements,
+  '/settings': loadSettings,
+  '/account': loadAccount,
+  '/login': loadSignIn,
+  '/admin': loadAdminPage,
+  '/onboarding': loadOnboarding,
+  '/placement': loadOnboarding,
+  '/welcome': loadWelcome,
+};
+const MAIN_PRELOAD_ROUTES = [
+  '/roadmap',
+  '/vocabulary',
+  '/listening',
+  '/speaking',
+  '/reading',
+  '/writing',
+  '/grammar',
+  '/assistant',
+  '/achievements',
+  '/game',
+  '/settings',
+  '/account',
+  '/',
+] as const;
+const preloadedRoutes = new Set<string>();
+let preloadedChatWidget = false;
+
+type NetworkInfo = {
+  saveData?: boolean;
+  effectiveType?: string;
+};
+
+export function shouldPreloadRoutes() {
+  if (typeof navigator === 'undefined') return true;
+  const connection = (navigator as Navigator & { connection?: NetworkInfo }).connection;
+  if (!connection) return true;
+  return (
+    !connection.saveData &&
+    connection.effectiveType !== 'slow-2g' &&
+    connection.effectiveType !== '2g'
+  );
+}
+
+export function preloadRoute(path: string): Promise<unknown> | undefined {
+  const clean = path.split(/[?#]/)[0] || '/';
+  const loader = routeLoaders[clean];
+  if (!loader || preloadedRoutes.has(clean)) return undefined;
+  preloadedRoutes.add(clean);
+  try {
+    return loader().catch(() => {
+      preloadedRoutes.delete(clean);
+    });
+  } catch {
+    preloadedRoutes.delete(clean);
+    return undefined;
+  }
+}
+
+const Dashboard = lazy(loadDashboard);
 import LanguagePicker from '../features/languages/LanguagePicker';
 import SkillIcon, { isIconName } from '../components/SkillIcon';
-const LanguageWorkspace = lazy(() => import('../features/languages/LanguageWorkspace'));
+const LanguageWorkspace = lazy(loadLanguageWorkspace);
 import { skillSchema } from '../data/schema';
-const Settings = lazy(() => import('../features/settings/Settings'));
-const Vocabulary = lazy(() => import('../features/vocabulary/Vocabulary'));
-const Reading = lazy(() => import('../features/reading/Reading'));
-const Listening = lazy(() => import('../features/listening/Listening'));
-const Speaking = lazy(() => import('../features/speaking/Speaking'));
-const Writing = lazy(() => import('../features/writing/Writing'));
-const Account = lazy(() => import('../features/account/Account'));
-const SignIn = lazy(() => import('../features/account/SignIn'));
-const Achievements = lazy(() => import('../features/achievements/Achievements'));
-const Game = lazy(() => import('../features/game/Game'));
-const Assistant = lazy(() => import('../features/assistant/Assistant'));
-const Grammar = lazy(() => import('../features/grammar/Grammar'));
-const AdminPage = lazy(() => import('../features/admin/Admin'));
-const Roadmap = lazy(() => import('../features/roadmap/Roadmap'));
-const Onboarding = lazy(() => import('../features/onboarding/Onboarding'));
-const Welcome = lazy(() => import('../features/welcome/Welcome'));
-import ChatWidget from '../features/assistant/ChatWidget';
+const Settings = lazy(loadSettings);
+const Vocabulary = lazy(loadVocabulary);
+const Reading = lazy(loadReading);
+const Listening = lazy(loadListening);
+const Speaking = lazy(loadSpeaking);
+const Writing = lazy(loadWriting);
+const Account = lazy(loadAccount);
+const SignIn = lazy(loadSignIn);
+const Achievements = lazy(loadAchievements);
+const Game = lazy(loadGame);
+const Assistant = lazy(loadAssistant);
+const Grammar = lazy(loadGrammar);
+const AdminPage = lazy(loadAdminPage);
+const Roadmap = lazy(loadRoadmap);
+const Onboarding = lazy(loadOnboarding);
+const Welcome = lazy(loadWelcome);
+const ChatWidget = lazy(loadChatWidget);
 import { OfflineSign } from '../components/OfflineSign';
 import { restoreSession, useAuth } from '../services/auth';
 import { startAutoSync, syncNow, useSync } from '../services/sync';
@@ -129,11 +219,45 @@ export function Layout() {
   const { settings, load, update, ready, error } = useApp();
   const lessons = useContent((state) => state.status);
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const [isPending, startTransition] = useTransition();
+  const mountedRef = useRef(false);
   // Sentence patterns are English-only, so they never open the Japanese/Chinese workspace.
   const selectedSkill = skillSchema.exclude(['grammar']).safeParse(pathname.split('/')[1]);
   const email = useAuth((state) => state.email);
   const isAdmin = useAdmin((state) => state.isAdmin);
   const [menuOpen, setMenuOpen] = useState(false);
+  const handleNavClick =
+    (to: string, closeMenu = false) =>
+    (e: MouseEvent<HTMLAnchorElement>) => {
+      if (closeMenu) setMenuOpen(false);
+      if (
+        e.defaultPrevented ||
+        e.button !== 0 ||
+        e.metaKey ||
+        e.altKey ||
+        e.ctrlKey ||
+        e.shiftKey
+      ) {
+        return;
+      }
+      e.preventDefault();
+      preloadRoute(to);
+      startTransition(() => {
+        navigate(to);
+      });
+    };
+  const warmHandlers = (to: string) => ({
+    onMouseEnter: () => {
+      if (shouldPreloadRoutes()) void preloadRoute(to);
+    },
+    onFocus: () => {
+      if (shouldPreloadRoutes()) void preloadRoute(to);
+    },
+    onTouchStart: () => {
+      if (shouldPreloadRoutes()) void preloadRoute(to);
+    },
+  });
   // Wide screens can fold the sidebar away for full-width study; the choice is remembered on this device.
   const [navHidden, setNavHidden] = useState(readNavHidden);
   const toggleNav = () =>
@@ -174,9 +298,68 @@ export function Layout() {
     };
   }, []);
   useEffect(() => {
+    if (!mountedRef.current) {
+      mountedRef.current = true;
+      return;
+    }
     document.getElementById('main')?.focus();
     window.scrollTo(0, 0);
   }, [pathname]);
+  useEffect(() => {
+    const env = (import.meta as unknown as { env?: { VITEST?: unknown } }).env;
+    if (!ready || env?.VITEST) return;
+    if (!shouldPreloadRoutes()) return;
+    if (pathname === '/welcome' || pathname === '/login' || pathname === '/admin') return;
+    if (gateTarget(settings, pathname, email) || needsLevelTest(settings, email)) return;
+    let cancelled = false;
+    const candidates = email
+      ? MAIN_PRELOAD_ROUTES
+      : MAIN_PRELOAD_ROUTES.filter((route) => !GUEST_LOCKED_SKILLS.has(route.slice(1)));
+    const tasks: (() => Promise<unknown>)[] = candidates
+      .filter((route) => route !== pathname && !preloadedRoutes.has(route))
+      .map((route) => () => preloadRoute(route) ?? Promise.resolve());
+    if (email && !preloadedChatWidget) {
+      tasks.push(() => {
+        preloadedChatWidget = true;
+        return loadChatWidget().catch(() => {
+          preloadedChatWidget = false;
+        });
+      });
+    }
+    if (tasks.length === 0) return;
+    const idleApi = window as unknown as {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    const hasIdle = typeof idleApi.requestIdleCallback === 'function';
+    let timerId: number | undefined;
+    let idleId: number | undefined;
+    const scheduleNext = (delay = 0) => {
+      if (cancelled || tasks.length === 0) return;
+      const run = () => {
+        if (cancelled || tasks.length === 0 || !shouldPreloadRoutes()) return;
+        const next = tasks.shift()!;
+        void next()
+          .catch(() => undefined)
+          .finally(() => {
+            if (!cancelled && tasks.length > 0) scheduleNext(0);
+          });
+      };
+      if (idleApi.requestIdleCallback && delay === 0) {
+        idleId = idleApi.requestIdleCallback(run, { timeout: 2000 });
+      } else {
+        timerId = window.setTimeout(run, delay);
+      }
+    };
+    scheduleNext(hasIdle ? 0 : 150);
+    return () => {
+      cancelled = true;
+      if (idleId !== undefined && typeof idleApi.cancelIdleCallback === 'function') {
+        idleApi.cancelIdleCallback(idleId);
+      }
+      if (timerId !== undefined) clearTimeout(timerId);
+    };
+  }, [ready, pathname, email, settings]);
   useEffect(() => {
     void load();
   }, [load]);
@@ -335,7 +518,8 @@ export function Layout() {
             className="brand sidebar-brand"
             to="/"
             title={navHidden ? APP_NAME : undefined}
-            onClick={() => setMenuOpen(false)}
+            {...warmHandlers('/')}
+            onClick={handleNavClick('/', true)}
           >
             <span className="brand-mark" aria-hidden="true">
               e<span>↗</span>
@@ -376,7 +560,8 @@ export function Layout() {
                     end={path === '/'}
                     data-skill={label}
                     title={navHidden ? t(label) : undefined}
-                    onClick={() => setMenuOpen(false)}
+                    {...warmHandlers(path)}
+                    onClick={handleNavClick(path, true)}
                   >
                     <span className="nav-tile" aria-hidden="true">
                       <SkillIcon skill={label === 'about' ? 'info' : label} />
@@ -399,7 +584,8 @@ export function Layout() {
                 to="/admin"
                 data-skill="admin"
                 title={navHidden ? t('admin') : undefined}
-                onClick={() => setMenuOpen(false)}
+                {...warmHandlers('/admin')}
+                onClick={handleNavClick('/admin', true)}
               >
                 <span className="nav-tile" aria-hidden="true">
                   <SkillIcon skill="admin" />
@@ -414,7 +600,8 @@ export function Layout() {
             className="sidebar-account"
             to={email ? '/account' : `/login?next=${pathname}`}
             title={navHidden ? (email ?? bi('Đăng nhập', 'Sign in')) : undefined}
-            onClick={() => setMenuOpen(false)}
+            {...warmHandlers(email ? '/account' : '/login')}
+            onClick={handleNavClick(email ? '/account' : `/login?next=${pathname}`, true)}
           >
             <span className="sidebar-account-avatar" aria-hidden="true">
               {email ? email[0].toUpperCase() : <SkillIcon skill="user" size={16} />}
@@ -432,6 +619,7 @@ export function Layout() {
         </div>
       </aside>
       <div className={navHidden ? 'workspace nav-folded' : 'workspace'} data-skill={routeSegment}>
+        {isPending && <div className="route-progress" aria-hidden="true" />}
         <header className="topbar">
           <div className="topbar-left">
             <button
@@ -488,7 +676,12 @@ export function Layout() {
                 <path d="M4 7h16 M4 12h16 M4 17h16" />
               </svg>
             </button>
-            <NavLink className="topbar-brand" to="/">
+            <NavLink
+              className="topbar-brand"
+              to="/"
+              {...warmHandlers('/')}
+              onClick={handleNavClick('/')}
+            >
               <span className="brand-mark" aria-hidden="true">
                 e<span>↗</span>
               </span>
@@ -537,6 +730,8 @@ export function Layout() {
             <Link
               className="avatar"
               to={email ? '/account' : `/login?next=${pathname}`}
+              {...warmHandlers(email ? '/account' : '/login')}
+              onClick={handleNavClick(email ? '/account' : `/login?next=${pathname}`)}
               aria-label={
                 email ??
                 (settings.language === 'vi'
@@ -553,7 +748,11 @@ export function Layout() {
           {body}
         </main>
       </div>
-      {ready && email && <ChatWidget />}
+      {ready && email && (
+        <Suspense fallback={null}>
+          <ChatWidget />
+        </Suspense>
+      )}
     </>
   );
 }

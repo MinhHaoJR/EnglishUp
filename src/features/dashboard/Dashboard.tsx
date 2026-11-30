@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useApp } from '../../app/store';
 import { useAuth } from '../../services/auth';
@@ -5,7 +6,6 @@ import { useT, useBi } from '../../i18n';
 import { Notice, useLive } from '../../components/shared';
 import SkillIcon from '../../components/SkillIcon';
 import { db } from '../../services/storage';
-import { dueQueue } from '../../services/srs';
 import { getProgress, skills } from '../../services/progress';
 import { recommend, type Reason } from '../../services/recommend';
 import type { Skill } from '../../data/schema';
@@ -26,7 +26,8 @@ import '../../styles/dashboard.css';
 export default function Dashboard() {
   const t = useT();
   const bi = useBi();
-  const { settings } = useApp();
+  const settings = useApp((s) => s.settings);
+  const refresh = useApp((s) => s.refresh);
   const email = useAuth((state) => state.email);
   const { value: attempts = [], error } = useLive(() =>
     db.attempts
@@ -37,12 +38,30 @@ export default function Dashboard() {
   );
   const { value: reviews = [] } = useLive(() => db.reviews.toArray());
   const { value: custom = [] } = useLive(() => db.words.toArray());
-  const progress = getProgress(attempts);
-  const queue = dueQueue([...vocabulary, ...custom], reviews);
-  const reviewed = new Set(reviews.map((r) => r.id));
-  const dueCards = queue.filter((w) => reviewed.has(w.id)).length;
-  const plan = recommend(attempts, dueCards);
-  const next = plan.find((step) => !progress.todaySkills.has(step.skill));
+  const progress = useMemo(() => getProgress(attempts), [attempts]);
+  const dueCards = useMemo(() => {
+    if (reviews.length === 0) return 0;
+    const now = Date.now();
+    const dueIds = new Set<string>();
+    for (const review of reviews) {
+      if (review.due <= now) dueIds.add(review.id);
+    }
+    if (dueIds.size === 0) return 0;
+    let count = 0;
+    for (const word of vocabulary) {
+      if (dueIds.has(word.id)) count++;
+    }
+    for (const word of custom) {
+      if (dueIds.has(word.id)) count++;
+    }
+    return count;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reviews, custom, refresh]);
+  const plan = useMemo(() => recommend(attempts, dueCards), [attempts, dueCards]);
+  const next = useMemo(
+    () => plan.find((step) => !progress.todaySkills.has(step.skill)),
+    [plan, progress],
+  );
   const minutes = Math.floor(progress.todaySeconds / 60);
   const percent = Math.min(
     100,

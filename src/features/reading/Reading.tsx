@@ -1,9 +1,10 @@
 import { LessonBrowser, byLevel } from '../../components/LessonBrowser';
 import { LessonContinue } from '../../components/LessonContinue';
 import { nextLesson } from '../../services/lessonNavigation';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { readings } from '../../data/content';
 import type { ReadingLesson } from '../../data/schema';
+import { useApp } from '../../app/store';
 import { useT, useBi } from '../../i18n';
 import { Notice, PageTitle, useFiltered, useTimer } from '../../components/shared';
 import { DictionaryText } from '../../components/DictionaryText';
@@ -135,7 +136,9 @@ function ReadingSession({
 export default function Reading() {
   const t = useT();
   const bi = useBi();
-  const all = byLevel(readings);
+  const refresh = useApp((s) => s.refresh);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const all = useMemo(() => byLevel(readings), [refresh]);
   const filtered = useFiltered(all);
   const [active, setActive] = useState<ReadingLesson>();
   if (active)

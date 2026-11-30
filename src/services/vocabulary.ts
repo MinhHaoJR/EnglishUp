@@ -22,9 +22,22 @@ export function groupWords(words: Word[]) {
   return Array.from(groups, ([topic, entries]) => ({ topic, words: entries }));
 }
 
+const normalizeSearchText = (value: string) =>
+  value.normalize('NFD').replace(/\p{M}/gu, '').replace(/[đĐ]/g, 'd').toLowerCase().trim();
+
+const searchHaystackCache = new WeakMap<Word, string>();
+
+function wordHaystack(word: Word) {
+  let cached = searchHaystackCache.get(word);
+  if (cached === undefined) {
+    cached = normalizeSearchText(`${word.word} ${word.meaning}`);
+    searchHaystackCache.set(word, cached);
+  }
+  return cached;
+}
+
 export function searchWords(words: Word[], search: string) {
-  const normalize = (value: string) =>
-    value.normalize('NFD').replace(/\p{M}/gu, '').replace(/[đĐ]/g, 'd').toLowerCase().trim();
-  const query = normalize(search);
-  return words.filter((word) => normalize(`${word.word} ${word.meaning}`).includes(query));
+  const query = normalizeSearchText(search);
+  if (!query) return words;
+  return words.filter((word) => wordHaystack(word).includes(query));
 }
