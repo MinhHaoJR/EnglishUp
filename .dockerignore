@@ -1,0 +1,19 @@
+# The API image (server/Dockerfile) needs only server/EnglishUp.Api and the lesson seed in src/data.
+.git
+.vscode
+.agent
+.claude
+**/node_modules
+dist
+docs
+public
+scripts
+src/*
+!src/data
+server/tools
+server/tts
+server/EnglishUp.Api.Tests
+server/**/bin
+server/**/obj
+**/*.md
+.env*

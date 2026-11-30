@@ -26,5 +26,6 @@ Mục lục các tài liệu trong `docs/`. Hướng dẫn chạy app nằm ở 
 | Tệp                                                      | Nội dung                                                             |
 | -------------------------------------------------------- | -------------------------------------------------------------------- |
 | [plans/PLAN.md](plans/PLAN.md)                           | Milestone, nhật ký thay đổi và kế hoạch đồ án                        |
+| [plans/DEPLOY-STEPS.md](plans/DEPLOY-STEPS.md)           | Các bước đưa app lên mạng, làm theo thứ tự                           |
 | [plans/DEPLOY-VERCEL.md](plans/DEPLOY-VERCEL.md)         | Đưa app lên mạng: web trên Vercel, API trên Render, giọng đọc Gemini |
 | [plans/GAMIFICATION-PLAN.md](plans/GAMIFICATION-PLAN.md) | Vừa học vừa chơi: vườn từ vựng, bạn bè, phòng của Tom, đảo kỹ năng   |

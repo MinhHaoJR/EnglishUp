@@ -1,5 +1,7 @@
 # Kế hoạch đưa EnglishUp lên mạng: Vercel + Render
 
+Làm theo thứ tự trong [DEPLOY-STEPS.md](DEPLOY-STEPS.md); tệp này là tài liệu tham chiếu (cấu hình, biến môi trường, rủi ro).
+
 Cập nhật: 28/11/2026. Trạng thái: **chưa triển khai**. Ký hiệu: ☑ đã xong, ☐ còn phải làm.
 
 ## 1. Các quyết định đã chốt
@@ -136,8 +138,9 @@ Máy bạn có Docker (29.3.1), nên build và chạy thử image trên máy tr�
 | `ASPNETCORE_ENVIRONMENT`               | `Production`                                                                                                                                                                                         |
 | `ConnectionStrings__Default`           | Chuỗi **Session pooler** của Supabase (Connect → Session pooler: `aws-…pooler.supabase.com`, cổng `5432`, user `postgres.<mã-project>`). Không dùng kết nối trực tiếp: ở gói miễn phí nó chỉ có IPv6 |
 | `Gemini__ApiKey`, `Gemini__ApiKeys__0` | Khoá Gemini (như trong user-secrets trên máy)                                                                                                                                                        |
-| `Authentication__Google__ClientId`     | Client ID Google                                                                                                                                                                                     |
+| `Authentication__Google__ClientId`     | Client ID Google (tuỳ chọn: bỏ trống thì nút "Đăng nhập bằng Google" ẩn, đăng ký bằng email vẫn chạy)                                                                                                |
 | `Tts__Provider`                        | `gemini`                                                                                                                                                                                             |
+| `ForwardedHeaders__Enabled`            | `true` (đọc IP người học sau proxy Vercel và Render)                                                                                                                                                 |
 | `Gemini__VoiceModel`                   | `gemini-3.8-flash-tts`                                                                                                                                                                               |
 
 ## 5. Giọng đọc của Tom theo nơi chạy API
