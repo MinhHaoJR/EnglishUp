@@ -37,7 +37,7 @@ Ký hiệu: ☑ xong, ◐ đang làm, ☐ chưa làm. "Bạn" là chủ dự án
 Lưu ý: API trên máy bạn (chế độ Development) tự áp migration mỗi khi khởi động lại, nên khởi động lại API trên máy cũng sẽ tạo bảng này.
 
 - Người làm: Claude, **khi bạn đồng ý** (thay đổi cấu trúc cơ sở dữ liệu thật)
-- ☐ Từ `server/`: `dotnet run --project EnglishUp.Api -- migrate` (dùng chuỗi kết nối trong user-secrets của máy bạn).
+- ☑ (30/11/2026, đã tạo bảng `DataProtectionKeys`) Từ `server/`: `dotnet run --project EnglishUp.Api -- migrate` (dùng chuỗi kết nối trong user-secrets của máy bạn).
 - Xong khi: lệnh báo đã áp migration; API trên máy vẫn chạy bình thường.
 
 ## Bước 4. Commit và đẩy bước 2–3 lên GitHub
