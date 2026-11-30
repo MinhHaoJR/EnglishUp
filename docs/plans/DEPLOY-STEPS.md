@@ -66,16 +66,17 @@ Lưu ý: API trên máy bạn (chế độ Development) tự áp migration mỗi
 ## Bước 7. Tạo ứng dụng web trên Vercel
 
 - Người làm: bạn (Claude hướng dẫn trực tiếp)
-- ☐ Vercel → **Add New** → **Project** → Import repo `EnglishUp`.
-- ☐ Root Directory **`EnglishUp (root)`** (không chọn `server`), Framework **Vite**, Build `npm run build`, Output `dist`, không cần biến môi trường → **Deploy**.
+- ☑ Vercel → **Add New** → **Project** → Import repo `EnglishUp`.
+- ☑ Root Directory **`EnglishUp (root)`** (không chọn `server`), Framework **Vite**, Build `npm run build`, Output `dist`, không cần biến môi trường → **Deploy**.
 - ☐ Project Settings → Git → **Ignored Build Step**: `git diff HEAD^ HEAD --quiet -- . ':!server' ':!docs' ':!scripts'`.
-- Xong khi: mở `https://<tên>.vercel.app` thấy trang chào của EnglishUp và `https://<tên>.vercel.app/api/health` trả `{"status":"ok"}`.
+- ☑ 1/12/2026: địa chỉ `https://englishup-rose.vercel.app` (tên `englishup.vercel.app` đã có người dùng). Trang chủ, F5 ở `/vocabulary`, `/api/health` qua rewrite (`no-store`, không bị Vercel lưu đệm), thư viện bài học và giọng đọc đều đạt; `/assets` lưu đệm lâu dài, `sw.js` `no-cache`.
+- Xong khi: mở `https://englishup-rose.vercel.app` thấy trang chào của EnglishUp và `https://<tên>.vercel.app/api/health` trả `{"status":"ok"}`.
 
 ## Bước 8. Cho phép đăng nhập Google trên tên miền mới
 
 - Người làm: bạn
-- ☐ Google Cloud Console → Credentials → OAuth client → **Authorized JavaScript origins** → thêm `https://<tên>.vercel.app` → Save.
-- ☐ (Tuỳ chọn, để mọi Gmail đăng nhập được) Google Auth Platform → Branding: App home page `https://<tên>.vercel.app`, Privacy policy link, Authorized domains `<tên>.vercel.app` → Save → Audience → **Publish app**. Nút Publish bị khoá cho đến khi Branding có trang chủ và trang chính sách riêng tư công khai.
+- ☐ Google Cloud Console → Credentials → OAuth client → **Authorized JavaScript origins** → thêm `https://englishup-rose.vercel.app` → Save.
+- ☐ (Tuỳ chọn, để mọi Gmail đăng nhập được) Google Auth Platform → Branding: App home page `https://englishup-rose.vercel.app`, Privacy policy link, Authorized domains `englishup-rose.vercel.app` → Save → Audience → **Publish app**. Nút Publish bị khoá cho đến khi Branding có trang chủ và trang chính sách riêng tư công khai.
 - Xong khi: nút "Đăng nhập bằng Google" trên bản online đăng nhập được (Google có thể mất vài phút để áp dụng).
 
 ## Bước 9. Kiểm tra bản online
