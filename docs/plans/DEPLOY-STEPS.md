@@ -14,10 +14,10 @@ Ký hiệu: ☑ xong, ◐ đang làm, ☐ chưa làm. "Bạn" là chủ dự án
 ## Bước 1. Chuẩn bị tài khoản (làm song song với bước 0–2)
 
 - Người làm: bạn
-- ☐ **Render**: vào `render.com` → Get Started → **đăng nhập bằng GitHub** (nút Google cũng được, nhưng khi tạo dịch vụ ở bước 5 vẫn phải nối GitHub). Khi Render xin quyền truy cập repo, chỉ chọn repo `EnglishUp`.
-- ☐ **Vercel**: vào `vercel.com` → Sign Up → loại **Hobby** → **đăng nhập bằng GitHub**. Khi Vercel xin quyền, chỉ chọn repo `EnglishUp`.
-- ☐ **Supabase**: mở project hiện có → nút **Connect** → mục **Session pooler** → giữ trang này để sao chép chuỗi kết nối ở bước 5. Không dán chuỗi này vào chat hay vào tệp nào trong repo.
-- ☐ **Google Cloud Console** (tuỳ chọn, chỉ cần nếu muốn nút "Đăng nhập bằng Google"; máy bạn chưa lưu Client ID nên nút này đang tắt): mở `console.cloud.google.com`, **không** đăng ký gói dùng thử $300 (gói đó đòi thẻ). Tạo project `EnglishUp` → Google Auth Platform → Get started (Audience **External**) → Audience → **Publish app** → Clients → Create client loại **Web application**, Authorized JavaScript origins `http://localhost:5173` → sao chép **Client ID** (không dùng Client secret). Lưu trên máy: `dotnet user-secrets set "Authentication:Google:ClientId" "<Client ID>" --project server/EnglishUp.Api`.
+- ☑ **Render**: vào `render.com` → Get Started → **đăng nhập bằng GitHub** (nút Google cũng được, nhưng khi tạo dịch vụ ở bước 5 vẫn phải nối GitHub). Khi Render xin quyền truy cập repo, chỉ chọn repo `EnglishUp`.
+- ☑ **Vercel**: vào `vercel.com` → Sign Up → loại **Hobby** → **đăng nhập bằng GitHub**. Khi Vercel xin quyền, chỉ chọn repo `EnglishUp`.
+- ☑ **Supabase**: mở project hiện có → nút **Connect** → mục **Session pooler** → giữ trang này để sao chép chuỗi kết nối ở bước 5. Không dán chuỗi này vào chat hay vào tệp nào trong repo.
+- ☑ **Google Cloud Console** (tuỳ chọn, chỉ cần nếu muốn nút "Đăng nhập bằng Google"; máy bạn chưa lưu Client ID nên nút này đang tắt): mở `console.cloud.google.com`, **không** đăng ký gói dùng thử $300 (gói đó đòi thẻ). Tạo project `EnglishUp` → Google Auth Platform → Get started (Audience **External**) → Audience → giữ **Testing**, thêm Gmail của bạn (và Gmail sẽ dùng khi demo, tối đa 100) vào **Test users** → Clients → Create client loại **Web application**, Authorized JavaScript origins `http://localhost:5173` → sao chép **Client ID** (không dùng Client secret). Lưu trên máy: `dotnet user-secrets set "Authentication:Google:ClientId" "<Client ID>" --project server/EnglishUp.Api`.
 - Xong khi: có tài khoản Render và Vercel gắn với GitHub, và mở được trang Session pooler của Supabase.
 
 ## Bước 2. Chuẩn bị mã cho bản online
@@ -53,6 +53,7 @@ Lưu ý: API trên máy bạn (chế độ Development) tự áp migration mỗi
 - ☐ Language **Docker**, Dockerfile Path `server/Dockerfile`, Region **Singapore**, Instance Type **Free**, Health Check Path `/api/health`.
 - ☐ Đặt tên dịch vụ **`englishup-api`** (để địa chỉ là `https://englishup-api.onrender.com`, khớp `vercel.json`).
 - ☐ Nhập biến môi trường (bảng ở mục 4.3 của DEPLOY-VERCEL.md): `ASPNETCORE_ENVIRONMENT`, `ConnectionStrings__Default` (chuỗi Session pooler), `Gemini__ApiKey`, `Gemini__ApiKeys__0`, `Authentication__Google__ClientId`, `Tts__Provider=gemini`, `Gemini__VoiceModel`, `ForwardedHeaders__Enabled=true`.
+- ☐ Advanced: Docker Build Context Directory `.`, Auto-Deploy **On Commit**, Build Filters → Included Paths `server/**` và `src/data/**` (sửa giao diện không làm Render build lại).
 - ☐ Create Web Service, chờ build xong.
 - Xong khi: mở `https://<tên>.onrender.com/api/health` thấy `{"status":"ok"}`. Gửi địa chỉ này cho Claude.
 
@@ -74,6 +75,7 @@ Lưu ý: API trên máy bạn (chế độ Development) tự áp migration mỗi
 
 - Người làm: bạn
 - ☐ Google Cloud Console → Credentials → OAuth client → **Authorized JavaScript origins** → thêm `https://<tên>.vercel.app` → Save.
+- ☐ (Tuỳ chọn, để mọi Gmail đăng nhập được) Google Auth Platform → Branding: App home page `https://<tên>.vercel.app`, Privacy policy link, Authorized domains `<tên>.vercel.app` → Save → Audience → **Publish app**. Nút Publish bị khoá cho đến khi Branding có trang chủ và trang chính sách riêng tư công khai.
 - Xong khi: nút "Đăng nhập bằng Google" trên bản online đăng nhập được (Google có thể mất vài phút để áp dụng).
 
 ## Bước 9. Kiểm tra bản online
