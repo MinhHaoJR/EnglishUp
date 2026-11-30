@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Word } from '../../data/schema';
 import { useBi, useT, topicVi } from '../../i18n';
 import { Notice, useLive } from '../../components/shared';
@@ -122,7 +122,7 @@ export default function VocabularyPractice({
           .slice(index % 20, (index % 20) + 3),
       ].sort((a, b) => a.meaning.localeCompare(b.meaning))
     : [];
-  useEffect(() => {
+  useLayoutEffect(() => {
     // A session owns the page from the first card to its results board.
     onActiveChange(!!card || finished);
     heading.current?.focus();

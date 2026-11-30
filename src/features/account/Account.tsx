@@ -621,8 +621,8 @@ function PrivacySection() {
       icon: 'assistant',
       title: bi('Trợ giảng Tom', 'Tutor Tom'),
       text: bi(
-        'Câu hỏi được gửi tới Google Gemini (gói miễn phí, Google có thể dùng để cải thiện dịch vụ). Đừng nhập thông tin cá nhân.',
-        'Questions go to Google Gemini (free tier; Google may use them to improve its services). Do not enter personal information.',
+        'Câu hỏi được gửi tới Google Gemini (gói miễn phí, Google có thể dùng để cải thiện dịch vụ). Trên bản online, câu trả lời Tom đọc to cũng được gửi tới Google để tạo giọng. Đừng nhập thông tin cá nhân.',
+        'Questions go to Google Gemini (free tier; Google may use them to improve its services). In the online version, the answers Tom reads aloud are also sent to Google to make the voice. Do not enter personal information.',
       ),
     },
     {
