@@ -6,9 +6,10 @@
 
 - **Local-first.** Trình duyệt lưu dữ liệu học trong IndexedDB (Dexie) và học được khi không có mạng. PostgreSQL trên Supabase giữ bản của tài khoản, tính điểm, bảng xếp hạng và phục vụ trợ giảng.
 - **Không tin dữ liệu từ trình duyệt.** Server kiểm tra mọi payload, tự tính điểm và tự chấm trò chơi.
+- **Data API của Supabase bị khoá.** Supabase tự mở mọi bảng trong `public` cho vai trò `anon` và `authenticated` qua REST (PostgREST); với bảng tài khoản, việc này để lộ mã băm mật khẩu và khoá ký token. Migration `RowLevelSecurity` bật Row Level Security cho mọi bảng mà không thêm policy nào, thu hồi quyền của hai vai trò đó và đổi quyền mặc định để bảng tạo sau cũng không được cấp. API không bị ảnh hưởng vì kết nối bằng `postgres`, chủ của các bảng. Bảng mới phải tự bật RLS trong migration tạo ra nó (`ALTER TABLE "Tên" ENABLE ROW LEVEL SECURITY`); test `RowLevelSecurityTests` kiểm tra điều này.
 - **Dữ liệu thuộc về người học.** Mọi bảng dữ liệu cá nhân có khoá ngoại tới `AspNetUsers` với `ON DELETE CASCADE`. Bảng xếp hạng chỉ hiện tên hiển thị của người đã đồng ý.
 - **Không lưu âm thanh, không lưu khoá API** trong cơ sở dữ liệu. Khoá AI nằm trong user-secrets hoặc biến môi trường của server.
-- **Nền tảng:** PostgreSQL do Supabase quản lý, truy cập qua EF Core 9 (Npgsql) từ API ASP.NET Core. Trình duyệt không gọi Supabase trực tiếp; chuỗi kết nối chỉ nằm ở server (user-secrets hoặc biến môi trường). Tìm kiếm vector dùng extension `pgvector` có sẵn trên Supabase. Không dùng Supabase Auth, REST tự sinh hay Row Level Security: ASP.NET Identity và API giữ toàn bộ quy tắc.
+- **Nền tảng:** PostgreSQL do Supabase quản lý, truy cập qua EF Core 9 (Npgsql) từ API ASP.NET Core. Trình duyệt không gọi Supabase trực tiếp; chuỗi kết nối chỉ nằm ở server (user-secrets hoặc biến môi trường). Tìm kiếm vector dùng extension `pgvector` có sẵn trên Supabase. Không dùng Supabase Auth hay REST tự sinh: ASP.NET Identity và API giữ toàn bộ quy tắc.
 
 ## 2. Tổng quan
 
@@ -234,6 +235,7 @@ LIMIT 50;
 | 3    | `AddGame`                               | `GameSessions` (đã có)                                                                                  |
 | 5    | `AddKnowledge` (bật extension `vector`) | `KnowledgeChunks` (đã có)                                                                               |
 | 6    | `AddAssistant`                          | `Conversations`, `ChatMessages`, `MessageCitations` (đã có); `SoftDeleteConversations` thêm `DeletedAt` |
+| 9    | `RowLevelSecurity`                      | Bật RLS cho mọi bảng, thu quyền `anon`/`authenticated` của Supabase (đã có)                             |
 
 ## 7. Hạn chế đã biết
 
