@@ -9,6 +9,19 @@ export const skills: Skill[] = [
   'writing',
   'grammar',
 ];
+/** Pages a visitor must sign in to open; a guest practises vocabulary only. */
+export const GUEST_LOCKED = new Set<string>([
+  'listening',
+  'speaking',
+  'reading',
+  'writing',
+  'grammar',
+  'game',
+  'assistant',
+]);
+/** The skills a learner can practise, signed in or not. */
+export const openSkills = (signedIn: boolean) =>
+  signedIn ? skills : skills.filter((skill) => !GUEST_LOCKED.has(skill));
 export function getProgress(attempts: Attempt[], now = Date.now()) {
   const today = dayKey(now);
   const days = new Set(attempts.map((a) => dayKey(a.timestamp)));

@@ -30,21 +30,23 @@ const DAY = 86_400_000;
  * Ranks skills by need = (100 − recent average) + 5 per day since last practice (up to 14 days).
  * Untried skills come first, and due review cards always lead the plan.
  * Only attempts before today count, so the plan stays fixed while the learner works through it.
+ * `only` limits the plan to the skills the learner can open (a guest practises vocabulary only).
  */
 export function recommend(
   attempts: Attempt[],
   dueCards: number,
   now = Date.now(),
   limit = 3,
+  only: readonly Skill[] = skills,
 ): Recommendation[] {
   const today = dayKey(now);
   const before = attempts.filter((a) => dayKey(a.timestamp) !== today && a.timestamp < now);
   const picks: Recommendation[] =
-    dueCards > 0
+    dueCards > 0 && only.includes('vocabulary')
       ? [{ skill: 'vocabulary', reason: { kind: 'due', cards: dueCards }, minutes: 3 }]
       : [];
   const ranked = skills
-    .filter((skill) => !picks.some((p) => p.skill === skill))
+    .filter((skill) => only.includes(skill) && !picks.some((p) => p.skill === skill))
     .map((skill, order) => {
       const recent = before
         .filter((a) => a.skill === skill)

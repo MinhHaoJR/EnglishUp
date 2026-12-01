@@ -1,34 +1,67 @@
-import { useMemo } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+/*
+ * Direction contract, overview page (/)
+ * THESIS: today is a match day. A scoreboard tells at a glance whether the flame still burns, how many
+ *   tasks are left and where the learner stands; it refuses an even grid of look-alike stat cards.
+ * OWN-WORLD: EnglishUp tokens and Be Vietnam Pro; a navy scoreboard band of fixed cells with rolling
+ *   tabular numerals and lamp states; white cards with one border; amber only for fire and "up next".
+ * STORY: the learner sees the flame lit or about to go out, does the next task, reads the week's form
+ *   and checks their place in the league.
+ * FIRST VIEWPORT: full-width navy scoreboard (flame and streak first, then four score cells, "Continue"
+ *   at the top right); below it today's tasks, with the league in a sticky rail beside them.
+ * FORM: Scoreboard, candidate #6 of 7 in a marginalia composition; roll key a33d7f80.
+ * FINISH: unreviewed is unfinished; checked at desktop and phone widths in light and dark.
+ */
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { Link } from 'react-router-dom';
 import { useApp } from '../../app/store';
-import { useAuth } from '../../services/auth';
-import { useT, useBi } from '../../i18n';
-import { Notice, useLive } from '../../components/shared';
 import SkillIcon from '../../components/SkillIcon';
-import { db } from '../../services/storage';
-import { getProgress, skills } from '../../services/progress';
-import { recommend, type Reason } from '../../services/recommend';
-import type { Skill } from '../../data/schema';
+import { Notice, useLive } from '../../components/shared';
 import {
-  vocabulary,
   listenings,
   readings,
   speakingPrompts,
-  writingPrompts,
   structures,
-  roadmaps,
+  vocabulary,
+  writingPrompts,
 } from '../../data/content';
-import { nextTask, targets, type Task } from '../roadmap/targets';
-import { roadmapFor } from '../../services/placement';
+import type { Skill } from '../../data/schema';
+import { useBi, useT } from '../../i18n';
+import { useAuth } from '../../services/auth';
+import type { Period } from '../../services/community';
+import { dailyTasks, streakOf, weekOf, type DailyTask } from '../../services/daily';
+import { getProgress, GUEST_LOCKED, openSkills, skills } from '../../services/progress';
+import { recommend, type Reason } from '../../services/recommend';
+import { dayKey } from '../../services/srs';
+import { db } from '../../services/storage';
+import { useSync } from '../../services/sync';
+import { Flame, FlameMark } from './Flame';
+import { League, useBoard } from './League';
+import { MyPath } from './MyPath';
+import { Odometer } from './Odometer';
 import '../../styles/dashboard.css';
 
-/** Home as a route map: today's stops first, then every skill line, then the week. */
+const WEEKDAYS = {
+  vi: ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'],
+  en: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+};
+/** The day the confetti last played in this tab, so it celebrates once and not on every visit. */
+const CELEBRATED = 'englishup.dashboard.celebrated';
+const CONFETTI = Array.from({ length: 18 }, (_, i) => ({
+  x: Math.round(Math.sin(i * 2.4) * 170),
+  y: -Math.round(70 + ((i * 37) % 80)),
+  r: (i * 67) % 360,
+  c: ['#f5b82e', '#1860c2', '#16a34a', '#ec4a13', '#0e8581', '#be185d'][i % 6],
+  d: (i % 6) * 45,
+}));
+
 export default function Dashboard() {
   const t = useT();
   const bi = useBi();
   const settings = useApp((s) => s.settings);
   const refresh = useApp((s) => s.refresh);
   const email = useAuth((state) => state.email);
+  const signedIn = Boolean(email);
+  const points = useSync((state) => state.points);
   const { value: attempts = [], error } = useLive(() =>
     db.attempts
       .orderBy('timestamp')
@@ -38,7 +71,6 @@ export default function Dashboard() {
   );
   const { value: reviews = [] } = useLive(() => db.reviews.toArray());
   const { value: custom = [] } = useLive(() => db.words.toArray());
-  const progress = useMemo(() => getProgress(attempts), [attempts]);
   const dueCards = useMemo(() => {
     if (reviews.length === 0) return 0;
     const now = Date.now();
@@ -57,23 +89,75 @@ export default function Dashboard() {
     return count;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reviews, custom, refresh]);
-  const plan = useMemo(() => recommend(attempts, dueCards), [attempts, dueCards]);
-  const next = useMemo(
-    () => plan.find((step) => !progress.todaySkills.has(step.skill)),
-    [plan, progress],
+
+  const goal = settings.dailyGoal;
+  const progress = useMemo(() => getProgress(attempts), [attempts]);
+  const streak = useMemo(() => streakOf(attempts), [attempts]);
+  const week = useMemo(() => weekOf(attempts, goal), [attempts, goal]);
+  const plan = useMemo(
+    () => recommend(attempts, dueCards, Date.now(), 3, openSkills(signedIn)),
+    [attempts, dueCards, signedIn],
   );
-  const minutes = Math.floor(progress.todaySeconds / 60);
-  const percent = Math.min(
-    100,
-    Math.round((progress.todaySeconds / (settings.dailyGoal * 60)) * 100),
-  );
-  const weekMax = Math.max(60, ...progress.week.map((w) => w.seconds));
-  const weekMinutes = Math.round(progress.week.reduce((sum, w) => sum + w.seconds, 0) / 60);
-  const date = new Date().toLocaleDateString(settings.language === 'vi' ? 'vi-VN' : 'en-US', {
+  const tasks = useMemo(() => dailyTasks(attempts, plan, goal), [attempts, plan, goal]);
+  const doneCount = tasks.filter((task) => task.done).length;
+  const allDone = doneCount === tasks.length;
+  const nextSkill = tasks.find(
+    (task): task is Extract<DailyTask, { kind: 'skill' }> => task.kind === 'skill' && !task.done,
+  )?.step.skill;
+  const practiceTo = `/${nextSkill ?? plan[0]?.skill ?? 'vocabulary'}`;
+  const nextIndex = tasks.findIndex((task) => !task.done);
+
+  const [period, setPeriod] = useState<Period>('week');
+  const weekBoard = useBoard(signedIn, 'week');
+  const allBoard = useBoard(signedIn && period === 'all', 'all');
+  const shownBoard = period === 'week' ? weekBoard : allBoard;
+  const weekLoad = weekBoard.load;
+  const myWeek =
+    weekLoad?.status === 'ready' ? weekLoad.board.entries.find((e) => e.isMe) : undefined;
+
+  const today = dayKey();
+  const [celebrate] = useState(() => {
+    try {
+      return sessionStorage.getItem(CELEBRATED) !== today;
+    } catch {
+      return true;
+    }
+  });
+  useEffect(() => {
+    if (!allDone) return;
+    try {
+      sessionStorage.setItem(CELEBRATED, today);
+    } catch {
+      // Private windows may refuse storage; the confetti then simply plays again.
+    }
+  }, [allDone, today]);
+
+  const language = settings.language === 'vi' ? 'vi' : 'en';
+  const locale = language === 'vi' ? 'vi-VN' : 'en-US';
+  const hour = new Date().getHours();
+  const greetingVi =
+    hour >= 4 && hour < 11
+      ? 'Chào buổi sáng'
+      : hour >= 11 && hour < 14
+        ? 'Chào buổi trưa'
+        : hour >= 14 && hour < 18
+          ? 'Chào buổi chiều'
+          : 'Chào buổi tối';
+  const greetingEn =
+    hour >= 4 && hour < 12
+      ? 'Good morning'
+      : hour >= 12 && hour < 18
+        ? 'Good afternoon'
+        : 'Good evening';
+  const name = myWeek?.displayName;
+  const date = new Date().toLocaleDateString(locale, {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
   });
+  const minutesToday = Math.floor(progress.todaySeconds / 60);
+  const goalShare = goal > 0 ? Math.min(1, progress.todaySeconds / (goal * 60)) : 0;
+  const flameState = streak.lit ? 'lit' : streak.current > 0 ? 'ember' : 'out';
 
   const why = (reason: Reason) => {
     switch (reason.kind) {
@@ -86,13 +170,61 @@ export default function Dashboard() {
         return bi('Bạn chưa thử kỹ năng này', 'You have not tried this skill yet');
       case 'weak':
         return bi(
-          `Điểm gần đây ${reason.average}% — luyện thêm sẽ tiến bộ`,
-          `Recent score ${reason.average}% — more practice will help`,
+          `Điểm gần đây ${reason.average}%, luyện thêm sẽ tiến bộ`,
+          `Recent score ${reason.average}%, more practice will help`,
         );
       case 'stale':
         return bi(`${reason.days} ngày chưa luyện`, `Not practised for ${reason.days} days`);
       case 'keep':
         return bi(`Giữ phong độ ${reason.average}%`, `Keep up your ${reason.average}%`);
+    }
+  };
+
+  const taskView = (task: DailyTask) => {
+    switch (task.kind) {
+      case 'skill':
+        return {
+          key: task.step.skill,
+          skill: task.step.skill as string,
+          icon: task.step.skill,
+          title: t(task.step.skill),
+          meta: task.done ? bi('Đã luyện hôm nay', 'Practised today') : why(task.step.reason),
+          side: `${task.step.minutes} ${t('minutes')}`,
+          meter: null,
+          to: `/${task.step.skill}`,
+        };
+      case 'score':
+        return {
+          key: 'score',
+          skill: 'score',
+          icon: 'star' as const,
+          title: bi(
+            `Đạt từ ${task.target}% trong một bài`,
+            `Score ${task.target}% or more in a lesson`,
+          ),
+          meta: task.best
+            ? bi(`Cao nhất hôm nay ${task.best}%`, `Best today ${task.best}%`)
+            : bi('Chưa có bài nào hôm nay', 'No lesson yet today'),
+          side: `${task.best}%`,
+          meter: Math.min(1, task.best / task.target),
+          to: practiceTo,
+        };
+      case 'goal':
+        return {
+          key: 'goal',
+          skill: 'goal',
+          icon: 'goal' as const,
+          title: bi(`Học đủ ${task.target} phút`, `Study for ${task.target} minutes`),
+          meta: task.done
+            ? bi(`Đã học ${task.minutes} phút hôm nay`, `${task.minutes} minutes today`)
+            : bi(
+                `Đã học ${task.minutes}/${task.target} phút`,
+                `${task.minutes} of ${task.target} minutes done`,
+              ),
+          side: `${task.minutes}/${task.target}`,
+          meter: task.target ? Math.min(1, task.minutes / task.target) : 0,
+          to: practiceTo,
+        };
     }
   };
 
@@ -105,144 +237,433 @@ export default function Dashboard() {
     grammar: bi(`${structures.length} mẫu`, `${structures.length} patterns`),
   };
 
+  const weekMax = Math.max(60, goal * 60, ...week.days.map((d) => d.seconds));
+  const weekMinutes = Math.round(week.seconds / 60);
+  const delta =
+    week.lastWeekSeconds > 0
+      ? Math.round(((week.seconds - week.lastWeekSeconds) / week.lastWeekSeconds) * 100)
+      : null;
+  const dayName = (time: number) => new Date(time).toLocaleDateString(locale, { weekday: 'long' });
+
   return (
-    <div className="home">
-      <div className="home-banner">
-        <BannerArt />
-        <header className="home-head">
-          <div className="home-head-main">
-            {/* Tutor Tom keeps the learner company from the first glance. */}
-            <span className="home-tom" aria-hidden="true">
-              <img src="/tutor/tom-avatar.webp" width={56} height={56} alt="" draggable={false} />
-            </span>
-            <div>
-              <h1>{bi('Hôm nay', 'Today')}</h1>
-              <p className="home-date">{date}</p>
-            </div>
-          </div>
-          <div className="home-signs">
-            <p className="sign-plate streak">
-              <SkillIcon skill="streak" size={18} />
-              <span>
-                <strong>{progress.streak}</strong> {bi('ngày liên tiếp', 'day streak')}
-              </span>
-            </p>
-            <p className="sign-plate goal">
-              <SkillIcon skill="goal" size={18} />
-              <span>
-                <strong>{minutes}</strong>/{settings.dailyGoal} {t('minutes')}
-              </span>
-              <progress value={percent} max={100} aria-label={t('daily')} />
-            </p>
-          </div>
-        </header>
-
-        <MyPath />
-      </div>
-
-      <section className="panel route" aria-labelledby="route-title">
-        <div className="route-head">
-          <h2 id="route-title">
-            <SkillIcon skill="chart" size={22} />
-            {t('dailyPlan')}
-          </h2>
-          <span className="route-summary">
-            {bi(
-              `${progress.todaySkills.size}/${plan.length} bước hôm nay`,
-              `${progress.todaySkills.size}/${plan.length} steps today`,
-            )}
+    <div className="dash">
+      <section className="dash-board" aria-labelledby="dash-greeting">
+        <header className="dash-board-head">
+          <span className="dash-tom" aria-hidden="true">
+            <img src="/tutor/tom-avatar.webp" width={48} height={48} alt="" draggable={false} />
           </span>
-        </div>
-        <ol className="route-stops">
-          {plan.map((step) => {
-            const done = progress.todaySkills.has(step.skill);
-            const current = step === next;
-            const locked = !email && step.skill !== 'vocabulary';
-            return (
-              <li
-                key={step.skill}
-                data-skill={step.skill}
-                className={done ? 'route-stop done' : current ? 'route-stop next' : 'route-stop'}
-              >
-                <span className="route-dot" aria-hidden="true">
-                  {done && <SkillIcon skill="check" size={14} />}
-                </span>
-                <Link to={`/${step.skill}`} aria-current={current ? 'step' : undefined}>
-                  <span className="line-tile" aria-hidden="true">
-                    <SkillIcon skill={step.skill} />
-                  </span>
-                  <span className="route-text">
-                    <strong>{t(step.skill)}</strong>
-                    <small>
-                      {done ? bi('Đã xong hôm nay', 'Done today') : why(step.reason)} ·{' '}
-                      {step.minutes} {t('minutes')}
-                      {locked ? ` · ${bi('Cần đăng nhập', 'Sign in required')}` : ''}
-                    </small>
-                  </span>
-                  {(done || current || locked) && (
-                    <span className="route-mark" aria-hidden="true">
-                      <SkillIcon skill={locked ? 'lock' : done ? 'check' : 'arrow'} size={16} />
-                    </span>
-                  )}
-                </Link>
-              </li>
-            );
-          })}
-        </ol>
-        <div className="route-foot">
-          {next ? (
-            <Link className="button primary" to={`/${next.skill}`}>
+          <div className="dash-hello">
+            <h1 id="dash-greeting">
+              {bi(greetingVi, greetingEn)}
+              {name ? `, ${name}` : ''}
+            </h1>
+            <p>{date}</p>
+          </div>
+          {nextSkill ? (
+            <Link className="dash-cta" to={`/${nextSkill}`}>
               <SkillIcon skill="play" size={18} />
-              {bi('Bắt đầu', 'Start')}: {t(next.skill)}
-              <SkillIcon skill="arrow" size={18} />
+              {bi('Tiếp tục', 'Continue')}: {t(nextSkill)}
+            </Link>
+          ) : !allDone ? (
+            <Link className="dash-cta" to={practiceTo}>
+              <SkillIcon skill="play" size={18} />
+              {bi('Luyện thêm', 'Practise more')}
             </Link>
           ) : (
-            <p className="route-done">
+            <p className="dash-cta is-done">
               <SkillIcon skill="check" size={18} />
-              {bi('Xong kế hoạch hôm nay', 'Today’s plan is done')}
+              {bi('Xong mọi nhiệm vụ hôm nay', 'All of today’s tasks done')}
             </p>
+          )}
+        </header>
+
+        <div className="dash-cells">
+          <div className="dash-cell dash-streak" data-state={flameState}>
+            <div className="dash-streak-main">
+              <Flame key={flameState} lit={streak.lit} alive={streak.current > 0} />
+              <p className="dash-streak-count">
+                <strong className="dash-num">
+                  <Odometer value={streak.current} />
+                </strong>
+                <span>{bi('ngày liên tiếp', 'days in a row')}</span>
+              </p>
+            </div>
+            <p className="dash-streak-note">
+              {streak.lit
+                ? bi('Đã giữ lửa hôm nay', 'Flame kept for today')
+                : streak.current > 0
+                  ? bi(
+                      `Học một bài trước nửa đêm để giữ chuỗi ${streak.current} ngày`,
+                      `Do one lesson before midnight to keep your ${streak.current}-day streak`,
+                    )
+                  : bi('Học một bài để nhóm lửa', 'Do one lesson to light the flame')}
+            </p>
+            <ol className="dash-flames" aria-label={bi('Lửa trong tuần', 'Flames this week')}>
+              {week.days.map((day, i) => (
+                <li
+                  key={day.key}
+                  data-state={day.practised ? 'lit' : day.future ? 'future' : 'missed'}
+                  aria-current={day.today ? 'date' : undefined}
+                  title={dayName(day.time)}
+                >
+                  <span className="dash-flames-dot">
+                    {day.practised && <FlameMark size={12} />}
+                  </span>
+                  <small>{WEEKDAYS[language][i]}</small>
+                  <span className="dash-sr">
+                    {dayName(day.time)}:{' '}
+                    {day.practised
+                      ? bi('đã học', 'practised')
+                      : day.future
+                        ? bi('chưa tới', 'still to come')
+                        : bi('không học', 'no practice')}
+                  </span>
+                </li>
+              ))}
+            </ol>
+            <p className="dash-streak-meta">
+              {bi(`Kỷ lục ${streak.best} ngày`, `Best ${streak.best} days`)}
+              {streak.next !== null && (
+                <>
+                  {' · '}
+                  {bi(
+                    `còn ${streak.next - streak.current} ngày tới mốc ${streak.next}`,
+                    `${streak.next - streak.current} to the ${streak.next}-day mark`,
+                  )}
+                </>
+              )}
+            </p>
+          </div>
+
+          <div className="dash-cell">
+            <p className="dash-figure">
+              <strong className="dash-num">
+                <Odometer value={minutesToday} delay={120} />
+              </strong>
+              <span className="dash-of">/{goal}</span>
+            </p>
+            <p className="dash-cell-label">{bi('phút hôm nay', 'minutes today')}</p>
+            <progress
+              className="dash-meter"
+              value={Math.round(goalShare * 100)}
+              max={100}
+              aria-label={t('daily')}
+              data-done={goalShare >= 1 || undefined}
+            />
+          </div>
+
+          <div className="dash-cell">
+            <p className="dash-figure">
+              <strong className="dash-num">
+                <Odometer value={doneCount} delay={200} />
+              </strong>
+              <span className="dash-of">/{tasks.length}</span>
+            </p>
+            <p className="dash-cell-label">{bi('nhiệm vụ xong', 'tasks done')}</p>
+            <span className="dash-lamps" aria-hidden="true">
+              {tasks.map((task, i) => (
+                <i key={i} data-on={task.done || undefined} />
+              ))}
+            </span>
+          </div>
+
+          {signedIn ? (
+            <>
+              <div className="dash-cell">
+                <p className="dash-figure">
+                  {points ? (
+                    <>
+                      <strong className="dash-num">
+                        <span className="dash-sign" aria-hidden="true">
+                          +
+                        </span>
+                        <Odometer value={points.today} delay={280} />
+                      </strong>
+                      <span className="dash-of">/{points.dailyCap}</span>
+                    </>
+                  ) : (
+                    <strong className="dash-num is-empty">–</strong>
+                  )}
+                </p>
+                <p className="dash-cell-label">{bi('điểm hôm nay', 'points today')}</p>
+                {points && (
+                  <p className="dash-cell-note">
+                    {bi(`Tổng ${points.total} điểm`, `${points.total} points in total`)}
+                  </p>
+                )}
+              </div>
+              <div className="dash-cell">
+                <p className="dash-figure">
+                  {myWeek ? (
+                    <strong className="dash-num">
+                      <span className="dash-sign" aria-hidden="true">
+                        #
+                      </span>
+                      <Odometer value={myWeek.rank} delay={360} />
+                    </strong>
+                  ) : (
+                    <strong className="dash-num is-empty">–</strong>
+                  )}
+                </p>
+                <p className="dash-cell-label">{bi('hạng tuần này', 'rank this week')}</p>
+                {weekLoad?.status === 'ready' && !myWeek && (
+                  <p className="dash-cell-note">
+                    {weekLoad.board.myRowShown
+                      ? bi('Ghi điểm để vào bảng', 'Score to join the board')
+                      : bi('Bạn đang ẩn khỏi bảng', 'You are hidden from the board')}
+                  </p>
+                )}
+              </div>
+            </>
+          ) : (
+            <div className="dash-cell dash-cell-join">
+              <p>
+                {bi(
+                  'Đăng nhập để mỗi bài luyện được cộng điểm và có tên trên bảng xếp hạng.',
+                  'Sign in so every lesson earns points and you appear on the leaderboard.',
+                )}
+              </p>
+              <Link className="dash-cta is-quiet" to="/login?next=/">
+                <SkillIcon skill="user" size={16} />
+                {bi('Đăng nhập', 'Sign in')}
+              </Link>
+            </div>
           )}
         </div>
       </section>
 
-      <div className="home-grid">
-        <section className="panel home-skills" aria-labelledby="lines-title">
-          <div className="panel-head">
-            <h2 id="lines-title">
-              <SkillIcon skill="achievements" size={22} />
+      <div className="dash-layout">
+        <section className="dash-card dash-tasks" aria-labelledby="dash-tasks-title">
+          <div className="dash-card-head">
+            <h2 id="dash-tasks-title" className="dash-title">
+              <SkillIcon skill="goal" size={20} />
+              {bi('Nhiệm vụ hôm nay', 'Today’s tasks')}
+            </h2>
+            <span className="dash-tasks-count">
+              {bi(`${doneCount}/${tasks.length} đã xong`, `${doneCount} of ${tasks.length} done`)}
+            </span>
+          </div>
+          <ol className="dash-task-list">
+            {tasks.map((task, i) => {
+              const view = taskView(task);
+              const state = task.done ? 'done' : i === nextIndex ? 'next' : 'todo';
+              return (
+                <li key={view.key} className="dash-task" data-state={state} data-skill={view.skill}>
+                  <Link to={view.to} aria-current={state === 'next' ? 'step' : undefined}>
+                    <span className="dash-lamp" aria-hidden="true">
+                      {task.done && (
+                        <svg viewBox="0 0 16 16" focusable="false">
+                          <path d="M3.5 8.5l3 3 6-7" />
+                        </svg>
+                      )}
+                    </span>
+                    <span className="dash-tile" aria-hidden="true">
+                      <SkillIcon skill={view.icon} size={18} />
+                    </span>
+                    <span className="dash-task-text">
+                      <strong>{view.title}</strong>
+                      <small>{view.meta}</small>
+                    </span>
+                    <span className="dash-task-side">
+                      <span className="dash-sr">
+                        {state === 'done'
+                          ? bi('Đã xong.', 'Done.')
+                          : state === 'next'
+                            ? bi('Làm tiếp theo.', 'Up next.')
+                            : bi('Chưa làm.', 'To do.')}
+                      </span>
+                      {view.side}
+                      {view.meter !== null && (
+                        <span
+                          className="dash-task-meter"
+                          aria-hidden="true"
+                          style={{ '--share': view.meter } as CSSProperties}
+                        />
+                      )}
+                    </span>
+                    <SkillIcon skill="chevron" size={16} />
+                  </Link>
+                </li>
+              );
+            })}
+          </ol>
+          {allDone && (
+            <div className="dash-tasks-done" role="status">
+              {celebrate && (
+                <span className="dash-confetti" aria-hidden="true">
+                  {CONFETTI.map((piece, i) => (
+                    <i
+                      key={i}
+                      style={
+                        {
+                          '--x': `${piece.x}px`,
+                          '--y': `${piece.y}px`,
+                          '--r': `${piece.r}deg`,
+                          '--c': piece.c,
+                          '--delay': `${piece.d}ms`,
+                        } as CSSProperties
+                      }
+                    />
+                  ))}
+                </span>
+              )}
+              <SkillIcon skill="achievements" size={20} />
+              <p>
+                {bi(
+                  `Hoàn thành cả ${tasks.length} nhiệm vụ. Hẹn bạn ngày mai để giữ lửa!`,
+                  `All ${tasks.length} tasks done. See you tomorrow to keep the flame going!`,
+                )}
+              </p>
+            </div>
+          )}
+          {!signedIn && (
+            <p className="dash-tasks-hint">
+              <SkillIcon skill="lock" size={14} />
+              {bi(
+                'Khách luyện được từ vựng. Đăng nhập để nhận thêm nhiệm vụ nghe, nói, đọc, viết và ngữ pháp.',
+                'Guests can practise vocabulary. Sign in for listening, speaking, reading, writing and grammar tasks.',
+              )}
+            </p>
+          )}
+        </section>
+
+        <aside className="dash-rail" aria-label={bi('Bảng xếp hạng', 'Leaderboard')}>
+          <League
+            signedIn={signedIn}
+            period={period}
+            onPeriod={setPeriod}
+            load={shownBoard.load}
+            retry={shownBoard.retry}
+          />
+        </aside>
+
+        <section className="dash-card dash-week" aria-labelledby="dash-week-title">
+          <div className="dash-card-head">
+            <h2 id="dash-week-title" className="dash-title">
+              <SkillIcon skill="calendar" size={20} />
+              {bi('Tuần này', 'This week')}
+            </h2>
+            {delta !== null && (
+              <span
+                className="dash-trend"
+                data-trend={delta > 0 ? 'up' : delta < 0 ? 'down' : 'flat'}
+              >
+                <SkillIcon skill="arrow" size={14} />
+                {delta > 0
+                  ? bi(
+                      `Tăng ${delta}% so với cùng kỳ tuần trước`,
+                      `Up ${delta}% on the same days last week`,
+                    )
+                  : delta < 0
+                    ? bi(
+                        `Giảm ${-delta}% so với cùng kỳ tuần trước`,
+                        `Down ${-delta}% on the same days last week`,
+                      )
+                    : bi('Bằng cùng kỳ tuần trước', 'Level with the same days last week')}
+              </span>
+            )}
+          </div>
+          <div
+            className="dash-chart"
+            role="img"
+            aria-label={week.days
+              .map(
+                (day) =>
+                  `${dayName(day.time)}: ${Math.round(day.seconds / 60)} ${t('minutes')}${day.goalMet ? ` (${bi('đạt mục tiêu', 'goal reached')})` : ''}`,
+              )
+              .join(', ')}
+          >
+            {goal > 0 && (
+              <span
+                className="dash-goal-line"
+                style={{ '--at': (goal * 60) / weekMax } as CSSProperties}
+                aria-hidden="true"
+              >
+                <small>{bi(`Mục tiêu ${goal} phút`, `Goal ${goal} min`)}</small>
+              </span>
+            )}
+            <ol aria-hidden="true">
+              {week.days.map((day, i) => (
+                <li
+                  key={day.key}
+                  className="dash-day"
+                  data-state={
+                    day.future ? 'future' : day.goalMet ? 'goal' : day.practised ? 'some' : 'none'
+                  }
+                  data-today={day.today || undefined}
+                  style={{ '--h': day.seconds / weekMax, '--i': i } as CSSProperties}
+                >
+                  <span className="dash-day-value">
+                    {day.seconds > 0 ? Math.max(1, Math.round(day.seconds / 60)) : ''}
+                  </span>
+                  <span className="dash-day-bar">
+                    <i />
+                  </span>
+                  <small>{WEEKDAYS[language][i]}</small>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <dl className="dash-week-stats">
+            <div>
+              <dt>{bi('Ngày có học', 'Days practised')}</dt>
+              <dd>{week.activeDays}/7</dd>
+            </div>
+            <div>
+              <dt>{bi('Ngày đạt mục tiêu', 'Days at goal')}</dt>
+              <dd>{week.goalDays}</dd>
+            </div>
+            <div>
+              <dt>{bi('Phút cả tuần', 'Minutes this week')}</dt>
+              <dd>{weekMinutes}</dd>
+            </div>
+          </dl>
+        </section>
+
+        <MyPath />
+
+        <section className="dash-card dash-skills" aria-labelledby="dash-skills-title">
+          <div className="dash-card-head">
+            <h2 id="dash-skills-title" className="dash-title">
+              <SkillIcon skill="chart" size={20} />
               {bi('Kỹ năng', 'Skills')}
             </h2>
+            <span className="dash-card-note">{bi('Điểm trung bình', 'Average score')}</span>
           </div>
-          <ul className="line-list">
+          <ul className="dash-skill-list">
             {skills.map((skill) => {
               const stats = progress.perSkill.find((p) => p.skill === skill)!;
-              const unlocked = Boolean(email) || skill === 'vocabulary';
+              const locked = !signedIn && GUEST_LOCKED.has(skill);
               return (
                 <li key={skill} data-skill={skill}>
                   <Link to={`/${skill}`}>
-                    <span className="line-tile" aria-hidden="true">
-                      <SkillIcon skill={skill} />
+                    <span className="dash-tile" aria-hidden="true">
+                      <SkillIcon skill={skill} size={18} />
                     </span>
-                    <span className="line-name">
+                    <span className="dash-skill-name">
                       <strong>{t(skill)}</strong>
-                      <small>{lineFacts[skill]}</small>
-                      {unlocked && (
-                        <span className="line-meter" aria-hidden="true">
-                          <i style={{ width: `${stats.average}%` }} />
-                        </span>
-                      )}
+                      <small>
+                        {lineFacts[skill]}
+                        {stats.count > 0 &&
+                          ` · ${bi(`${stats.count} lần luyện`, `${stats.count} ${stats.count === 1 ? 'session' : 'sessions'}`)}`}
+                      </small>
                     </span>
-                    <span className="line-score">
-                      {!unlocked ? (
-                        <small className="lock-chip">
-                          <SkillIcon skill="lock" size={12} />
-                          {bi('Đăng nhập', 'Sign in')}
-                        </small>
-                      ) : (
+                    {locked ? (
+                      <small className="dash-lock">
+                        <SkillIcon skill="lock" size={12} />
+                        {bi('Đăng nhập', 'Sign in')}
+                      </small>
+                    ) : (
+                      <span className="dash-skill-score">
+                        <span
+                          className="dash-skill-meter"
+                          aria-hidden="true"
+                          style={{ '--share': stats.average / 100 } as CSSProperties}
+                        />
                         <strong>{stats.average}%</strong>
-                      )}
-                    </span>
-                    <SkillIcon skill="chevron" size={18} />
+                      </span>
+                    )}
+                    <SkillIcon skill="chevron" size={16} />
                   </Link>
                 </li>
               );
@@ -250,241 +671,39 @@ export default function Dashboard() {
           </ul>
         </section>
 
-        <div className="home-side">
-          <section className="panel" aria-labelledby="week-title">
-            <div className="panel-head">
-              <h2 id="week-title">
-                <SkillIcon skill="calendar" size={22} />
-                {bi('Tuần này', 'This week')}
-              </h2>
-              <span className="muted">
-                {weekMinutes} {t('minutes')}
-              </span>
-            </div>
-            <div
-              className="week-bars"
-              role="img"
-              aria-label={progress.week
-                .map(
-                  (w) =>
-                    `${new Date(w.time).toLocaleDateString(settings.language)}: ${Math.round(w.seconds / 60)} ${t('minutes')}`,
-                )
-                .join(', ')}
-            >
-              {progress.week.map((w, i) => (
-                <div key={w.key} className={i === 6 ? 'today' : undefined}>
-                  <span>
-                    <i style={{ height: `${Math.max(6, (w.seconds / weekMax) * 100)}%` }} />
-                  </span>
-                  <small>
-                    {new Date(w.time).toLocaleDateString(settings.language, { weekday: 'narrow' })}
-                  </small>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          <section className="panel" aria-labelledby="recent-title">
-            <h2 id="recent-title">
-              <SkillIcon skill="star" size={22} />
+        <section className="dash-card dash-recent" aria-labelledby="dash-recent-title">
+          <div className="dash-card-head">
+            <h2 id="dash-recent-title" className="dash-title">
+              <SkillIcon skill="history" size={20} />
               {t('recent')}
             </h2>
-            {attempts.length ? (
-              <ul className="recent-list">
-                {attempts.slice(0, 5).map((a) => (
-                  <li key={a.id} data-skill={a.skill}>
-                    <span className="line-tile small" aria-hidden="true">
-                      <SkillIcon skill={a.skill} size={16} />
-                    </span>
-                    <span className="recent-text">
-                      <strong>{a.label}</strong>
-                      <small>
-                        {new Date(a.timestamp).toLocaleString(settings.language, {
-                          dateStyle: 'short',
-                          timeStyle: 'short',
-                        })}
-                      </small>
-                    </span>
-                    <span className="badge">{Math.round(a.score)}%</span>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="muted">{t('noActivity')}</p>
-            )}
-            {error && <Notice error>{error}</Notice>}
-          </section>
-
-          <section className="panel home-shortcuts" aria-labelledby="shortcuts-title">
-            <h2 id="shortcuts-title">
-              <SkillIcon skill="bolt" size={20} />
-              {bi('Truy cập nhanh', 'Quick actions')}
-            </h2>
-            <div className="shortcut-links">
-              <Link to="/game" className="shortcut-item" data-skill="game">
-                <span className="line-tile small" aria-hidden="true">
-                  <SkillIcon skill="game" size={16} />
-                </span>
-                <span>
-                  <strong>{t('game')}</strong>
-                </span>
-                <SkillIcon skill={!email ? 'lock' : 'chevron'} size={16} />
-              </Link>
-              <Link to="/assistant" className="shortcut-item" data-skill="assistant">
-                <span className="line-tile small" aria-hidden="true">
-                  <SkillIcon skill="assistant" size={16} />
-                </span>
-                <span>
-                  <strong>{t('assistant')}</strong>
-                </span>
-                <SkillIcon skill={!email ? 'lock' : 'chevron'} size={16} />
-              </Link>
-              <Link to="/roadmap" className="shortcut-item" data-skill="roadmap">
-                <span className="line-tile small" aria-hidden="true">
-                  <SkillIcon skill="roadmap" size={16} />
-                </span>
-                <span>
-                  <strong>{t('roadmap')}</strong>
-                </span>
-                <SkillIcon skill="chevron" size={16} />
-              </Link>
-            </div>
-          </section>
-        </div>
+          </div>
+          {attempts.length ? (
+            <ul className="dash-recent-list">
+              {attempts.slice(0, 4).map((a) => (
+                <li key={a.id} data-skill={a.skill}>
+                  <span className="dash-tile" aria-hidden="true">
+                    <SkillIcon skill={a.skill} size={16} />
+                  </span>
+                  <span className="dash-recent-text">
+                    <strong>{a.label}</strong>
+                    <small>
+                      {new Date(a.timestamp).toLocaleString(locale, {
+                        dateStyle: 'short',
+                        timeStyle: 'short',
+                      })}
+                    </small>
+                  </span>
+                  <span className="dash-score">{Math.round(a.score)}%</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="dash-empty">{t('noActivity')}</p>
+          )}
+          {error && <Notice error>{error}</Notice>}
+        </section>
       </div>
     </div>
-  );
-}
-
-/** Behind the banner: soft waves, a dashed glowing curve and two aurora glows, as on the sign-in page. */
-function BannerArt() {
-  return (
-    <svg
-      className="home-banner-art"
-      aria-hidden="true"
-      viewBox="0 0 1200 360"
-      preserveAspectRatio="xMidYMid slice"
-      focusable="false"
-    >
-      <defs>
-        <radialGradient id="home-glow-amber" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#fbbf24" stopOpacity="0.55" />
-          <stop offset="100%" stopColor="#fbbf24" stopOpacity="0" />
-        </radialGradient>
-        <radialGradient id="home-glow-teal" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#2dd4bf" stopOpacity="0.5" />
-          <stop offset="100%" stopColor="#2dd4bf" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <ellipse cx="1030" cy="40" rx="260" ry="170" fill="url(#home-glow-amber)" />
-      <ellipse cx="160" cy="340" rx="300" ry="180" fill="url(#home-glow-teal)" />
-      <path
-        d="M0 250 C 180 200, 320 300, 520 250 S 860 170, 1200 230 L 1200 360 L 0 360 Z"
-        fill="rgba(255,255,255,0.06)"
-      />
-      <path
-        d="M0 300 C 220 260, 420 340, 640 300 S 980 240, 1200 290 L 1200 360 L 0 360 Z"
-        fill="rgba(255,255,255,0.05)"
-      />
-      <path
-        d="M-20 120 C 220 40, 420 200, 660 120 S 1000 30, 1220 110"
-        fill="none"
-        stroke="rgba(255,255,255,0.22)"
-        strokeWidth="2"
-        strokeDasharray="6 10"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-/** The learner's own path, set by the level test: their level, progress and the next task. */
-function MyPath() {
-  const bi = useBi();
-  const navigate = useNavigate();
-  const { settings, filter } = useApp();
-  const email = useAuth((state) => state.email);
-  if (!settings.placement) return null;
-  // Results from before the test picked a path fall back to the path the level suggests.
-  const id = settings.roadmap?.id ?? roadmapFor(settings.placement.level);
-  const path = roadmaps.find((r) => r.id === id);
-  if (!path) return null;
-  const done = settings.roadmap?.done[path.id] ?? [];
-  const total = path.stages.reduce((sum, stage) => sum + stage.tasks.length, 0);
-  const finished = path.stages.flatMap((s) => s.tasks).filter((t) => done.includes(t.id)).length;
-  const next = nextTask(path, done);
-  const firstTask = path.stages[0]?.tasks[0];
-  const lockedNext = Boolean(next && !email && firstTask && next.id !== firstTask.id);
-  const onboarding = settings.onboarding;
-  const purposeLabels = {
-    communication: bi('Giao tiếp & du lịch', 'Speaking & travel'),
-    work: bi('Công việc & sự nghiệp', 'Work & career'),
-    exam: bi('Học tập & chứng chỉ', 'Study & exams'),
-    personal: bi('Phát triển bản thân', 'Personal growth'),
-  } as const;
-  const selfLevelLabels = {
-    beginner: bi('Mới bắt đầu', 'Beginner'),
-    basic: bi('Nền tảng cơ bản', 'Basic'),
-    intermediate: bi('Trung cấp', 'Intermediate'),
-    advanced: bi('Khá tốt', 'Upper'),
-  } as const;
-  const open = (task: Task) => {
-    // Practice pages share the level filter, so the lesson list opens at the task's level.
-    filter(task.level, 'all');
-    navigate(targets[task.skill].path(task));
-  };
-  return (
-    <section className="panel my-path" aria-labelledby="my-path-title">
-      <div className="my-path-level">
-        <span>{bi('Trình độ', 'Level')}</span>
-        <strong>{settings.placement.level ?? bi('Dưới A1', 'Below A1')}</strong>
-      </div>
-      <div className="my-path-text">
-        <h2 id="my-path-title">
-          {bi('Lộ trình của bạn', 'Your path')}: {path.from} → {path.to}
-        </h2>
-        {onboarding && (
-          <div className="my-path-profile">
-            <span className="pill">{purposeLabels[onboarding.purpose]}</span>
-            <span className="pill">{selfLevelLabels[onboarding.selfLevel]}</span>
-            <span className="pill">
-              {bi(`${onboarding.dailyMinutes} phút/ngày`, `${onboarding.dailyMinutes} min/day`)}
-            </span>
-          </div>
-        )}
-        <div className="my-path-bar">
-          <progress
-            value={finished}
-            max={total}
-            aria-label={bi('Tiến độ lộ trình', 'Path progress')}
-          />
-          <span>{bi(`${finished}/${total} nhiệm vụ`, `${finished} of ${total} tasks`)}</span>
-        </div>
-      </div>
-      <div className="my-path-next">
-        {next ? (
-          <>
-            <small>{bi('Nhiệm vụ tiếp theo', 'Next task')}</small>
-            <span>{bi(next.vi, next.en)}</span>
-            {lockedNext ? (
-              <Link className="button primary" to="/login?next=/roadmap">
-                <SkillIcon skill="lock" size={16} />
-                {bi('Đăng nhập để học tiếp', 'Sign in to continue')}
-              </Link>
-            ) : (
-              <button type="button" className="primary" onClick={() => open(next)}>
-                {!email
-                  ? bi('Học thử bài đầu tiên', 'Try first lesson')
-                  : bi('Làm ngay', 'Start now')}
-                <SkillIcon skill="arrow" size={16} />
-              </button>
-            )}
-          </>
-        ) : (
-          <span>{bi('Bạn đã xong lộ trình này!', 'You have finished this path!')}</span>
-        )}
-        <Link to={`/roadmap?path=${path.id}`}>{bi('Xem cả lộ trình', 'See the whole path')}</Link>
-      </div>
-    </section>
   );
 }

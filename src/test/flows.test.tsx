@@ -18,6 +18,7 @@ import {
 } from '../data/content';
 import { exportCSV, importCSV } from '../services/csv';
 import { byLevel } from '../components/LessonBrowser';
+import { useAuth } from '../services/auth';
 beforeEach(async () => {
   await resetData();
   useApp.setState({
@@ -268,10 +269,8 @@ test('dashboard reconstructs progress from persisted attempts after remount', as
   });
   let view = show(<Dashboard />);
   expect(await screen.findByText('Persisted reading')).toBeInTheDocument();
-  expect(document.querySelector('.home-banner')).not.toBeNull();
-  expect(document.querySelector('.home-eyebrow')).toBeNull();
-  expect(document.querySelector('.home-note')).toBeNull();
-  const skillsList = document.querySelector('.line-list')! as HTMLElement;
+  expect(document.querySelector('.dash-board')).not.toBeNull();
+  const skillsList = document.querySelector('.dash-skill-list')! as HTMLElement;
   expect(within(skillsList).getByText('0%')).toBeInTheDocument();
   expect(within(skillsList).queryByText(/tries|Not started/)).toBeNull();
   view.unmount();
@@ -281,7 +280,7 @@ test('dashboard reconstructs progress from persisted attempts after remount', as
   view.unmount();
 });
 
-test('dashboard plan puts due cards first and then the weakest skill', async () => {
+test('dashboard tasks put due cards first and then the weakest skill', async () => {
   const yesterday = Date.now() - 86_400_000;
   await db.attempts.bulkAdd(
     (['vocabulary', 'listening', 'speaking', 'reading', 'writing', 'grammar'] as const).map(
@@ -306,13 +305,29 @@ test('dashboard plan puts due cards first and then the weakest skill', async () 
     correct: 1,
     total: 1,
   });
-  show(<Dashboard />);
-  const plan = within(
-    (await screen.findByRole('heading', { name: 'Your plan for today' })).closest('section')!,
+  // A guest's tasks only offer what a guest can open: the due vocabulary cards.
+  let view = show(<Dashboard />);
+  let tasks = within(await screen.findByRole('region', { name: /Today.s tasks/ }));
+  await waitFor(() =>
+    expect(tasks.getAllByRole('link')[0]).toHaveTextContent('1 card due for review'),
   );
-  await waitFor(() => expect(plan.getAllByRole('link')[1]).toHaveTextContent('Recent score 40%'));
-  expect(plan.getAllByRole('link')[0]).toHaveTextContent('1 card due for review');
-  expect(plan.getAllByRole('link')[1]).toHaveAttribute('href', '/listening');
+  expect(tasks.getAllByRole('link')[0]).toHaveAttribute('href', '/vocabulary');
+  expect(tasks.queryByRole('link', { name: /Listening/ })).toBeNull();
+  view.unmount();
+
+  useAuth.setState({ email: 'learner@example.test' });
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(() => Promise.reject(new Error('offline'))),
+  );
+  view = show(<Dashboard />);
+  tasks = within(await screen.findByRole('region', { name: /Today.s tasks/ }));
+  await waitFor(() => expect(tasks.getAllByRole('link')[1]).toHaveTextContent('Recent score 40%'));
+  expect(tasks.getAllByRole('link')[0]).toHaveTextContent('1 card due for review');
+  expect(tasks.getAllByRole('link')[1]).toHaveAttribute('href', '/listening');
+  view.unmount();
+  vi.unstubAllGlobals();
+  useAuth.setState({ email: null });
 });
 
 test('continue writing opens the next prompt and keeps the saved draft and attempt', async () => {
