@@ -8,6 +8,7 @@ import { seedRows } from '../data/seed';
 import { useContent } from '../services/content';
 import { db, defaults, resetData } from '../services/storage';
 import Dashboard from '../features/dashboard/Dashboard';
+import { finishing, journeyFor } from './journey';
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
@@ -131,7 +132,7 @@ test('signed-in onboarded learner unlocks Listening and other skills inside Layo
   expect(screen.queryByRole('heading', { name: 'Đăng nhập để mở khoá kỹ năng này' })).toBeNull();
 });
 
-test('Dashboard shows onboarding profile tags and locks roadmap continuation after trial task 1 for guests', async () => {
+test('Dashboard shows onboarding profile tags and asks guests to sign in after Day 1 of their path', async () => {
   const view = render(
     <MemoryRouter>
       <Dashboard />
@@ -141,26 +142,22 @@ test('Dashboard shows onboarding profile tags and locks roadmap continuation aft
   expect(within(pathCard).getByText('Công việc & sự nghiệp')).toBeInTheDocument();
   expect(within(pathCard).getByText('Nền tảng cơ bản')).toBeInTheDocument();
   expect(within(pathCard).getByText('60 phút/ngày')).toBeInTheDocument();
-  expect(
-    within(pathCard).getByRole('button', { name: 'Học thử bài đầu tiên' }),
-  ).toBeInTheDocument();
+  expect(within(pathCard).getByRole('link', { name: /Học thử Ngày 1/ })).toHaveAttribute(
+    'href',
+    '/roadmap?path=rm-b1-b2&node=d1',
+  );
   expect(screen.getAllByText('Đăng nhập').length).toBeGreaterThanOrEqual(4);
   view.unmount();
 
-  const afterFirst = {
-    ...guestOnboarded,
-    roadmap: { id: 'rm-b1-b2', done: { 'rm-b1-b2': ['s1t1'] } },
-  };
-  await db.settings.put(afterFirst);
-  useApp.setState({ settings: afterFirst, ready: true });
+  // A guest who finished Day 1 on this device is asked to sign in before Day 2.
+  await db.attempts.bulkAdd(finishing(journeyFor('rm-b1-b2').nodes.slice(0, 1)));
   render(
     <MemoryRouter>
       <Dashboard />
     </MemoryRouter>,
   );
   const lockedCard = await screen.findByRole('region', { name: /Lộ trình của bạn: B1 → B2/ });
-  expect(within(lockedCard).getByRole('link', { name: 'Đăng nhập để học tiếp' })).toHaveAttribute(
-    'href',
-    '/login?next=/roadmap',
-  );
+  expect(
+    await within(lockedCard).findByRole('link', { name: 'Đăng nhập để học tiếp' }),
+  ).toHaveAttribute('href', '/login?next=/roadmap');
 });

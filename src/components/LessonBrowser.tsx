@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useApp } from '../app/store';
 import { useBi, useT, topics as topicOrder, topicVi } from '../i18n';
 import { levelSchema, type Level, type Skill } from '../data/schema';
@@ -9,6 +10,16 @@ import '../styles/lesson-browser.css';
 
 const PAGE = 12;
 type Lesson = { id: string; title: string; level: Level; topic: string };
+
+/**
+ * The lesson named by `?lesson=<id>` opens at once, so a day on the learning-path map lands on its lesson.
+ * Returns the page's own open-lesson state, started from the address.
+ */
+export function useLessonParam<T extends { id: string }>(all: T[]) {
+  const [params] = useSearchParams();
+  const id = params.get('lesson');
+  return useState<T | undefined>(() => (id ? all.find((lesson) => lesson.id === id) : undefined));
+}
 
 /** Easiest first; lessons an admin adds later are stored last, whatever their level. */
 export const byLevel = <T extends { level: Level }>(items: T[]) =>

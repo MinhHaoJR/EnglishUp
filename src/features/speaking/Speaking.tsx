@@ -1,4 +1,4 @@
-import { LessonBrowser, byLevel } from '../../components/LessonBrowser';
+import { LessonBrowser, byLevel, useLessonParam } from '../../components/LessonBrowser';
 import { LessonContinue } from '../../components/LessonContinue';
 import { nextLesson } from '../../services/lessonNavigation';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
@@ -362,7 +362,7 @@ export default function Speaking() {
   const all = useMemo(() => byLevel(speakingPrompts), [refresh]);
   const prompts = useFiltered(all);
   const [mode, setMode] = useState('read');
-  const [active, setActive] = useState<SpeakingPrompt>();
+  const [active, setActive] = useLessonParam(all);
   const filtered = useMemo(() => prompts.filter((p) => p.mode === mode), [prompts, mode]);
   const modeAll = useMemo(() => all.filter((p) => p.mode === mode), [all, mode]);
   const returnTo = useRef('');

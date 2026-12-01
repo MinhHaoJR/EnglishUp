@@ -1,4 +1,4 @@
-import { LessonBrowser, byLevel } from '../../components/LessonBrowser';
+import { LessonBrowser, byLevel, useLessonParam } from '../../components/LessonBrowser';
 import { LessonContinue } from '../../components/LessonContinue';
 import { nextLesson } from '../../services/lessonNavigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -326,7 +326,7 @@ export default function Writing() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const all = useMemo(() => byLevel(writingPrompts), [refresh]);
   const prompts = useFiltered(all);
-  const [active, setActive] = useState<WritingPrompt>();
+  const [active, setActive] = useLessonParam(all);
   if (active)
     return (
       <WritingSession

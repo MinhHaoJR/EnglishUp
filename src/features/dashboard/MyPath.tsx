@@ -1,29 +1,29 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useApp } from '../../app/store';
 import SkillIcon from '../../components/SkillIcon';
 import { roadmaps } from '../../data/content';
-import { useBi } from '../../i18n';
+import { topicVi, useBi } from '../../i18n';
 import { useAuth } from '../../services/auth';
 import { roadmapFor } from '../../services/placement';
-import { nextTask, targets, type Task } from '../roadmap/targets';
+import { useJourney } from '../roadmap/useJourney';
+import { worldOf } from '../roadmap/worlds';
 
-/** The learner's own path, set by the level test: their level, progress and the next task. */
+/** The learner's own path, set by the level test: their level, days and gates cleared, and the next stop. */
 export function MyPath() {
   const bi = useBi();
-  const navigate = useNavigate();
-  const { settings, filter } = useApp();
+  const settings = useApp((s) => s.settings);
   const email = useAuth((state) => state.email);
-  if (!settings.placement) return null;
   // Results from before the test picked a path fall back to the path the level suggests.
-  const id = settings.roadmap?.id ?? roadmapFor(settings.placement.level);
+  const id = settings.placement
+    ? (settings.roadmap?.id ?? roadmapFor(settings.placement.level))
+    : undefined;
   const path = roadmaps.find((r) => r.id === id);
-  if (!path) return null;
-  const done = settings.roadmap?.done[path.id] ?? [];
-  const total = path.stages.reduce((sum, stage) => sum + stage.tasks.length, 0);
-  const finished = path.stages.flatMap((s) => s.tasks).filter((t) => done.includes(t.id)).length;
-  const next = nextTask(path, done);
-  const firstTask = path.stages[0]?.tasks[0];
-  const lockedNext = Boolean(next && !email && firstTask && next.id !== firstTask.id);
+  const { journey, progress } = useJourney(path);
+  if (!settings.placement || !path || !journey || !progress) return null;
+  const world = worldOf(path.id);
+  const next = progress.current;
+  // Guests try Day 1; anything after it asks them to sign in, as on the map.
+  const lockedNext = Boolean(next && !email && journey.nodes.indexOf(next) > 0);
   const onboarding = settings.onboarding;
   const purposeLabels = {
     communication: bi('Giao tiếp & du lịch', 'Speaking & travel'),
@@ -37,11 +37,30 @@ export function MyPath() {
     intermediate: bi('Trung cấp', 'Intermediate'),
     advanced: bi('Khá tốt', 'Upper'),
   } as const;
-  const open = (task: Task) => {
-    // Practice pages share the level filter, so the lesson list opens at the task's level.
-    filter(task.level, 'all');
-    navigate(targets[task.skill].path(task));
-  };
+  const nextName = !next
+    ? ''
+    : next.type === 'day'
+      ? bi(`Ngày ${next.number}`, `Day ${next.number}`)
+      : next.final
+        ? bi('Cửa ải cuối', 'Final gate')
+        : bi(`Cửa ải ${next.week}`, `Gate ${next.week}`);
+  const nextText = !next
+    ? ''
+    : next.type === 'day'
+      ? next.activities
+          .map((a) =>
+            a.kind === 'words'
+              ? bi(
+                  `${a.words.length} từ: ${topicVi[a.topic] ?? a.topic}`,
+                  `${a.words.length} words: ${a.topic}`,
+                )
+              : a.title,
+          )
+          .join(' · ')
+      : bi(
+          `${next.questions} câu hỏi về từ của tuần ${next.week}`,
+          `${next.questions} questions on week ${next.week}'s words`,
+        );
   return (
     <section className="dash-card dash-path" aria-labelledby="dash-path-title">
       <div className="dash-path-level">
@@ -63,30 +82,39 @@ export function MyPath() {
         )}
         <div className="dash-path-bar">
           <progress
-            value={finished}
-            max={total}
+            value={progress.daysDone}
+            max={journey.days}
             aria-label={bi('Tiến độ lộ trình', 'Path progress')}
           />
-          <span>{bi(`${finished}/${total} nhiệm vụ`, `${finished} of ${total} tasks`)}</span>
+          <span>
+            {bi(
+              `${progress.daysDone}/${journey.days} ngày · ${progress.gatesPassed}/${journey.gates} cửa ải`,
+              `${progress.daysDone} of ${journey.days} days · ${progress.gatesPassed} of ${journey.gates} gates`,
+            )}
+          </span>
         </div>
       </div>
       <div className="dash-path-next">
         {next ? (
           <>
-            <small>{bi('Nhiệm vụ tiếp theo', 'Next task')}</small>
-            <span>{bi(next.vi, next.en)}</span>
+            <small>
+              {bi(...world.name)} · {nextName}
+            </small>
+            <span>{nextText}</span>
             {lockedNext ? (
               <Link className="dash-button" to="/login?next=/roadmap">
                 <SkillIcon skill="lock" size={16} />
                 {bi('Đăng nhập để học tiếp', 'Sign in to continue')}
               </Link>
             ) : (
-              <button type="button" className="dash-button" onClick={() => open(next)}>
-                {!email
-                  ? bi('Học thử bài đầu tiên', 'Try first lesson')
-                  : bi('Làm ngay', 'Start now')}
+              <Link className="dash-button" to={`/roadmap?path=${path.id}&node=${next.id}`}>
+                {!email && next.type === 'day' && next.number === 1
+                  ? bi('Học thử Ngày 1', 'Try Day 1')
+                  : next.type === 'gate'
+                    ? bi(`Vào ${nextName.toLowerCase()}`, `Enter the ${nextName.toLowerCase()}`)
+                    : bi(`Học ${nextName}`, `Start ${nextName}`)}
                 <SkillIcon skill="arrow" size={16} />
-              </button>
+              </Link>
             )}
           </>
         ) : (

@@ -1,4 +1,4 @@
-import { LessonBrowser, byLevel } from '../../components/LessonBrowser';
+import { LessonBrowser, byLevel, useLessonParam } from '../../components/LessonBrowser';
 import { LessonContinue } from '../../components/LessonContinue';
 import { nextLesson } from '../../services/lessonNavigation';
 import { useMemo, useState } from 'react';
@@ -140,7 +140,7 @@ export default function Reading() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const all = useMemo(() => byLevel(readings), [refresh]);
   const filtered = useFiltered(all);
-  const [active, setActive] = useState<ReadingLesson>();
+  const [active, setActive] = useLessonParam(all);
   if (active)
     return (
       <ReadingSession

@@ -1,4 +1,4 @@
-import { LessonBrowser, byLevel } from '../../components/LessonBrowser';
+import { LessonBrowser, byLevel, useLessonParam } from '../../components/LessonBrowser';
 import { LessonContinue } from '../../components/LessonContinue';
 import { nextLesson } from '../../services/lessonNavigation';
 import { useEffect, useMemo, useState } from 'react';
@@ -293,7 +293,7 @@ export default function Listening() {
     [allSentences, bi],
   );
   const [tab, setTab] = useState('lessons');
-  const [active, setActive] = useState<ListeningLesson>();
+  const [active, setActive] = useLessonParam(allLessons);
   const [dictation, setDictation] = useState<(typeof dictations)[number]>();
   if (active)
     return (
