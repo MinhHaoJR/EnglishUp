@@ -36,6 +36,8 @@ erDiagram
   KnowledgeChunks ||--o{ MessageCitations : ""
 ```
 
+Sơ đồ đủ 21 bảng với các cột, chia theo nhóm (tài khoản, học tập và đồng bộ, hồ sơ và điểm, trò chơi, trợ giảng Tom, nội dung và hệ thống): [`docs/design/database.drawio`](design/database.drawio), mở bằng [app.diagrams.net](https://app.diagrams.net) (File → Open from → Device) hoặc tiện ích Draw.io Integration của VS Code.
+
 ## 3. Từ điển dữ liệu
 
 Ký hiệu: PK khoá chính, FK khoá ngoại, NN không null, UQ duy nhất.
