@@ -342,6 +342,8 @@ public class KnowledgeTests(ApiFactory factory) : IClassFixture<ApiFactory>
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
             var word = await db.ContentItems.FindAsync("word", "w-rag-1");
             word!.Hidden = true;
+            // Changed outside the API, as the seed command does: the time stamp tells the RAG page to read it again.
+            word.UpdatedAt = DateTimeOffset.UtcNow;
             await db.SaveChangesAsync();
         }
         status = await admin.GetFromJsonAsync<RagStatusDto>("/api/admin/rag/status");

@@ -244,7 +244,7 @@ public static partial class ContentImport
             if (added.Count > 0)
             {
                 await db.SaveChangesAsync();
-                store.Invalidate();
+                store.Apply(db.ChangeTracker.Entries<ContentItem>().Select(e => e.Entity));
             }
             // No embedding here: an item without a chunk counts as pending on the RAG page ("sync pending").
             return Results.Ok(new BulkImportResult(added, skipped, added.Count));

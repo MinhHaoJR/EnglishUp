@@ -265,20 +265,20 @@ public static class Knowledge
         var scopedSources = string.IsNullOrWhiteSpace(sourceType)
             ? sources
             : sources.Where(s => s.SourceType == sourceType).ToList();
-        var existingQuery = db.KnowledgeChunks.AsQueryable();
-        if (!string.IsNullOrWhiteSpace(sourceType))
-            existingQuery = existingQuery.Where(c => c.SourceType == sourceType);
-        var existing = (await existingQuery.ToListAsync(ct))
+        // Only what the comparison needs: the vectors (18 MB for 6,000 chunks) and texts stay in the database.
+        var existing = (await ChunkKeysAsync(db, sourceType, ct))
             .GroupBy(c => (c.SourceType, c.SourceId))
             .ToDictionary(g => g.Key, g => g.First());
         var wanted = scopedSources
             .GroupBy(s => (s.SourceType, s.SourceId))
             .ToDictionary(g => g.Key, g => g.First());
         var stale = existing.Values.Where(c => !wanted.ContainsKey((c.SourceType, c.SourceId))).ToList();
-        db.KnowledgeChunks.RemoveRange(stale);
+        db.KnowledgeChunks.RemoveRange(stale.Select(c => Tracked(db, c.Id) ?? Stub(c.Id)));
         await db.SaveChangesAsync(ct);
 
-        var todo = scopedSources.Where(s => !existing.TryGetValue((s.SourceType, s.SourceId), out var c)
+        // A source listed twice is embedded once.
+        var distinct = scopedSources.DistinctBy(s => (s.SourceType, s.SourceId)).ToList();
+        var todo = distinct.Where(s => !existing.TryGetValue((s.SourceType, s.SourceId), out var c)
             || c.ContentHash != s.Hash || c.EmbeddingModel != embedder.Model).ToList();
         var pending = todo.Count;
         todo = todo.Take(max ?? int.MaxValue).ToList();
@@ -289,13 +289,17 @@ public static class Knowledge
             for (var i = 0; i < batch.Length; i++)
             {
                 var source = batch[i];
-                if (!existing.TryGetValue((source.SourceType, source.SourceId), out var chunk))
+                var known = existing.GetValueOrDefault((source.SourceType, source.SourceId));
+                // A chunk this context already holds is changed in place; one never loaded is updated by its id.
+                var chunk = known is null ? null : Tracked(db, known.Id);
+                var byId = known is not null && chunk is null;
+                chunk ??= new KnowledgeChunk
                 {
-                    chunk = new KnowledgeChunk
-                    {
-                        SourceType = source.SourceType, SourceId = source.SourceId, Title = source.Title,
-                        Text = source.Text, ContentHash = "", EmbeddingModel = "", Embedding = null!,
-                    };
+                    SourceType = source.SourceType, SourceId = source.SourceId, Title = "", Text = "",
+                    ContentHash = "", EmbeddingModel = "", Embedding = null!,
+                };
+                if (known is null)
+                {
                     db.KnowledgeChunks.Add(chunk);
                     added++;
                 }
@@ -305,12 +309,37 @@ public static class Knowledge
                 chunk.ContentHash = source.Hash;
                 chunk.EmbeddingModel = embedder.Model;
                 chunk.Embedding = new Vector(vectors[i]);
+                if (byId)
+                {
+                    chunk.Id = known!.Id;
+                    db.KnowledgeChunks.Update(chunk);
+                }
             }
             await db.SaveChangesAsync(ct);
             log?.Invoke($"Embedded {added + updated}/{todo.Count} chunks");
         }
-        return new IngestReport(added, updated, scopedSources.Count - pending, stale.Count, pending - todo.Count);
+        return new IngestReport(added, updated, distinct.Count - pending, stale.Count, pending - todo.Count);
     }
+
+    /// <summary>What ingest and cleanup compare a chunk by, without its vector or text.</summary>
+    public record ChunkKey(int Id, string SourceType, string SourceId, string ContentHash, string EmbeddingModel);
+
+    public static Task<List<ChunkKey>> ChunkKeysAsync(AppDbContext db, string? sourceType = null,
+        CancellationToken ct = default)
+    {
+        var query = db.KnowledgeChunks.AsNoTracking();
+        if (!string.IsNullOrWhiteSpace(sourceType)) query = query.Where(c => c.SourceType == sourceType);
+        return query.Select(c => new ChunkKey(c.Id, c.SourceType, c.SourceId, c.ContentHash, c.EmbeddingModel))
+            .ToListAsync(ct);
+    }
+
+    private static KnowledgeChunk? Tracked(AppDbContext db, int id) => db.KnowledgeChunks.Local.FirstOrDefault(c => c.Id == id);
+
+    /// <summary>A chunk known only by its id, to delete it without reading it first.</summary>
+    private static KnowledgeChunk Stub(int id) => new()
+    {
+        Id = id, SourceType = "", SourceId = "", Title = "", Text = "", ContentHash = "", EmbeddingModel = "", Embedding = null!,
+    };
 
     /// <summary>
     /// Re-embeds the one item an admin just changed, so the assistant answers from it at once (one embedding call).
@@ -398,9 +427,11 @@ public static class Knowledge
 
         var rag = api.MapGroup("/admin/rag").RequireAuthorization(Admin.Policy);
 
-        rag.MapGet("/status", async (AppDbContext db, IEmbedder embedder, CancellationToken ct) =>
+        // The RAG pages build the chunk list from the library in memory (ContentStore), checked against the database
+        // version, instead of reading every lesson again.
+        rag.MapGet("/status", async (AppDbContext db, ContentStore store, IEmbedder embedder, CancellationToken ct) =>
         {
-            var sources = BuildChunks(await db.ContentItems.AsNoTracking().ToListAsync(ct));
+            var sources = BuildChunks((await store.GetCurrentAsync(db)).Rows);
             var chunks = await db.KnowledgeChunks.AsNoTracking()
                 .Select(c => new { c.SourceType, c.SourceId, c.ContentHash, c.EmbeddingModel })
                 .ToListAsync(ct);
@@ -432,11 +463,12 @@ public static class Knowledge
                 byType));
         });
 
-        rag.MapGet("/chunks", async (string? sourceType, string? q, int? page, int? pageSize, AppDbContext db, CancellationToken ct) =>
+        rag.MapGet("/chunks", async (string? sourceType, string? q, int? page, int? pageSize, AppDbContext db,
+            ContentStore store, CancellationToken ct) =>
         {
             var size = Math.Clamp(pageSize ?? 20, 1, 50);
             var pageIndex = Math.Max(0, page ?? 0);
-            var sources = BuildChunks(await db.ContentItems.AsNoTracking().ToListAsync(ct))
+            var sources = BuildChunks((await store.GetCurrentAsync(db)).Rows)
                 .Select(s => (s.SourceType, s.SourceId)).ToHashSet();
 
             var query = db.KnowledgeChunks.AsNoTracking().AsQueryable();
@@ -463,13 +495,14 @@ public static class Knowledge
             return Results.Ok(new RagChunkPageDto(total, pageIndex, size, items));
         });
 
-        rag.MapPost("/ingest", async (RagIngestRequest input, AppDbContext db, IEmbedder embedder, CancellationToken ct) =>
+        rag.MapPost("/ingest", async (RagIngestRequest input, AppDbContext db, ContentStore store, IEmbedder embedder,
+            CancellationToken ct) =>
         {
             var max = Math.Clamp(input.Max ?? 100, 1, 500);
             var type = string.IsNullOrWhiteSpace(input.SourceType) ? null : input.SourceType.Trim();
             if (type is not null && !SourceTypes.ContainsValue(type))
                 return Results.ValidationProblem(new Dictionary<string, string[]> { ["sourceType"] = ["Unknown RAG source type."] });
-            var sources = BuildChunks(await db.ContentItems.AsNoTracking().ToListAsync(ct));
+            var sources = BuildChunks((await store.GetCurrentAsync(db)).Rows);
             try
             {
                 return Results.Ok(await IngestAsync(db, embedder, sources, max: max, sourceType: type, ct: ct));
@@ -485,13 +518,13 @@ public static class Knowledge
             }
         });
 
-        rag.MapPost("/cleanup", async (AppDbContext db, CancellationToken ct) =>
+        rag.MapPost("/cleanup", async (AppDbContext db, ContentStore store, CancellationToken ct) =>
         {
-            var wanted = BuildChunks(await db.ContentItems.AsNoTracking().ToListAsync(ct))
+            var wanted = BuildChunks((await store.GetCurrentAsync(db)).Rows)
                 .Select(s => (s.SourceType, s.SourceId)).ToHashSet();
-            var existing = await db.KnowledgeChunks.ToListAsync(ct);
+            var existing = await ChunkKeysAsync(db, ct: ct);
             var stale = existing.Where(c => !wanted.Contains((c.SourceType, c.SourceId))).ToList();
-            db.KnowledgeChunks.RemoveRange(stale);
+            db.KnowledgeChunks.RemoveRange(stale.Select(c => Stub(c.Id)));
             await db.SaveChangesAsync(ct);
             return Results.Ok(new RagCleanupResult(stale.Count));
         });

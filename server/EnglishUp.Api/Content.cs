@@ -108,10 +108,17 @@ public static partial class Content
         // the whole library (about 1 MB) with a 304 instead of downloading it on every start.
         api.MapGet("/content", async (HttpContext http, AppDbContext db, ContentStore store) =>
         {
-            var (rows, version) = await store.GetAsync(db);
             http.Response.Headers.CacheControl = "no-cache";
-            http.Response.Headers.ETag = version;
-            if (http.Request.Headers.IfNoneMatch == version) return Results.StatusCode(StatusCodes.Status304NotModified);
+            // A returning learner's copy is usually current: that is answered from the version alone, so an API that
+            // just woke up does not pull the whole library from Supabase for a 304.
+            var version = await store.VersionAsync(db);
+            if (http.Request.Headers.IfNoneMatch == version)
+            {
+                http.Response.Headers.ETag = version;
+                return Results.StatusCode(StatusCodes.Status304NotModified);
+            }
+            var (rows, current) = await store.GetAsync(db);
+            http.Response.Headers.ETag = current;
             return Results.Ok(rows.Select(ToDto));
         });
 
@@ -133,7 +140,7 @@ public static partial class Content
             row.UpdatedAt = clock.GetUtcNow();
             row.UpdatedBy = user.FindFirstValue(ClaimTypes.Name) ?? "";
             await db.SaveChangesAsync();
-            store.Invalidate();
+            store.Apply([row]);
             await ReindexAsync(db, embedder, logs, kind, id);
             return Results.Ok(ToDto(row));
         });
@@ -147,7 +154,7 @@ public static partial class Content
             row.UpdatedAt = clock.GetUtcNow();
             row.UpdatedBy = user.FindFirstValue(ClaimTypes.Name) ?? "";
             await db.SaveChangesAsync();
-            store.Invalidate();
+            store.Apply([row]);
             await ReindexAsync(db, embedder, logs, kind, id);
             return Results.Ok(ToDto(row));
         });
@@ -159,7 +166,7 @@ public static partial class Content
             if (row is null) return Results.NotFound();
             db.ContentItems.Remove(row);
             await db.SaveChangesAsync();
-            store.Invalidate();
+            store.Apply([], [(kind, id)]);
             await ReindexAsync(db, embedder, logs, kind, id);
             return Results.NoContent();
         });
@@ -209,16 +216,52 @@ public static partial class Content
 }
 
 /// <summary>
-/// The content rows in memory, read from the database once and again after each admin change, so learners'
-/// app starts and race games do not each pull the whole library from Supabase.
+/// The content rows in memory, read from the database once per API process and then kept in step with each admin
+/// change, so learners' app starts, race games and the RAG admin pages do not each pull the whole library (about
+/// 5 MB) from Supabase, whose free plan counts every byte read out.
 /// shortcut: one cache per API process; with several instances, another instance's admin change shows only
 /// after that instance restarts. Upgrade to a version column checked per request if the API is scaled out.
 /// </summary>
 public class ContentStore
 {
+    private readonly object gate = new();
     private volatile Snapshot? current;
     private int generation;
     private record Snapshot(IReadOnlyList<ContentItem> Rows, string Version);
+
+    /// <summary>True once the library is in memory.</summary>
+    public bool Loaded => current is not null;
+
+    /// <summary>
+    /// The library's ETag: its row count and latest change, to the microsecond Postgres keeps. Without the library in
+    /// memory it is two small aggregate queries, so it never needs the rows themselves.
+    /// </summary>
+    public async Task<string> VersionAsync(AppDbContext db) =>
+        current is { } snapshot ? snapshot.Version : await DatabaseVersionAsync(db);
+
+    private static async Task<string> DatabaseVersionAsync(AppDbContext db)
+    {
+        var count = await db.ContentItems.CountAsync();
+        var latest = count == 0 ? null : await db.ContentItems.MaxAsync(c => (DateTimeOffset?)c.UpdatedAt);
+        return Version(count, latest?.UtcTicks ?? 0);
+    }
+
+    /// <summary>
+    /// The library, after checking its version against the database (two small queries), for the admin pages that
+    /// must see a change made outside this API process, such as the seed command adding lessons.
+    /// </summary>
+    public async Task<(IReadOnlyList<ContentItem> Rows, string Version)> GetCurrentAsync(AppDbContext db)
+    {
+        if (current is { } snapshot && snapshot.Version == await DatabaseVersionAsync(db))
+            return (snapshot.Rows, snapshot.Version);
+        Invalidate();
+        return await GetAsync(db);
+    }
+
+    private static string Version(int count, long ticks) => $"\"{count}-{ticks - ticks % 10}\"";
+
+    private static Snapshot Build(List<ContentItem> rows) =>
+        new(rows, Version(rows.Count, rows.Count == 0 ? 0 : rows.Max(r => r.UpdatedAt.UtcTicks)));
 
     public async Task<(IReadOnlyList<ContentItem> Rows, string Version)> GetAsync(AppDbContext db)
     {
@@ -228,17 +271,41 @@ public class ContentStore
             var started = Volatile.Read(ref generation);
             var rows = await db.ContentItems.AsNoTracking().OrderBy(c => c.Kind).ThenBy(c => c.Position).ThenBy(c => c.Id)
                 .ToListAsync();
-            var stamp = rows.Count == 0 ? 0 : rows.Max(r => r.UpdatedAt.UtcTicks);
-            snapshot = new Snapshot(rows, $"\"{rows.Count}-{stamp}\"");
+            snapshot = Build(rows);
             // A change saved while this read ran keeps the cache empty, so the next request reads it.
-            if (Volatile.Read(ref generation) == started) current = snapshot;
+            lock (gate)
+                if (generation == started) current = snapshot;
         }
         return (snapshot.Rows, snapshot.Version);
     }
 
+    /// <summary>
+    /// Puts rows an admin just saved into the library in memory, and takes out the removed ones, instead of reading
+    /// it all again. Without the library in memory there is nothing to update: the next request reads it.
+    /// </summary>
+    public void Apply(IEnumerable<ContentItem> saved, IEnumerable<(string Kind, string Id)>? removed = null)
+    {
+        lock (gate)
+        {
+            generation++;
+            if (current is not { } snapshot) return;
+            var changed = saved.Select(r => new ContentItem
+            {
+                Kind = r.Kind, Id = r.Id, Json = r.Json, Position = r.Position, Hidden = r.Hidden,
+                UpdatedAt = r.UpdatedAt, UpdatedBy = r.UpdatedBy,
+            }).ToList();
+            var gone = changed.Select(r => (r.Kind, r.Id)).Concat(removed ?? []).ToHashSet();
+            current = Build([.. snapshot.Rows.Where(r => !gone.Contains((r.Kind, r.Id))).Concat(changed)
+                .OrderBy(r => r.Kind, StringComparer.Ordinal).ThenBy(r => r.Position).ThenBy(r => r.Id, StringComparer.Ordinal)]);
+        }
+    }
+
     public void Invalidate()
     {
-        Interlocked.Increment(ref generation);
-        current = null;
+        lock (gate)
+        {
+            generation++;
+            current = null;
+        }
     }
 }
