@@ -73,10 +73,10 @@ test('mandatory onboarding sequence requires survey choices and MCQs before movi
   await userEvent.click(screen.getByRole('radio', { name: /1 tiếng \/ ngày/ }));
   await userEvent.click(startQuizBtn);
 
-  // Phase 2/2: Mandatory 18 multiple-choice questions with NO skip button.
+  // Phase 2/2: 7 mandatory adaptive multiple-choice questions with NO skip button.
   expect(screen.queryByRole('button', { name: /Bỏ qua/ })).toBeNull();
-  for (let i = 0; i < 18; i++) {
-    expect(screen.getByText(`Câu ${i + 1}/18`)).toBeInTheDocument();
+  for (let i = 0; i < 7; i++) {
+    expect(screen.getByText(`Câu ${i + 1}/7`)).toBeInTheDocument();
     const choices = screen
       .getAllByRole('button')
       .filter((btn) => /^[ABCD]/.test(btn.textContent ?? ''));
@@ -104,8 +104,8 @@ test('recommendOnboardingRoadmap adjusts starter roadmap using self-rating and s
   const mk = (level: PlacementResult['level'], score: number): PlacementResult => ({
     level,
     score,
-    correct: Math.round((score / 100) * 18),
-    total: 18,
+    correct: Math.round((score / 100) * 7),
+    total: 7,
     perLevel: [],
   });
 
@@ -162,7 +162,7 @@ test('signed-in account completing onboarding stamps accountEmail and syncs befo
     await userEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }));
     await userEvent.click(screen.getByRole('radio', { name: /30 phút \/ ngày/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Làm câu hỏi đánh giá bắt buộc' }));
-    for (let i = 0; i < 18; i++) {
+    for (let i = 0; i < 7; i++) {
       const choices = screen
         .getAllByRole('button')
         .filter((btn) => /^[ABCD]/.test(btn.textContent ?? ''));

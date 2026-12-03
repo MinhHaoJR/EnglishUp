@@ -8,7 +8,10 @@ import { seedRows } from '../data/seed';
 import { parseRow } from '../services/content';
 import { quizzes, readings, roadmaps } from '../data/content';
 import {
-  buildPlacement,
+  LEVELS,
+  nextPlacementQuestion,
+  PLACEMENT_QUESTIONS,
+  recommendOnboardingRoadmap,
   roadmapFor,
   scorePlacement,
   type PlacementQuestion,
@@ -72,21 +75,73 @@ test('every seed item, including the grammar questions and learning paths, is va
   for (const q of quizzes) expect(q.options.filter((o) => o === q.answer)).toHaveLength(1);
 });
 
-test('the level test has five questions per level, easiest first, each with its answer among the options', () => {
-  const questions = buildPlacement(() => 0.5);
-  expect(questions).toHaveLength(30);
-  expect(questions.map((q) => q.level)).toEqual(
-    ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].flatMap((l) => Array(5).fill(l)),
-  );
-  expect(questions.filter((q) => q.kind === 'grammar')).toHaveLength(18);
-  for (const q of questions) {
+test('the level check asks seven questions from the self-rated level, a level up after a right answer and down after a wrong one', () => {
+  // A learner who answers right up to `top` and wrong above it (null: wrong everywhere).
+  const take = (
+    selfLevel: Parameters<typeof nextPlacementQuestion>[2],
+    top: PlacementQuestion['level'] | null,
+  ) => {
+    const asked: PlacementQuestion[] = [];
+    const answers: number[] = [];
+    while (asked.length < PLACEMENT_QUESTIONS) {
+      const q = nextPlacementQuestion(asked, answers, selfLevel, () => 0.5);
+      const knows = top !== null && LEVELS.indexOf(q.level) <= LEVELS.indexOf(top);
+      asked.push(q);
+      answers.push(knows ? q.answer : (q.answer + 1) % q.options.length);
+    }
+    const result = scorePlacement(asked, answers);
+    return {
+      asked,
+      levels: asked.map((q) => q.level),
+      result,
+      path: recommendOnboardingRoadmap(result, selfLevel),
+    };
+  };
+
+  const b1 = take('intermediate', 'B1');
+  expect(b1.levels).toEqual(['B1', 'B2', 'B1', 'B2', 'B1', 'B2', 'B1']);
+  expect(b1.asked.map((q) => q.kind)).toEqual([
+    'grammar',
+    'word',
+    'grammar',
+    'word',
+    'grammar',
+    'word',
+    'grammar',
+  ]);
+  expect(new Set(b1.asked.map((q) => q.id)).size).toBe(7);
+  for (const q of b1.asked) {
     expect(q.options).toHaveLength(4);
     expect(q.answer).toBeGreaterThanOrEqual(0);
   }
+  expect(b1.result).toMatchObject({ level: 'B1', correct: 4, total: 7, score: 57 });
+  expect(b1.path.roadmapId).toBe('rm-b1-b2');
+
+  // A strong learner who rated themselves a beginner still climbs from A1 to C1 in seven questions.
+  const c1 = take('beginner', 'C1');
+  expect(c1.levels).toEqual(['A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'C1']);
+  expect(c1.path).toEqual({ level: 'C1', roadmapId: 'rm-c1-c2' });
+
+  // An overconfident learner who knows none of it drops to A1 and ends below it.
+  const none = take('advanced', null);
+  expect(none.levels).toEqual(['B2', 'B1', 'A2', 'A1', 'A1', 'A1', 'A1']);
+  expect(none.path).toEqual({ level: null, roadmapId: 'rm-a1-a2' });
+
+  expect(nextPlacementQuestion([], [], 'basic', () => 0.5).level).toBe('A2');
 });
 
 test('the estimated level is the highest one passed with every level below it', () => {
-  const questions = buildPlacement();
+  // Five questions per level, easiest first, the right option first.
+  const questions = LEVELS.flatMap((level) =>
+    Array.from({ length: 5 }, (_, i): PlacementQuestion => ({
+      id: `${level}-${i}`,
+      level,
+      kind: 'grammar',
+      prompt: '___',
+      options: ['a', 'b', 'c', 'd'],
+      answer: 0,
+    })),
+  );
   const answerUpTo = (
     levels: string[],
     extra: (q: PlacementQuestion, i: number) => boolean = () => false,

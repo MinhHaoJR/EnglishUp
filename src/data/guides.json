@@ -157,8 +157,8 @@
       "en": "I don't know where to start"
     },
     "answer": {
-      "vi": "Lần đầu mở app, bạn sẽ được đưa thẳng tới bài Kiểm tra trình độ: 30 câu, khoảng 10 phút. Làm xong, app tự chọn lộ trình hợp với trình độ của bạn và mở mọi trang. Từ đó, mỗi ngày bấm Làm ngay ở thẻ Lộ trình của bạn trên trang Tổng quan, rồi theo Kế hoạch hôm nay để ôn thẻ từ đến hạn và kỹ năng bạn ít luyện.",
-      "en": "The first time you open the app, it takes you straight to the Level test: 30 questions, about ten minutes. When you finish, the app picks the path for your level and opens every page. From then on, press Start now on the Your path card on the Dashboard each day, then follow Your plan for today for due word cards and the skills you practise least."
+      "vi": "Lần đầu mở app, bạn trả lời 3 câu khảo sát ngắn (mục tiêu, trình độ, thời gian học mỗi ngày) rồi làm bài Kiểm tra trình độ: 7 câu, khoảng 3 phút. Làm xong, app tự chọn lộ trình hợp với trình độ của bạn và mở mọi trang. Từ đó, mỗi ngày bấm Làm ngay ở thẻ Lộ trình của bạn trên trang Tổng quan, rồi theo Kế hoạch hôm nay để ôn thẻ từ đến hạn và kỹ năng bạn ít luyện.",
+      "en": "The first time you open the app, you answer three short profile questions (your goal, your level and your daily study time), then take the Level test: 7 questions, about three minutes. When you finish, the app picks the path for your level and opens every page. From then on, press Start now on the Your path card on the Dashboard each day, then follow Your plan for today for due word cards and the skills you practise least."
     },
     "keywords": [
       "mới bắt đầu",
@@ -327,8 +327,8 @@
       "en": "What is the level test?"
     },
     "answer": {
-      "vi": "Kiểm tra trình độ là bước đầu tiên khi vào EnglishUp: chưa làm thì mọi trang đều đưa bạn về bài này. Bài có 30 câu trắc nghiệm, 5 câu cho mỗi cấp từ A1 đến C2: 3 câu ngữ pháp điền chỗ trống và 2 câu chọn nghĩa của từ. Câu hỏi đi từ dễ đến khó, rút ngẫu nhiên từ kho bài, và không giới hạn thời gian.",
-      "en": "The level test is your first step in EnglishUp: until you take it, every page leads you back to it. It has 30 multiple-choice questions, 5 for each level from A1 to C2: 3 grammar blanks and 2 word meanings. They go from easy to hard, are drawn at random from the library, and have no time limit."
+      "vi": "Kiểm tra trình độ là bước đầu tiên khi vào EnglishUp: chưa làm thì mọi trang đều đưa bạn về bài này. Bài có 7 câu trắc nghiệm, xen kẽ câu ngữ pháp điền chỗ trống và câu chọn nghĩa của từ. Câu đầu ở cấp ứng với mức bạn tự chọn trước đó (mới bắt đầu: A1, cơ bản: A2, trung bình: B1, khá giỏi: B2); trả lời đúng thì câu sau khó hơn một cấp, sai thì dễ hơn một cấp, nên các câu hỏi xoay quanh trình độ thật của bạn. Câu hỏi được rút ngẫu nhiên từ kho bài và không giới hạn thời gian.",
+      "en": "The level test is your first step in EnglishUp: until you take it, every page leads you back to it. It has 7 multiple-choice questions, taking turns between grammar blanks and word meanings. The first is at the level for the self-rating you chose just before (complete beginner: A1, basic: A2, intermediate: B1, advanced: B2); a right answer makes the next question one level harder and a wrong one one level easier, so the questions settle around your real level. They are drawn at random from the library and have no time limit."
     },
     "keywords": [
       "kiểm tra trình độ",
@@ -365,8 +365,8 @@
       "en": "Can I skip the level test?"
     },
     "answer": {
-      "vi": "Không bỏ qua được cả bài, nhưng bạn bỏ qua từng câu được: câu nào không biết thì bấm Bỏ qua câu này, đừng đoán. Người mới học hoàn toàn cứ bỏ qua các câu khó; kết quả sẽ là chưa đạt A1 và bạn bắt đầu từ lộ trình A1 → A2. Bài không giới hạn thời gian.",
-      "en": "You cannot skip the whole test, but you can skip single questions: press Skip this question when you do not know, rather than guessing. Complete beginners can skip the hard ones; the result will be below A1 and you start on the A1 → A2 path. There is no time limit."
+      "vi": "Không. Bài kiểm tra là bước bắt buộc và câu nào cũng cần một đáp án, không có nút bỏ qua. Câu nào không biết, bạn cứ chọn đáp án thấy gần đúng nhất: trả lời sai thì câu sau sẽ dễ hơn. Người mới học hoàn toàn có thể nhận kết quả chưa đạt A1 và bắt đầu từ lộ trình A1 → A2. Bài chỉ có 7 câu và không giới hạn thời gian.",
+      "en": "No. The test is a required step and every question needs an answer; there is no skip button. When you do not know, pick the option that seems closest: after a wrong answer the next question is easier. Complete beginners may get a below-A1 result and start on the A1 → A2 path. The test has only 7 questions and no time limit."
     },
     "keywords": [
       "bỏ qua bài kiểm tra",
@@ -402,8 +402,8 @@
       "en": "How are the score and level worked out?"
     },
     "answer": {
-      "vi": "Điểm = số câu đúng / 30 × 100. Trình độ ước tính là cấp cao nhất mà bạn đúng ít nhất 3/5 câu ở chính cấp đó và ở mọi cấp thấp hơn. Vì vậy đoán trúng vài câu ở cấp cao sẽ không được tính nếu cấp thấp hơn chưa đạt.",
-      "en": "Score = right answers / 30 × 100. Your estimated level is the highest level where you got at least 3 of 5 right on it and on every level below it. So a few lucky guesses at a high level do not count if a lower level was not passed."
+      "vi": "Điểm = số câu đúng / 7 × 100. Trình độ ước tính là cấp cao nhất mà bạn đúng ít nhất 60% số câu ở chính cấp đó và ở mọi cấp thấp hơn đã được hỏi; cấp nào bài không hỏi tới thì không tính. Vì vậy đoán trúng một câu ở cấp cao sẽ không được tính nếu cấp thấp hơn chưa đạt. Nếu điểm cao mà bạn tự đánh giá mình ở mức cao hơn, app có thể nâng trình độ lên cho sát hơn.",
+      "en": "Score = right answers / 7 × 100. Your estimated level is the highest level where you got at least 60% right on it and on every lower level the test asked about; levels it never asked about do not count. So a lucky guess at a high level does not count if a lower level was not passed. If your score is high and you rated yourself higher, the app may raise the level to fit better."
     },
     "keywords": [
       "cách tính điểm",
@@ -411,7 +411,7 @@
       "chấm điểm",
       "how is my level calculated",
       "60%",
-      "3/5"
+      "adaptive test"
     ]
   },
   {
@@ -422,8 +422,8 @@
       "en": "What if I don't reach A1?"
     },
     "answer": {
-      "vi": "Nếu bạn đúng dưới 3/5 câu ở cấp A1, kết quả sẽ là chưa đạt A1. Bạn vẫn được gợi ý lộ trình A1 → A2, bắt đầu từ từ vựng đời sống và các câu giao tiếp cơ bản. Đó là điểm xuất phát bình thường, không có gì phải lo.",
-      "en": "If you get fewer than 3 of 5 right at A1, the result is below A1. You are still pointed to the A1 → A2 path, which starts with everyday vocabulary and basic communication. That is a normal starting point, nothing to worry about."
+      "vi": "Nếu bạn đúng dưới 60% số câu ở cấp A1, kết quả sẽ là chưa đạt A1. Bạn vẫn được gợi ý lộ trình A1 → A2, bắt đầu từ từ vựng đời sống và các câu giao tiếp cơ bản. Đó là điểm xuất phát bình thường, không có gì phải lo.",
+      "en": "If you get fewer than 60% of the A1 questions right, the result is below A1. You are still pointed to the A1 → A2 path, which starts with everyday vocabulary and basic communication. That is a normal starting point, nothing to worry about."
     },
     "keywords": [
       "dưới A1",
@@ -459,8 +459,8 @@
       "en": "Where is my level test result saved?"
     },
     "answer": {
-      "vi": "Kết quả được lưu như một lượt luyện ngữ pháp trong lịch sử và trong cài đặt của bạn, và được đồng bộ nếu có tài khoản. Màn kết quả cho thấy điểm, trình độ ước tính, thanh kết quả từng cấp và báo lộ trình đã được chọn cho bạn, kèm nút Xem lộ trình và Vào trang Tổng quan.",
-      "en": "The result is saved as a grammar attempt in your history and in your settings, and synced if you have an account. The result screen shows your score, estimated level, a bar for each level and the path chosen for you, with buttons to open the path or go to the Dashboard."
+      "vi": "Kết quả được lưu như một lượt luyện ngữ pháp trong lịch sử và trong cài đặt của bạn, và được đồng bộ nếu có tài khoản. Trả lời xong câu cuối, app mở trang Tổng quan; thẻ Lộ trình của bạn ở đó cho thấy trình độ ước tính và lộ trình đã được chọn cho bạn.",
+      "en": "The result is saved as a grammar attempt in your history and in your settings, and synced if you have an account. After the last question the app opens the Dashboard, where the Your path card shows your estimated level and the path chosen for you."
     },
     "keywords": [
       "xem lại kết quả",
@@ -515,8 +515,8 @@
       "en": "My result doesn't feel right"
     },
     "answer": {
-      "vi": "Bài kiểm tra chỉ có 30 câu nên có thể lệch một cấp. Bạn có thể làm lại, hoặc chọn lộ trình mình thấy hợp hơn: chọn lộ trình thấp hơn nếu thấy bài quá khó, cao hơn nếu thấy quá dễ. Sau vài tuần luyện, hãy làm lại để kiểm tra.",
-      "en": "The test has only 30 questions, so it can be one level off. Retake it, or choose the path that feels right: a lower one if lessons are too hard, a higher one if they are too easy. After a few weeks, take the test again."
+      "vi": "Bài kiểm tra chỉ có 7 câu nên có thể lệch một cấp. Bạn có thể làm lại, hoặc chọn lộ trình mình thấy hợp hơn: chọn lộ trình thấp hơn nếu thấy bài quá khó, cao hơn nếu thấy quá dễ. Sau vài tuần luyện, hãy làm lại để kiểm tra.",
+      "en": "The test has only 7 questions, so it can be one level off. Retake it, or choose the path that feels right: a lower one if lessons are too hard, a higher one if they are too easy. After a few weeks, take the test again."
     },
     "keywords": [
       "sai trình độ",

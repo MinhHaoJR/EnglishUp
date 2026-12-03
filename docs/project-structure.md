@@ -268,7 +268,7 @@ Access/refresh tokens lưu trong `localStorage`, không lưu trong Dexie hay bac
 
 - `/api` features như account, sync, points, game, community/admin và tutor cần server hoặc đăng nhập tùy route. Practice đã tải/cache có thể dùng offline.
 - Thư viện tiếng Anh runtime lấy từ `ContentItems`; JSON là seed/test. Catalog Nhật/Trung hiện vẫn là JSON cục bộ.
-- Writing feedback là heuristic, không phải chứng nhận trình độ. Placement là bài 30 câu ước lượng mức học, không phải bài thi chuẩn hoá. Speaking score có thể tự đánh giá; recognition và TTS phụ thuộc trình duyệt/thiết bị.
+- Writing feedback là heuristic, không phải chứng nhận trình độ. Placement là bài 7 câu thích ứng ước lượng mức học, không phải bài thi chuẩn hoá. Speaking score có thể tự đánh giá; recognition và TTS phụ thuộc trình duyệt/thiết bị.
 - Gemini quota, quyền riêng tư, PWA/offline và đồng bộ có giới hạn như mô tả trong README/DATABASE/TESTING.
 - Một số đoạn README/DATABASE giữ số liệu từ milestone cũ (ví dụ tổng seed 4.235 hoặc RAG chỉ có vài bài). Seed hiện tại trong repository là 5.609 row tiếng Anh. Khi tài liệu mâu thuẫn, ưu tiên code và đếm từ `src/data/seed.ts` cùng JSON thực tế.
 - Chưa kết nối Supabase để đếm live rows hoặc trạng thái chunks. Bản đồ này mô tả repository/seed, không phải snapshot production.

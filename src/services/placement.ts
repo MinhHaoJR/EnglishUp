@@ -1,12 +1,21 @@
 import { quizzes, vocabulary } from '../data/content';
-import { levelSchema, type Level } from '../data/schema';
+import { levelSchema, type Level, type Quiz, type Word } from '../data/schema';
+import type { OnboardingProfile } from './storage';
 
 export const LEVELS = levelSchema.options;
-/** Questions per level: three grammar, two vocabulary (more vocabulary if a level lacks grammar). */
-export const PER_LEVEL = 5;
-const GRAMMAR_PER_LEVEL = 3;
+/** Questions in the level check. */
+export const PLACEMENT_QUESTIONS = 7;
 /** A level counts as reached with at least this share right, on it and on every level below. */
 export const PASS_SHARE = 0.6;
+
+type SelfLevel = OnboardingProfile['selfLevel'];
+/** Where the check starts for each self-rating in the profile step. */
+export const START_LEVEL: Record<SelfLevel, Level> = {
+  beginner: 'A1',
+  basic: 'A2',
+  intermediate: 'B1',
+  advanced: 'B2',
+};
 
 export type PlacementQuestion = {
   id: string;
@@ -24,52 +33,60 @@ const shuffle = <T>(items: T[], random: () => number) =>
     .sort((a, b) => a.key - b.key)
     .map(({ item }) => item);
 
-/** Balanced questions from A1 to C2, easiest first, drawn from the live library. */
-export function buildPlacement(
+const pick = <T>(items: T[], random: () => number) => items[Math.floor(random() * items.length)];
+
+function grammarQuestion(quiz: Quiz, level: Level, random: () => number): PlacementQuestion {
+  const options = shuffle(quiz.options, random);
+  return {
+    id: quiz.id,
+    level,
+    kind: 'grammar',
+    prompt: quiz.sentence,
+    options,
+    answer: options.indexOf(quiz.answer),
+  };
+}
+
+function wordQuestion(word: Word, level: Level, random: () => number): PlacementQuestion {
+  // Wrong options are other meanings from the same level.
+  const others = new Set(vocabulary.filter((w) => w.level === level).map((w) => w.meaning));
+  others.delete(word.meaning);
+  const options = shuffle([word.meaning, ...shuffle([...others], random).slice(0, 3)], random);
+  return {
+    id: word.id,
+    level,
+    kind: 'word',
+    prompt: word.word,
+    options,
+    answer: options.indexOf(word.meaning),
+  };
+}
+
+/**
+ * The next question of the adaptive level check. The first one is at the self-rated level; after
+ * that the check goes one level up after a right answer and one level down after a wrong one
+ * (within A1–C2), so the questions gather around the learner's real level. Grammar blanks and word
+ * meanings take turns, drawn from the live library, and no question comes twice.
+ */
+export function nextPlacementQuestion(
+  asked: PlacementQuestion[],
+  answers: number[],
+  selfLevel: SelfLevel,
   random: () => number = Math.random,
-  perLevel: number = PER_LEVEL,
-): PlacementQuestion[] {
-  const grammarShare = Math.min(
-    perLevel,
-    Math.max(1, Math.ceil((perLevel * GRAMMAR_PER_LEVEL) / PER_LEVEL)),
-  );
-  return LEVELS.flatMap((level) => {
-    const grammar = shuffle(
-      quizzes.filter((q) => q.level === level),
-      random,
-    )
-      .slice(0, grammarShare)
-      .map((q): PlacementQuestion => {
-        const options = shuffle(q.options, random);
-        return {
-          id: q.id,
-          level,
-          kind: 'grammar',
-          prompt: q.sentence,
-          options,
-          answer: options.indexOf(q.answer),
-        };
-      });
-    const pool = vocabulary.filter((w) => w.level === level);
-    const words = shuffle(pool, random)
-      .slice(0, perLevel - grammar.length)
-      .map((word): PlacementQuestion => {
-        const others = shuffle(
-          [...new Set(pool.map((w) => w.meaning))].filter((m) => m !== word.meaning),
-          random,
-        ).slice(0, 3);
-        const options = shuffle([word.meaning, ...others], random);
-        return {
-          id: word.id,
-          level,
-          kind: 'word',
-          prompt: word.word,
-          options,
-          answer: options.indexOf(word.meaning),
-        };
-      });
-    return [...grammar, ...words];
-  });
+): PlacementQuestion {
+  const last = asked.at(-1);
+  const at = last
+    ? LEVELS.indexOf(last.level) + (answers[asked.length - 1] === last.answer ? 1 : -1)
+    : LEVELS.indexOf(START_LEVEL[selfLevel]);
+  const level = LEVELS[Math.min(LEVELS.length - 1, Math.max(0, at))];
+  const seen = new Set(asked.map((q) => q.id));
+  const grammar = quizzes.filter((q) => q.level === level && !seen.has(q.id));
+  const words = vocabulary.filter((w) => w.level === level && !seen.has(w.id));
+  // A level that has run out of one kind asks the other.
+  if (grammar.length && (asked.length % 2 === 0 || !words.length))
+    return grammarQuestion(pick(grammar, random), level, random);
+  if (words.length) return wordQuestion(pick(words, random), level, random);
+  throw new Error(`The library has no level check question left at ${level}`);
 }
 
 export type PlacementResult = {
@@ -82,7 +99,10 @@ export type PlacementResult = {
   level: Level | null;
 };
 
-/** Scores the answers (option index per question, -1 = skipped) and estimates the level. */
+/**
+ * Scores the answers (option index per question, -1 = skipped) and estimates the level. Levels with
+ * no questions, which the adaptive check passes over, neither raise nor stop the estimate.
+ */
 export function scorePlacement(questions: PlacementQuestion[], answers: number[]): PlacementResult {
   const right = questions.map((q, i) => answers[i] === q.answer);
   const correct = right.filter(Boolean).length;
@@ -116,7 +136,7 @@ export function roadmapFor(level: Level | null) {
 /** Combines the multiple-choice assessment score with the learner's self-rating to recommend a starting level and roadmap. */
 export function recommendOnboardingRoadmap(
   scored: PlacementResult,
-  selfLevel: 'beginner' | 'basic' | 'intermediate' | 'advanced',
+  selfLevel: SelfLevel,
 ): { level: Level | null; roadmapId: string } {
   let recommended = scored.level;
   if (selfLevel === 'basic' && recommended === null && scored.score >= 35) {

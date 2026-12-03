@@ -5,7 +5,8 @@ import { CURRENT_ONBOARDING_VERSION, hasCompletedMandatoryOnboarding } from '../
 import SkillIcon, { type IconName } from '../../components/SkillIcon';
 import { useBi } from '../../i18n';
 import {
-  buildPlacement,
+  nextPlacementQuestion,
+  PLACEMENT_QUESTIONS,
   recommendOnboardingRoadmap,
   scorePlacement,
   type PlacementQuestion,
@@ -148,14 +149,13 @@ const dailyTimeOptions: ChoiceOption<number>[] = [
   },
 ];
 
-const QUESTIONS_PER_LEVEL = 3;
-
 /**
  * Duolingo-style mandatory onboarding wizard:
  * - Chunky glossy top progress bar & back navigation
  * - Animated Tutor Tom mascot with speech bubble prompt
  * - Tactile 3D option tiles for goal, self-level, and daily study time
- * - Followed by mandatory A1-C2 multiple-choice sequence leading straight to Workspace (/).
+ * - Followed by a mandatory 7-question adaptive level check that starts at the self-rated level
+ *   and leads straight to Workspace (/).
  */
 export default function Onboarding() {
   const bi = useBi();
@@ -223,7 +223,7 @@ export default function Onboarding() {
 
   function beginQuiz() {
     if (!purpose || !selfLevel || !dailyMinutes) return;
-    setQuestions(buildPlacement(Math.random, QUESTIONS_PER_LEVEL));
+    setQuestions([nextPlacementQuestion([], [], selfLevel)]);
     setAnswers([]);
     setStartedAt(Date.now());
   }
@@ -231,7 +231,9 @@ export default function Onboarding() {
   async function answerQuiz(choice: number) {
     if (!questions || saving || !purpose || !selfLevel || !dailyMinutes) return;
     const nextAnswers = [...answers, choice];
-    if (nextAnswers.length < questions.length) {
+    if (nextAnswers.length < PLACEMENT_QUESTIONS) {
+      // Each answer decides the next question's level, so the questions are drawn one at a time.
+      setQuestions([...questions, nextPlacementQuestion(questions, nextAnswers, selfLevel)]);
       setAnswers(nextAnswers);
       return;
     }
@@ -272,12 +274,12 @@ export default function Onboarding() {
     const index = answers.length;
     const question = questions[index];
     const [before, after] = question.prompt.split('___');
-    const totalSteps = 3 + questions.length;
+    const totalSteps = 3 + PLACEMENT_QUESTIONS;
     const fillPct = Math.round(((3 + index + 0.5) / totalSteps) * 100);
     const cheer =
-      index >= questions.length - 3
+      index === PLACEMENT_QUESTIONS - 1
         ? bi('Sắp hoàn tất rồi! Chọn đáp án cuối cùng nào!', 'Almost there! Keep going!')
-        : index >= Math.floor(questions.length / 2)
+        : index >= Math.floor(PLACEMENT_QUESTIONS / 2)
           ? bi('Bạn làm tốt lắm! Tiếp tục giữ nhịp nhé!', 'Great pace! Keep going!')
           : bi(
               'Chọn đáp án đúng nhất để Tom đo chính xác trình độ nha!',
@@ -294,12 +296,12 @@ export default function Onboarding() {
             role="progressbar"
             aria-valuenow={index + 1}
             aria-valuemin={1}
-            aria-valuemax={questions.length}
+            aria-valuemax={PLACEMENT_QUESTIONS}
           >
             <div className="duo-fill" style={{ width: `${fillPct}%` }} />
           </div>
           <span className="duo-counter">
-            {bi('Câu', 'Question')} {index + 1}/{questions.length}
+            {bi('Câu', 'Question')} {index + 1}/{PLACEMENT_QUESTIONS}
           </span>
         </div>
 
