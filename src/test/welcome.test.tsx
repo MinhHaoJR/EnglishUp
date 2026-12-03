@@ -55,11 +55,9 @@ test('minimal landing page shows hero, Tom mascot, 3 highlights, and routes gues
 
   expect(screen.getByText('Trợ giảng Tom sẵn sàng đồng hành')).toBeInTheDocument();
   expect(document.querySelector('svg.tutor-avatar')).not.toBeNull();
-  expect(
-    screen.getByText('Làm 18 câu đầu vào để mở lộ trình phù hợp với bạn.'),
-  ).toBeInTheDocument();
+  expect(screen.getByText('Làm 7 câu đầu vào để mở lộ trình phù hợp với bạn.')).toBeInTheDocument();
 
-  expect(screen.getByText('18 câu đầu vào')).toBeInTheDocument();
+  expect(screen.getByText('7 câu đầu vào')).toBeInTheDocument();
   expect(screen.getByText('3.828 mục từ vựng')).toBeInTheDocument();
   expect(screen.getByText('Đồng bộ đa thiết bị')).toBeInTheDocument();
 
@@ -128,13 +126,13 @@ test('landing header toggles interface language and dark theme', async () => {
   ).toBeInTheDocument();
   expect(screen.getByText('Tutor Tom is ready to help')).toBeInTheDocument();
   expect(
-    screen.getByText('Complete 18 placement items to unlock your personal learning path.'),
+    screen.getByText('Complete 7 placement items to unlock your personal learning path.'),
   ).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Start learning' })).toHaveAttribute(
     'href',
     '/onboarding',
   );
-  expect(screen.getByText('18 placement items')).toBeInTheDocument();
+  expect(screen.getByText('7 placement items')).toBeInTheDocument();
   expect(screen.getByText('3,828 vocabulary items')).toBeInTheDocument();
   expect(screen.getByText('Multi-device sync')).toBeInTheDocument();
 

@@ -8,7 +8,7 @@ import { TutorAvatar } from '../assistant/Chat';
 import './landing.css';
 
 const featurePills: { icon: IconName; label: [string, string] }[] = [
-  { icon: 'placement', label: ['18 câu đầu vào', '18 placement items'] },
+  { icon: 'placement', label: ['7 câu đầu vào', '7 placement items'] },
   { icon: 'vocabulary', label: ['3.828 mục từ vựng', '3,828 vocabulary items'] },
   { icon: 'sync', label: ['Đồng bộ đa thiết bị', 'Multi-device sync'] },
 ];
@@ -118,8 +118,8 @@ export default function Welcome() {
 
           <p className="lp-hero-lead">
             {bi(
-              'Làm 18 câu đầu vào để mở lộ trình phù hợp với bạn.',
-              'Complete 18 placement items to unlock your personal learning path.',
+              'Làm 7 câu đầu vào để mở lộ trình phù hợp với bạn.',
+              'Complete 7 placement items to unlock your personal learning path.',
             )}
           </p>
 
