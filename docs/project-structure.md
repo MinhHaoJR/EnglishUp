@@ -137,9 +137,9 @@ Trong `src/components/` còn có `Flag`, `LessonBrowser`, `LessonContinue`, `Off
 - **Reading:** bài đọc gốc, câu hỏi, bằng chứng, tra từ, tính thời gian/WPM.
 - **Listening:** hội thoại/bài nói, câu hỏi, nghe lại câu, giọng/tốc độ và transcript theo setting.
 - **Speaking:** đọc thành tiếng hoặc nói theo chủ đề; ghi âm tạm trong bộ nhớ, phát lại, tùy chọn nhận dạng giọng nói và tự đánh giá.
-- **Writing:** đề theo genre, autosave, checklist, heuristic feedback offline, lịch sử và so sánh bản nộp.
+- **Writing:** đề theo genre (200 trong 300 đề là dạng VSTEP), autosave, câu hỏi gợi ý, đếm từ; người đã đăng nhập được Gemini chấm (giới hạn lượt mỗi ngày), hết lượt hoặc mất mạng thì chấm theo quy tắc offline; lịch sử và so sánh bản nộp.
 - **Grammar:** 100 mẫu câu theo nhóm; 13 mục phần Tenses (12 thì và “be going to”), mỗi mục có quick check.
-- **Placement:** 30 câu, 5 mỗi cấp A1–C2 (3 grammar + 2 nghĩa từ mỗi cấp theo README). Mức đạt là cấp cao nhất đạt ít nhất 3/5 và mọi cấp thấp hơn cũng đạt điều kiện.
+- **Placement:** 7 câu thích ứng, xen kẽ điền chỗ trống ngữ pháp và nghĩa từ, không lặp. Câu đầu ở cấp người học tự chọn; đúng thì câu sau khó hơn một cấp, sai thì dễ hơn một cấp (trong A1–C2). Mức đạt là cấp cao nhất đúng ít nhất 60% ở cấp đó và ở mọi cấp thấp hơn đã hỏi.
 - **Learning paths:** 5 lộ trình liên tiếp A1→A2 đến C1→C2; mỗi lộ trình có 4 giai đoạn và 12 nhiệm vụ.
 - **Game:** đua từ vựng hoặc ngữ pháp 60 giây; server giữ đáp án và chấm điểm. Cần tài khoản/server.
 
@@ -155,11 +155,11 @@ Trong `src/components/` còn có `Flag`, `LessonBrowser`, `LessonContinue`, `Off
 
 `src/data/seed.ts` ghép các file JSON thành seed rows cho test và server. `src/data/content.ts` giữ các mảng tiếng Anh rỗng lúc bundle; `src/services/content.ts` tải nội dung hiện hành qua `GET /api/content`, kiểm tra từng row bằng Zod rồi đưa vào các mảng này. Server seed `ContentItems` từ JSON khi DB trống; nội dung quản trị sống trong database.
 
-Các file dữ liệu chính: `vocabulary.json`, `vocabulary-it.json`, `vocabulary-phrasal.json`, `vocabulary-collocations.json`, `vocabulary-verbs.json`, `vocabulary-synonyms.json`, `structures.json`, `tenses.json`, `grammar-quiz.json`, `reading.json`, `listening.json`, `dictation.json`, `speaking.json`, `writing.json`, `translations.json`, `wordRelations-basic.json`, `wordRelations-advanced.json`, `roadmaps.json` và `guides.json`. `schema.ts` định nghĩa Zod schemas; `topicSections.ts` nhóm chủ đề từ vựng; `wordRelations.ts` ghép catalog quan hệ từ; `languages.ts`/`languageVocabulary.ts` xử lý nội dung đa ngôn ngữ; `content.test.ts` và test cạnh data xác thực seed.
+Các file dữ liệu chính: `vocabulary.json`, `vocabulary-it.json`, `vocabulary-phrasal.json`, `vocabulary-collocations.json`, `vocabulary-verbs.json`, `vocabulary-synonyms.json`, `vocabulary-vstep.json`, `vocabulary-ielts-collocations.json`, `vocabulary-ielts-phrasal.json`, `structures.json`, `tenses.json`, `grammar-quiz.json`, `reading.json`, `listening.json`, `dictation.json`, `speaking.json`, `writing.json`, `translations.json`, `wordRelations-basic.json`, `wordRelations-advanced.json`, `roadmaps.json` và `guides.json`. `schema.ts` định nghĩa Zod schemas; `topicSections.ts` nhóm chủ đề từ vựng; `wordRelations.ts` ghép catalog quan hệ từ; `languages.ts`/`languageVocabulary.ts` xử lý nội dung đa ngôn ngữ; `content.test.ts` và test cạnh data xác thực seed.
 
 | Loại seed tiếng Anh | File nguồn chính | Số bản ghi hiện tại |
 |---|---|---:|
-| Từ vựng | `vocabulary*.json` | 3.828 |
+| Từ vựng | `vocabulary*.json` | 5.124 |
 | Mẫu câu | `structures.json` | 100 |
 | Bài đọc | `reading.json` | 300 |
 | Bài nghe | `listening.json` | 300 |
@@ -171,10 +171,10 @@ Các file dữ liệu chính: `vocabulary.json`, `vocabulary-it.json`, `vocabula
 | Câu hỏi grammar race/placement | `grammar-quiz.json` | 133 |
 | Lộ trình | `roadmaps.json` | 5 |
 | Thì | `tenses.json` | 13 |
-| Tutor guide | `guides.json` | 230 |
-| **Tổng seed tiếng Anh** | `src/data/seed.ts` | **5.609** |
+| Tutor guide | `guides.json` | 260 |
+| **Tổng seed tiếng Anh** | `src/data/seed.ts` | **6.935** |
 
-3.828 từ gồm 1.920 mục cơ bản, 160 mục IT, 200 phrasal verbs, 1.070 collocations IELTS Writing, 61 verbs và 417 advanced synonyms. README ghi 79 topic cho catalog tiếng Anh. Đây là số lượng file seed, không phải số row đang hiện trên Supabase: nội dung quản trị có thể làm số live khác.
+5.124 từ gồm 1.920 mục cơ bản, 160 mục IT, 200 phrasal verbs, 1.615 collocations IELTS Writing, 61 verbs, 417 advanced synonyms, 250 từ VSTEP, 200 collocations IELTS và 301 phrasal verbs IELTS, trong 139 topic. Đây là số lượng file seed, không phải số row đang hiện trên Supabase: nội dung quản trị có thể làm số live khác.
 
 Chi tiết schema, ví dụ, generator và quy tắc biên soạn nằm trong `docs/CONTENT.md`. Không sửa JSON sinh tự động nếu tài liệu yêu cầu cập nhật file nguồn trong `scripts/content/` rồi chạy generator phù hợp.
 
@@ -268,7 +268,7 @@ Access/refresh tokens lưu trong `localStorage`, không lưu trong Dexie hay bac
 
 - `/api` features như account, sync, points, game, community/admin và tutor cần server hoặc đăng nhập tùy route. Practice đã tải/cache có thể dùng offline.
 - Thư viện tiếng Anh runtime lấy từ `ContentItems`; JSON là seed/test. Catalog Nhật/Trung hiện vẫn là JSON cục bộ.
-- Writing feedback là heuristic, không phải chứng nhận trình độ. Placement là bài 7 câu thích ứng ước lượng mức học, không phải bài thi chuẩn hoá. Speaking score có thể tự đánh giá; recognition và TTS phụ thuộc trình duyệt/thiết bị.
+- Writing feedback (Gemini chấm, hoặc chấm theo quy tắc khi hết lượt hay mất mạng) chỉ là gợi ý, không phải chứng nhận trình độ. Placement là bài 7 câu thích ứng ước lượng mức học, không phải bài thi chuẩn hoá. Speaking score có thể tự đánh giá; recognition và TTS phụ thuộc trình duyệt/thiết bị.
 - Gemini quota, quyền riêng tư, PWA/offline và đồng bộ có giới hạn như mô tả trong README/DATABASE/TESTING.
-- Một số đoạn README/DATABASE giữ số liệu từ milestone cũ (ví dụ tổng seed 4.235 hoặc RAG chỉ có vài bài). Seed hiện tại trong repository là 5.609 row tiếng Anh. Khi tài liệu mâu thuẫn, ưu tiên code và đếm từ `src/data/seed.ts` cùng JSON thực tế.
+- Một số đoạn README/DATABASE giữ số liệu từ milestone cũ (ví dụ tổng seed 4.235 hoặc RAG chỉ có vài bài). Seed hiện tại trong repository là 6.935 row tiếng Anh. Khi tài liệu mâu thuẫn, ưu tiên code và đếm từ `src/data/seed.ts` cùng JSON thực tế.
 - Chưa kết nối Supabase để đếm live rows hoặc trạng thái chunks. Bản đồ này mô tả repository/seed, không phải snapshot production.

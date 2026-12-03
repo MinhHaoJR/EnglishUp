@@ -177,8 +177,8 @@
       "en": "What is EnglishUp?"
     },
     "answer": {
-      "vi": "EnglishUp là ứng dụng học tiếng Anh dành cho người Việt. App có: Từ vựng 3.828 từ với ôn tập ngắt quãng, gồm 1.070 collocation IELTS Writing và 417 từ đồng nghĩa nâng cao; Luyện nghe, Luyện nói, Luyện đọc, Luyện viết mỗi phần 300 bài từ A1 đến C2; Ngữ pháp với 100 cấu trúc câu và 13 thì; trò chơi đua 60 giây; Kiểm tra trình độ bắt buộc lúc mới vào; lộ trình học riêng theo trình độ; điểm, huy hiệu và trợ giảng AI.",
-      "en": "EnglishUp is an English learning app for Vietnamese speakers. It has Vocabulary with 3,828 words and spaced review, including 1,070 IELTS Writing collocations and 417 advanced synonyms; Listening, Speaking, Reading and Writing with 300 lessons each from A1 to C2; Grammar with 100 sentence patterns and 13 tenses; 60-second races; a Level test you take on your first visit; a learning path chosen for your level; points, badges and the AI tutor."
+      "vi": "EnglishUp là ứng dụng học tiếng Anh dành cho người Việt. App có: Từ vựng 5.124 từ với ôn tập ngắt quãng, gồm 1.615 collocation IELTS Writing, 200 collocation IELTS, 301 cụm động từ IELTS, 250 từ VSTEP và 417 từ đồng nghĩa nâng cao; Luyện nghe, Luyện nói, Luyện đọc, Luyện viết mỗi phần 300 bài từ A1 đến C2; Ngữ pháp với 100 cấu trúc câu và 13 thì; trò chơi đua 60 giây; Kiểm tra trình độ bắt buộc lúc mới vào; lộ trình học riêng theo trình độ; điểm, huy hiệu và trợ giảng AI.",
+      "en": "EnglishUp is an English learning app for Vietnamese speakers. It has Vocabulary with 5,124 words and spaced review, including 1,615 IELTS Writing collocations, 200 IELTS collocations, 301 IELTS phrasal verbs, 250 VSTEP words and 417 advanced synonyms; Listening, Speaking, Reading and Writing with 300 lessons each from A1 to C2; Grammar with 100 sentence patterns and 13 tenses; 60-second races; a Level test you take on your first visit; a learning path chosen for your level; points, badges and the AI tutor."
     },
     "keywords": [
       "giới thiệu app",
@@ -215,15 +215,19 @@
       "en": "Do I need an account?"
     },
     "answer": {
-      "vi": "Không bắt buộc. Không đăng nhập, bạn vẫn làm bài Kiểm tra trình độ, theo lộ trình và luyện mọi bài; tiến độ lưu trên trình duyệt. Tài khoản thêm: đồng bộ giữa các thiết bị (kể cả kết quả kiểm tra trình độ), điểm và huy hiệu, bảng xếp hạng, hai trò chơi đua 60 giây và trợ giảng AI.",
-      "en": "No. Without signing in you can take the Level test, follow your path and practise every lesson, and progress stays in your browser. An account adds syncing across devices (including your level test result), points and badges, the leaderboard, the two 60-second races and Tutor Tom, the AI tutor."
+      "vi": "Không bắt buộc. Chưa đăng nhập, bạn vẫn làm bài Kiểm tra trình độ, học Từ vựng và học thử Ngày 1 của lộ trình; tiến độ lưu trên trình duyệt. Luyện nghe, Luyện nói, Luyện đọc, Luyện viết, Ngữ pháp, các ngày sau của lộ trình, trò chơi và trợ giảng AI Tom cần tài khoản (miễn phí). Tài khoản còn thêm: đồng bộ giữa các thiết bị (kể cả kết quả kiểm tra trình độ), điểm và huy hiệu, bảng xếp hạng.",
+      "en": "No. Without signing in you can take the Level test, study Vocabulary and try Day 1 of your path, and progress stays in your browser. Listening, Speaking, Reading, Writing, Grammar, the later days of your path, the games and Tutor Tom, the AI tutor, need a free account. An account also adds syncing across devices (including your level test result), points and badges, and the leaderboard."
     },
     "keywords": [
       "đăng ký",
       "sign up",
       "tạo tài khoản",
       "có cần đăng nhập",
-      "login"
+      "login",
+      "khách",
+      "guest",
+      "mở khoá kỹ năng",
+      "unlock"
     ]
   },
   {
@@ -496,8 +500,8 @@
       "en": "Does the result convert to an IELTS score?"
     },
     "answer": {
-      "vi": "Không. Kết quả là ước tính để định hướng học trong EnglishUp, không phải chứng chỉ và không quy đổi chính xác sang IELTS hay TOEIC. Nếu bạn ôn IELTS, app có 1.070 collocation IELTS Writing trong 18 chủ đề, 417 từ đồng nghĩa nâng cao để diễn đạt lại ý, từ vựng thi và bài đọc, nghe C1–C2.",
-      "en": "No. The result is an estimate to guide your study in EnglishUp, not a certificate, and it does not convert exactly to IELTS or TOEIC. If you are preparing for IELTS, the app has 1,070 IELTS Writing collocations in 18 topics, 417 advanced synonyms for paraphrasing, exam vocabulary and C1–C2 readings and listening."
+      "vi": "Không. Kết quả là ước tính để định hướng học trong EnglishUp, không phải chứng chỉ và không quy đổi chính xác sang IELTS hay TOEIC. Nếu bạn ôn IELTS, app có 1.615 collocation IELTS Writing trong 25 chủ đề, 200 collocation và 301 cụm động từ IELTS, 417 từ đồng nghĩa nâng cao để diễn đạt lại ý, từ vựng thi và bài đọc, nghe C1–C2.",
+      "en": "No. The result is an estimate to guide your study in EnglishUp, not a certificate, and it does not convert exactly to IELTS or TOEIC. If you are preparing for IELTS, the app has 1,615 IELTS Writing collocations in 25 topics, 200 IELTS collocations and 301 IELTS phrasal verbs, 417 advanced synonyms for paraphrasing, exam vocabulary and C1–C2 readings and listening."
     },
     "keywords": [
       "IELTS",
@@ -720,8 +724,8 @@
       "en": "How does vocabulary practice work?"
     },
     "answer": {
-      "vi": "Từ vựng chia thành các nhóm chủ đề: Hằng ngày, Công việc, Chuyên ngành, Ôn thi nâng cao, Collocation IELTS Writing và Từ đồng nghĩa nâng cao. Mỗi chủ đề chia thành nhóm 20 từ với 4 chế độ luyện. Sau mỗi thẻ bạn tự chấm Again, Hard, Good hoặc Easy, và app hẹn ngày ôn lại theo thuật toán SM-2. Thẻ có khoảng ôn từ 21 ngày trở lên được tính là Thành thạo.",
-      "en": "Words are grouped into sections: Everyday, Work, Specialist, Advanced exam, IELTS Writing collocations and Advanced synonyms. Each topic splits into sets of 20 with four practice modes. After each card you rate it Again, Hard, Good or Easy, and the app schedules the next review with SM-2. A card reaches Mastered at an interval of 21 days or more."
+      "vi": "Từ vựng chia thành 9 nhóm chủ đề: Hằng ngày, Công việc & học tập, Chuyên ngành, Ôn thi nâng cao, Từ vựng VSTEP, Collocation IELTS Writing, Collocation IELTS, Cụm động từ IELTS và Từ đồng nghĩa nâng cao. Mỗi chủ đề chia thành nhóm 20 từ với 4 chế độ luyện. Sau mỗi thẻ bạn tự chấm Again, Hard, Good hoặc Easy, và app hẹn ngày ôn lại theo thuật toán SM-2.",
+      "en": "Words are grouped into nine sections: Everyday, Work & study, Specialist, Advanced exam, VSTEP vocabulary, IELTS Writing collocations, IELTS Collocations, IELTS Phrasal Verbs and Advanced synonyms. Each topic splits into sets of 20 with four practice modes. After each card you rate it Again, Hard, Good or Easy, and the app schedules the next review with SM-2."
     },
     "keywords": [
       "học từ",
@@ -740,8 +744,8 @@
       "en": "Where are the IELTS collocations and advanced synonyms?"
     },
     "answer": {
-      "vi": "Trong trang Từ vựng, chọn nhóm Collocation IELTS Writing (1.070 cụm từ trong 18 chủ đề như Giáo dục, Môi trường, Du lịch) hoặc Từ đồng nghĩa nâng cao (417 từ trong 11 chủ đề). Định nghĩa của mỗi từ đồng nghĩa ghi nó thay cho từ cơ bản nào, ví dụ huge thay cho big, giúp bạn diễn đạt lại ý khi viết.",
-      "en": "On the Vocabulary page, choose IELTS Writing collocations (1,070 phrases in 18 topics such as Education, Environment and Tourism) or Advanced synonyms (417 words in 11 topics). Each synonym's definition names the basic word it replaces, such as huge for big, which helps you paraphrase in writing."
+      "vi": "Trong trang Từ vựng, chọn nhóm Collocation IELTS Writing (1.615 cụm từ trong 25 chủ đề như Giáo dục, Môi trường, Du lịch), Collocation IELTS (200 cụm trong 15 chủ đề như sách, phim, lễ hội), Cụm động từ IELTS (301 cụm trong 30 chủ đề) hoặc Từ đồng nghĩa nâng cao (417 từ trong 11 chủ đề). Định nghĩa của mỗi từ đồng nghĩa ghi nó thay cho từ cơ bản nào, ví dụ huge thay cho big, giúp bạn diễn đạt lại ý khi viết.",
+      "en": "On the Vocabulary page, choose IELTS Writing collocations (1,615 phrases in 25 topics such as Education, Environment and Tourism), IELTS Collocations (200 phrases in 15 topics such as books, films and festivals), IELTS Phrasal Verbs (301 in 30 topics) or Advanced synonyms (417 words in 11 topics). Each synonym's definition names the basic word it replaces, such as huge for big, which helps you paraphrase in writing."
     },
     "keywords": [
       "collocation",
@@ -749,7 +753,9 @@
       "synonyms",
       "IELTS vocabulary",
       "paraphrase",
-      "nhóm từ vựng"
+      "nhóm từ vựng",
+      "phrasal verbs",
+      "cụm động từ"
     ]
   },
   {
@@ -819,8 +825,8 @@
       "en": "How is my writing checked?"
     },
     "answer": {
-      "vi": "Có 300 đề viết từ A1 đến C2: thư, nghị luận, miêu tả và kể chuyện. Bản nháp tự lưu khi bạn gõ. Khi nộp, app đưa nhận xét tự động ngay trên máy theo số từ, danh sách yêu cầu và một số lỗi thường gặp. Đây là gợi ý để sửa bài, không phải điểm chứng chỉ.",
-      "en": "There are 300 writing tasks from A1 to C2: emails, opinions, descriptions and stories. Drafts save as you type. When you submit, the app gives automatic feedback on your device about length, the checklist and some common mistakes. It is guidance for revising, not an exam score."
+      "vi": "Có 300 đề viết từ A1 đến C2: thư, nghị luận, miêu tả và kể chuyện, gồm 200 đề dạng VSTEP. Bản nháp tự lưu. Khi nộp, trợ giảng AI chấm 4 tiêu chí (Hoàn thành đề bài, Mạch lạc & liên kết, Từ vựng, Ngữ pháp & chính tả), trích lỗi kèm cách sửa, ước lượng trình độ bài viết và gợi ý bản viết lại. Lượt chấm AI mỗi ngày có hạn và trang cho biết số lượt còn lại; khi hết lượt, AI bận hoặc mất mạng, app chấm theo quy tắc trên máy: độ dài, từ nối, dấu câu và lỗi thường gặp. Đây là gợi ý để sửa bài, không phải điểm chứng chỉ.",
+      "en": "There are 300 writing tasks from A1 to C2: emails, opinions, descriptions and stories, 200 of them in VSTEP format. Drafts save as you type. When you submit, the AI tutor marks four criteria (Task achievement, Coherence & cohesion, Vocabulary, Grammar & accuracy), quotes your mistakes with corrections, estimates the level your text shows and suggests a rewrite. AI gradings are limited each day and the page shows how many are left; when they run out, or the AI is busy or offline, the app checks on your device with simple rules: length, linking words, punctuation and common mistakes. It is guidance for revising, not an exam score."
     },
     "keywords": [
       "luyện viết",
@@ -1898,8 +1904,8 @@
       "en": "Where do I start to write a good paragraph?"
     },
     "answer": {
-      "vi": "Dành vài phút lập dàn ý: một câu chủ đề nêu ý chính, hai ba ý hỗ trợ có ví dụ, và một câu kết. Dùng từ nối để các ý liền mạch: firstly, for example, however, as a result. Viết xong, đọc lại để kiểm tra chia động từ, mạo từ và dấu câu. Trong Luyện viết, danh sách Trước khi nộp bài và thanh đếm từ giúp bạn bám đúng đề.",
-      "en": "Spend a few minutes on a plan: a topic sentence with the main idea, two or three supporting points with examples, and a closing sentence. Use linking words so ideas flow: firstly, for example, however, as a result. When you finish, reread to check verb forms, articles and punctuation. In Writing, the Before you submit list and the word meter keep you on task."
+      "vi": "Dành vài phút lập dàn ý: một câu chủ đề nêu ý chính, hai ba ý hỗ trợ có ví dụ, và một câu kết. Dùng từ nối để các ý liền mạch: firstly, for example, however, as a result. Viết xong, đọc lại để kiểm tra chia động từ, mạo từ và dấu câu. Trong Luyện viết, mục Gợi ý của đề và bộ đếm từ giúp bạn bám đúng đề.",
+      "en": "Spend a few minutes on a plan: a topic sentence with the main idea, two or three supporting points with examples, and a closing sentence. Use linking words so ideas flow: firstly, for example, however, as a result. When you finish, reread to check verb forms, articles and punctuation. In Writing, the task's Ideas and the word counter keep you on task."
     },
     "keywords": [
       "luyện viết",
@@ -4100,8 +4106,8 @@
       "en": "How do collocations help my vocabulary score?"
     },
     "answer": {
-      "vi": "Collocation là các từ hay đi cùng nhau tự nhiên, như reduce carbon emissions, pursue higher education. Dùng đúng collocation giúp bài nghe tự nhiên và tăng điểm Lexical Resource. Học theo cụm, kèm câu ví dụ, và chỉ dùng cụm bạn hiểu chắc. Nhóm Collocation IELTS Writing trong trang Từ vựng có 1.070 cụm theo 18 chủ đề và ba mức A2, B2, C1.",
-      "en": "Collocations are words that naturally go together, such as reduce carbon emissions or pursue higher education. Using them correctly makes writing sound natural and raises Lexical Resource. Learn whole phrases with example sentences and use only those you are sure of. The IELTS Writing collocations section on the Vocabulary page has 1,070 phrases in 18 topics at A2, B2 and C1."
+      "vi": "Collocation là các từ hay đi cùng nhau tự nhiên, như reduce carbon emissions, pursue higher education. Dùng đúng collocation giúp bài nghe tự nhiên và tăng điểm Lexical Resource. Học theo cụm, kèm câu ví dụ, và chỉ dùng cụm bạn hiểu chắc. Nhóm Collocation IELTS Writing trong trang Từ vựng có 1.615 cụm theo 25 chủ đề, phần lớn ở mức B2 và C1.",
+      "en": "Collocations are words that naturally go together, such as reduce carbon emissions or pursue higher education. Using them correctly makes writing sound natural and raises Lexical Resource. Learn whole phrases with example sentences and use only those you are sure of. The IELTS Writing collocations section on the Vocabulary page has 1,615 phrases in 25 topics, most of them at B2 and C1."
     },
     "keywords": [
       "collocation",
@@ -4251,8 +4257,8 @@
       "en": "How do I practise IELTS writing in EnglishUp?"
     },
     "answer": {
-      "vi": "Trang Luyện viết có 300 đề từ A1 đến C2, gồm thư, nghị luận, miêu tả và kể chuyện; bản nháp tự lưu và khi nộp có nhận xét tự động về số từ, danh sách yêu cầu và một số lỗi thường gặp. Kết hợp với nhóm Collocation IELTS Writing và Từ đồng nghĩa nâng cao ở trang Từ vựng. Bạn có thể hỏi Tom về bố cục, từ nối hay cách diễn đạt; nhận xét chỉ là gợi ý, không phải điểm IELTS.",
-      "en": "The Writing page has 300 tasks from A1 to C2, including emails, opinions, descriptions and stories; drafts save as you type and submitting gives automatic feedback on length, the checklist and some common mistakes. Combine it with the IELTS Writing collocations and Advanced synonyms on the Vocabulary page. Ask Tom about structure, linkers or phrasing; feedback is guidance, not an IELTS score."
+      "vi": "Trang Luyện viết có 300 đề từ A1 đến C2, gồm thư, nghị luận, miêu tả và kể chuyện; bản nháp tự lưu. Khi nộp, trợ giảng AI chấm 4 tiêu chí (hoàn thành đề bài, mạch lạc và liên kết, từ vựng, ngữ pháp), trích lỗi kèm cách sửa và gợi ý bản viết lại; khi hết lượt chấm AI trong ngày, app chấm theo quy tắc đơn giản. Kết hợp với nhóm Collocation IELTS Writing và Từ đồng nghĩa nâng cao ở trang Từ vựng. Bạn có thể hỏi Tom về bố cục, từ nối hay cách diễn đạt; nhận xét chỉ là gợi ý, không phải điểm IELTS.",
+      "en": "The Writing page has 300 tasks from A1 to C2, including emails, opinions, descriptions and stories; drafts save as you type. When you submit, the AI tutor marks four criteria (task achievement, coherence and cohesion, vocabulary, grammar), quotes mistakes with corrections and suggests a rewrite; once the day's AI gradings are used up, the app checks with simple rules instead. Combine it with the IELTS Writing collocations and Advanced synonyms on the Vocabulary page. Ask Tom about structure, linkers or phrasing; feedback is guidance, not an IELTS score."
     },
     "keywords": [
       "luyện viết",
