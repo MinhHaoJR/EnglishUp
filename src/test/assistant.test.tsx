@@ -11,7 +11,7 @@ const conversationId = '3f2a8c1e-5b7d-4e9a-8c6b-1d2e3f4a5b6c';
 const citation = { n: 1, sourceType: 'word', sourceId: 'v-1-1', title: 'routine', score: 0.81 };
 let conversations: unknown[] = [];
 
-function serve(askStatus = 200) {
+function serve(askStatus = 200, extraCitations: unknown[] = []) {
   fetchMock.mockImplementation((path: string, init?: RequestInit) => {
     if (path === '/api/assistant/ask') {
       if (askStatus !== 200) return Promise.resolve(json({}, askStatus));
@@ -22,7 +22,7 @@ function serve(askStatus = 200) {
         json({
           conversationId,
           answer: 'Routine là thói quen hằng ngày [1].',
-          citations: [citation],
+          citations: [citation, ...extraCitations],
           questionsLeft: 19,
         }),
       );
@@ -114,6 +114,23 @@ it('shows a cited answer and lists the new conversation', async () => {
       .body as string,
   );
   expect(body).toEqual({ question: 'routine là gì?', conversationId: null });
+});
+
+it('names a document an admin added among the sources, without a lesson link', async () => {
+  serve(200, [
+    { n: 2, sourceType: 'document', sourceId: 'doc-7-001', title: 'Linking words', score: 0.74 },
+  ]);
+  show();
+  await userEvent.type(screen.getByRole('textbox', { name: 'Câu hỏi của bạn' }), 'despite là gì?');
+  await userEvent.click(screen.getByRole('button', { name: 'Gửi' }));
+
+  await screen.findByText('Routine là thói quen hằng ngày [1].');
+  const sources = screen.getByRole('list', { name: 'Nguồn' });
+  expect(within(sources).getByText('Tài liệu: Linking words')).toBeInTheDocument();
+  expect(
+    within(sources).queryByRole('link', { name: 'Tài liệu: Linking words' }),
+  ).not.toBeInTheDocument();
+  expect(within(sources).getByRole('link', { name: 'Từ vựng: routine' })).toBeInTheDocument();
 });
 
 it('keeps the question and explains a used-up daily limit', async () => {

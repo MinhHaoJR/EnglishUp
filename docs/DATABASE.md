@@ -19,7 +19,7 @@
 | Đồng bộ học tập         | `Attempts`, `SyncRecords`                                                                                                       | Đã có (`InitialCreate`) |
 | Hồ sơ, điểm, thành tích | `PointLedger` (`AddPoints`), `LearnerProfiles`, `UserAchievements` (`AddCommunity`)                                             | Đã có                   |
 | Trò chơi                | `GameSessions` (`AddGame`)                                                                                                      | Đã có                   |
-| Trợ giảng RAG           | `KnowledgeChunks`, `Conversations`, `ChatMessages`, `MessageCitations`                                                          | Đã có (tuần 5–6)        |
+| Trợ giảng RAG           | `KnowledgeChunks`, `KnowledgeDocuments`, `Conversations`, `ChatMessages`, `MessageCitations`                                    | Đã có (tuần 5–6)        |
 | Quản trị, hiện diện     | `Presence` (`AddPresence`); vai trò `Admin` trong `AspNetRoles`/`AspNetUserRoles`                                               | Đã có                   |
 | Tài liệu học tập        | `ContentItems` (`AddContentItems`)                                                                                              | Đã có                   |
 
@@ -37,7 +37,7 @@ erDiagram
   KnowledgeChunks ||--o{ MessageCitations : ""
 ```
 
-Sơ đồ đủ 21 bảng với các cột, chia theo nhóm (tài khoản, học tập và đồng bộ, hồ sơ và điểm, trò chơi, trợ giảng Tom, nội dung và hệ thống): [`docs/design/database.drawio`](design/database.drawio), mở bằng [app.diagrams.net](https://app.diagrams.net) (File → Open from → Device) hoặc tiện ích Draw.io Integration của VS Code.
+Sơ đồ 21 bảng với các cột (chưa vẽ `KnowledgeDocuments`), chia theo nhóm (tài khoản, học tập và đồng bộ, hồ sơ và điểm, trò chơi, trợ giảng Tom, nội dung và hệ thống): [`docs/design/database.drawio`](design/database.drawio), mở bằng [app.diagrams.net](https://app.diagrams.net) (File → Open from → Device) hoặc tiện ích Draw.io Integration của VS Code.
 
 ## 3. Từ điển dữ liệu
 
@@ -162,7 +162,7 @@ Index (`UserId`, `StartedAt`). Kỷ lục cá nhân = `MAX(Score)`; số ván đ
 | Cột              | Kiểu          | Ràng buộc | Ghi chú                                                         |
 | ---------------- | ------------- | --------- | --------------------------------------------------------------- |
 | `Id`             | int identity  | PK        |                                                                 |
-| `SourceType`     | varchar(16)   | NN        | `word`, `reading`, `listening`, `writing`, `speaking`, `grammar`, `quiz`, `relation`, `guide`, `roadmap` |
+| `SourceType`     | varchar(16)   | NN        | `word`, `reading`, `listening`, `writing`, `speaking`, `grammar`, `quiz`, `relation`, `guide`, `roadmap`, `document` |
 | `SourceId`       | varchar(128)  | NN        | Id trong file JSON nội dung, để mở đúng bài khi trích nguồn     |
 | `Title`          | varchar(200)  | NN        | Hiện trong phần nguồn trích dẫn                                 |
 | `Text`           | varchar(4000) | NN        | Một đoạn khoảng 100–300 từ                                      |
@@ -172,6 +172,19 @@ Index (`UserId`, `StartedAt`). Kỷ lục cá nhân = `MAX(Score)`; số ván đ
 
 - UQ (`SourceType`, `SourceId`): mỗi mục nội dung đúng một đoạn; `ContentHash` quyết định có tạo lại embedding hay không.
 - Ước tính vài nghìn đoạn; ví dụ 5.000 đoạn × 768 chiều × 4 byte ≈ 15 MB, pgvector tìm theo khoảng cách cosine ngay trong SQL, có index HNSW (`vector_cosine_ops`).
+
+`KnowledgeDocuments` (`KnowledgeDocuments`) giữ tài liệu quản trị viên nạp thêm trên trang Quản lý RAG, gõ trực tiếp hoặc tải tệp TXT, Markdown, CSV, JSON. Server dò xét từng tệp (loại, kích thước, mã hoá, cấu trúc CSV/JSON, trùng lặp, câu giống lệnh điều khiển AI, email, số điện thoại, dãy số giống giấy tờ) và trả bản xem trước; chỉ lưu khi quản trị viên đánh dấu đã xem mọi cảnh báo và xác nhận. Mỗi tài liệu tách thành các đoạn `SourceType = document`, `SourceId = doc-{Id}-001, -002…` trong `KnowledgeChunks`; xoá tài liệu thì xoá các đoạn đó.
+
+| Cột           | Kiểu         | Ràng buộc | Ghi chú                                          |
+| ------------- | ------------ | --------- | ------------------------------------------------ |
+| `Id`          | int identity | PK        |                                                  |
+| `Title`       | varchar(200) | NN        | Tiêu đề Tom dùng khi trích nguồn                 |
+| `FileName`    | varchar(255) | null      | Tên tệp gốc; null khi gõ trực tiếp               |
+| `Text`        | text         | NN        | Văn bản đã bỏ ký tự ẩn, tối đa 100.000 ký tự     |
+| `ContentHash` | char(64)     | NN, UQ    | SHA-256 của `Text`; chặn nạp trùng một tài liệu  |
+| `Words`       | int          | NN        |                                                  |
+| `CreatedAt`   | timestamptz  | NN        |                                                  |
+| `CreatedBy`   | varchar(256) | NN        | Tên đăng nhập (email) của quản trị viên đã nạp   |
 
 | `Conversations` | Kiểu        | Ràng buộc                                                                                 |
 | --------------- | ----------- | ----------------------------------------------------------------------------------------- |
@@ -236,6 +249,7 @@ LIMIT 50;
 | 5    | `AddKnowledge` (bật extension `vector`) | `KnowledgeChunks` (đã có)                                                                               |
 | 6    | `AddAssistant`                          | `Conversations`, `ChatMessages`, `MessageCitations` (đã có); `SoftDeleteConversations` thêm `DeletedAt` |
 | 9    | `RowLevelSecurity`                      | Bật RLS cho mọi bảng, thu quyền `anon`/`authenticated` của Supabase (đã có)                             |
+| 9    | `KnowledgeDocuments`                    | `KnowledgeDocuments`, bật RLS như các bảng khác (đã có)                                                 |
 
 ## 7. Hạn chế đã biết
 
@@ -244,6 +258,7 @@ LIMIT 50;
 - Mỗi lần đồng bộ trả toàn bộ dữ liệu tài khoản; cần con trỏ "từ thời điểm" khi lịch sử lớn.
 - Gói miễn phí của Gemini cho 100 embedding mỗi phút và 1.000 mỗi ngày cho cả server; mỗi lần tìm kiếm dùng một lượt, nên khi hết lượt người dùng nhận lỗi 503. Lần ingest đầu (khoảng 2.100 đoạn) phải chạy trong ba ngày.
 - Đăng xuất chưa thu hồi token phía server.
+- Trang Quản lý RAG chỉ nhận tệp văn bản TXT, Markdown, CSV, JSON (chưa đọc PDF, DOCX); mỗi lần xác nhận nhúng ngay tối đa 100 đoạn trong 90 giây, phần còn lại chờ nút "Nhúng mục chờ" và vẫn dùng chung hạn mức 1.000 embedding mỗi ngày.
 
 ### `Presence` — Đã có (`AddPresence`)
 

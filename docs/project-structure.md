@@ -111,7 +111,7 @@ Trình duyệt chỉ gọi API qua `/api`; Vite proxy chuyển yêu cầu sang A
 src/features/
 ├── account/       # Account.tsx, SignIn.tsx
 ├── achievements/ # điểm, huy hiệu, bảng xếp hạng
-├── admin/         # Admin.tsx, ContentManager.tsx, ContentForm.tsx
+├── admin/         # Admin.tsx, ContentManager.tsx, ContentForm.tsx, RagManager.tsx, RagIntake.tsx
 ├── assistant/    # trang chat, chat dùng chung, widget, chat head kéo thả
 ├── dashboard/    # tổng quan, daily plan và gợi ý học
 ├── game/          # hai chế độ đua 60 giây
@@ -199,7 +199,7 @@ Access/refresh tokens lưu trong `localStorage`, không lưu trong Dexie hay bac
 
 ## 7. Backend và database
 
-`server/EnglishUp.Api/Program.cs` cấu hình Identity, EF Core, database, seed, endpoint groups và các lệnh CLI. `Data/AppDbContext.cs` có DbSet chính: `Attempts`, `SyncRecords`, `PointLedger`, `LearnerProfiles`, `UserAchievements`, `GameSessions`, `KnowledgeChunks`, `Conversations`, `ChatMessages`, `MessageCitations`, `Presence`, `ContentItems`. ASP.NET Identity thêm các bảng `AspNet*`. Migrations nằm trong `Data/Migrations/`.
+`server/EnglishUp.Api/Program.cs` cấu hình Identity, EF Core, database, seed, endpoint groups và các lệnh CLI. `Data/AppDbContext.cs` có DbSet chính: `Attempts`, `SyncRecords`, `PointLedger`, `LearnerProfiles`, `UserAchievements`, `GameSessions`, `KnowledgeChunks`, `KnowledgeDocuments`, `Conversations`, `ChatMessages`, `MessageCitations`, `Presence`, `ContentItems`. ASP.NET Identity thêm các bảng `AspNet*`. Migrations nằm trong `Data/Migrations/`.
 
 | File API | Trách nhiệm chính |
 |---|---|
@@ -210,6 +210,7 @@ Access/refresh tokens lưu trong `localStorage`, không lưu trong Dexie hay bac
 | `Community.cs` | profile, achievements, leaderboard |
 | `Game.cs` | `/api/game/start`, answer, finish, records, leaderboard; chấm trên server |
 | `Knowledge.cs` | `/api/knowledge/search`, embedding, pgvector, đồng bộ chunk nội dung |
+| `Documents.cs` | tài liệu admin nạp cho Tom: dò xét, xem trước, lưu, xoá dưới `/api/admin/rag/documents*` |
 | `Assistant.cs` | `/api/assistant/ask`, conversations và citations |
 | `Gemini.cs` | abstraction/client Gemini và embedder/answerer |
 | `Evaluation.cs` | lệnh đánh giá tutor/RAG |

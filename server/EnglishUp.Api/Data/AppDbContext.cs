@@ -18,6 +18,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<UserAchievement> UserAchievements => Set<UserAchievement>();
     public DbSet<GameSession> GameSessions => Set<GameSession>();
     public DbSet<KnowledgeChunk> KnowledgeChunks => Set<KnowledgeChunk>();
+    public DbSet<KnowledgeDocument> KnowledgeDocuments => Set<KnowledgeDocument>();
     public DbSet<Conversation> Conversations => Set<Conversation>();
     public DbSet<ChatMessage> ChatMessages => Set<ChatMessage>();
     public DbSet<MessageCitation> MessageCitations => Set<MessageCitation>();
@@ -106,6 +107,15 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
                 entity.Property(c => c.Embedding).HasConversion(
                     v => System.Text.Json.JsonSerializer.Serialize(v.ToArray(), (System.Text.Json.JsonSerializerOptions?)null),
                     s => new Vector(System.Text.Json.JsonSerializer.Deserialize<float[]>(s, (System.Text.Json.JsonSerializerOptions?)null)!));
+        });
+        builder.Entity<KnowledgeDocument>(entity =>
+        {
+            entity.Property(d => d.Title).HasMaxLength(EnglishUp.Api.Documents.MaxTitle);
+            entity.Property(d => d.FileName).HasMaxLength(EnglishUp.Api.Documents.MaxFileName);
+            entity.Property(d => d.ContentHash).HasMaxLength(64).IsFixedLength();
+            entity.Property(d => d.CreatedBy).HasMaxLength(256);
+            // The same text is never added twice, even by two admins at once.
+            entity.HasIndex(d => d.ContentHash).IsUnique();
         });
         builder.Entity<Conversation>(entity =>
         {
@@ -222,6 +232,25 @@ public class KnowledgeChunk
     public required string ContentHash { get; set; }
     public required string EmbeddingModel { get; set; }
     public required Vector Embedding { get; set; }
+}
+
+/// <summary>
+/// A document an admin gave the tutor on the RAG page, typed in or from a file. Its passages are the "document"
+/// chunks. Documents never change in place: to correct one, delete it and add the new text.
+/// </summary>
+public class KnowledgeDocument
+{
+    public int Id { get; set; }
+    public required string Title { get; set; }
+    /// <summary>The file it came from; null when it was typed in.</summary>
+    public string? FileName { get; set; }
+    /// <summary>The checked text: NFC, LF line ends, hidden characters removed.</summary>
+    public required string Text { get; set; }
+    /// <summary>SHA-256 of the text.</summary>
+    public required string ContentHash { get; set; }
+    public int Words { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
+    public string CreatedBy { get; set; } = "";
 }
 
 /// <summary>One chat with the assistant; its title is the first question.</summary>

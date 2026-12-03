@@ -176,7 +176,8 @@ const ragCleanupSchema = z.object({ removed: z.number().int() });
 async function sendJson<T>(
   path: string,
   method: 'POST' | 'DELETE',
-  schema?: z.ZodType<T>,
+  // The output type: a schema with .catch() accepts any input.
+  schema?: z.ZodType<T, z.ZodTypeDef, unknown>,
   body?: unknown,
 ) {
   const response = await authFetch(path, {
@@ -217,3 +218,84 @@ export const deleteRagChunk = (id: number) => sendJson(`/api/admin/rag/chunks/${
 
 export const testRagSearch = (query: string, k = 5) =>
   sendJson('/api/admin/rag/search', 'POST', z.array(ragSearchHitSchema), { query, k });
+
+/*
+ * Documents an admin adds to Tom's knowledge. The server reads files (txt, md, csv, json), cleans and checks
+ * every document and shows how it will be split, without saving; the admin then confirms what to add.
+ */
+const documentIssueSchema = z.object({
+  code: z.string(),
+  // error: cannot be added; warning: the admin must look first; info: changed for them.
+  severity: z.enum(['error', 'warning', 'info']).catch('info'),
+  detail: z.string().nullish(),
+  count: z.number().int().nullish(),
+});
+export type DocumentIssue = z.infer<typeof documentIssueSchema>;
+
+const documentPreviewSchema = z.object({
+  title: z.string(),
+  fileName: z.string().nullish(),
+  text: z.string(),
+  words: z.number().int(),
+  hash: z.string(),
+  ready: z.boolean(),
+  issues: z.array(documentIssueSchema),
+  chunks: z.array(z.object({ title: z.string(), text: z.string(), words: z.number().int() })),
+});
+export type DocumentPreview = z.infer<typeof documentPreviewSchema>;
+
+const documentPreviewResultSchema = z.object({
+  files: z.array(
+    z.object({
+      fileName: z.string(),
+      format: z.string(),
+      documents: z.number().int(),
+      issues: z.array(documentIssueSchema),
+    }),
+  ),
+  documents: z.array(documentPreviewSchema),
+  readyDocuments: z.number().int(),
+  readyChunks: z.number().int(),
+});
+export type DocumentPreviewResult = z.infer<typeof documentPreviewResultSchema>;
+
+const documentCreateResultSchema = z.object({
+  saved: z.array(z.object({ id: z.number().int(), title: z.string(), chunks: z.number().int() })),
+  embedded: z.number().int(),
+  remaining: z.number().int(),
+  // quota, busy or unavailable: the documents are saved and wait for the next embedding run.
+  embedError: z.string().nullish(),
+});
+export type DocumentCreateResult = z.infer<typeof documentCreateResultSchema>;
+
+const knowledgeDocumentSchema = z.object({
+  id: z.number().int(),
+  title: z.string(),
+  fileName: z.string().nullish(),
+  words: z.number().int(),
+  chunks: z.number().int(),
+  embedded: z.number().int(),
+  createdAt: z.string(),
+  createdBy: z.string(),
+});
+export type KnowledgeDocument = z.infer<typeof knowledgeDocumentSchema>;
+
+export type DocumentInput = { title: string; text: string; fileName?: string | null };
+
+export const previewRagDocuments = (input: {
+  files?: { fileName: string; content: string }[];
+  documents?: DocumentInput[];
+}) =>
+  sendJson('/api/admin/rag/documents/preview', 'POST', documentPreviewResultSchema, {
+    files: input.files ?? [],
+    documents: input.documents ?? [],
+  });
+
+export const createRagDocuments = (documents: DocumentInput[]) =>
+  sendJson('/api/admin/rag/documents', 'POST', documentCreateResultSchema, { documents });
+
+export const fetchRagDocuments = () =>
+  fetchJson(z.array(knowledgeDocumentSchema), '/api/admin/rag/documents');
+
+export const deleteRagDocument = (id: number) =>
+  sendJson(`/api/admin/rag/documents/${id}`, 'DELETE');

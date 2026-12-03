@@ -49,6 +49,7 @@ const sourceLabel = {
   quiz: ['Câu hỏi ngữ pháp', 'Grammar question'],
   relation: ['Đồng nghĩa và trái nghĩa', 'Synonyms and antonyms'],
   speaking: ['Bài nói', 'Speaking lesson'],
+  document: ['Tài liệu', 'Document'],
 } as Record<string, [string, string]>;
 /** Each source wears its skill line, like the lessons it links to. */
 export const sourceSkill: Record<string, IconName> = {
@@ -62,6 +63,7 @@ export const sourceSkill: Record<string, IconName> = {
   quiz: 'grammar',
   relation: 'vocabulary',
   speaking: 'speaking',
+  document: 'file',
 };
 
 const suggestions: [IconName, string, string][] = [
@@ -1260,20 +1262,32 @@ export function ChatPanel({
                   {m.citations.map((c) => {
                     const skill = sourceSkill[c.sourceType] ?? 'reading';
                     const citationTitle = `${bi(...(sourceLabel[c.sourceType] ?? ['Bài học', 'Lesson']))}: ${c.title}`;
+                    const chip = (
+                      <>
+                        <span className="citation-n" aria-hidden="true">
+                          [{c.n}]
+                        </span>
+                        <span className="citation-tile" aria-hidden="true">
+                          <SkillIcon skill={skill} size={13} />
+                        </span>
+                        <span className="citation-title">{citationTitle}</span>
+                      </>
+                    );
                     return (
                       <li key={c.n} data-skill={skill}>
-                        <Link to={sourcePath(c.sourceType)} title={citationTitle}>
-                          <span className="citation-n" aria-hidden="true">
-                            [{c.n}]
+                        {/* A document an admin added has no lesson page to open. */}
+                        {c.sourceType === 'document' ? (
+                          <span className="citation-static" title={citationTitle}>
+                            {chip}
                           </span>
-                          <span className="citation-tile" aria-hidden="true">
-                            <SkillIcon skill={skill} size={13} />
-                          </span>
-                          <span className="citation-title">{citationTitle}</span>
-                          <span className="citation-arrow" aria-hidden="true">
-                            <SkillIcon skill="arrow" size={13} />
-                          </span>
-                        </Link>
+                        ) : (
+                          <Link to={sourcePath(c.sourceType)} title={citationTitle}>
+                            {chip}
+                            <span className="citation-arrow" aria-hidden="true">
+                              <SkillIcon skill="arrow" size={13} />
+                            </span>
+                          </Link>
+                        )}
                       </li>
                     );
                   })}

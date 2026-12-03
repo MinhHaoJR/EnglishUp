@@ -12,6 +12,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddAuthorizationBuilder().AddPolicy(Admin.Policy, policy => policy.RequireRole(Admin.Role));
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<ContentStore>();
+builder.Services.AddSingleton<DocumentStore>();
 builder.Services.AddResponseCompression(options => options.EnableForHttps = true);
 builder.Services.AddHttpClient<IEmbedder, GeminiEmbedder>();
 builder.Services.AddHttpClient<IAnswerer, GeminiAnswerer>();
@@ -193,7 +194,9 @@ if (args.Contains("ingest"))
     try
     {
         var report = await Knowledge.IngestAsync(db, scope.ServiceProvider.GetRequiredService<IEmbedder>(),
-            Knowledge.BuildChunks(await db.ContentItems.AsNoTracking().ToListAsync()), Console.WriteLine, max: max);
+            [.. Knowledge.BuildChunks(await db.ContentItems.AsNoTracking().ToListAsync()),
+                .. (await db.KnowledgeDocuments.AsNoTracking().ToListAsync()).SelectMany(Documents.Sources)],
+            Console.WriteLine, max: max);
         Console.WriteLine($"Ingest done: {report}");
     }
     catch (DailyQuotaException)

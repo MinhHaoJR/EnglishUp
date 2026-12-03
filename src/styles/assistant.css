@@ -636,7 +636,7 @@ html body :is(.chat-widget-panel, .tutor) .citations li {
   background: none;
 }
 
-html body :is(.chat-widget-panel, .tutor) .citations li a {
+html body :is(.chat-widget-panel, .tutor) .citations li :is(a, .citation-static) {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -1646,7 +1646,7 @@ html body .tutor .tutor-starters button > svg:last-child {
     min-width: 0;
   }
 
-  html body :is(.chat-widget-panel, .tutor) .citations li a {
+  html body :is(.chat-widget-panel, .tutor) .citations li :is(a, .citation-static) {
     min-width: 44px;
     min-height: 44px;
     padding: 8px 12px 8px 8px;

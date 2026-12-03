@@ -257,10 +257,12 @@ public static class Knowledge
     /// rate limit can simply be repeated. Saves after each batch to keep the progress.
     /// The free tier allows 100 embeddings a minute, so a 429 waits <paramref name="retryAfter"/> (default 61 s)
     /// and retries, up to <see cref="Gemini.MaxTries"/> in a row; the daily quota (1,000) stops at once.
+    /// Without <paramref name="removeStale"/> only the given sources are embedded and nothing is removed, for adding a
+    /// few new sources (an admin's documents) without listing all the others.
     /// </summary>
     public static async Task<IngestReport> IngestAsync(AppDbContext db, IEmbedder embedder, IReadOnlyList<ChunkSource> sources,
         Action<string>? log = null, int batchSize = 100, TimeSpan? retryAfter = null, int? max = null,
-        string? sourceType = null, CancellationToken ct = default)
+        string? sourceType = null, bool removeStale = true, CancellationToken ct = default)
     {
         var scopedSources = string.IsNullOrWhiteSpace(sourceType)
             ? sources
@@ -272,7 +274,9 @@ public static class Knowledge
         var wanted = scopedSources
             .GroupBy(s => (s.SourceType, s.SourceId))
             .ToDictionary(g => g.Key, g => g.First());
-        var stale = existing.Values.Where(c => !wanted.ContainsKey((c.SourceType, c.SourceId))).ToList();
+        var stale = removeStale
+            ? existing.Values.Where(c => !wanted.ContainsKey((c.SourceType, c.SourceId))).ToList()
+            : [];
         db.KnowledgeChunks.RemoveRange(stale.Select(c => Tracked(db, c.Id) ?? Stub(c.Id)));
         await db.SaveChangesAsync(ct);
 
@@ -336,7 +340,7 @@ public static class Knowledge
     private static KnowledgeChunk? Tracked(AppDbContext db, int id) => db.KnowledgeChunks.Local.FirstOrDefault(c => c.Id == id);
 
     /// <summary>A chunk known only by its id, to delete it without reading it first.</summary>
-    private static KnowledgeChunk Stub(int id) => new()
+    internal static KnowledgeChunk Stub(int id) => new()
     {
         Id = id, SourceType = "", SourceId = "", Title = "", Text = "", ContentHash = "", EmbeddingModel = "", Embedding = null!,
     };
@@ -402,6 +406,11 @@ public static class Knowledge
         return na == 0 || nb == 0 ? 0 : dot / Math.Sqrt(na * nb);
     }
 
+    /// <summary>Everything the tutor should know: the library's lessons, then the documents admins added.</summary>
+    public static async Task<List<ChunkSource>> SourcesAsync(AppDbContext db, ContentStore content, DocumentStore documents,
+        CancellationToken ct = default) =>
+        [.. BuildChunks((await content.GetCurrentAsync(db)).Rows), .. await documents.SourcesAsync(db, ct)];
+
     public static void MapKnowledge(this RouteGroupBuilder api)
     {
         // Admins only: every search spends one embedding call from the shared Gemini quota the tutor needs, and the
@@ -426,12 +435,14 @@ public static class Knowledge
         }).RequireAuthorization(Admin.Policy);
 
         var rag = api.MapGroup("/admin/rag").RequireAuthorization(Admin.Policy);
+        rag.MapDocuments();
 
-        // The RAG pages build the chunk list from the library in memory (ContentStore), checked against the database
-        // version, instead of reading every lesson again.
-        rag.MapGet("/status", async (AppDbContext db, ContentStore store, IEmbedder embedder, CancellationToken ct) =>
+        // The RAG pages build the chunk list from the library in memory (ContentStore) and the admins' documents
+        // (DocumentStore), both checked against the database, instead of reading every lesson again.
+        rag.MapGet("/status", async (AppDbContext db, ContentStore store, DocumentStore documents, IEmbedder embedder,
+            CancellationToken ct) =>
         {
-            var sources = BuildChunks((await store.GetCurrentAsync(db)).Rows);
+            var sources = await SourcesAsync(db, store, documents, ct);
             var chunks = await db.KnowledgeChunks.AsNoTracking()
                 .Select(c => new { c.SourceType, c.SourceId, c.ContentHash, c.EmbeddingModel })
                 .ToListAsync(ct);
@@ -441,7 +452,8 @@ public static class Knowledge
             var wanted = sources
                 .GroupBy(s => (s.SourceType, s.SourceId))
                 .ToDictionary(g => g.Key, g => g.First());
-            var types = SourceTypes.Values.Distinct().Concat(chunks.Select(c => c.SourceType)).Distinct().ToList();
+            var types = SourceTypes.Values.Append(Documents.SourceType)
+                .Concat(chunks.Select(c => c.SourceType)).Distinct().ToList();
 
             var byType = types.Select(type =>
             {
@@ -464,11 +476,11 @@ public static class Knowledge
         });
 
         rag.MapGet("/chunks", async (string? sourceType, string? q, int? page, int? pageSize, AppDbContext db,
-            ContentStore store, CancellationToken ct) =>
+            ContentStore store, DocumentStore documents, CancellationToken ct) =>
         {
             var size = Math.Clamp(pageSize ?? 20, 1, 50);
             var pageIndex = Math.Max(0, page ?? 0);
-            var sources = BuildChunks((await store.GetCurrentAsync(db)).Rows)
+            var sources = (await SourcesAsync(db, store, documents, ct))
                 .Select(s => (s.SourceType, s.SourceId)).ToHashSet();
 
             var query = db.KnowledgeChunks.AsNoTracking().AsQueryable();
@@ -495,14 +507,14 @@ public static class Knowledge
             return Results.Ok(new RagChunkPageDto(total, pageIndex, size, items));
         });
 
-        rag.MapPost("/ingest", async (RagIngestRequest input, AppDbContext db, ContentStore store, IEmbedder embedder,
-            CancellationToken ct) =>
+        rag.MapPost("/ingest", async (RagIngestRequest input, AppDbContext db, ContentStore store, DocumentStore documents,
+            IEmbedder embedder, CancellationToken ct) =>
         {
             var max = Math.Clamp(input.Max ?? 100, 1, 500);
             var type = string.IsNullOrWhiteSpace(input.SourceType) ? null : input.SourceType.Trim();
-            if (type is not null && !SourceTypes.ContainsValue(type))
+            if (type is not null && !SourceTypes.ContainsValue(type) && type != Documents.SourceType)
                 return Results.ValidationProblem(new Dictionary<string, string[]> { ["sourceType"] = ["Unknown RAG source type."] });
-            var sources = BuildChunks((await store.GetCurrentAsync(db)).Rows);
+            var sources = await SourcesAsync(db, store, documents, ct);
             try
             {
                 return Results.Ok(await IngestAsync(db, embedder, sources, max: max, sourceType: type, ct: ct));
@@ -518,9 +530,9 @@ public static class Knowledge
             }
         });
 
-        rag.MapPost("/cleanup", async (AppDbContext db, ContentStore store, CancellationToken ct) =>
+        rag.MapPost("/cleanup", async (AppDbContext db, ContentStore store, DocumentStore documents, CancellationToken ct) =>
         {
-            var wanted = BuildChunks((await store.GetCurrentAsync(db)).Rows)
+            var wanted = (await SourcesAsync(db, store, documents, ct))
                 .Select(s => (s.SourceType, s.SourceId)).ToHashSet();
             var existing = await ChunkKeysAsync(db, ct: ct);
             var stale = existing.Where(c => !wanted.Contains((c.SourceType, c.SourceId))).ToList();
