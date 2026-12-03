@@ -1,7 +1,8 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { useApp } from '../app/store';
+import { roadmaps } from '../data/content';
 import Onboarding from '../features/onboarding/Onboarding';
 import { recommendOnboardingRoadmap, type PlacementResult } from '../services/placement';
 import { useAuth } from '../services/auth';
@@ -83,9 +84,12 @@ test('mandatory onboarding sequence requires survey choices and MCQs before movi
     await userEvent.click(choices[0]);
   }
 
-  // Automatically moves to the learning dashboard once all questions are answered.
-  await waitFor(() => expect(screen.getByTestId('where')).toHaveTextContent(/^\/$/));
-  expect(await screen.findByRole('heading', { name: 'Góc học tập' })).toBeInTheDocument();
+  // The result waits on screen, already saved, until the learner starts the path.
+  const heading = await screen.findByRole('heading', { name: /^Trình độ của bạn: / });
+  const start = screen.getByRole('button', { name: 'Bắt đầu lộ trình' });
+  await waitFor(() => expect(start).toBeEnabled());
+  expect(heading).toHaveFocus();
+  expect(screen.getByTestId('where')).toHaveTextContent('/onboarding');
 
   const saved = useApp.getState().settings;
   expect(saved.dailyGoal).toBe(60);
@@ -98,6 +102,20 @@ test('mandatory onboarding sequence requires survey choices and MCQs before movi
   expect(saved.placement).toBeDefined();
   expect(saved.roadmap?.id).toBeDefined();
   expect((await db.attempts.toArray()).map((a) => a.skill)).toEqual(['grammar']);
+
+  // It shows the level found, where it sits from A1 to C2, and the path that level chose.
+  const level = saved.placement!.level;
+  expect(heading).toHaveTextContent(`Trình độ của bạn: ${level ?? 'Dưới A1'}`);
+  expect(screen.getByText(/^Đúng [0-7]\/7 câu$/)).toBeInTheDocument();
+  const ladder = screen.getByRole('list', { name: 'Các trình độ từ A1 đến C2' });
+  expect(within(ladder).getAllByRole('listitem')).toHaveLength(6);
+  if (level) expect(ladder.querySelector('[aria-current="step"]')).toHaveTextContent(level);
+  const path = roadmaps.find((r) => r.id === saved.roadmap?.id)!;
+  expect(screen.getByText(path.title.vi)).toBeInTheDocument();
+
+  await userEvent.click(start);
+  await waitFor(() => expect(screen.getByTestId('where')).toHaveTextContent(/^\/$/));
+  expect(await screen.findByRole('heading', { name: 'Góc học tập' })).toBeInTheDocument();
 });
 
 test('recommendOnboardingRoadmap adjusts starter roadmap using self-rating and score', () => {
@@ -168,9 +186,15 @@ test('signed-in account completing onboarding stamps accountEmail and syncs befo
         .filter((btn) => /^[ABCD]/.test(btn.textContent ?? ''));
       await userEvent.click(choices[0]);
     }
+    const start = await screen.findByRole('button', { name: 'Bắt đầu lộ trình' });
+    await waitFor(() => expect(start).toBeEnabled());
+    await userEvent.click(start);
     await waitFor(() => expect(screen.getByTestId('where')).toHaveTextContent(/^\/$/));
     expect(useApp.getState().settings.accountEmail).toBe('newuser@example.test');
-    expect(fetchMock.mock.calls.some(([url]) => url === '/api/sync')).toBe(true);
+    // The account copy is sent in the background once the result is saved.
+    await waitFor(() =>
+      expect(fetchMock.mock.calls.some(([url]) => url === '/api/sync')).toBe(true),
+    );
   } finally {
     vi.unstubAllGlobals();
     useAuth.setState({ email: null });

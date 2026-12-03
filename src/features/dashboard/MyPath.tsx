@@ -5,10 +5,14 @@ import { roadmaps } from '../../data/content';
 import { topicVi, useBi } from '../../i18n';
 import { useAuth } from '../../services/auth';
 import { roadmapFor } from '../../services/placement';
+import { LevelLadder } from '../roadmap/LevelLadder';
 import { useJourney } from '../roadmap/useJourney';
-import { worldOf } from '../roadmap/worlds';
+import { GateIcon, worldOf } from '../roadmap/worlds';
 
-/** The learner's own path, set by the level test: their level, days and gates cleared, and the next stop. */
+/**
+ * The learner's own path, chosen by the level check: the levels from A1 to C2 with theirs marked,
+ * a button into the path on the map, the days and gates cleared, and the next stop.
+ */
 export function MyPath() {
   const bi = useBi();
   const settings = useApp((s) => s.settings);
@@ -19,9 +23,11 @@ export function MyPath() {
     : undefined;
   const path = roadmaps.find((r) => r.id === id);
   const { journey, progress } = useJourney(path);
-  if (!settings.placement || !path || !journey || !progress) return null;
+  const placement = settings.placement;
+  if (!placement || !path || !journey || !progress) return null;
   const world = worldOf(path.id);
   const next = progress.current;
+  const started = progress.daysDone > 0 || progress.gatesPassed > 0;
   // Guests try Day 1; anything after it asks them to sign in, as on the map.
   const lockedNext = Boolean(next && !email && journey.nodes.indexOf(next) > 0);
   const onboarding = settings.onboarding;
@@ -63,14 +69,35 @@ export function MyPath() {
         );
   return (
     <section className="dash-card dash-path" aria-labelledby="dash-path-title">
-      <div className="dash-path-level">
-        <strong>{settings.placement.level ?? bi('Dưới A1', 'Below A1')}</strong>
-        <span>{bi('Trình độ', 'Level')}</span>
+      <div className="dash-path-head">
+        <span className="dash-path-emblem" aria-hidden="true">
+          <GateIcon theme={world.theme} size={28} />
+        </span>
+        <div className="dash-path-text">
+          <h2 id="dash-path-title" className="dash-title">
+            {bi('Lộ trình của bạn', 'Your path')}: {path.from} → {path.to}
+          </h2>
+          <p className="dash-path-sub">
+            {bi(`Thế giới ${world.number}`, `World ${world.number}`)}: {bi(...world.name)} ·{' '}
+            {bi(`${path.weeks} tuần`, `${path.weeks} weeks`)}
+          </p>
+        </div>
+        <Link className="dash-button dash-path-start" to={`/roadmap?path=${path.id}`}>
+          {!next
+            ? bi('Xem lại lộ trình', 'Review the path')
+            : started
+              ? bi('Tiếp tục lộ trình', 'Continue the path')
+              : bi('Bắt đầu lộ trình', 'Start the path')}
+          <SkillIcon skill="arrow" size={16} />
+        </Link>
       </div>
-      <div className="dash-path-text">
-        <h2 id="dash-path-title" className="dash-title">
-          {bi('Lộ trình của bạn', 'Your path')}: {path.from} → {path.to}
-        </h2>
+
+      <div className="dash-path-assess">
+        <p>
+          {bi('Kết quả đánh giá đầu vào', 'Level check result')}:{' '}
+          <strong>{placement.level ?? bi('Dưới A1', 'Below A1')}</strong> ·{' '}
+          {bi(`${placement.score}/100 điểm`, `${placement.score}/100 points`)}
+        </p>
         {onboarding && (
           <div className="dash-path-tags">
             <span>{purposeLabels[onboarding.purpose]}</span>
@@ -80,6 +107,11 @@ export function MyPath() {
             </span>
           </div>
         )}
+      </div>
+
+      <LevelLadder level={placement.level} from={path.from} to={path.to} />
+
+      <div className="dash-path-foot">
         <div className="dash-path-bar">
           <progress
             value={progress.daysDone}
@@ -93,36 +125,33 @@ export function MyPath() {
             )}
           </span>
         </div>
-      </div>
-      <div className="dash-path-next">
-        {next ? (
-          <>
-            <small>
-              {bi(...world.name)} · {nextName}
-            </small>
-            <span>{nextText}</span>
-            {lockedNext ? (
-              <Link className="dash-button" to="/login?next=/roadmap">
-                <SkillIcon skill="lock" size={16} />
-                {bi('Đăng nhập để học tiếp', 'Sign in to continue')}
-              </Link>
-            ) : (
-              <Link className="dash-button" to={`/roadmap?path=${path.id}&node=${next.id}`}>
-                {!email && next.type === 'day' && next.number === 1
-                  ? bi('Học thử Ngày 1', 'Try Day 1')
-                  : next.type === 'gate'
-                    ? bi(`Vào ${nextName.toLowerCase()}`, `Enter the ${nextName.toLowerCase()}`)
-                    : bi(`Học ${nextName}`, `Start ${nextName}`)}
-                <SkillIcon skill="arrow" size={16} />
-              </Link>
-            )}
-          </>
-        ) : (
-          <span>{bi('Bạn đã xong lộ trình này!', 'You have finished this path!')}</span>
-        )}
-        <Link className="dash-path-all" to={`/roadmap?path=${path.id}`}>
-          {bi('Xem cả lộ trình', 'See the whole path')}
-        </Link>
+        <div className="dash-path-next">
+          {next ? (
+            <>
+              <small>
+                {bi(...world.name)} · {nextName}
+              </small>
+              <span>{nextText}</span>
+              {lockedNext ? (
+                <Link to="/login?next=/roadmap">
+                  <SkillIcon skill="lock" size={16} />
+                  {bi('Đăng nhập để học tiếp', 'Sign in to continue')}
+                </Link>
+              ) : (
+                <Link to={`/roadmap?path=${path.id}&node=${next.id}`}>
+                  {!email && next.type === 'day' && next.number === 1
+                    ? bi('Học thử Ngày 1', 'Try Day 1')
+                    : next.type === 'gate'
+                      ? bi(`Vào ${nextName.toLowerCase()}`, `Enter the ${nextName.toLowerCase()}`)
+                      : bi(`Học ${nextName}`, `Start ${nextName}`)}
+                  <SkillIcon skill="arrow" size={16} />
+                </Link>
+              )}
+            </>
+          ) : (
+            <span>{bi('Bạn đã xong lộ trình này!', 'You have finished this path!')}</span>
+          )}
+        </div>
       </div>
     </section>
   );

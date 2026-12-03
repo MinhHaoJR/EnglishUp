@@ -432,6 +432,8 @@ export default function Dashboard() {
         </div>
       </section>
 
+      <MyPath />
+
       <div className="dash-layout">
         <section className="dash-card dash-tasks" aria-labelledby="dash-tasks-title">
           <div className="dash-card-head">
@@ -619,8 +621,6 @@ export default function Dashboard() {
             </div>
           </dl>
         </section>
-
-        <MyPath />
 
         <section className="dash-card dash-skills" aria-labelledby="dash-skills-title">
           <div className="dash-card-head">

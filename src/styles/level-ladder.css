@@ -1,0 +1,141 @@
+/* ==========================================================================
+   Level ladder: A1 to C2 on one line, shared by the level check result and
+   the overview. Dots sit on a line drawn from the level before: solid up to
+   the learner's level, dashed along the path ahead, plain after it.
+   ========================================================================== */
+
+html body .level-ladder {
+  --ladder-row: 36px;
+  --ladder-dot: 28px;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+html body .level-ladder > li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  margin: 0;
+  padding: 0 4px;
+  text-align: center;
+}
+
+/* The line from the level before into this one, behind both dots. */
+html body .level-ladder > li + li::before {
+  content: '';
+  position: absolute;
+  top: calc(var(--ladder-row) / 2 - 2px);
+  right: 50%;
+  width: 100%;
+  border-top: 4px solid var(--border);
+}
+
+html body .level-ladder > li[data-line='walked']::before {
+  border-top-color: var(--primary);
+}
+
+html body .level-ladder > li[data-line='path']::before {
+  border-top-style: dashed;
+  border-top-color: var(--primary);
+}
+
+html body .level-ladder-dot {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  flex: none;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--ladder-dot);
+  height: var(--ladder-dot);
+  margin: calc((var(--ladder-row) - var(--ladder-dot)) / 2) 0;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  background: var(--panel);
+  color: var(--muted);
+}
+
+html body .level-ladder > li[data-state='reached'] .level-ladder-dot {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-ink);
+}
+
+/* Where the learner stands: a filled pin with a soft ring. */
+html body .level-ladder > li[data-state='here'] .level-ladder-dot {
+  width: var(--ladder-row);
+  height: var(--ladder-row);
+  margin: 0;
+  border: 5px solid var(--primary-soft);
+  background: var(--primary);
+}
+
+html body .level-ladder > li[data-state='here'] .level-ladder-dot::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--primary-ink);
+}
+
+html body .level-ladder > li[data-state='goal'] .level-ladder-dot {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+html body .level-ladder strong {
+  margin-top: 4px;
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+html body .level-ladder > li[data-state='ahead'] strong {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+html body .level-ladder small {
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.3;
+}
+
+html body .level-ladder em {
+  margin-top: 4px;
+  padding: 2px 8px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary-strong);
+  font-size: 0.75rem;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+html body .level-ladder > li:is([data-state='goal'], [data-state='ahead']) em {
+  border-color: var(--primary);
+  background: transparent;
+}
+
+/* A phone keeps the codes and the marks; the level names would not fit six across. */
+@media (max-width: 480px) {
+  html body .level-ladder > li {
+    padding: 0 2px;
+  }
+  html body .level-ladder small {
+    display: none;
+  }
+  html body .level-ladder em {
+    padding: 2px 5px;
+  }
+}

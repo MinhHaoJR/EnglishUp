@@ -157,8 +157,8 @@
       "en": "I don't know where to start"
     },
     "answer": {
-      "vi": "Lần đầu mở app, bạn trả lời 3 câu khảo sát ngắn (mục tiêu, trình độ, thời gian học mỗi ngày) rồi làm bài Kiểm tra trình độ: 7 câu, khoảng 3 phút. Làm xong, app tự chọn lộ trình hợp với trình độ của bạn và mở mọi trang. Từ đó, mỗi ngày bấm Làm ngay ở thẻ Lộ trình của bạn trên trang Tổng quan, rồi theo Kế hoạch hôm nay để ôn thẻ từ đến hạn và kỹ năng bạn ít luyện.",
-      "en": "The first time you open the app, you answer three short profile questions (your goal, your level and your daily study time), then take the Level test: 7 questions, about three minutes. When you finish, the app picks the path for your level and opens every page. From then on, press Start now on the Your path card on the Dashboard each day, then follow Your plan for today for due word cards and the skills you practise least."
+      "vi": "Lần đầu mở app, bạn trả lời 3 câu khảo sát ngắn (mục tiêu, trình độ, thời gian học mỗi ngày) rồi làm bài Kiểm tra trình độ: 7 câu, khoảng 3 phút. Làm xong, app cho xem trình độ của bạn và lộ trình hợp với trình độ đó, rồi mở mọi trang; bấm Bắt đầu lộ trình để vào trang Tổng quan. Từ đó, mỗi ngày bấm Bắt đầu lộ trình (đã học rồi thì là Tiếp tục lộ trình) ở mục Lộ trình của bạn trên trang Tổng quan, rồi làm Nhiệm vụ hôm nay để ôn thẻ từ đến hạn và kỹ năng bạn ít luyện.",
+      "en": "The first time you open the app, you answer three short profile questions (your goal, your level and your daily study time), then take the Level test: 7 questions, about three minutes. When you finish, the app shows your level and the path for it and opens every page; press Start my path to open the Dashboard. From then on, press Start the path (Continue the path once you have begun) in the Your path section of the Dashboard each day, then do Today's tasks for due word cards and the skills you practise least."
     },
     "keywords": [
       "mới bắt đầu",
@@ -307,8 +307,8 @@
       "en": "What does the Dashboard show?"
     },
     "answer": {
-      "vi": "Tổng quan mở đầu bằng thẻ Lộ trình của bạn: trình độ, tiến độ lộ trình và nhiệm vụ tiếp theo. Bên dưới là chuỗi ngày học, số phút luyện so với mục tiêu ngày, Kế hoạch hôm nay, điểm từng kỹ năng, tuần này và hoạt động gần đây. Kế hoạch ưu tiên thẻ từ đến hạn ôn, rồi kỹ năng bạn chưa thử, rồi kỹ năng có điểm gần đây thấp hoặc lâu chưa luyện.",
-      "en": "The Dashboard opens with the Your path card: your level, your path's progress and the next task. Below are your streak, practice minutes against your daily goal, Your plan for today, each skill's score, this week and recent activity. The plan puts due word cards first, then skills you have not tried, then skills with low recent scores or long gaps."
+      "vi": "Trên cùng là bảng chào với chuỗi ngày học, số phút luyện so với mục tiêu ngày và số nhiệm vụ đã xong. Ngay dưới là mục Lộ trình của bạn: thang trình độ từ A1 đến C2 đánh dấu trình độ của bạn và mục tiêu của lộ trình, điểm bài đánh giá đầu vào, nút Bắt đầu lộ trình, tiến độ và chặng tiếp theo. Bên dưới là Nhiệm vụ hôm nay, tuần này, điểm từng kỹ năng và hoạt động gần đây. Nhiệm vụ hôm nay ưu tiên thẻ từ đến hạn ôn, rồi kỹ năng bạn chưa thử, rồi kỹ năng có điểm gần đây thấp hoặc lâu chưa luyện.",
+      "en": "At the top is the greeting board with your streak, practice minutes against your daily goal and the tasks done. Right below is the Your path section: a line of levels from A1 to C2 marking your level and the path's goal, your level test score, the Start the path button, your progress and the next stop. Below that are Today's tasks, this week, each skill's score and recent activity. Today's tasks put due word cards first, then skills you have not tried, then skills with low recent scores or long gaps."
     },
     "keywords": [
       "kế hoạch hôm nay",
@@ -459,8 +459,8 @@
       "en": "Where is my level test result saved?"
     },
     "answer": {
-      "vi": "Kết quả được lưu như một lượt luyện ngữ pháp trong lịch sử và trong cài đặt của bạn, và được đồng bộ nếu có tài khoản. Trả lời xong câu cuối, app mở trang Tổng quan; thẻ Lộ trình của bạn ở đó cho thấy trình độ ước tính và lộ trình đã được chọn cho bạn.",
-      "en": "The result is saved as a grammar attempt in your history and in your settings, and synced if you have an account. After the last question the app opens the Dashboard, where the Your path card shows your estimated level and the path chosen for you."
+      "vi": "Kết quả được lưu như một lượt luyện ngữ pháp trong lịch sử và trong cài đặt của bạn, và được đồng bộ nếu có tài khoản. Trả lời xong câu cuối, app cho xem ngay trình độ ước tính, số câu đúng, thang trình độ từ A1 đến C2 và lộ trình đã chọn cho bạn; bấm Bắt đầu lộ trình để vào trang Tổng quan. Mục Lộ trình của bạn ở đó vẫn hiện trình độ và điểm bài đánh giá.",
+      "en": "The result is saved as a grammar attempt in your history and in your settings, and synced if you have an account. After the last question the app shows your estimated level, how many answers were right, the levels from A1 to C2 and the path chosen for you; press Start my path to open the Dashboard. The Your path section there keeps showing your level and your score."
     },
     "keywords": [
       "xem lại kết quả",
@@ -549,18 +549,18 @@
     "id": "g-roadmap-mine",
     "category": "roadmap",
     "question": {
-      "vi": "Thẻ Lộ trình của bạn trên trang Tổng quan là gì?",
-      "en": "What is the Your path card on the Dashboard?"
+      "vi": "Mục Lộ trình của bạn trên trang Tổng quan là gì?",
+      "en": "What is the Your path section on the Dashboard?"
     },
     "answer": {
-      "vi": "Đó là lộ trình app chọn theo kết quả kiểm tra trình độ. Thẻ cho thấy trình độ của bạn, tên lộ trình, số nhiệm vụ đã xong trên 12 và nhiệm vụ tiếp theo. Bấm Làm ngay để mở đúng bài luyện ở đúng cấp của nhiệm vụ đó, và Xem cả lộ trình để xem mọi chặng. Đánh dấu xong nhiệm vụ ở trang Lộ trình học.",
-      "en": "It is the path the app picked from your level test result. The card shows your level, the path's name, how many of its 12 tasks are done and the next task. Start now opens the right practice at that task's level, and See the whole path shows every stage. Tick tasks as done on the Learning paths page."
+      "vi": "Đó là lộ trình app chọn theo kết quả kiểm tra trình độ, nằm ngay dưới bảng chào trên trang Tổng quan. Thang từ A1 đến C2 đánh dấu các trình độ bạn đã đạt, chỗ bạn đang đứng (Bạn ở đây) và mục tiêu của lộ trình, kèm điểm bài đánh giá đầu vào. Bấm Bắt đầu lộ trình (đã học rồi thì là Tiếp tục lộ trình) để mở bản đồ của đúng lộ trình đó. Bên dưới là số ngày học và cửa ải đã qua, cùng chặng tiếp theo và nút vào thẳng chặng ấy.",
+      "en": "It is the path the app picked from your level test result, right under the greeting board on the Dashboard. A line from A1 to C2 marks the levels you have reached, where you are (You are here) and the path's goal, with your level test score. Start the path (Continue the path once you have begun) opens the map of that path. Below are the days and gates you have cleared, the next stop and a link straight into it."
     },
     "keywords": [
       "lộ trình của tôi",
       "your path",
       "nhiệm vụ tiếp theo",
-      "làm ngay",
+      "bắt đầu lộ trình",
       "next task"
     ]
   },

@@ -388,7 +388,17 @@ test('the overview shows the path the level test chose and opens its next day on
   });
   show(<Dashboard />, '/');
   const card = await screen.findByRole('region', { name: /Lộ trình của bạn: B1 → B2/ });
-  expect(within(card).getByText('B1')).toBeInTheDocument();
+  // A1 to C2 with the tested level marked, A1–A2 reached and B2 as the goal.
+  const ladder = within(card).getByRole('list', { name: 'Các trình độ từ A1 đến C2' });
+  expect(within(ladder).getAllByRole('listitem')).toHaveLength(6);
+  expect(ladder.querySelector('[aria-current="step"]')).toHaveTextContent('B1Trung cấpBạn ở đây');
+  expect(within(ladder).getAllByText('Đã đạt')).toHaveLength(2);
+  expect(within(ladder).getByText('Mục tiêu').closest('li')).toHaveTextContent(/^B2/);
+  expect(within(card).getByText('55/100 điểm', { exact: false })).toBeInTheDocument();
+  expect(within(card).getByRole('link', { name: /Bắt đầu lộ trình/ })).toHaveAttribute(
+    'href',
+    '/roadmap?path=rm-b1-b2',
+  );
   expect(within(card).getByText('0/60 ngày · 0/12 cửa ải')).toBeInTheDocument();
   expect(within(card).getByText('Phố cảng · Ngày 1')).toBeInTheDocument();
   await userEvent.click(within(card).getByRole('link', { name: /Học Ngày 1/ }));
@@ -400,7 +410,26 @@ test('a result from before paths were chosen still shows the suggested path', as
     settings: { ...defaults, language: 'vi', placement: { level: null, score: 0, at: 1 } },
   });
   show(<Dashboard />, '/');
-  expect(
-    await screen.findByRole('region', { name: /Lộ trình của bạn: A1 → A2/ }),
-  ).toBeInTheDocument();
+  const card = await screen.findByRole('region', { name: /Lộ trình của bạn: A1 → A2/ });
+  // Below A1 nothing is reached yet: the path starts at A1 and aims at A2.
+  const ladder = within(card).getByRole('list', { name: 'Các trình độ từ A1 đến C2' });
+  expect(ladder.querySelector('[aria-current]')).toBeNull();
+  expect(within(ladder).getByText('Xuất phát').closest('li')).toHaveTextContent(/^A1/);
+  expect(within(ladder).getByText('Mục tiêu').closest('li')).toHaveTextContent(/^A2/);
+  expect(within(card).getByText('Dưới A1')).toBeInTheDocument();
+});
+
+test('the overview button opens the map on the path the level test chose', async () => {
+  useApp.setState({
+    settings: {
+      ...defaults,
+      language: 'vi',
+      placement: { level: 'A2', score: 71, at: 1 },
+      roadmap: { id: 'rm-a2-b1', done: {} },
+    },
+  });
+  show(<Dashboard />, '/');
+  const card = await screen.findByRole('region', { name: /Lộ trình của bạn: A2 → B1/ });
+  await userEvent.click(within(card).getByRole('link', { name: /Bắt đầu lộ trình/ }));
+  expect(screen.getByTestId('where')).toHaveTextContent(/^\/roadmap\?path=rm-a2-b1$/);
 });

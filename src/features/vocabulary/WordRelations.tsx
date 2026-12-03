@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useApp } from '../../app/store';
 import { SpeakButton } from '../../components/SpeakButton';
 import SkillIcon from '../../components/SkillIcon';
-import { levelSchema, type Level } from '../../data/schema';
+import { levelLabels, levelSchema, type Level } from '../../data/schema';
 import { wordRelations, type WordRelation } from '../../data/wordRelations';
 import { useBi } from '../../i18n';
 import {
@@ -13,15 +13,6 @@ import {
   type RelationQuestion,
 } from '../../services/wordRelations';
 import '../../styles/word-relations.css';
-
-const levelNames: Record<string, [string, string]> = {
-  A1: ['Mới bắt đầu', 'Beginner'],
-  A2: ['Cơ bản', 'Elementary'],
-  B1: ['Trung cấp', 'Intermediate'],
-  B2: ['Trung cấp cao', 'Upper intermediate'],
-  C1: ['Nâng cao', 'Advanced'],
-  C2: ['Thành thạo', 'Proficient'],
-};
 
 const partsOfSpeech: Record<WordRelation['pos'], [string, string]> = {
   adjective: ['Tính từ', 'Adjective'],
@@ -302,7 +293,7 @@ export default function WordRelations() {
                 }}
               >
                 <strong>{item}</strong>
-                <span>{bi(...levelNames[item])}</span>
+                <span>{bi(...levelLabels[item])}</span>
                 <small>
                   {wordRelations.filter((entry) => entry.level === item).length}{' '}
                   {bi('mục từ', 'entries')}

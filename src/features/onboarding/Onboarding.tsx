@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useApp } from '../../app/store';
 import { CURRENT_ONBOARDING_VERSION, hasCompletedMandatoryOnboarding } from '../../app/gate';
 import SkillIcon, { type IconName } from '../../components/SkillIcon';
+import { roadmaps } from '../../data/content';
+import type { Level } from '../../data/schema';
 import { useBi } from '../../i18n';
 import {
   nextPlacementQuestion,
@@ -15,9 +17,17 @@ import { useAuth } from '../../services/auth';
 import { syncNow } from '../../services/sync';
 import { logAttempt, type OnboardingProfile } from '../../services/storage';
 import { TutorAvatar } from '../assistant/Chat';
+import { LevelLadder } from '../roadmap/LevelLadder';
+import { GateIcon, worldOf } from '../roadmap/worlds';
 
 type Purpose = OnboardingProfile['purpose'];
 type SelfLevel = OnboardingProfile['selfLevel'];
+
+/**
+ * What the level check found. It travels in the page's history entry, so the result stays on
+ * screen when the app shell replaces the gate after the profile is saved, and after a reload.
+ */
+type PlacementOutcome = { level: Level | null; correct: number; total: number; roadmapId: string };
 
 type ChoiceOption<T extends string | number> = {
   value: T;
@@ -154,12 +164,15 @@ const dailyTimeOptions: ChoiceOption<number>[] = [
  * - Chunky glossy top progress bar & back navigation
  * - Animated Tutor Tom mascot with speech bubble prompt
  * - Tactile 3D option tiles for goal, self-level, and daily study time
- * - Followed by a mandatory 7-question adaptive level check that starts at the self-rated level
- *   and leads straight to Workspace (/).
+ * - Followed by a mandatory 7-question adaptive level check that starts at the self-rated level,
+ *   then the result: the level, the path it chose and a button that opens the overview (/).
  */
 export default function Onboarding() {
   const bi = useBi();
   const navigate = useNavigate();
+  const location = useLocation();
+  const outcome = (location.state as { placementOutcome?: PlacementOutcome } | null)
+    ?.placementOutcome;
   const { settings, update } = useApp();
   const authEmail = useAuth((state) => state.email);
   const currentOnboarding =
@@ -238,11 +251,19 @@ export default function Onboarding() {
       return;
     }
 
+    const scored = scorePlacement(questions, nextAnswers);
+    const recommendation = recommendOnboardingRoadmap(scored, selfLevel);
+    const placementOutcome: PlacementOutcome = {
+      level: recommendation.level,
+      correct: scored.correct,
+      total: scored.total,
+      roadmapId: recommendation.roadmapId,
+    };
+    // The result shows at once and stays on screen while the profile is saved.
+    navigate(location.pathname, { replace: true, state: { placementOutcome } });
+    const signedInEmail = useAuth.getState().email;
     setSaving(true);
     try {
-      const scored = scorePlacement(questions, nextAnswers);
-      const recommendation = recommendOnboardingRoadmap(scored, selfLevel);
-      const signedInEmail = useAuth.getState().email;
       const now = Date.now();
       await logAttempt(
         'grammar',
@@ -263,12 +284,21 @@ export default function Onboarding() {
         placement: { level: recommendation.level, score: scored.score, at: now },
         roadmap: { id: recommendation.roadmapId, done: settings.roadmap?.done ?? {} },
       });
-      if (signedInEmail) await syncNow();
-      navigate('/', { replace: true });
     } finally {
       setSaving(false);
     }
+    // The account copy and points follow in the background; syncNow reports its own errors.
+    if (signedInEmail) void syncNow();
   }
+
+  if (outcome)
+    return (
+      <PlacementResult
+        outcome={outcome}
+        saving={saving}
+        onStart={() => navigate('/', { replace: true })}
+      />
+    );
 
   if (questions) {
     const index = answers.length;
@@ -357,12 +387,10 @@ export default function Onboarding() {
 
         <div className="duo-foot">
           <span className="duo-foot-hint">
-            {saving
-              ? bi('Đang lưu hồ sơ và mở góc học tập…', 'Saving profile and opening workspace…')
-              : bi(
-                  'Câu hỏi bắt buộc — chọn 1 đáp án để tiếp tục',
-                  'Mandatory step — choose one option',
-                )}
+            {bi(
+              'Câu hỏi bắt buộc — chọn 1 đáp án để tiếp tục',
+              'Mandatory step — choose one option',
+            )}
           </span>
         </div>
       </section>
@@ -469,6 +497,90 @@ export default function Onboarding() {
           {step < 2
             ? bi('Tiếp tục', 'Continue')
             : bi('Làm câu hỏi đánh giá bắt buộc', 'Start assessment questions')}
+          <SkillIcon skill="arrow" size={16} />
+        </button>
+      </div>
+    </section>
+  );
+}
+
+/** The end of the level check: the level found, where it sits from A1 to C2, and the path it chose. */
+function PlacementResult({
+  outcome,
+  saving,
+  onStart,
+}: {
+  outcome: PlacementOutcome;
+  saving: boolean;
+  onStart: () => void;
+}) {
+  const bi = useBi();
+  const title = useRef<HTMLHeadingElement>(null);
+  // The answer button that had focus is gone, so focus moves to the result.
+  useEffect(() => {
+    title.current?.focus();
+  }, []);
+  const path = roadmaps.find((r) => r.id === outcome.roadmapId);
+  const world = worldOf(outcome.roadmapId);
+
+  return (
+    <section className="duo-stage duo-result" aria-labelledby="onboarding-result-title">
+      <div className="duo-top">
+        <span className="duo-phase-tag">{bi('Hoàn tất', 'Done')}</span>
+        <div className="duo-track" aria-hidden="true">
+          <div className="duo-fill" style={{ width: '100%' }} />
+        </div>
+        <span className="duo-counter">
+          {bi(
+            `Đúng ${outcome.correct}/${outcome.total} câu`,
+            `${outcome.correct}/${outcome.total} right`,
+          )}
+        </span>
+      </div>
+
+      <div className="duo-mascot-row">
+        <div className="duo-mascot">
+          <TutorAvatar size={74} interactive />
+        </div>
+        <div className="duo-bubble">
+          <h1 id="onboarding-result-title" ref={title} tabIndex={-1}>
+            {bi('Trình độ của bạn', 'Your level')}: {outcome.level ?? bi('Dưới A1', 'Below A1')}
+          </h1>
+          <p className="duo-bubble-sub">
+            {bi(
+              'Tom đã chọn lộ trình hợp với trình độ này. Bấm Bắt đầu lộ trình để vào trang Tổng quan.',
+              'Tom picked the path that fits this level. Press Start my path to open your overview.',
+            )}
+          </p>
+        </div>
+      </div>
+
+      {path && (
+        <>
+          <LevelLadder level={outcome.level} from={path.from} to={path.to} />
+          <div className="duo-result-path">
+            <span className="duo-result-emblem" aria-hidden="true">
+              <GateIcon theme={world.theme} size={30} />
+            </span>
+            <span className="duo-result-copy">
+              <strong>{bi(path.title.vi, path.title.en)}</strong>
+              <span>
+                {bi(`Thế giới ${world.number}`, `World ${world.number}`)}: {bi(...world.name)} ·{' '}
+                {bi(`${path.weeks} tuần`, `${path.weeks} weeks`)}
+              </span>
+            </span>
+          </div>
+        </>
+      )}
+
+      <div className="duo-foot">
+        <span className="duo-foot-hint" role="status">
+          {saving
+            ? bi('Đang lưu kết quả…', 'Saving your result…')
+            : bi('Đã lưu kết quả vào hồ sơ của bạn', 'Your result is saved')}
+        </span>
+        <button type="button" className="duo-continue" disabled={saving} onClick={onStart}>
+          {bi('Bắt đầu lộ trình', 'Start my path')}
           <SkillIcon skill="arrow" size={16} />
         </button>
       </div>

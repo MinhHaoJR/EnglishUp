@@ -25,6 +25,15 @@ export const wordSchema = z.object({
 export type Word = z.infer<typeof wordSchema>;
 export type Skill = z.infer<typeof skillSchema>;
 export type Level = z.infer<typeof levelSchema>;
+/** The CEFR level names shown beside A1–C2, Vietnamese then English. */
+export const levelLabels: Record<Level, [string, string]> = {
+  A1: ['Mới bắt đầu', 'Beginner'],
+  A2: ['Cơ bản', 'Elementary'],
+  B1: ['Trung cấp', 'Intermediate'],
+  B2: ['Trung cấp cao', 'Upper intermediate'],
+  C1: ['Nâng cao', 'Advanced'],
+  C2: ['Thành thạo', 'Proficient'],
+};
 export const questionSchema = z
   .object({
     id: z.string(),
