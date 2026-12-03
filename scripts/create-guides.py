@@ -1,14 +1,17 @@
-"""Writes src/data/guides.json: the AI tutor's guide, 230 entries: 55 about EnglishUp itself (2026-11-11,
+"""Writes src/data/guides.json: the AI tutor's guide, 260 entries: 55 about EnglishUp itself (2026-11-11,
 updated 2026-11-21 when the level test became the way in), 40 grammar mistakes Vietnamese learners often
 make and 20 study tips (2026-11-12), 40 confusing word pairs and 20 everyday situations with phrases
 (2026-11-18), 30 pronunciation entries and 25 on writing skills and IELTS Writing (2026-11-21, in
-guide_skills.py), all original.
+guide_skills.py), then 30 more (2026-12-03): 5 about the app (MORE_APP below), 7 advanced grammar
+structures, 6 confusing word groups, 4 workplace situations, 3 pronunciation entries and 5 on writing,
+VSTEP included. All original. The 2026-12-03 batch comes last in the JSON, after every earlier one.
 
 Each entry answers one thing learners ask the tutor: greetings and who the tutor is, what the app offers,
 the level test, the learning paths, how each practice page works, accounts and study habits. The facts
 follow the app's real rules (README, services/placement.ts, roadmaps.json); update an entry here when a rule
 changes. Each tuple: id suffix, category, question (vi), question (en), answer (vi), answer (en), other ways
-to ask (help retrieval). Run: python scripts/create-guides.py
+to ask (help retrieval). Edit entries here, never in guides.json: the script rewrites the whole file.
+Run: python scripts/create-guides.py
 """
 import json
 import pathlib
@@ -251,12 +254,38 @@ G = [
      ["kỹ năng nào", "học gì trước", "which skill", "ưu tiên", "thứ tự học"]),
 ]
 
+# ---------- 2026-12-03: accounts, two pages and other languages ----------
+MORE_APP = [
+    ("google-signin", "account", "Đăng nhập hoặc đăng ký bằng tài khoản Gmail thế nào?", "How do I sign in or register with a Gmail account?",
+     "Trên trang Đăng nhập, bấm nút Google rồi chọn tài khoản Gmail. Nếu nút ghi Tiếp tục với tài khoản Gmail (ở tab Tạo tài khoản là Đăng ký bằng tài khoản Gmail), hãy nhập địa chỉ @gmail.com và mật khẩu ở trên rồi bấm nút. Tài khoản mới là Học viên và, như mọi tài khoản, phải trả lời 3 câu khảo sát và làm bài Kiểm tra trình độ 7 câu trước khi vào học; kết quả chọn lộ trình cho bạn. Nếu vừa làm bài trên máy này rồi mới tạo tài khoản, kết quả được giữ lại; nếu tài khoản đã làm bài trên máy khác, kết quả được đồng bộ về.",
+     "On the Sign-in page, press the Google button and choose your Gmail account. If the button says Continue with Gmail (Sign up with Gmail on the Create account tab), first type your @gmail.com address and password above, then press it. A new account is a Learner account and, like every account, answers three profile questions and takes the 7-question Level test before the learning pages open; the result picks your path. If you took the test on this device just before creating the account, that result is kept; if the account took it on another device, the result syncs back.",
+     ["đăng nhập gmail", "đăng ký gmail", "google login", "sign in with google", "tài khoản google", "vào trang học tập"]),
+    ("admin-approval", "account", "Tài khoản Học viên và Quản trị viên khác nhau thế nào?", "What is the difference between a Learner account and an Admin account?",
+     "Mọi tài khoản đăng ký mới hoặc đăng nhập bằng Gmail đều mặc định là Học viên và chỉ truy cập khu vực học tập. Chỉ những tài khoản được Quản trị viên bấm Duyệt quản trị và Xác nhận duyệt trong danh sách Người dùng của trang Quản trị (/admin) mới có quyền Quản trị để xem thống kê hệ thống, quản lý học liệu và quản lý dữ liệu RAG.",
+     "Every newly registered or Gmail account defaults to a Learner and only accesses the learning workspace. Only accounts explicitly approved by an existing administrator via Grant admin and Confirm admin in the Users list of the Admin page (/admin) receive the Admin role to view system metrics, manage lessons and manage RAG chunks.",
+     ["quyền admin", "duyệt quản trị", "học viên", "quản trị viên", "trang admin", "grant admin"]),
+    ("tutor-voice", "practice", "Làm sao hỏi Tom bằng giọng nói và nghe Tom đọc câu trả lời?", "How do I ask Tom by voice and hear answers read aloud?",
+     "Trong khung chat của Trợ giảng Tom, bấm nút VI hoặc EN để chọn ngôn ngữ nói, rồi bấm biểu tượng micro (Hỏi bằng giọng nói) để đọc câu hỏi; chữ sẽ hiện trực tiếp trong ô nhập để bạn kiểm tra trước khi bấm Gửi. Để nghe Tom đọc, bấm nút Nghe dưới từng câu trả lời hoặc bật công tắc Tự đọc câu trả lời ở thanh đầu khung chat.",
+     "In Tutor Tom's chat box, click the VI or EN button to pick your speaking language, then click the microphone button (Ask by voice) to dictate your question; the transcript appears in the input box so you can review it before pressing Send. To hear Tom speak, click Listen under any reply or turn on Read answers aloud in the chat header.",
+     ["hỏi bằng giọng nói", "tự đọc câu trả lời", "micro trợ giảng", "nghe tom đọc", "voice input", "read answers aloud"]),
+    ("vstep-practice", "practice", "Ôn thi VSTEP B1, B2, C1 trong EnglishUp như thế nào?", "How do I prepare for the VSTEP B1, B2 and C1 exam in EnglishUp?",
+     "EnglishUp có bộ 250 từ vựng VSTEP chia theo 8 chủ đề ở trang Từ vựng (nhóm Từ vựng VSTEP) và 200 đề viết theo đúng cấu trúc VSTEP từ B1 đến C2 ở trang Luyện viết: 100 đề Task 1 viết thư hoặc email phản hồi (tối thiểu 120 từ) và 100 đề Task 2 viết bài luận học thuật (tối thiểu 250 từ) kèm câu hỏi gợi ý dàn bài và chấm điểm tự động.",
+     "EnglishUp includes 250 VSTEP vocabulary words across 8 topics on the Vocabulary page (under the VSTEP section) and 200 VSTEP-format writing tasks from B1 to C2 on the Writing page: 100 Task 1 email reply prompts (120+ words) and 100 Task 2 essay prompts (250+ words) with guiding outline questions and automatic feedback.",
+     ["vstep", "ôn thi vstep", "vstep b1 b2 c1", "vstep writing task 1 task 2", "từ vựng vstep"]),
+    ("multi-language", "about", "EnglishUp có học tiếng Nhật và tiếng Trung được không?", "Can I also practise Japanese and Chinese in EnglishUp?",
+     "EnglishUp hiện tập trung vào tiếng Anh từ A1 đến C2. Tiếng Nhật và tiếng Trung mới ở mức thử nghiệm và sẽ được phát triển sau: chọn Tiếng Nhật hoặc Tiếng Trung ở ô Đang học trên thanh bên thì có 2.000 từ cho mỗi thứ tiếng, chia theo 20 chủ đề, kèm cách đọc (romaji hoặc pinyin) và nghĩa tiếng Việt, cùng 3 bài nhập môn. Hai thứ tiếng này chưa chia cấp JLPT hay HSK, chưa có câu ví dụ, bài kiểm tra trình độ hay lộ trình học, và Tom chỉ trả lời từ bài học tiếng Anh.",
+     "EnglishUp currently focuses on English from A1 to C2. Japanese and Chinese are only a trial for now and will be developed later: choosing Japanese or Chinese under Learning in the sidebar gives 2,000 words for each language in 20 topics, with romaji or pinyin readings and Vietnamese meanings, plus 3 starter lessons. They have no JLPT or HSK levels, example sentences, level test or learning path yet, and Tom answers only from the English lessons.",
+     ["tiếng nhật", "tiếng trung", "japanese", "chinese", "jlpt", "hsk", "ngôn ngữ học"]),
+]
 
-from guide_grammar import GRAMMAR, STUDY  # noqa: E402
-from guide_words import WORDS, PHRASES  # noqa: E402
-from guide_skills import PRONUNCIATION, WRITING  # noqa: E402
+
+from guide_grammar import GRAMMAR, STUDY, ADVANCED_GRAMMAR  # noqa: E402
+from guide_words import WORDS, PHRASES, MORE_WORDS, WORK_PHRASES  # noqa: E402
+from guide_skills import PRONUNCIATION, WRITING, MORE_PRONUNCIATION, MORE_WRITING  # noqa: E402
 
 G += GRAMMAR + STUDY + WORDS + PHRASES + PRONUNCIATION + WRITING
+# The 2026-12-03 batch follows all of the above in the JSON, so it goes last and the order never changes.
+G += MORE_APP + ADVANCED_GRAMMAR + MORE_WORDS + WORK_PHRASES + MORE_PRONUNCIATION + MORE_WRITING
 
 
 def main():
@@ -266,7 +295,7 @@ def main():
         assert len(avi.split()) <= 120 and len(aen.split()) <= 120, slug
         out.append({"id": f"g-{slug}", "category": category, "question": {"vi": qvi, "en": qen},
                     "answer": {"vi": avi, "en": aen}, "keywords": keywords})
-    assert len({g["id"] for g in out}) == len(out) == 230, len(out)
+    assert len({g["id"] for g in out}) == len(out) == 260, len(out)
     path = pathlib.Path(__file__).resolve().parent.parent / "src" / "data" / "guides.json"
     path.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(len(out), "guide entries", {c: sum(1 for g in out if g["category"] == c) for c in CATEGORIES})

@@ -4270,8 +4270,8 @@
       "en": "How do I sign in or register with a Gmail account?"
     },
     "answer": {
-      "vi": "Trên trang Đăng nhập (/login), bạn có thể bấm nút Tiếp tục với tài khoản Gmail (hoặc Đăng ký bằng tài khoản Gmail ở tab Tạo tài khoản), hoặc nhập địa chỉ @gmail.com và mật khẩu để vào ngay. Tài khoản Gmail đăng nhập lần đầu sẽ mặc định là Học viên, được khởi tạo sẵn lộ trình A1 đến A2 và đi thẳng vào Trang học tập để đồng bộ tiến độ trên mọi thiết bị.",
-      "en": "On the Sign-in page (/login), click Continue with Gmail (or Sign up with Gmail on the Create account tab), or enter your @gmail.com address and password. A Gmail account defaults to the Learner role, receives a starter A1 to A2 learning path and goes straight into the Learning page so your progress syncs across devices."
+      "vi": "Trên trang Đăng nhập, bấm nút Google rồi chọn tài khoản Gmail. Nếu nút ghi Tiếp tục với tài khoản Gmail (ở tab Tạo tài khoản là Đăng ký bằng tài khoản Gmail), hãy nhập địa chỉ @gmail.com và mật khẩu ở trên rồi bấm nút. Tài khoản mới là Học viên và, như mọi tài khoản, phải trả lời 3 câu khảo sát và làm bài Kiểm tra trình độ 7 câu trước khi vào học; kết quả chọn lộ trình cho bạn. Nếu vừa làm bài trên máy này rồi mới tạo tài khoản, kết quả được giữ lại; nếu tài khoản đã làm bài trên máy khác, kết quả được đồng bộ về.",
+      "en": "On the Sign-in page, press the Google button and choose your Gmail account. If the button says Continue with Gmail (Sign up with Gmail on the Create account tab), first type your @gmail.com address and password above, then press it. A new account is a Learner account and, like every account, answers three profile questions and takes the 7-question Level test before the learning pages open; the result picks your path. If you took the test on this device just before creating the account, that result is kept; if the account took it on another device, the result syncs back."
     },
     "keywords": [
       "đăng nhập gmail",
@@ -4349,8 +4349,8 @@
       "en": "Can I also practise Japanese and Chinese in EnglishUp?"
     },
     "answer": {
-      "vi": "Có. Ngoài chương trình tiếng Anh A1–C2, bạn có thể chuyển bộ chọn ngôn ngữ ở thanh bên sang Tiếng Nhật (JLPT N5–N1) hoặc Tiếng Trung (HSK 1–6) để học 4.000 mục từ vựng chuyên biệt kèm phiên âm Romaji hoặc Pinyin, nghĩa tiếng Việt, câu ví dụ và bài luyện tương ứng.",
-      "en": "Yes. Alongside the A1–C2 English curriculum, you can switch the language picker in the sidebar to Japanese (JLPT N5–N1) or Chinese (HSK 1–6) to study 4,000 dedicated vocabulary items with Romaji or Pinyin, Vietnamese meanings, example sentences and practice exercises."
+      "vi": "EnglishUp hiện tập trung vào tiếng Anh từ A1 đến C2. Tiếng Nhật và tiếng Trung mới ở mức thử nghiệm và sẽ được phát triển sau: chọn Tiếng Nhật hoặc Tiếng Trung ở ô Đang học trên thanh bên thì có 2.000 từ cho mỗi thứ tiếng, chia theo 20 chủ đề, kèm cách đọc (romaji hoặc pinyin) và nghĩa tiếng Việt, cùng 3 bài nhập môn. Hai thứ tiếng này chưa chia cấp JLPT hay HSK, chưa có câu ví dụ, bài kiểm tra trình độ hay lộ trình học, và Tom chỉ trả lời từ bài học tiếng Anh.",
+      "en": "EnglishUp currently focuses on English from A1 to C2. Japanese and Chinese are only a trial for now and will be developed later: choosing Japanese or Chinese under Learning in the sidebar gives 2,000 words for each language in 20 topics, with romaji or pinyin readings and Vietnamese meanings, plus 3 starter lessons. They have no JLPT or HSK levels, example sentences, level test or learning path yet, and Tom answers only from the English lessons."
     },
     "keywords": [
       "tiếng nhật",
@@ -4657,7 +4657,7 @@
       "en": "How do I partially agree or politely decline at work?"
     },
     "answer": {
-      "vi": "Đồng tình một phần: I see your point, However, we also need to consider... / That makes sense in theory, but timeline-wise it might be tight. Đề xuất phương án thay thế: What if we split the delivery into two phases? Từ chối khéo khi quá tải: I'd love to help, but my plate is full today. Could we look at it tomorrow morning?",
+      "vi": "Đồng tình một phần: I see your point; however, we also need to consider... / That makes sense in theory, but timeline-wise it might be tight. Đề xuất phương án thay thế: What if we split the delivery into two phases? Từ chối khéo khi quá tải: I'd love to help, but my plate is full today. Could we look at it tomorrow morning?",
       "en": "Partially agreeing: I see your point; however, we also need to consider... / That makes sense in theory, but timeline-wise it might be tight. Proposing an alternative: What if we split the delivery into two phases? Declining politely when busy: I'd love to help, but my plate is full today. Could we look at it tomorrow morning?"
     },
     "keywords": [
@@ -4695,7 +4695,7 @@
       "en": "Why does /t/ in water, better and city sound like /d/ in American English?"
     },
     "answer": {
-      "vi": "Đó là hiện tượng Flap T (/ɾ/) trong tiếng Anh Mỹ: khi âm /t/ (hoặc /d/) đứng giữa hai nguyên âm và âm tiết sau không nhận trọng âm, đầu lưỡi chỉ chạm nhanh vào vòm miệng như âm /d/ nhẹ trong water, better, letter, city, meeting, hoặc khi nối từ như get up, put it on. Trong tiếng Anh Anh chuẩn, âm /t/ ở các từ này vẫn được bật rõ là /t/.",
+      "vi": "Đó là hiện tượng Flap T (/ɾ/) trong tiếng Anh Mỹ: khi âm /t/ (hoặc /d/) đứng giữa hai nguyên âm và âm tiết sau không nhận trọng âm, đầu lưỡi chỉ chạm nhanh vào lợi trên như âm /d/ nhẹ trong water, better, letter, city, meeting, hoặc khi nối từ như get up, put it on. Trong tiếng Anh Anh chuẩn, âm /t/ ở các từ này vẫn được bật rõ là /t/.",
       "en": "That is the American English Flap T (/ɾ/): when /t/ (or /d/) stands between two vowels and the second syllable is unstressed, the tongue taps the ridge behind the upper teeth quickly, sounding like a soft /d/ in water, better, letter, city, meeting, or across words in get up and put it on. In standard British English, /t/ is still pronounced as a crisp /t/."
     },
     "keywords": [

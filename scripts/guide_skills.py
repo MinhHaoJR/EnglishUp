@@ -1,6 +1,7 @@
 """Tutor guide entries on two skills (2026-11-21): pronunciation problems Vietnamese learners meet,
-and writing skills with IELTS Writing structure. All original. Each tuple: id suffix, category,
-question (vi), question (en), answer (vi), answer (en), other ways to ask."""
+and writing skills with IELTS Writing structure; then three more on pronunciation and five on writing,
+VSTEP included (2026-12-03). All original. Each tuple: id suffix, category, question (vi), question (en),
+answer (vi), answer (en), other ways to ask."""
 
 PRONUNCIATION = [
     ("pr-th-voiceless", "pronunciation", "Phát âm âm /θ/ như trong think thế nào?", "How do I say the /θ/ sound in think?",
@@ -228,4 +229,43 @@ WRITING = [
      ["luyện viết", "IELTS writing practice", "viết trong app", "chấm bài", "writing page"]),
 ]
 
+MORE_PRONUNCIATION = [
+    ("pr-flap-t", "pronunciation", "Vì sao người Mỹ đọc water, better, city nghe giống âm /d/?", "Why does /t/ in water, better and city sound like /d/ in American English?",
+     "Đó là hiện tượng Flap T (/ɾ/) trong tiếng Anh Mỹ: khi âm /t/ (hoặc /d/) đứng giữa hai nguyên âm và âm tiết sau không nhận trọng âm, đầu lưỡi chỉ chạm nhanh vào lợi trên như âm /d/ nhẹ trong water, better, letter, city, meeting, hoặc khi nối từ như get up, put it on. Trong tiếng Anh Anh chuẩn, âm /t/ ở các từ này vẫn được bật rõ là /t/.",
+     "That is the American English Flap T (/ɾ/): when /t/ (or /d/) stands between two vowels and the second syllable is unstressed, the tongue taps the ridge behind the upper teeth quickly, sounding like a soft /d/ in water, better, letter, city, meeting, or across words in get up and put it on. In standard British English, /t/ is still pronounced as a crisp /t/.",
+     ["flap t", "water better", "anh mỹ đọc t thành d", "american t", "phát âm t"]),
+    ("pr-ed-adjectives", "pronunciation", "Những tính từ đuôi -ed nào luôn đọc là /ɪd/ dù không kết thúc bằng t, d?", "Which -ed adjectives are pronounced with /ɪd/ even without a /t/ or /d/ ending?",
+     "Một số tính từ cổ đuôi -ed luôn đọc phần đuôi là /ɪd/ thay vì theo quy tắc động từ thông thường: naked /ˈneɪkɪd/ (trần trụi), wicked /ˈwɪkɪd/ (độc ác), beloved /bɪˈlʌvɪd/ (yêu dấu), sacred /ˈseɪkrɪd/ (thiêng liêng), rugged /ˈrʌɡɪd/ (gồ ghề), và learned /ˈlɜːnɪd/ khi là tính từ nghĩa là uyên bác (khác với động từ learned /lɜːnd/).",
+     "Several historical -ed adjectives always pronounce the ending as /ɪd/ rather than following regular verb rules: naked /ˈneɪkɪd/, wicked /ˈwɪkɪd/, beloved /bɪˈlʌvɪd/, sacred /ˈseɪkrɪd/, rugged /ˈrʌɡɪd/, and learned /ˈlɜːnɪd/ when used as an adjective meaning scholarly (unlike the past verb learned /lɜːnd/).",
+     ["naked wicked", "ngoại lệ đuôi ed", "tính từ đuôi ed", "beloved learned sacred"]),
+    ("pr-word-family-stress", "pronunciation", "Vì sao photograph và photographer nhấn trọng âm khác nhau?", "Why do photograph and photographer have different stress?",
+     "Trong tiếng Anh, hậu tố làm trọng âm dịch chuyển: danh từ gốc PHO-to-graph /ˈfəʊtəɡrɑːf/ nhấn âm 1; khi thêm hậu tố -er/-graphy chỉ người hoặc lĩnh vực, trọng âm rơi vào âm tiết thứ 3 tính từ cuối trong pho-TOG-ra-pher /fəˈtɒɡrəfə/ và pho-TOG-ra-phy; khi thêm hậu tố -ic, trọng âm luôn rơi ngay trước -ic trong pho-to-GRAPH-ic /ˌfəʊtəˈɡræfɪk/. Quy tắc này cũng đúng với e-CON-o-my, e-co-NOM-ic và pol-i-TI-cian.",
+     "In English, suffixes shift primary stress across a word family: the base noun PHO-to-graph /ˈfəʊtəɡrɑːf/ stresses syllable 1; adding -er or -graphy puts stress on the third syllable from the end in pho-TOG-ra-pher /fəˈtɒɡrəfə/ and pho-TOG-ra-phy; adding -ic pulls stress onto the syllable right before -ic in pho-to-GRAPH-ic /ˌfəʊtəˈɡræfɪk/. The same shift appears in e-CON-o-my and e-co-NOM-ic.",
+     ["trọng âm họ từ", "photograph photographer photographic", "economy economic", "word family stress"]),
+]
+
+MORE_WRITING = [
+    ("wr-vstep-task1", "writing", "Viết thư và email VSTEP Writing Task 1 cần lưu ý gì?", "How should I write a VSTEP Writing Task 1 letter or email?",
+     "Bài VSTEP Writing Task 1 yêu cầu viết tối thiểu 120 từ trong khoảng 20 phút để phản hồi một email hoặc bức thư. Bước 1: xác định người nhận là bạn bè (thân mật: Hi Alex, ... Best wishes,) hay cấp trên/khách hàng (trang trọng: Dear Mr. Smith, ... Yours sincerely,). Bước 2: nêu rõ lý do viết thư ngay câu đầu. Bước 3: trả lời đầy đủ tất cả 3–4 câu hỏi hoặc yêu cầu trong email gốc, mỗi ý phát triển 2–3 câu rõ ràng.",
+     "VSTEP Writing Task 1 asks for at least 120 words in about 20 minutes to reply to an email or letter. Step 1: check whether the recipient is a friend (informal: Hi Alex, ... Best wishes,) or a manager/organization (formal: Dear Mr. Smith, ... Yours sincerely,). Step 2: state the purpose of your email in the opening line. Step 3: answer all 3–4 questions or requests from the source email, developing each point in 2–3 clear sentences.",
+     ["vstep task 1", "viết thư vstep", "email vstep", "120 từ", "vstep writing"]),
+    ("wr-vstep-task2", "writing", "Viết bài luận VSTEP Writing Task 2 đạt điểm B2, C1 thế nào?", "How do I write a VSTEP Writing Task 2 essay for B2 or C1?",
+     "Bài VSTEP Writing Task 2 chiếm 2/3 tổng điểm viết, yêu cầu ít nhất 250 từ trong 40 phút. Bố cục chuẩn gồm 4 đoạn: Mở bài (paraphrase chủ đề từ đoạn trích và nêu rõ quan điểm/mục đích bài luận); 2 đoạn Thân bài (mỗi đoạn có câu chủ đề rõ ràng, giải thích lý do và đưa ví dụ thực tế kèm từ nối mạch lạc); Kết bài (tóm tắt lại các ý chính bằng từ ngữ khác). Để lên B2–C1, hãy kết hợp câu phức, mệnh đề quan hệ và collocation học thuật.",
+     "VSTEP Writing Task 2 carries two-thirds of the writing score and requires at least 250 words in 40 minutes. Use a 4-paragraph structure: Introduction (paraphrase the topic from the article extract and state your thesis); 2 Body paragraphs (each with a clear topic sentence, explanation and concrete example linked smoothly); Conclusion (restate the main points in fresh words). For B2–C1, combine complex sentences, relative clauses and academic collocations.",
+     ["vstep task 2", "bài luận vstep", "250 từ", "vstep essay", "cấu trúc bài luận"]),
+    ("wr-topic-sentences", "writing", "Câu chủ đề (Topic sentence) của đoạn thân bài viết thế nào cho rõ?", "How do I write a clear topic sentence for a body paragraph?",
+     "Câu chủ đề đứng đầu đoạn thân bài và báo ngay cho người đọc biết toàn bộ đoạn đó chứng minh ý gì. Một câu chủ đề tốt gồm chủ đề + hướng lập luận cụ thể (Thay vì viết chung chung: Public transport is important, hãy viết rõ: Investing in public transport reduces traffic congestion in major cities). Mọi câu giải thích và ví dụ phía sau trong đoạn chỉ tập trung làm rõ cho câu chủ đề này.",
+     "A topic sentence opens a body paragraph and tells the reader exactly what that paragraph proves. A strong topic sentence names the topic and the specific controlling idea (instead of a vague Public transport is important, write Investing in public transport reduces traffic congestion in major cities). Every explanation and example in the rest of the paragraph should support that single claim.",
+     ["câu chủ đề", "topic sentence", "mở đầu đoạn thân bài", "controlling idea"]),
+    ("wr-cohesion", "writing", "Làm sao liên kết câu mượt mà mà không lặp từ nối đầu câu?", "How can I connect sentences smoothly without overusing sentence-initial linkers?",
+     "Thay vì đầu câu nào cũng đặt Firstly, Moreover, Furthermore, bạn hãy dùng từ tham chiếu và danh từ tóm tắt (this trend, these measures, such policies, doing so) để móc nối với ý vừa nêu ở câu trước: Many cities have expanded cycling lanes. This investment not only cuts emissions but also encourages daily exercise. Cách này giúp bài viết tự nhiên và đạt điểm Cohesion cao hơn.",
+     "Instead of starting every sentence with Firstly, Moreover or Furthermore, use reference words and summary nouns (this trend, these measures, such policies, doing so) to hook back to the previous sentence: Many cities have expanded cycling lanes. This investment not only cuts emissions but also encourages daily exercise. Referencing creates natural flow and raises your Cohesion score.",
+     ["cohesion", "liên kết câu", "this trend", "such measures", "coherence and cohesion"]),
+    ("wr-common-errors", "writing", "5 lỗi ngữ pháp làm mất điểm nhiều nhất trong bài viết tiếng Anh là gì?", "What are the 5 most common grammar mistakes that lower writing scores?",
+     "5 lỗi phổ biến nhất là: (1) Nối hai mệnh đề độc lập chỉ bằng dấu phẩy (Comma splice: It rained heavily, we stayed home -> sửa bằng dấu chấm, dấu chấm phẩy hoặc thêm so/because); (2) Quên chia động từ số ít/số nhiều theo chủ ngữ chính của cụm danh từ dài; (3) Dùng danh từ đếm được số ít mà thiếu mạo từ a/an/the; (4) Viết câu cụt thiếu động từ chính sau Because/Although; (5) Dùng từ viết tắt (don't, can't) trong bài luận trang trọng.",
+     "The 5 most common mistakes are: (1) Joining two independent clauses with only a comma (comma splice: It rained heavily, we stayed home — fix with a full stop, semicolon or conjunction like so/because); (2) Subject-verb disagreement after a long noun phrase; (3) Leaving a singular countable noun without a/an/the; (4) Writing sentence fragments starting with Because or Although with no main clause; (5) Using contractions (don't, can't) in formal essays.",
+     ["lỗi bài viết", "comma splice", "run-on sentence", "lỗi ngữ pháp writing", "mất điểm writing"]),
+]
+
 assert len(PRONUNCIATION) == 30 and len(WRITING) == 25
+assert len(MORE_PRONUNCIATION) == 3 and len(MORE_WRITING) == 5

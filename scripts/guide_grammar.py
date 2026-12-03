@@ -1,4 +1,5 @@
-"""Grammar mistakes Vietnamese learners often make, and study tips, for the tutor's guide (original, 2026-11-12).
+"""Grammar mistakes Vietnamese learners often make, and study tips, for the tutor's guide (original, 2026-11-12),
+then seven advanced structures (2026-12-03): conditionals, wishes, inversion, cleft sentences and more.
 
 Each tuple matches create-guides.py: id suffix, category, question (vi), question (en), answer (vi),
 answer (en), other ways to ask. Grammar answers give the wrong form, the right form and a way to remember.
@@ -250,4 +251,35 @@ STUDY = [
      ["hỏi Tom", "cách hỏi trợ giảng", "ask the tutor", "dùng trợ giảng hiệu quả"]),
 ]
 
-assert len(GRAMMAR) == 40 and len(STUDY) == 20
+ADVANCED_GRAMMAR = [
+    ("gr-conditional-3", "grammar", "Câu điều kiện loại 3 và câu điều kiện hỗn hợp dùng thế nào?", "How do I use the third conditional and mixed conditionals?",
+     "Câu điều kiện loại 3 giả định điều trái với quá khứ: If + S + had + V3/ed, S + would/could/might + have + V3/ed (If I had left earlier, I wouldn't have missed the train). Câu điều kiện hỗn hợp nối nguyên nhân trong quá khứ với kết quả ở hiện tại: If + S + had + V3/ed, S + would + V nguyên mẫu (If I had slept well last night, I wouldn't feel tired now).",
+     "The third conditional imagines a different past: If + S + had + past participle, S + would/could/might + have + past participle (If I had left earlier, I wouldn't have missed the train). A mixed conditional links a past cause to a present result: If + S + had + past participle, S + would + base verb (If I had slept well last night, I wouldn't feel tired now).",
+     ["điều kiện loại 3", "third conditional", "mixed conditional", "điều kiện hỗn hợp", "if had would have"]),
+    ("gr-wish-if-only", "grammar", "Cách dùng wish và if only ở hiện tại, quá khứ và tương lai?", "How do I use wish and if only for the present, past and future?",
+     "Khi ước điều trái với hiện tại, lùi về quá khứ đơn: S + wish(es) + S + V2/ed hoặc were (I wish I knew the answer; I wish it were warmer). Khi tiếc nuối điều đã xảy ra trong quá khứ, lùi về quá khứ hoàn thành: S + wish(es) + S + had + V3/ed (I wish I had prepared better). Khi phàn nàn hoặc mong thay đổi ở tương lai, dùng would + V (I wish the rain would stop). If only dùng giống hệt wish nhưng nhấn mạnh hơn.",
+     "For a wish about the present, use the past simple: S + wish(es) + S + past verb or were (I wish I knew the answer; I wish it were warmer). For regret about the past, use the past perfect: S + wish(es) + S + had + past participle (I wish I had prepared better). For a change you want in the future, use would + base verb (I wish the rain would stop). If only follows the same patterns with stronger emphasis.",
+     ["câu ước", "wish", "if only", "i wish i were", "i wish i had"]),
+    ("gr-inversion", "grammar", "Đảo ngữ với Never, Not only, Hardly, No sooner dùng thế nào?", "How does inversion work with Never, Not only, Hardly and No sooner?",
+     "Khi đặt trạng từ phủ định hoặc giới hạn lên đầu câu để nhấn mạnh, ta đảo trợ động từ lên trước chủ ngữ như câu hỏi: Never have I seen such a clear plan; Not only did she finish early, but she also helped the team; Hardly/Scarcely had we arrived when it started to rain; No sooner had the meeting begun than the power went out. Lưu ý Hardly đi với when, còn No sooner đi với than.",
+     "When a negative or limiting adverb opens a sentence for emphasis, put the auxiliary before the subject as in a question: Never have I seen such a clear plan; Not only did she finish early, but she also helped the team; Hardly/Scarcely had we arrived when it started to rain; No sooner had the meeting begun than the power went out. Pair Hardly with when and No sooner with than.",
+     ["đảo ngữ", "inversion", "not only but also", "no sooner than", "hardly when", "never have i"]),
+    ("gr-cleft-sentences", "grammar", "Câu chẻ (It is... that... và What... is...) dùng để làm gì?", "How do I use cleft sentences with It is... that... and What... is...?",
+     "Câu chẻ dùng để nhấn mạnh một thành phần trong câu. Mẫu 1: It + is/was + phần nhấn mạnh + that/who + mệnh đề còn lại (It was Lan who solved the problem yesterday). Mẫu 2 (Wh-cleft): What + S + V + is/was +(to) V hoặc danh từ (What matters most is daily practice; What we need is a clear schedule). Hai cấu trúc này rất hữu ích trong Speaking và Writing để làm nổi bật luận điểm.",
+     "Cleft sentences highlight one specific part of a statement. Pattern 1: It + is/was + focused element + that/who + rest of clause (It was Lan who solved the problem yesterday). Pattern 2 (Wh-cleft): What + S + V + is/was + (to) V or noun phrase (What matters most is daily practice; What we need is a clear schedule). Both structures help spotlight key arguments in Speaking and Writing.",
+     ["câu chẻ", "cleft sentence", "it is that", "what i need is", "nhấn mạnh câu"]),
+    ("gr-participle-clauses", "grammar", "Rút gọn mệnh đề cùng chủ ngữ bằng V-ing và V3/ed thế nào?", "How do I reduce clauses with the same subject using V-ing and past participles?",
+     "Khi hai mệnh đề có cùng chủ ngữ, bạn có thể rút gọn mệnh đề phụ: dùng V-ing nếu hành động mang nghĩa chủ động (Feeling tired, she went to bed early), dùng V3/ed nếu mang nghĩa bị động (Written in simple English, the book is easy to read), và dùng Having + V3/ed để nhấn mạnh hành động đã hoàn tất trước hành động chính (Having finished the report, he went home). Không rút gọn nếu hai vế khác chủ ngữ.",
+     "When two clauses share the same subject, you can shorten the dependent clause: use V-ing for an active action (Feeling tired, she went to bed early), a past participle (V3/ed) for a passive meaning (Written in simple English, the book is easy to read), and Having + past participle when the first action finished before the main one (Having finished the report, he went home). Never reduce if the two clauses have different subjects.",
+     ["rút gọn mệnh đề", "participle clause", "having v3", "đồng chủ ngữ", "dangling participle"]),
+    ("gr-subjunctive", "grammar", "Sau suggest, recommend, essential, important chia động từ thế nào?", "How do I use the subjunctive after suggest, recommend, essential and important?",
+     "Trong thức giả định (Subjunctive), sau các động từ như suggest, recommend, insist, demand, propose hoặc tính từ như essential, important, necessary, vital, urgent + that + S + (should) + V nguyên mẫu không chia theo ngôi hay thì: The doctor recommended that he drink more water; It is essential that every learner practise regularly. Nếu không có that + S, sau suggest và recommend dùng V-ing (She suggested taking a break).",
+     "In the mandative subjunctive, after verbs like suggest, recommend, insist, demand, propose or adjectives like essential, important, necessary, vital, urgent + that + subject, use (should +) the base verb for all persons and tenses: The doctor recommended that he drink more water; It is essential that every learner practise regularly. Without that + subject, follow suggest and recommend with V-ing (She suggested taking a break).",
+     ["thức giả định", "subjunctive", "suggest that", "recommend that", "it is essential that"]),
+    ("gr-modal-perfect", "grammar", "Must have, should have, could have, might have + V3 khác nhau thế nào?", "What is the difference between must have, should have, could have and might have + past participle?",
+     "Cấu trúc modal + have + V3/ed nói về quá khứ: must have + V3 là suy đoán chắc chắn đã xảy ra (He must have forgotten the meeting); can't/couldn't have + V3 là chắc chắn đã không xảy ra (She can't have left yet); might/may/could have + V3 là có lẽ đã xảy ra nhưng không chắc (They might have taken an earlier bus); còn should have + V3 là đáng lẽ nên làm nhưng thực tế đã không làm (I should have checked the deadline).",
+     "Modal + have + past participle looks back at the past: must have + V3 expresses a strong deduction that something happened (He must have forgotten the meeting); can't/couldn't have + V3 means it almost certainly did not happen (She can't have left yet); might/may/could have + V3 means it possibly happened (They might have taken an earlier bus); and should have + V3 expresses regret about something that was not done (I should have checked the deadline).",
+     ["modal have v3", "must have", "should have", "could have", "might have", "suy đoán quá khứ"]),
+]
+
+assert len(GRAMMAR) == 40 and len(STUDY) == 20 and len(ADVANCED_GRAMMAR) == 7

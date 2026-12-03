@@ -1,4 +1,5 @@
-"""Confusing word pairs and everyday phrases for the tutor's guide (original, 2026-11-18).
+"""Confusing word pairs and everyday phrases for the tutor's guide (original, 2026-11-18), then six more word
+groups and four workplace situations (2026-12-03).
 
 Each tuple matches create-guides.py: id suffix, category, question (vi), question (en), answer (vi),
 answer (en), other ways to ask. Word answers give each meaning, an example and a way to tell them apart;
@@ -262,4 +263,52 @@ PHRASES = [
               ["lớp học", "classroom english", "hỏi giáo viên"]),
 ]
 
+# Some of these compare three or four words, so each names its own question instead of using pair().
+MORE_WORDS = [
+    ("w-complement-compliment", "words", "Complement và compliment khác nhau thế nào?", "What is the difference between complement and compliment?",
+     "Complement (chữ e ở giữa, liên quan đến complete) là bổ sung, kết hợp hài hòa làm nhau trọn vẹn hơn: The simple diagram complements the clear explanation. Compliment (chữ i ở giữa) là lời khen ngợi hoặc khen ai đó: She paid him a nice compliment on his pronunciation.",
+     "Complement (spelled with an e, like complete) means to go well with something and make it more complete: The simple diagram complements the clear explanation. Compliment (spelled with an i) is a polite expression of praise: She paid him a nice compliment on his pronunciation.",
+     ["complement", "compliment", "bổ sung", "khen ngợi", "complement vs compliment"]),
+    ("w-historic-historical", "words", "Historic và historical khác nhau ở đâu?", "What is the difference between historic and historical?",
+     "Historic dùng cho sự kiện, địa điểm hoặc quyết định mang tính bước ngoặt, quan trọng và đi vào lịch sử (a historic agreement: hiệp định lịch sử; a historic building: tòa nhà có giá trị lịch sử lớn). Historical nghĩa là thuộc về lịch sử, có thật trong quá khứ hoặc liên quan đến việc nghiên cứu lịch sử (historical documents: tài liệu lịch sử; a historical novel: tiểu thuyết lịch sử).",
+     "Historic describes something famous, important or influential in history (a historic agreement, a historic building). Historical means connected with the study of history or existing in the past (historical documents, a historical novel, historical research).",
+     ["historic", "historical", "lịch sử", "historic vs historical"]),
+    ("w-chance-opportunity", "words", "Chance, opportunity và possibility khác nhau thế nào?", "How do chance, opportunity and possibility differ?",
+     "Opportunity là cơ hội thuận lợi để bạn đạt được mục tiêu (thường mang sắc thái tích cực, trang trọng: a career opportunity, equal opportunities). Chance vừa là cơ hội vừa có yếu tố may rủi, tình cờ hoặc xác suất (by chance: tình cờ; a 50% chance of rain; give me a chance). Possibility là khả năng một việc có thể xảy ra hay không (There is a possibility that the flight will be delayed).",
+     "Opportunity is a favourable situation that lets you achieve something positive (a career opportunity, equal opportunities). Chance can mean an opportunity, luck or probability (by chance, a 50% chance of rain, give me a chance). Possibility refers to whether something might happen or be true (There is a possibility that the flight will be delayed).",
+     ["chance", "opportunity", "possibility", "cơ hội", "khả năng"]),
+    ("w-problem-issue-trouble", "words", "Problem, issue và trouble dùng khác nhau thế nào?", "What is the difference between problem, issue and trouble?",
+     "Problem là danh từ đếm được chỉ vấn đề, trục trặc cần giải quyết (solve a problem, a technical problem). Issue là danh từ đếm được chỉ chủ đề đang bàn luận, tranh luận hoặc vấn đề xã hội/công việc nhẹ nhàng hơn problem (environmental issues, raise an issue). Trouble thường không đếm được, chỉ rắc rối, phiền phức hoặc khó khăn cá nhân (be in trouble, have trouble sleeping).",
+     "Problem is a countable noun for a difficulty that needs to be solved (solve a problem, a technical problem). Issue is a countable noun for a topic of debate, a social question or a diplomatic way to name a problem (environmental issues, raise an issue). Trouble is usually uncountable and refers to distress, inconvenience or difficulty (be in trouble, have trouble sleeping).",
+     ["problem", "issue", "trouble", "vấn đề", "rắc rối"]),
+    ("w-salary-wage-income", "words", "Salary, wage và income khác nhau ra sao?", "What is the difference between salary, wage and income?",
+     "Salary là tiền lương cố định trả theo tháng hoặc năm cho công việc chuyên môn, văn phòng (a monthly salary). Wage (thường dùng số nhiều wages) là tiền công trả theo giờ, theo ngày hoặc theo tuần (an hourly wage, minimum wage). Income là tổng thu nhập từ mọi nguồn như lương, kinh doanh, đầu tư (household income, high-income families).",
+     "Salary is a fixed regular payment agreed per month or per year for professional or office work (a monthly salary). Wage (often plural, wages) is pay calculated by the hour, day or week (an hourly wage, minimum wage). Income is all the money a person or household receives from work, business or investments (household income, high-income families).",
+     ["salary", "wage", "wages", "income", "tiền lương", "thu nhập"]),
+    ("w-travel-trip-journey", "words", "Travel, trip, journey và voyage phân biệt thế nào?", "How do I distinguish travel, trip, journey and voyage?",
+     "Travel là động từ hoặc danh từ không đếm được chỉ việc đi lại nói chung (Air travel is faster; không nói a travel). Trip là danh từ đếm được chỉ toàn bộ chuyến đi có đi và về cùng mục đích cụ thể (a business trip, a day trip, take a trip). Journey chỉ quãng đường di chuyển từ điểm A đến điểm B, thường dài (a two-hour train journey). Voyage là chuyến hải trình dài bằng tàu biển hoặc vào vũ trụ.",
+     "Travel is a verb or an uncountable noun for travelling in general (Air travel is faster; never say a travel). Trip is a countable noun for the whole visit there and back for business or pleasure (a business trip, a day trip, take a trip). Journey focuses on the act and distance of travelling from one place to another (a two-hour train journey). Voyage is a long journey by sea or in space.",
+     ["travel", "trip", "journey", "voyage", "chuyến đi"]),
+]
+
+WORK_PHRASES = [
+    situation("online-meeting", "Họp trực tuyến (Zoom, Meet, Teams) cần những mẫu câu nào?", "What English phrases are useful in online meetings?",
+              "Kiểm tra âm thanh và màn hình: Can everyone hear me clearly? / Let me share my screen. / Can you see my slide now? Khi bị ồn hoặc mất tiếng: You're on mute. / Your audio is breaking up a bit; could you repeat that? Khi muốn phát biểu: Sorry to jump in, may I add a quick point? Kết thúc cuộc họp: I'll send a quick recap in the chat. Thanks everyone for joining!",
+              "Checking audio and screen: Can everyone hear me clearly? / Let me share my screen. / Can you see my slide now? When there is noise or a connection issue: You're on mute. / Your audio is breaking up a bit; could you repeat that? Joining the discussion: Sorry to jump in, may I add a quick point? Wrapping up: I'll send a quick recap in the chat. Thanks everyone for joining!",
+              ["họp online", "online meeting", "zoom", "share screen", "you are on mute"]),
+    situation("presentation", "Thuyết trình bằng tiếng Anh mở đầu, chuyển ý và kết bài thế nào?", "How do I open, transition and close a presentation in English?",
+              "Mở đầu: Good morning everyone. Today I'd like to walk you through our plan for... / My talk is divided into three main parts. Chuyển ý: Moving on to the second point... / Let's take a closer look at this chart. Tóm tắt và mở phần hỏi đáp: To sum up, our key priority is... / Thank you for your attention. I'd be happy to take any questions now.",
+              "Opening: Good morning everyone. Today I'd like to walk you through our plan for... / My talk is divided into three main parts. Transitioning: Moving on to the second point... / Let's take a closer look at this chart. Summarising and Q&A: To sum up, our key priority is... / Thank you for your attention. I'd be happy to take any questions now.",
+              ["thuyết trình", "presentation", "bài thuyết trình", "chuyển ý", "q and a"]),
+    situation("negotiation", "Đồng tình một phần hoặc từ chối khéo trong công việc nói thế nào?", "How do I partially agree or politely decline at work?",
+              "Đồng tình một phần: I see your point; however, we also need to consider... / That makes sense in theory, but timeline-wise it might be tight. Đề xuất phương án thay thế: What if we split the delivery into two phases? Từ chối khéo khi quá tải: I'd love to help, but my plate is full today. Could we look at it tomorrow morning?",
+              "Partially agreeing: I see your point; however, we also need to consider... / That makes sense in theory, but timeline-wise it might be tight. Proposing an alternative: What if we split the delivery into two phases? Declining politely when busy: I'd love to help, but my plate is full today. Could we look at it tomorrow morning?",
+              ["từ chối khéo", "thương lượng", "negotiation", "đồng ý một phần", "polite disagreement"]),
+    situation("networking", "Làm quen với đồng nghiệp mới hoặc đối tác nói những câu nào?", "What phrases help when meeting new colleagues or partners?",
+              "Chào và giới thiệu: Hi, I don't think we've met yet — I'm Minh from the product team. Hỏi thăm công việc: How long have you been with the company? / What project are you focusing on this quarter? Giữ liên lạc khi kết thúc: It was great talking with you. Let's stay in touch / Shall we connect on email?",
+              "Greeting and introducing yourself: Hi, I don't think we've met yet — I'm Minh from the product team. Asking about work: How long have you been with the company? / What project are you focusing on this quarter? Keeping in touch: It was great talking with you. Let's stay in touch / Shall we connect on email?",
+              ["làm quen đồng nghiệp", "networking", "giao tiếp công sở", "new colleague", "stay in touch"]),
+]
+
 assert len(WORDS) == 40 and len(PHRASES) == 20, (len(WORDS), len(PHRASES))
+assert len(MORE_WORDS) == 6 and len(WORK_PHRASES) == 4, (len(MORE_WORDS), len(WORK_PHRASES))
