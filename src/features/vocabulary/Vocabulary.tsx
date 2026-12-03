@@ -10,6 +10,8 @@ const sectionIcons: Record<string, IconName> = {
   specialist: 'cap',
   exam: 'achievements',
   writing: 'grammar',
+  ielts: 'star',
+  phrasal: 'bolt',
   synonyms: 'swap',
   vstep: 'placement',
 };

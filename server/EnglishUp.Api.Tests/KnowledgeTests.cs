@@ -60,12 +60,12 @@ public class KnowledgeTests(ApiFactory factory) : IClassFixture<ApiFactory>
     {
         var chunks = Knowledge.BuildChunks(EnglishUp.Api.Content.ReadSeed(Content));
         var counts = chunks.GroupBy(c => c.SourceType).ToDictionary(g => g.Key, g => g.Count());
-        Assert.Equal(3950, counts["word"]);
+        Assert.Equal(5124, counts["word"]);
         Assert.Equal(300, counts["reading"]);
         Assert.Equal(300, counts["listening"]);
         Assert.Equal(300, counts["writing"]);
         Assert.Equal(113, counts["grammar"]); // 100 sentence patterns and 13 tenses
-        Assert.Equal(230, counts["guide"]);
+        Assert.Equal(260, counts["guide"]);
         Assert.Equal(5, counts["roadmap"]);
         Assert.Equal(133, counts["quiz"]);
         Assert.Equal(72, counts["relation"]);

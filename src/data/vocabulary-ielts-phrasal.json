@@ -1,0 +1,3915 @@
+[
+  {
+    "id": "v-ielts-pv-get-up",
+    "word": "get up",
+    "ipa": "/ˌɡɛt ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "ra khỏi giường",
+    "definition": "to rise from bed after waking in the morning",
+    "examples": [
+      "It is hard to get up when the weather is freezing."
+    ],
+    "level": "A2",
+    "topic": "Phrasal: Daily routine and habits"
+  },
+  {
+    "id": "v-ielts-pv-sleep-in",
+    "word": "sleep in",
+    "ipa": "/ˌsliːp ˈɪn/",
+    "pos": "phrasal verb",
+    "meaning": "ngủ nướng",
+    "definition": "to stay asleep in bed later than usual in the morning",
+    "examples": [
+      "On Sundays I love to sleep in until nine."
+    ],
+    "level": "A2",
+    "topic": "Phrasal: Daily routine and habits"
+  },
+  {
+    "id": "v-ielts-pv-lie-down",
+    "word": "lie down",
+    "ipa": "/ˌlaɪ ˈdaʊn/",
+    "pos": "phrasal verb",
+    "meaning": "nằm xuống nghỉ",
+    "definition": "to rest your body flat on a bed or sofa briefly",
+    "examples": [
+      "I lie down for ten minutes after lunch."
+    ],
+    "level": "A2",
+    "topic": "Phrasal: Daily routine and habits"
+  },
+  {
+    "id": "v-ielts-pv-freshen-up",
+    "word": "freshen up",
+    "ipa": "/ˌfɹɛʃən ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "làm mình tươi tỉnh, rửa mặt chỉnh trang",
+    "definition": "to wash your hands and face and tidy your appearance",
+    "examples": [
+      "I freshen up before I leave for class."
+    ],
+    "level": "B1",
+    "topic": "Phrasal: Daily routine and habits"
+  },
+  {
+    "id": "v-ielts-pv-dress-up",
+    "word": "dress up",
+    "ipa": "/ˌdɹɛs ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "ăn mặc chỉn chu",
+    "definition": "to put on smarter or more formal clothes for an occasion",
+    "examples": [
+      "I rarely dress up unless there is a special event."
+    ],
+    "level": "B1",
+    "topic": "Phrasal: Daily routine and habits"
+  },
+  {
+    "id": "v-ielts-pv-tidy-up",
+    "word": "tidy up",
+    "ipa": "/ˌtaɪdi ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "dọn dẹp gọn gàng",
+    "definition": "to make a room or desk neat by putting items away",
+    "examples": [
+      "I tidy up my desk before I start studying."
+    ],
+    "level": "A2",
+    "topic": "Phrasal: Daily routine and habits"
+  },
+  {
+    "id": "v-ielts-pv-wash-up",
+    "word": "wash up",
+    "ipa": "/ˌwɒʃ ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "rửa bát đĩa",
+    "definition": "to clean dirty plates, bowls, and cutlery after a meal",
+    "examples": [
+      "My brother and I take turns to wash up."
+    ],
+    "level": "A2",
+    "topic": "Phrasal: Daily routine and habits"
+  },
+  {
+    "id": "v-ielts-pv-hang-up",
+    "word": "hang up",
+    "ipa": "/ˌhaŋ ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "treo lên, cúp máy",
+    "definition": "to put clothes on a hook or end a phone call",
+    "examples": [
+      "I hang up my coat as soon as I get home."
+    ],
+    "level": "B1",
+    "topic": "Phrasal: Daily routine and habits"
+  },
+  {
+    "id": "v-ielts-pv-catch-up-on",
+    "word": "catch up on",
+    "ipa": "/ˌkatʃ ˌʌp ˈɒn/",
+    "pos": "phrasal verb",
+    "meaning": "bù lại những gì đã bỏ lỡ",
+    "definition": "to finish schoolwork or tasks that you previously missed",
+    "examples": [
+      "I need to catch up on the lessons I missed last week."
+    ],
+    "level": "B1",
+    "topic": "Phrasal: Study and education"
+  },
+  {
+    "id": "v-ielts-pv-brush-up-on",
+    "word": "brush up on",
+    "ipa": "/ˌbɹʌʃ ˌʌp ˈɒn/",
+    "pos": "phrasal verb",
+    "meaning": "ôn lại, trau dồi kiến thức đã quên",
+    "definition": "to revise or improve knowledge you have not used recently",
+    "examples": [
+      "I need to brush up on my grammar before the final exam."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Study and education"
+  },
+  {
+    "id": "v-ielts-pv-sign-up-for",
+    "word": "sign up for",
+    "ipa": "/ˌsaɪn ˈʌp fɔː/",
+    "pos": "phrasal verb",
+    "meaning": "đăng ký tham gia",
+    "definition": "to enrol officially on a course, activity, or workshop",
+    "examples": [
+      "Students can sign up for an evening course in English."
+    ],
+    "level": "B1",
+    "topic": "Phrasal: Study and education"
+  },
+  {
+    "id": "v-ielts-pv-mess-up",
+    "word": "mess up",
+    "ipa": "/ˌmɛs ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "làm hỏng, làm rối tung",
+    "definition": "to make a mistake or spoil an answer during an exam",
+    "examples": [
+      "It is easy to mess up the last question when you panic."
+    ],
+    "level": "B1",
+    "topic": "Phrasal: Study and education"
+  },
+  {
+    "id": "v-ielts-pv-read-up-on",
+    "word": "read up on",
+    "ipa": "/ˌɹiːd ˌʌp ˈɒn/",
+    "pos": "phrasal verb",
+    "meaning": "đọc thêm để tìm hiểu về",
+    "definition": "to study background articles carefully before a discussion",
+    "examples": [
+      "I read up on the topic before the class discussion."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Study and education"
+  },
+  {
+    "id": "v-ielts-pv-fill-in-for",
+    "word": "fill in for",
+    "ipa": "/ˌfɪl ˈɪn fɔː/",
+    "pos": "phrasal verb",
+    "meaning": "làm thay ai",
+    "definition": "to handle the job duties of an absent colleague temporarily",
+    "examples": [
+      "I offered to fill in for a colleague who was ill."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Work and career"
+  },
+  {
+    "id": "v-ielts-pv-call-off",
+    "word": "call off",
+    "ipa": "/ˌkɔːl ˈɒf/",
+    "pos": "phrasal verb",
+    "meaning": "hủy bỏ",
+    "definition": "to cancel a planned meeting, event, or arrangement completely",
+    "examples": [
+      "Managers rarely call off an important meeting at the last minute."
+    ],
+    "level": "B1",
+    "topic": "Phrasal: Work and career"
+  },
+  {
+    "id": "v-ielts-pv-team-up-with",
+    "word": "team up with",
+    "ipa": "/ˌtiːm ˈʌp wɪð/",
+    "pos": "phrasal verb",
+    "meaning": "hợp tác với",
+    "definition": "to collaborate with another person or group on shared work",
+    "examples": [
+      "I decided to team up with two classmates for the group project."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Work and career"
+  },
+  {
+    "id": "v-ielts-pv-hand-over",
+    "word": "hand over",
+    "ipa": "/ˌhand ˈəʊvə/",
+    "pos": "phrasal verb",
+    "meaning": "bàn giao",
+    "definition": "to pass control or responsibility of work to someone else",
+    "examples": [
+      "Senior staff should hand over key duties smoothly to their successors."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Work and career"
+  },
+  {
+    "id": "v-ielts-pv-step-down",
+    "word": "step down",
+    "ipa": "/ˌstɛp ˈdaʊn/",
+    "pos": "phrasal verb",
+    "meaning": "từ chức",
+    "definition": "to resign voluntarily from a leadership post or senior role",
+    "examples": [
+      "The director decided to step down after ten years."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Work and career"
+  },
+  {
+    "id": "v-ielts-pv-move-up",
+    "word": "move up",
+    "ipa": "/ˌmuːv ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "thăng tiến",
+    "definition": "to win promotion to a higher role within a company",
+    "examples": [
+      "It can take years to move up in a large firm."
+    ],
+    "level": "B1",
+    "topic": "Phrasal: Work and career"
+  },
+  {
+    "id": "v-ielts-pv-pay-off",
+    "word": "pay off",
+    "ipa": "/ˌpeɪ ˈɒf/",
+    "pos": "phrasal verb",
+    "meaning": "đem lại kết quả tốt",
+    "definition": "to bring positive results after sustained effort and patience",
+    "examples": [
+      "Consistent effort will pay off in the long run."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Work and career"
+  },
+  {
+    "id": "v-ielts-pv-burn-out",
+    "word": "burn out",
+    "ipa": "/ˌbɜːn ˈaʊt/",
+    "pos": "phrasal verb",
+    "meaning": "kiệt sức vì làm việc quá nhiều",
+    "definition": "to become completely exhausted from prolonged stress at work",
+    "examples": [
+      "Employees who work long hours may burn out."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Work and career"
+  },
+  {
+    "id": "v-ielts-pv-fall-out-with",
+    "word": "fall out with",
+    "ipa": "/ˌfɔːl ˈaʊt wɪð/",
+    "pos": "phrasal verb",
+    "meaning": "cãi nhau, bất hòa với",
+    "definition": "to have a serious argument and stop speaking on good terms",
+    "examples": [
+      "Try not to fall out with close friends over small misunderstandings."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Family and relationships"
+  },
+  {
+    "id": "v-ielts-pv-make-up-with",
+    "word": "make up with",
+    "ipa": "/ˌmeɪk ˈʌp wɪð/",
+    "pos": "phrasal verb",
+    "meaning": "làm lành với",
+    "definition": "to become friendly again with someone after a disagreement",
+    "examples": [
+      "It feels relieving to make up with a friend after an argument."
+    ],
+    "level": "B1",
+    "topic": "Phrasal: Family and relationships"
+  },
+  {
+    "id": "v-ielts-pv-break-up-with",
+    "word": "break up with",
+    "ipa": "/ˌbɹeɪk ˈʌp wɪð/",
+    "pos": "phrasal verb",
+    "meaning": "chia tay với",
+    "definition": "to end a romantic partnership with another person",
+    "examples": [
+      "People often struggle emotionally after they break up with a partner."
+    ],
+    "level": "B1",
+    "topic": "Phrasal: Family and relationships"
+  },
+  {
+    "id": "v-ielts-pv-grow-apart",
+    "word": "grow apart",
+    "ipa": "/ˌɡɹəʊ əˈpɑːt/",
+    "pos": "phrasal verb",
+    "meaning": "dần xa cách",
+    "definition": "to become less close emotionally over distance or time",
+    "examples": [
+      "Old friends sometimes grow apart after moving to different cities."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Family and relationships"
+  },
+  {
+    "id": "v-ielts-pv-stand-by",
+    "word": "stand by",
+    "ipa": "/ˌstand ˈbaɪ/",
+    "pos": "phrasal verb",
+    "meaning": "ủng hộ, ở bên cạnh",
+    "definition": "to remain loyal and supportive during someone’s hardest moments",
+    "examples": [
+      "True friends always stand by you during difficult times."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Family and relationships"
+  },
+  {
+    "id": "v-ielts-pv-hang-out",
+    "word": "hang out",
+    "ipa": "/ˌhaŋ ˈaʊt/",
+    "pos": "phrasal verb",
+    "meaning": "đi chơi, tụ tập",
+    "definition": "to spend relaxed leisure time chatting in casual places",
+    "examples": [
+      "My friends and I hang out at a café every Saturday."
+    ],
+    "level": "A2",
+    "topic": "Phrasal: Friends and socialising"
+  },
+  {
+    "id": "v-ielts-pv-meet-up",
+    "word": "meet up",
+    "ipa": "/ˌmiːt ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "gặp gỡ",
+    "definition": "to gather with friends by prior arrangement at an agreed spot",
+    "examples": [
+      "We usually meet up after class."
+    ],
+    "level": "A2",
+    "topic": "Phrasal: Friends and socialising"
+  },
+  {
+    "id": "v-ielts-pv-get-together",
+    "word": "get together",
+    "ipa": "/ˌɡɛt təˈɡɛðə/",
+    "pos": "phrasal verb",
+    "meaning": "tụ họp",
+    "definition": "to assemble socially as family or friends for an occasion",
+    "examples": [
+      "Our extended family loves to get together at Tet."
+    ],
+    "level": "A2",
+    "topic": "Phrasal: Friends and socialising"
+  },
+  {
+    "id": "v-ielts-pv-drop-by",
+    "word": "drop by",
+    "ipa": "/ˌdɹɒp ˈbaɪ/",
+    "pos": "phrasal verb",
+    "meaning": "ghé qua",
+    "definition": "to make a brief informal visit without an appointment",
+    "examples": [
+      "Feel free to drop by whenever you are in the neighbourhood."
+    ],
+    "level": "B1",
+    "topic": "Phrasal: Friends and socialising"
+  },
+  {
+    "id": "v-ielts-pv-stay-over",
+    "word": "stay over",
+    "ipa": "/ˌsteɪ ˈəʊvə/",
+    "pos": "phrasal verb",
+    "meaning": "ở lại qua đêm",
+    "definition": "to sleep for the night at a friend’s house after visiting",
+    "examples": [
+      "Close friends sometimes stay over after a late celebration."
+    ],
+    "level": "B1",
+    "topic": "Phrasal: Friends and socialising"
+  },
+  {
+    "id": "v-ielts-pv-chill-out",
+    "word": "chill out",
+    "ipa": "/ˌtʃɪl ˈaʊt/",
+    "pos": "phrasal verb",
+    "meaning": "thư giãn",
+    "definition": "to unwind completely and stop worrying about urgent tasks",
+    "examples": [
+      "We just chill out and watch films together."
+    ],
+    "level": "B1",
+    "topic": "Phrasal: Friends and socialising"
+  },
+  {
+    "id": "v-ielts-pv-come-over",
+    "word": "come over",
+    "ipa": "/ˌkʌm ˈəʊvə/",
+    "pos": "phrasal verb",
+    "meaning": "ghé nhà chơi",
+    "definition": "to visit someone’s home casually for food or conversation",
+    "examples": [
+      "Why don't you come over for dinner tonight?"
+    ],
+    "level": "A2",
+    "topic": "Phrasal: Friends and socialising"
+  },
+  {
+    "id": "v-ielts-pv-reach-out",
+    "word": "reach out",
+    "ipa": "/ˌɹiːtʃ ˈaʊt/",
+    "pos": "phrasal verb",
+    "meaning": "chủ động liên lạc, tìm đến",
+    "definition": "to initiate contact to offer help or ask for support",
+    "examples": [
+      "Students can always reach out to mentors when they need advice."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Friends and socialising"
+  },
+  {
+    "id": "v-ielts-pv-calm-down",
+    "word": "calm down",
+    "ipa": "/ˌkɑːm ˈdaʊn/",
+    "pos": "phrasal verb",
+    "meaning": "bình tĩnh lại",
+    "definition": "to stop feeling anxious, nervous, or intensely angry",
+    "examples": [
+      "I take a deep breath to calm down before a speech."
+    ],
+    "level": "A2",
+    "topic": "Phrasal: Feelings and emotions"
+  },
+  {
+    "id": "v-ielts-pv-cheer-up",
+    "word": "cheer up",
+    "ipa": "/ˌtʃɪə ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "vui lên, làm ai vui lên",
+    "definition": "to feel happier or encourage a friend out of low spirits",
+    "examples": [
+      "A short walk outside can quickly cheer up anyone feeling stressed."
+    ],
+    "level": "A2",
+    "topic": "Phrasal: Feelings and emotions"
+  },
+  {
+    "id": "v-ielts-pv-bottle-up",
+    "word": "bottle up",
+    "ipa": "/ˌbɒtəl ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "dồn nén cảm xúc",
+    "definition": "to keep strong feelings hidden instead of expressing them",
+    "examples": [
+      "It is unhealthy to bottle up your feelings."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Feelings and emotions"
+  },
+  {
+    "id": "v-ielts-pv-snap-at",
+    "word": "snap at",
+    "ipa": "/ˈsnap ət/",
+    "pos": "phrasal verb",
+    "meaning": "cáu gắt với",
+    "definition": "to answer somebody sharply and impatiently when stressed",
+    "examples": [
+      "I sometimes snap at my family when I am tired."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Feelings and emotions"
+  },
+  {
+    "id": "v-ielts-pv-freak-out",
+    "word": "freak out",
+    "ipa": "/ˌfɹiːk ˈaʊt/",
+    "pos": "phrasal verb",
+    "meaning": "hoảng loạn",
+    "definition": "to panic or react with sudden overwhelming shock",
+    "examples": [
+      "Try not to freak out when unexpected problems appear on test day."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Feelings and emotions"
+  },
+  {
+    "id": "v-ielts-pv-blow-up",
+    "word": "blow up",
+    "ipa": "/ˌbləʊ ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "nổi nóng",
+    "definition": "to lose your temper suddenly and shout in frustration",
+    "examples": [
+      "A calm manager rarely chooses to blow up during tense discussions."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Feelings and emotions"
+  },
+  {
+    "id": "v-ielts-pv-bounce-back",
+    "word": "bounce back",
+    "ipa": "/ˌbaʊns ˈbak/",
+    "pos": "phrasal verb",
+    "meaning": "nhanh chóng lấy lại tinh thần",
+    "definition": "to regain confidence and optimism swiftly after a setback",
+    "examples": [
+      "Young people tend to bounce back quickly after failure."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Feelings and emotions"
+  },
+  {
+    "id": "v-ielts-pv-lash-out-at",
+    "word": "lash out at",
+    "ipa": "/ˌlaʃ ˈaʊt ət/",
+    "pos": "phrasal verb",
+    "meaning": "nổi giận, công kích ai",
+    "definition": "to attack someone verbally or physically in sudden anger",
+    "examples": [
+      "Tired people may lash out at friends without meaning to hurt them."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Feelings and emotions"
+  },
+  {
+    "id": "v-ielts-pv-zone-out",
+    "word": "zone out",
+    "ipa": "/ˌzəʊn ˈaʊt/",
+    "pos": "phrasal verb",
+    "meaning": "mất tập trung, đầu óc trên mây",
+    "definition": "to lose focus temporarily because of tiredness or boredom",
+    "examples": [
+      "I zone out when the lesson is too long."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Feelings and emotions"
+  },
+  {
+    "id": "v-ielts-pv-be-fed-up-with",
+    "word": "be fed up with",
+    "ipa": "/biː ˌfɛd ˈʌp wɪð/",
+    "pos": "phrasal verb",
+    "meaning": "chán ngấy",
+    "definition": "to feel completely annoyed by an ongoing frustrating situation",
+    "examples": [
+      "Residents say they continue to be fed up with the heavy traffic noise."
+    ],
+    "level": "B1",
+    "topic": "Phrasal: Feelings and emotions"
+  },
+  {
+    "id": "v-ielts-pv-cool-off",
+    "word": "cool off",
+    "ipa": "/ˌkuːl ˈɒf/",
+    "pos": "phrasal verb",
+    "meaning": "nguôi giận, hạ nhiệt",
+    "definition": "to become calmer after an emotional disagreement",
+    "examples": [
+      "I went for a walk to cool off after the argument."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Feelings and emotions"
+  },
+  {
+    "id": "v-ielts-pv-cool-down",
+    "word": "cool down",
+    "ipa": "/ˌkuːl ˈdaʊn/",
+    "pos": "phrasal verb",
+    "meaning": "thả lỏng sau tập",
+    "definition": "to slow movement gently after vigorous physical activity",
+    "examples": [
+      "I stretch for five minutes to cool down."
+    ],
+    "level": "B1",
+    "topic": "Phrasal: Health and fitness"
+  },
+  {
+    "id": "v-ielts-pv-come-down-with",
+    "word": "come down with",
+    "ipa": "/ˌkʌm ˈdaʊn wɪð/",
+    "pos": "phrasal verb",
+    "meaning": "mắc bệnh",
+    "definition": "to start showing symptoms of a mild viral illness",
+    "examples": [
+      "People often come down with a cold when the weather changes suddenly."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Health and fitness"
+  },
+  {
+    "id": "v-ielts-pv-shake-off",
+    "word": "shake off",
+    "ipa": "/ˌʃeɪk ˈɒf/",
+    "pos": "phrasal verb",
+    "meaning": "dứt khỏi (bệnh nhẹ)",
+    "definition": "to recover completely from a lingering mild illness",
+    "examples": [
+      "I can't seem to shake off this cough."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Health and fitness"
+  },
+  {
+    "id": "v-ielts-pv-pass-out",
+    "word": "pass out",
+    "ipa": "/ˌpɑːs ˈaʊt/",
+    "pos": "phrasal verb",
+    "meaning": "ngất xỉu",
+    "definition": "to lose consciousness briefly from heat or exhaustion",
+    "examples": [
+      "Runners may pass out in extreme heat if they skip water."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Health and fitness"
+  },
+  {
+    "id": "v-ielts-pv-slim-down",
+    "word": "slim down",
+    "ipa": "/ˌslɪm ˈdaʊn/",
+    "pos": "phrasal verb",
+    "meaning": "giảm cân, gầy đi",
+    "definition": "to lose excess body weight gradually through exercise and diet",
+    "examples": [
+      "Balanced meals and daily walks help people slim down safely."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Health and fitness"
+  },
+  {
+    "id": "v-ielts-pv-work-off",
+    "word": "work off",
+    "ipa": "/ˌwɜːk ˈɒf/",
+    "pos": "phrasal verb",
+    "meaning": "đốt bớt (calo), xả bớt",
+    "definition": "to burn excess energy through active physical movement",
+    "examples": [
+      "I went swimming to work off the extra calories."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Health and fitness"
+  },
+  {
+    "id": "v-ielts-pv-throw-up",
+    "word": "throw up",
+    "ipa": "/ˌθɹəʊ ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "nôn",
+    "definition": "to vomit food from the stomach due to sickness",
+    "examples": [
+      "Motion sickness can make some passengers feel dizzy or throw up on coaches."
+    ],
+    "level": "B1",
+    "topic": "Phrasal: Health and fitness"
+  },
+  {
+    "id": "v-ielts-pv-tone-up",
+    "word": "tone up",
+    "ipa": "/ˌtəʊn ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "làm săn chắc cơ thể",
+    "definition": "to make body muscles firmer and stronger through training",
+    "examples": [
+      "Yoga helps me tone up without lifting weights."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Health and fitness"
+  },
+  {
+    "id": "v-ielts-pv-cut-out",
+    "word": "cut out",
+    "ipa": "/ˌkʌt ˈaʊt/",
+    "pos": "phrasal verb",
+    "meaning": "loại bỏ (khỏi chế độ ăn)",
+    "definition": "to eliminate an unhealthy food or habit completely",
+    "examples": [
+      "I cut out fizzy drinks to stay healthy."
+    ],
+    "level": "B1",
+    "topic": "Phrasal: Health and fitness"
+  },
+  {
+    "id": "v-ielts-pv-build-up",
+    "word": "build up",
+    "ipa": "/ˌbɪld ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "tăng cường, xây dựng dần",
+    "definition": "to develop strength, endurance, or immunity steadily",
+    "examples": [
+      "Regular exercise helps build up strength."
+    ],
+    "level": "B1",
+    "topic": "Phrasal: Health and fitness"
+  },
+  {
+    "id": "v-ielts-pv-fight-off",
+    "word": "fight off",
+    "ipa": "/ˌfaɪt ˈɒf/",
+    "pos": "phrasal verb",
+    "meaning": "chống lại (bệnh)",
+    "definition": "to resist illness successfully through natural immunity",
+    "examples": [
+      "Vitamin C helps the body fight off infections."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Health and fitness"
+  },
+  {
+    "id": "v-ielts-pv-touch-down",
+    "word": "touch down",
+    "ipa": "/ˌtʌtʃ ˈdaʊn/",
+    "pos": "phrasal verb",
+    "meaning": "hạ cánh",
+    "definition": "to land softly on the runway at the end of a flight",
+    "examples": [
+      "Our flight is scheduled to touch down ten minutes before noon."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Travel and transport"
+  },
+  {
+    "id": "v-ielts-pv-get-away",
+    "word": "get away",
+    "ipa": "/ˌɡɛt əˈweɪ/",
+    "pos": "phrasal verb",
+    "meaning": "đi nghỉ, thoát khỏi nơi quen thuộc",
+    "definition": "to leave daily pressures behind for a refreshing holiday",
+    "examples": [
+      "I need to get away from the city for a few days."
+    ],
+    "level": "B1",
+    "topic": "Phrasal: Travel and transport"
+  },
+  {
+    "id": "v-ielts-pv-drop-off",
+    "word": "drop off",
+    "ipa": "/ˌdɹɒp ˈɒf/",
+    "pos": "phrasal verb",
+    "meaning": "đưa ai đến, thả xuống",
+    "definition": "to take someone by vehicle and leave them at their destination",
+    "examples": [
+      "Parents often drop off their children near the school gate."
+    ],
+    "level": "B1",
+    "topic": "Phrasal: Travel and transport"
+  },
+  {
+    "id": "v-ielts-pv-turn-back",
+    "word": "turn back",
+    "ipa": "/ˌtɜːn ˈbak/",
+    "pos": "phrasal verb",
+    "meaning": "quay lại",
+    "definition": "to reverse your direction and return to your starting point",
+    "examples": [
+      "Hikers had to turn back when a heavy storm approached."
+    ],
+    "level": "B1",
+    "topic": "Phrasal: Travel and transport"
+  },
+  {
+    "id": "v-ielts-pv-stop-over",
+    "word": "stop over",
+    "ipa": "/ˌstɒp ˈəʊvə/",
+    "pos": "phrasal verb",
+    "meaning": "dừng chân giữa chặng",
+    "definition": "to break a long flight by staying briefly in another city",
+    "examples": [
+      "Many travellers choose to stop over in Singapore on long flights."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Travel and transport"
+  },
+  {
+    "id": "v-ielts-pv-eat-out",
+    "word": "eat out",
+    "ipa": "/ˌiːt ˈaʊt/",
+    "pos": "phrasal verb",
+    "meaning": "ăn ngoài",
+    "definition": "to dine at a restaurant or café rather than at home",
+    "examples": [
+      "Many busy families prefer to eat out at local restaurants on weekends."
+    ],
+    "level": "A2",
+    "topic": "Phrasal: Food and cooking"
+  },
+  {
+    "id": "v-ielts-pv-order-in",
+    "word": "order in",
+    "ipa": "/ˌɔːdə ˈɪn/",
+    "pos": "phrasal verb",
+    "meaning": "gọi đồ ăn về nhà",
+    "definition": "to request cooked meals for delivery to your home",
+    "examples": [
+      "We often order in when we are too tired to cook."
+    ],
+    "level": "B1",
+    "topic": "Phrasal: Food and cooking"
+  },
+  {
+    "id": "v-ielts-pv-whip-up",
+    "word": "whip up",
+    "ipa": "/ˌwɪp ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "nấu nhanh, làm nhanh",
+    "definition": "to prepare a tasty light meal quickly from simple ingredients",
+    "examples": [
+      "I can whip up a simple meal in fifteen minutes."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Food and cooking"
+  },
+  {
+    "id": "v-ielts-pv-heat-up",
+    "word": "heat up",
+    "ipa": "/ˌhiːt ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "làm nóng",
+    "definition": "to make cold or leftover food warm enough to serve",
+    "examples": [
+      "I heat up leftovers for lunch."
+    ],
+    "level": "A2",
+    "topic": "Phrasal: Food and cooking"
+  },
+  {
+    "id": "v-ielts-pv-chop-up",
+    "word": "chop up",
+    "ipa": "/ˌtʃɒp ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "băm nhỏ, thái nhỏ",
+    "definition": "to cut vegetables or herbs into small neat pieces",
+    "examples": [
+      "Chop up the onions before you fry them."
+    ],
+    "level": "A2",
+    "topic": "Phrasal: Food and cooking"
+  },
+  {
+    "id": "v-ielts-pv-fry-up",
+    "word": "fry up",
+    "ipa": "/ˌfɹaɪ ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "chiên nhanh",
+    "definition": "to cook ingredients briskly in a hot oiled pan",
+    "examples": [
+      "On busy mornings, I quickly fry up an egg and some vegetables."
+    ],
+    "level": "B1",
+    "topic": "Phrasal: Food and cooking"
+  },
+  {
+    "id": "v-ielts-pv-dig-in",
+    "word": "dig in",
+    "ipa": "/ˌdɪɡ ˈɪn/",
+    "pos": "phrasal verb",
+    "meaning": "bắt đầu ăn một cách hào hứng",
+    "definition": "to begin eating eagerly as soon as food is served",
+    "examples": [
+      "As soon as the hot dishes arrived, everyone began to dig in."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Food and cooking"
+  },
+  {
+    "id": "v-ielts-pv-fill-up",
+    "word": "fill up",
+    "ipa": "/ˌfɪl ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "ăn no",
+    "definition": "to eat enough food that you no longer feel hungry",
+    "examples": [
+      "I try not to fill up on snacks before dinner."
+    ],
+    "level": "B1",
+    "topic": "Phrasal: Food and cooking"
+  },
+  {
+    "id": "v-ielts-pv-wolf-down",
+    "word": "wolf down",
+    "ipa": "/ˌwʊlf ˈdaʊn/",
+    "pos": "phrasal verb",
+    "meaning": "ăn ngấu nghiến",
+    "definition": "to swallow food hastily without chewing slowly",
+    "examples": [
+      "Try not to wolf down your lunch between meetings."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Food and cooking"
+  },
+  {
+    "id": "v-ielts-pv-polish-off",
+    "word": "polish off",
+    "ipa": "/ˌpɒlɪʃ ˈɒf/",
+    "pos": "phrasal verb",
+    "meaning": "ăn sạch",
+    "definition": "to finish every bit of food left on a plate",
+    "examples": [
+      "The hungry athletes managed to polish off an entire tray of fruit."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Food and cooking"
+  },
+  {
+    "id": "v-ielts-pv-stock-up-on",
+    "word": "stock up on",
+    "ipa": "/ˌstɒk ˌʌp ˈɒn/",
+    "pos": "phrasal verb",
+    "meaning": "tích trữ",
+    "definition": "to buy large supplies of groceries before busy holidays",
+    "examples": [
+      "Households usually stock up on fresh ingredients before Tet holidays."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Food and cooking"
+  },
+  {
+    "id": "v-ielts-pv-go-off",
+    "word": "go off",
+    "ipa": "/ˌɡəʊ ˈɒf/",
+    "pos": "phrasal verb",
+    "meaning": "(thức ăn) hỏng, thiu",
+    "definition": "to turn sour or become unsafe for eating",
+    "examples": [
+      "Fresh dairy products will quickly go off if left out of the fridge."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Food and cooking"
+  },
+  {
+    "id": "v-ielts-pv-dish-out",
+    "word": "dish out",
+    "ipa": "/ˌdɪʃ ˈaʊt/",
+    "pos": "phrasal verb",
+    "meaning": "múc, chia thức ăn",
+    "definition": "to spoon cooked food onto plates before serving guests",
+    "examples": [
+      "Volunteers help dish out hot soup to guests at the community hall."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Food and cooking"
+  },
+  {
+    "id": "v-ielts-pv-serve-up",
+    "word": "serve up",
+    "ipa": "/ˌsɜːv ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "dọn món ra",
+    "definition": "to present freshly prepared food to diners at a table",
+    "examples": [
+      "Street stalls in Hanoi serve up steaming bowls of noodles every morning."
+    ],
+    "level": "B1",
+    "topic": "Phrasal: Food and cooking"
+  },
+  {
+    "id": "v-ielts-pv-shut-down",
+    "word": "shut down",
+    "ipa": "/ˌʃʌt ˈdaʊn/",
+    "pos": "phrasal verb",
+    "meaning": "tắt máy",
+    "definition": "to turn off a computer completely and close every process",
+    "examples": [
+      "An older computer can shut down by itself when the processor overheats."
+    ],
+    "level": "B1",
+    "topic": "Phrasal: Technology and internet"
+  },
+  {
+    "id": "v-ielts-pv-plug-in",
+    "word": "plug in",
+    "ipa": "/ˌplʌɡ ˈɪn/",
+    "pos": "phrasal verb",
+    "meaning": "cắm điện",
+    "definition": "to connect an electrical cable into a wall socket",
+    "examples": [
+      "I plug in my phone before I go to sleep."
+    ],
+    "level": "A2",
+    "topic": "Phrasal: Technology and internet"
+  },
+  {
+    "id": "v-ielts-pv-print-out",
+    "word": "print out",
+    "ipa": "/ˌpɹɪnt ˈaʊt/",
+    "pos": "phrasal verb",
+    "meaning": "in ra",
+    "definition": "to produce a physical paper copy from a digital file",
+    "examples": [
+      "Passengers sometimes prefer to print out boarding passes before arriving at the airport."
+    ],
+    "level": "A2",
+    "topic": "Phrasal: Technology and internet"
+  },
+  {
+    "id": "v-ielts-pv-scroll-down",
+    "word": "scroll down",
+    "ipa": "/ˌskɹəʊl ˈdaʊn/",
+    "pos": "phrasal verb",
+    "meaning": "cuộn xuống",
+    "definition": "to move a digital page downwards to read further content",
+    "examples": [
+      "Scroll down to see the full list of reviews."
+    ],
+    "level": "A2",
+    "topic": "Phrasal: Technology and internet"
+  },
+  {
+    "id": "v-ielts-pv-click-on",
+    "word": "click on",
+    "ipa": "/ˌklɪk ˈɒn/",
+    "pos": "phrasal verb",
+    "meaning": "nhấp vào",
+    "definition": "to press a button or link with a mouse cursor",
+    "examples": [
+      "Don't click on links from strangers."
+    ],
+    "level": "A2",
+    "topic": "Phrasal: Technology and internet"
+  },
+  {
+    "id": "v-ielts-pv-hook-up-to",
+    "word": "hook up to",
+    "ipa": "/ˌhʊk ˈʌp tə/",
+    "pos": "phrasal verb",
+    "meaning": "kết nối với",
+    "definition": "to connect a device by cable to a larger display",
+    "examples": [
+      "Use an HDMI cable to hook up to the classroom projector."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Technology and internet"
+  },
+  {
+    "id": "v-ielts-pv-pop-up",
+    "word": "pop up",
+    "ipa": "/ˌpɒp ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "bật lên bất ngờ",
+    "definition": "to appear suddenly as a new box on a screen",
+    "examples": [
+      "Blocking tools stop unwanted advertisements when they try to pop up on screen."
+    ],
+    "level": "B1",
+    "topic": "Phrasal: Technology and internet"
+  },
+  {
+    "id": "v-ielts-pv-boot-up",
+    "word": "boot up",
+    "ipa": "/ˌbuːt ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "khởi động máy",
+    "definition": "to start a computer and load its operating system",
+    "examples": [
+      "My old laptop takes forever to boot up."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Technology and internet"
+  },
+  {
+    "id": "v-ielts-pv-key-in",
+    "word": "key in",
+    "ipa": "/ˌkiː ˈɪn/",
+    "pos": "phrasal verb",
+    "meaning": "nhập (dữ liệu)",
+    "definition": "to type numbers or text carefully using a keypad",
+    "examples": [
+      "Customers simply key in their postcode to check delivery fees."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Technology and internet"
+  },
+  {
+    "id": "v-ielts-pv-catch-on",
+    "word": "catch on",
+    "ipa": "/ˌkatʃ ˈɒn/",
+    "pos": "phrasal verb",
+    "meaning": "trở nên phổ biến",
+    "definition": "to become widely adopted and fashionable among many users",
+    "examples": [
+      "Flexible online courses have begun to catch on among working adults."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Technology and internet"
+  },
+  {
+    "id": "v-ielts-pv-come-out",
+    "word": "come out",
+    "ipa": "/ˌkʌm ˈaʊt/",
+    "pos": "phrasal verb",
+    "meaning": "ra mắt",
+    "definition": "to be released publicly for sale or general viewing",
+    "examples": [
+      "Major tech brands see a new smartphone model come out almost every autumn."
+    ],
+    "level": "B1",
+    "topic": "Phrasal: Technology and internet"
+  },
+  {
+    "id": "v-ielts-pv-save-up",
+    "word": "save up",
+    "ipa": "/ˌseɪv ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "để dành tiền",
+    "definition": "to set money aside gradually until you can afford a purchase",
+    "examples": [
+      "Students often save up for several months to afford a new laptop."
+    ],
+    "level": "A2",
+    "topic": "Phrasal: Money and shopping"
+  },
+  {
+    "id": "v-ielts-pv-splash-out-on",
+    "word": "splash out on",
+    "ipa": "/ˌsplaʃ ˌaʊt ˈɒn/",
+    "pos": "phrasal verb",
+    "meaning": "tiêu xài mạnh tay vào",
+    "definition": "to spend an unusually generous sum on something special",
+    "examples": [
+      "People occasionally splash out on a quality coat that lasts for years."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Money and shopping"
+  },
+  {
+    "id": "v-ielts-pv-sell-out",
+    "word": "sell out",
+    "ipa": "/ˌsɛl ˈaʊt/",
+    "pos": "phrasal verb",
+    "meaning": "bán hết sạch",
+    "definition": "to have no remaining stock or tickets available for buyers",
+    "examples": [
+      "Popular concert tickets tend to sell out within an hour of release."
+    ],
+    "level": "B1",
+    "topic": "Phrasal: Money and shopping"
+  },
+  {
+    "id": "v-ielts-pv-rip-off",
+    "word": "rip off",
+    "ipa": "/ˌɹɪp ˈɒf/",
+    "pos": "phrasal verb",
+    "meaning": "chặt chém, lừa đảo",
+    "definition": "to charge somebody an unfairly high price for a service",
+    "examples": [
+      "Unlicensed street vendors sometimes try to rip off unfamiliar tourists."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Money and shopping"
+  },
+  {
+    "id": "v-ielts-pv-chip-in",
+    "word": "chip in",
+    "ipa": "/ˌtʃɪp ˈɪn/",
+    "pos": "phrasal verb",
+    "meaning": "góp tiền",
+    "definition": "to contribute a shared amount together with other people",
+    "examples": [
+      "Our whole team plans to chip in for a farewell gift."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Money and shopping"
+  },
+  {
+    "id": "v-ielts-pv-fork-out",
+    "word": "fork out",
+    "ipa": "/ˌfɔːk ˈaʊt/",
+    "pos": "phrasal verb",
+    "meaning": "chi tiền (miễn cưỡng)",
+    "definition": "to pay a noticeable amount of money unwillingly",
+    "examples": [
+      "I had to fork out a lot for the repairs."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Money and shopping"
+  },
+  {
+    "id": "v-ielts-pv-run-up",
+    "word": "run up",
+    "ipa": "/ˌɹʌn ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "để nợ tăng lên",
+    "definition": "to accumulate large bills or debts over time",
+    "examples": [
+      "Students can run up large debts at university."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Money and shopping"
+  },
+  {
+    "id": "v-ielts-pv-wash-away",
+    "word": "wash away",
+    "ipa": "/ˌwɒʃ əˈweɪ/",
+    "pos": "phrasal verb",
+    "meaning": "cuốn trôi",
+    "definition": "to carry soil, roads, or buildings off by fast water",
+    "examples": [
+      "Heavy monsoon rains can wash away fertile topsoil on steep hillsides."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Environment"
+  },
+  {
+    "id": "v-ielts-pv-dry-up",
+    "word": "dry up",
+    "ipa": "/ˌdɹaɪ ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "cạn khô",
+    "definition": "to lose all water completely during prolonged dry weather",
+    "examples": [
+      "Many rivers dry up during a long drought."
+    ],
+    "level": "B1",
+    "topic": "Phrasal: Environment"
+  },
+  {
+    "id": "v-ielts-pv-pile-up",
+    "word": "pile up",
+    "ipa": "/ˌpaɪl ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "chất thành đống",
+    "definition": "to accumulate rapidly in ever larger unsorted heaps",
+    "examples": [
+      "Single-use plastic bags continue to pile up in urban landfills."
+    ],
+    "level": "B1",
+    "topic": "Phrasal: Environment"
+  },
+  {
+    "id": "v-ielts-pv-melt-away",
+    "word": "melt away",
+    "ipa": "/ˌmɛlt əˈweɪ/",
+    "pos": "phrasal verb",
+    "meaning": "tan chảy dần",
+    "definition": "to shrink and vanish slowly from rising seasonal heat",
+    "examples": [
+      "Rising temperatures cause ancient mountain glaciers to melt away faster each decade."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Environment"
+  },
+  {
+    "id": "v-ielts-pv-opt-for",
+    "word": "opt for",
+    "ipa": "/ˈɒpt fɔː/",
+    "pos": "phrasal verb",
+    "meaning": "chọn",
+    "definition": "to choose one option deliberately from several alternatives",
+    "examples": [
+      "Eco-conscious commuters increasingly opt for public buses or electric bicycles."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Environment"
+  },
+  {
+    "id": "v-ielts-pv-cut-down",
+    "word": "cut down",
+    "ipa": "/ˌkʌt ˈdaʊn/",
+    "pos": "phrasal verb",
+    "meaning": "chặt, đốn (cây)",
+    "definition": "to saw through trees so that they fall to the ground",
+    "examples": [
+      "Forests are cut down to make room for farms."
+    ],
+    "level": "B1",
+    "topic": "Phrasal: Environment"
+  },
+  {
+    "id": "v-ielts-pv-stand-up-for",
+    "word": "stand up for",
+    "ipa": "/ˌstand ˈʌp fɔː/",
+    "pos": "phrasal verb",
+    "meaning": "bảo vệ, đấu tranh vì",
+    "definition": "to defend a cause or principle openly and courageously",
+    "examples": [
+      "Young people should stand up for the environment."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Environment"
+  },
+  {
+    "id": "v-ielts-pv-back-down",
+    "word": "back down",
+    "ipa": "/ˌbak ˈdaʊn/",
+    "pos": "phrasal verb",
+    "meaning": "nhượng bộ",
+    "definition": "to withdraw a demand or stop arguing when opposed",
+    "examples": [
+      "Neither side was willing to back down."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Problems and solutions"
+  },
+  {
+    "id": "v-ielts-pv-iron-out",
+    "word": "iron out",
+    "ipa": "/ˌaɪən ˈaʊt/",
+    "pos": "phrasal verb",
+    "meaning": "giải quyết (trục trặc nhỏ)",
+    "definition": "to settle minor disagreements or technical flaws smoothly",
+    "examples": [
+      "Engineers held a meeting to iron out technical issues before launch day."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Problems and solutions"
+  },
+  {
+    "id": "v-ielts-pv-crop-up",
+    "word": "crop up",
+    "ipa": "/ˌkɹɒp ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "nảy sinh, xuất hiện bất ngờ",
+    "definition": "to appear suddenly when nobody was expecting trouble",
+    "examples": [
+      "New problems crop up whenever a city grows quickly."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Problems and solutions"
+  },
+  {
+    "id": "v-ielts-pv-fall-through",
+    "word": "fall through",
+    "ipa": "/ˌfɔːl ˈθɹuː/",
+    "pos": "phrasal verb",
+    "meaning": "thất bại, đổ bể",
+    "definition": "to fail to happen after earlier planning seemed promising",
+    "examples": [
+      "Backup options are essential in case original holiday plans fall through."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Problems and solutions"
+  },
+  {
+    "id": "v-ielts-pv-get-through",
+    "word": "get through",
+    "ipa": "/ˌɡɛt ˈθɹuː/",
+    "pos": "phrasal verb",
+    "meaning": "vượt qua (giai đoạn khó khăn)",
+    "definition": "to endure a stressful period until conditions improve",
+    "examples": [
+      "My friends helped me get through a difficult year."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Problems and solutions"
+  },
+  {
+    "id": "v-ielts-pv-talk-into",
+    "word": "talk into",
+    "ipa": "/ˌtɔːk ˈɪntʊ/",
+    "pos": "phrasal verb",
+    "meaning": "thuyết phục ai làm gì",
+    "definition": "to persuade somebody gradually through convincing conversation",
+    "examples": [
+      "No sales pitch can talk into an unnecessary purchase a well-informed buyer."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Communication and conversation"
+  },
+  {
+    "id": "v-ielts-pv-cut-in",
+    "word": "cut in",
+    "ipa": "/ˌkʌt ˈɪn/",
+    "pos": "phrasal verb",
+    "meaning": "chen ngang",
+    "definition": "to interrupt rudely while another speaker is talking",
+    "examples": [
+      "It is rude to cut in while someone is speaking."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Communication and conversation"
+  },
+  {
+    "id": "v-ielts-pv-ring-up",
+    "word": "ring up",
+    "ipa": "/ˌɹɪŋ ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "gọi điện",
+    "definition": "to telephone a person or business to enquire",
+    "examples": [
+      "Customers usually ring up the restaurant earlier in the day to reserve a table."
+    ],
+    "level": "B1",
+    "topic": "Phrasal: Communication and conversation"
+  },
+  {
+    "id": "v-ielts-pv-call-back",
+    "word": "call back",
+    "ipa": "/ˌkɔːl ˈbak/",
+    "pos": "phrasal verb",
+    "meaning": "gọi lại",
+    "definition": "to return a missed phone call later",
+    "examples": [
+      "Please leave a short voicemail and our coordinator will call back within ten minutes."
+    ],
+    "level": "A2",
+    "topic": "Phrasal: Communication and conversation"
+  },
+  {
+    "id": "v-ielts-pv-come-across-as",
+    "word": "come across as",
+    "ipa": "/ˌkʌm əˈkɹɒs əz/",
+    "pos": "phrasal verb",
+    "meaning": "tạo ấn tượng là",
+    "definition": "to give listeners a distinct impression through your manner",
+    "examples": [
+      "Clear eye contact helps interviewees come across as confident and approachable."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Communication and conversation"
+  },
+  {
+    "id": "v-ielts-pv-drag-on",
+    "word": "drag on",
+    "ipa": "/ˌdɹaɡ ˈɒn/",
+    "pos": "phrasal verb",
+    "meaning": "kéo dài lê thê",
+    "definition": "to continue far longer than necessary and become tiring",
+    "examples": [
+      "Without a clear agenda, afternoon meetings can easily drag on for hours."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Communication and conversation"
+  },
+  {
+    "id": "v-ielts-pv-break-off",
+    "word": "break off",
+    "ipa": "/ˌbɹeɪk ˈɒf/",
+    "pos": "phrasal verb",
+    "meaning": "ngừng, ngắt giữa chừng",
+    "definition": "to pause or stop speaking suddenly mid-sentence",
+    "examples": [
+      "Nervous speakers sometimes break off mid-sentence when they forget a key point."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Communication and conversation"
+  },
+  {
+    "id": "v-ielts-pv-spell-out",
+    "word": "spell out",
+    "ipa": "/ˌspɛl ˈaʊt/",
+    "pos": "phrasal verb",
+    "meaning": "giải thích rõ ràng",
+    "definition": "to explain details plainly so zero confusion remains",
+    "examples": [
+      "A reliable guide should spell out each step of the application process."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Communication and conversation"
+  },
+  {
+    "id": "v-ielts-pv-push-back",
+    "word": "push back",
+    "ipa": "/ˌpʊʃ ˈbak/",
+    "pos": "phrasal verb",
+    "meaning": "dời lại muộn hơn",
+    "definition": "to reschedule a meeting or deadline to a later date",
+    "examples": [
+      "Heavy workload forced the department to push back the submission deadline by a week."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Time and plans"
+  },
+  {
+    "id": "v-ielts-pv-line-up",
+    "word": "line up",
+    "ipa": "/ˌlaɪn ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "sắp xếp, chuẩn bị sẵn",
+    "definition": "to arrange events or speakers ready in sequence",
+    "examples": [
+      "Tour organisers always line up engaging cultural workshops for visiting students."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Time and plans"
+  },
+  {
+    "id": "v-ielts-pv-pencil-in",
+    "word": "pencil in",
+    "ipa": "/ˌpɛnsəl ˈɪn/",
+    "pos": "phrasal verb",
+    "meaning": "ghi tạm vào lịch",
+    "definition": "to note a provisional appointment that could still shift",
+    "examples": [
+      "Let us pencil in a brief catch-up for Friday afternoon until times are confirmed."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Time and plans"
+  },
+  {
+    "id": "v-ielts-pv-get-on-with",
+    "word": "get on with",
+    "ipa": "/ˌɡɛt ˈɒn wɪð/",
+    "pos": "phrasal verb",
+    "meaning": "tiếp tục làm",
+    "definition": "to proceed steadily with work you need to finish",
+    "examples": [
+      "Stop chatting and get on with your work."
+    ],
+    "level": "B1",
+    "topic": "Phrasal: Time and plans"
+  },
+  {
+    "id": "v-ielts-pv-hurry-up",
+    "word": "hurry up",
+    "ipa": "/ˌhʌɹi ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "nhanh lên",
+    "definition": "to move or act faster so you are not late",
+    "examples": [
+      "Hurry up, or we will miss the bus."
+    ],
+    "level": "A2",
+    "topic": "Phrasal: Time and plans"
+  },
+  {
+    "id": "v-ielts-pv-while-away",
+    "word": "while away",
+    "ipa": "/ˌwaɪl əˈweɪ/",
+    "pos": "phrasal verb",
+    "meaning": "giết thời gian",
+    "definition": "to spend quiet hours pleasantly passing free time",
+    "examples": [
+      "Travellers often while away a long train journey by reading novels."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Time and plans"
+  },
+  {
+    "id": "v-ielts-pv-knock-off",
+    "word": "knock off",
+    "ipa": "/ˌnɒk ˈɒf/",
+    "pos": "phrasal verb",
+    "meaning": "tan làm, nghỉ việc",
+    "definition": "to finish your workday at an appointed hour",
+    "examples": [
+      "I usually knock off at five."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Time and plans"
+  },
+  {
+    "id": "v-ielts-pv-squeeze-in",
+    "word": "squeeze in",
+    "ipa": "/ˌskwiːz ˈɪn/",
+    "pos": "phrasal verb",
+    "meaning": "nhét thêm vào lịch",
+    "definition": "to fit a quick activity into a tight busy day",
+    "examples": [
+      "Busy professionals try to squeeze in a short jog before breakfast."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Time and plans"
+  },
+  {
+    "id": "v-ielts-pv-level-off",
+    "word": "level off",
+    "ipa": "/ˌlɛvəl ˈɒf/",
+    "pos": "phrasal verb",
+    "meaning": "chững lại, ổn định",
+    "definition": "to stop rising or falling and remain steady over time",
+    "examples": [
+      "Economists expect house prices to level off after rapid increases."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Change and development"
+  },
+  {
+    "id": "v-ielts-pv-build-on",
+    "word": "build on",
+    "ipa": "/ˌbɪld ˈɒn/",
+    "pos": "phrasal verb",
+    "meaning": "phát huy, xây dựng tiếp trên",
+    "definition": "to use existing success or knowledge as the base for progress",
+    "examples": [
+      "Schools should build on students' existing strengths."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Change and development"
+  },
+  {
+    "id": "v-ielts-pv-shoot-up",
+    "word": "shoot up",
+    "ipa": "/ˌʃuːt ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "tăng vọt",
+    "definition": "to increase sharply and suddenly in cost or amount",
+    "examples": [
+      "Housing prices can shoot up rapidly in growing cities."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Change and development"
+  },
+  {
+    "id": "v-ielts-pv-fall-off",
+    "word": "fall off",
+    "ipa": "/ˌfɔːl ˈɒf/",
+    "pos": "phrasal verb",
+    "meaning": "giảm xuống",
+    "definition": "to decline noticeably in number, volume, or public demand",
+    "examples": [
+      "Demand for printed newspapers has started to fall off as digital news grows."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Change and development"
+  },
+  {
+    "id": "v-ielts-pv-tail-off",
+    "word": "tail off",
+    "ipa": "/ˌteɪl ˈɒf/",
+    "pos": "phrasal verb",
+    "meaning": "giảm dần",
+    "definition": "to decrease steadily in intensity or size toward the end",
+    "examples": [
+      "Retail sales usually tail off once the holiday season ends."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Change and development"
+  },
+  {
+    "id": "v-ielts-pv-die-down",
+    "word": "die down",
+    "ipa": "/ˌdaɪ ˈdaʊn/",
+    "pos": "phrasal verb",
+    "meaning": "dịu đi, lắng xuống",
+    "definition": "to become gradually quieter or less intense after a peak",
+    "examples": [
+      "Public concern often begins to die down after clear official updates."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Change and development"
+  },
+  {
+    "id": "v-ielts-pv-set-in",
+    "word": "set in",
+    "ipa": "/ˌsɛt ˈɪn/",
+    "pos": "phrasal verb",
+    "meaning": "bắt đầu và kéo dài (thường là điều xấu)",
+    "definition": "to begin and seem likely to continue, especially something unwelcome",
+    "examples": [
+      "Economic problems set in after the crisis."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Change and development"
+  },
+  {
+    "id": "v-ielts-pv-step-up",
+    "word": "step up",
+    "ipa": "/ˌstɛp ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "tăng cường",
+    "definition": "to increase the speed, effort, or scale of action",
+    "examples": [
+      "Governments should step up efforts to protect forests."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Change and development"
+  },
+  {
+    "id": "v-ielts-pv-scale-back",
+    "word": "scale back",
+    "ipa": "/ˌskeɪl ˈbak/",
+    "pos": "phrasal verb",
+    "meaning": "thu hẹp, cắt giảm quy mô",
+    "definition": "to reduce the size, scope, or spending of an activity",
+    "examples": [
+      "Many companies had to scale back their expansion plans during the downturn."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Change and development"
+  },
+  {
+    "id": "v-ielts-pv-ease-off",
+    "word": "ease off",
+    "ipa": "/ˌiːz ˈɒf/",
+    "pos": "phrasal verb",
+    "meaning": "dịu bớt, giảm nhẹ",
+    "definition": "to become less intense, severe, or crowded gradually",
+    "examples": [
+      "Traffic congestion tends to ease off after the morning rush hour."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Change and development"
+  },
+  {
+    "id": "v-ielts-pv-spring-up",
+    "word": "spring up",
+    "ipa": "/ˌspɹɪŋ ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "mọc lên nhanh chóng",
+    "definition": "to appear or develop rapidly in many places at once",
+    "examples": [
+      "Modern cafés continue to spring up across every urban district."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Change and development"
+  },
+  {
+    "id": "v-ielts-pv-crack-down-on",
+    "word": "crack down on",
+    "ipa": "/ˌkɹak ˌdaʊn ˈɒn/",
+    "pos": "phrasal verb",
+    "meaning": "trấn áp, xử lý nghiêm",
+    "definition": "to enforce strict rules against illegal or harmful behaviour",
+    "examples": [
+      "Authorities should crack down on illegal dumping."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Society and government"
+  },
+  {
+    "id": "v-ielts-pv-clamp-down-on",
+    "word": "clamp down on",
+    "ipa": "/ˌklamp ˌdaʊn ˈɒn/",
+    "pos": "phrasal verb",
+    "meaning": "siết chặt, kiểm soát nghiêm",
+    "definition": "to restrict or halt unwanted activity through firm authority",
+    "examples": [
+      "Regulators decided to clamp down on misleading online news."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Society and government"
+  },
+  {
+    "id": "v-ielts-pv-bring-in",
+    "word": "bring in",
+    "ipa": "/ˌbɹɪŋ ˈɪn/",
+    "pos": "phrasal verb",
+    "meaning": "ban hành, đưa ra (luật)",
+    "definition": "to introduce a new law, policy, or public regulation",
+    "examples": [
+      "Policymakers plan to bring in stricter rules on single-use plastics."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Society and government"
+  },
+  {
+    "id": "v-ielts-pv-draw-up",
+    "word": "draw up",
+    "ipa": "/ˌdɹɔː ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "soạn thảo",
+    "definition": "to prepare an official plan, contract, or policy document carefully",
+    "examples": [
+      "City officials will draw up a clear plan to reduce urban pollution."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Society and government"
+  },
+  {
+    "id": "v-ielts-pv-step-in",
+    "word": "step in",
+    "ipa": "/ˌstɛp ˈɪn/",
+    "pos": "phrasal verb",
+    "meaning": "can thiệp",
+    "definition": "to become involved actively to prevent a crisis worsening",
+    "examples": [
+      "The government must step in when prices rise too fast."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Society and government"
+  },
+  {
+    "id": "v-ielts-pv-speak-out",
+    "word": "speak out",
+    "ipa": "/ˌspiːk ˈaʊt/",
+    "pos": "phrasal verb",
+    "meaning": "lên tiếng công khai",
+    "definition": "to state an opinion publicly against unfair treatment or policies",
+    "examples": [
+      "Citizens should feel free to speak out against injustice."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Society and government"
+  },
+  {
+    "id": "v-ielts-pv-hand-down",
+    "word": "hand down",
+    "ipa": "/ˌhand ˈdaʊn/",
+    "pos": "phrasal verb",
+    "meaning": "tuyên (án), truyền lại",
+    "definition": "to announce an official court ruling or pass something on",
+    "examples": [
+      "Courts hand down harsher sentences for serious crimes."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Society and government"
+  },
+  {
+    "id": "v-ielts-pv-rise-up",
+    "word": "rise up",
+    "ipa": "/ˌɹaɪz ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "nổi dậy, đứng lên",
+    "definition": "to unite and protest actively against unfair authority or conditions",
+    "examples": [
+      "Workers can rise up peacefully when basic rights are ignored."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Society and government"
+  },
+  {
+    "id": "v-ielts-pv-stamp-out",
+    "word": "stamp out",
+    "ipa": "/ˌstamp ˈaʊt/",
+    "pos": "phrasal verb",
+    "meaning": "dập tắt, xóa bỏ hoàn toàn",
+    "definition": "to eliminate an illegal or harmful practice completely",
+    "examples": [
+      "Governments aim to stamp out corruption."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Society and government"
+  },
+  {
+    "id": "v-ielts-pv-root-out",
+    "word": "root out",
+    "ipa": "/ˌɹuːt ˈaʊt/",
+    "pos": "phrasal verb",
+    "meaning": "nhổ tận gốc",
+    "definition": "to search for and remove the underlying cause of a problem",
+    "examples": [
+      "Police are working to root out organised crime."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Society and government"
+  },
+  {
+    "id": "v-ielts-pv-side-with",
+    "word": "side with",
+    "ipa": "/ˈsaɪd wɪð/",
+    "pos": "phrasal verb",
+    "meaning": "đứng về phía",
+    "definition": "to support one person or faction in a dispute unfairly",
+    "examples": [
+      "Judges must not side with either party."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Society and government"
+  },
+  {
+    "id": "v-ielts-pv-set-out",
+    "word": "set out",
+    "ipa": "/ˌsɛt ˈaʊt/",
+    "pos": "phrasal verb",
+    "meaning": "trình bày, nêu rõ",
+    "definition": "to present ideas, facts, or arguments clearly in writing",
+    "examples": [
+      "The opening paragraph should set out the essay's two main arguments."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Research and reports"
+  },
+  {
+    "id": "v-ielts-pv-single-out",
+    "word": "single out",
+    "ipa": "/ˌsɪŋɡəl ˈaʊt/",
+    "pos": "phrasal verb",
+    "meaning": "chọn ra, nêu bật",
+    "definition": "to select one item from a group for special attention",
+    "examples": [
+      "The national survey seemed to single out work stress as the main concern."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Research and reports"
+  },
+  {
+    "id": "v-ielts-pv-narrow-down",
+    "word": "narrow down",
+    "ipa": "/ˌnaɹəʊ ˈdaʊn/",
+    "pos": "phrasal verb",
+    "meaning": "thu hẹp phạm vi",
+    "definition": "to reduce a broad list of options to the most relevant few",
+    "examples": [
+      "Researchers worked together to narrow down the list to five key factors."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Research and reports"
+  },
+  {
+    "id": "v-ielts-pv-draw-on",
+    "word": "draw on",
+    "ipa": "/ˌdɹɔː ˈɒn/",
+    "pos": "phrasal verb",
+    "meaning": "dựa vào, tận dụng",
+    "definition": "to make use of existing data, research, or experience",
+    "examples": [
+      "Strong academic reports draw on reliable long-term statistics."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Research and reports"
+  },
+  {
+    "id": "v-ielts-pv-follow-up",
+    "word": "follow up",
+    "ipa": "/ˌfɒləʊ ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "theo dõi tiếp, làm tiếp",
+    "definition": "to investigate further or act upon initial research results",
+    "examples": [
+      "Further research should follow up these findings."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Research and reports"
+  },
+  {
+    "id": "v-ielts-pv-bear-out",
+    "word": "bear out",
+    "ipa": "/ˌbeə ˈaʊt/",
+    "pos": "phrasal verb",
+    "meaning": "xác nhận, chứng minh là đúng",
+    "definition": "to show that a claim, hypothesis, or report is accurate",
+    "examples": [
+      "Independent data helps bear out the original economic theory."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Research and reports"
+  },
+  {
+    "id": "v-ielts-pv-kick-back",
+    "word": "kick back",
+    "ipa": "/ˌkɪk ˈbak/",
+    "pos": "phrasal verb",
+    "meaning": "thư giãn thoải mái",
+    "definition": "to relax comfortably and forget daily work stress",
+    "examples": [
+      "I kick back with a film after a long day."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Hobbies and entertainment"
+  },
+  {
+    "id": "v-ielts-pv-stay-in",
+    "word": "stay in",
+    "ipa": "/ˌsteɪ ˈɪn/",
+    "pos": "phrasal verb",
+    "meaning": "ở nhà",
+    "definition": "to remain at home during free time rather than going out",
+    "examples": [
+      "On rainy days, I prefer to stay in and read."
+    ],
+    "level": "A2",
+    "topic": "Phrasal: Hobbies and entertainment"
+  },
+  {
+    "id": "v-ielts-pv-go-out",
+    "word": "go out",
+    "ipa": "/ˌɡəʊ ˈaʊt/",
+    "pos": "phrasal verb",
+    "meaning": "ra ngoài đi chơi",
+    "definition": "to leave home to socialise at cafés, cinemas, or events",
+    "examples": [
+      "We go out for ice cream on hot evenings."
+    ],
+    "level": "A2",
+    "topic": "Phrasal: Hobbies and entertainment"
+  },
+  {
+    "id": "v-ielts-pv-flick-through",
+    "word": "flick through",
+    "ipa": "/ˌflɪk ˈθɹuː/",
+    "pos": "phrasal verb",
+    "meaning": "lướt qua, giở nhanh",
+    "definition": "to turn pages quickly while browsing a book or magazine",
+    "examples": [
+      "I flick through magazines at the barber's."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Hobbies and entertainment"
+  },
+  {
+    "id": "v-ielts-pv-tune-in",
+    "word": "tune in",
+    "ipa": "/ˌtjuːn ˈɪn/",
+    "pos": "phrasal verb",
+    "meaning": "bật xem/nghe (chương trình)",
+    "definition": "to watch or listen to a scheduled broadcast live",
+    "examples": [
+      "Millions of people tune in to watch the final."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Hobbies and entertainment"
+  },
+  {
+    "id": "v-ielts-pv-dive-into",
+    "word": "dive into",
+    "ipa": "/ˌdaɪv ˈɪntʊ/",
+    "pos": "phrasal verb",
+    "meaning": "lao vào, đắm chìm vào",
+    "definition": "to start reading, watching, or exploring a hobby enthusiastically",
+    "examples": [
+      "Readers love to dive into a gripping novel over the weekend."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Hobbies and entertainment"
+  },
+  {
+    "id": "v-ielts-pv-sing-along",
+    "word": "sing along",
+    "ipa": "/ˌsɪŋ əˈlɒŋ/",
+    "pos": "phrasal verb",
+    "meaning": "hát theo",
+    "definition": "to sing words together with a song that is playing",
+    "examples": [
+      "Audiences happily sing along to the final song at live concerts."
+    ],
+    "level": "B1",
+    "topic": "Phrasal: Hobbies and entertainment"
+  },
+  {
+    "id": "v-ielts-pv-mess-around",
+    "word": "mess around",
+    "ipa": "/ˌmɛs əˈɹaʊnd/",
+    "pos": "phrasal verb",
+    "meaning": "nghịch ngợm, làm linh tinh",
+    "definition": "to spend leisure time playfully without any serious goal",
+    "examples": [
+      "Children love to mess around on bicycles outdoors all afternoon."
+    ],
+    "level": "B1",
+    "topic": "Phrasal: Hobbies and entertainment"
+  },
+  {
+    "id": "v-ielts-pv-drop-in",
+    "word": "drop in",
+    "ipa": "/ˌdɹɒp ˈɪn/",
+    "pos": "phrasal verb",
+    "meaning": "ghé thăm nhanh",
+    "definition": "to make a casual unscheduled visit to a friend or place",
+    "examples": [
+      "Students often drop in at the library on their way home."
+    ],
+    "level": "B1",
+    "topic": "Phrasal: Hobbies and entertainment"
+  },
+  {
+    "id": "v-ielts-pv-camp-out",
+    "word": "camp out",
+    "ipa": "/ˌkamp ˈaʊt/",
+    "pos": "phrasal verb",
+    "meaning": "cắm trại ngoài trời",
+    "definition": "to sleep outdoors overnight in tents close to nature",
+    "examples": [
+      "Families like to camp out beside the quiet lake in autumn."
+    ],
+    "level": "B1",
+    "topic": "Phrasal: Hobbies and entertainment"
+  },
+  {
+    "id": "v-ielts-pv-sit-back",
+    "word": "sit back",
+    "ipa": "/ˌsɪt ˈbak/",
+    "pos": "phrasal verb",
+    "meaning": "ngả lưng thư giãn",
+    "definition": "to lean back comfortably in a chair and relax",
+    "examples": [
+      "Guests simply sit back and watch the show in comfort."
+    ],
+    "level": "B1",
+    "topic": "Phrasal: Hobbies and entertainment"
+  },
+  {
+    "id": "v-ielts-pv-settle-in",
+    "word": "settle in",
+    "ipa": "/ˌsɛtəl ˈɪn/",
+    "pos": "phrasal verb",
+    "meaning": "ổn định chỗ ở mới",
+    "definition": "to become comfortable and familiar with a new home or role",
+    "examples": [
+      "It took me a week to settle in."
+    ],
+    "level": "B1",
+    "topic": "Phrasal: Home and housing"
+  },
+  {
+    "id": "v-ielts-pv-do-up",
+    "word": "do up",
+    "ipa": "/ˌduː ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "sửa sang, tân trang",
+    "definition": "to repair and decorate an old building or room",
+    "examples": [
+      "Many homeowners save up to do up an older kitchen."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Home and housing"
+  },
+  {
+    "id": "v-ielts-pv-fix-up",
+    "word": "fix up",
+    "ipa": "/ˌfɪks ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "sửa chữa, sắp xếp lại",
+    "definition": "to repair, paint, and tidy a room or property",
+    "examples": [
+      "They plan to fix up the spare attic as a quiet study."
+    ],
+    "level": "B1",
+    "topic": "Phrasal: Home and housing"
+  },
+  {
+    "id": "v-ielts-pv-clear-out",
+    "word": "clear out",
+    "ipa": "/ˌklɪə ˈaʊt/",
+    "pos": "phrasal verb",
+    "meaning": "dọn sạch, dọn trống",
+    "definition": "to remove unwanted belongings to make a space tidy",
+    "examples": [
+      "It feels refreshing to clear out an overcrowded wardrobe at the weekend."
+    ],
+    "level": "B1",
+    "topic": "Phrasal: Home and housing"
+  },
+  {
+    "id": "v-ielts-pv-lock-up",
+    "word": "lock up",
+    "ipa": "/ˌlɒk ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "khóa cửa cẩn thận",
+    "definition": "to secure all doors and windows before leaving a building",
+    "examples": [
+      "Remember to lock up before you leave."
+    ],
+    "level": "B1",
+    "topic": "Phrasal: Home and housing"
+  },
+  {
+    "id": "v-ielts-pv-rent-out",
+    "word": "rent out",
+    "ipa": "/ˌɹɛnt ˈaʊt/",
+    "pos": "phrasal verb",
+    "meaning": "cho thuê",
+    "definition": "to allow tenants to live in your property for regular payment",
+    "examples": [
+      "Many homeowners choose to rent out a spare downstairs room."
+    ],
+    "level": "B1",
+    "topic": "Phrasal: Home and housing"
+  },
+  {
+    "id": "v-ielts-pv-throw-out",
+    "word": "throw out",
+    "ipa": "/ˌθɹəʊ ˈaʊt/",
+    "pos": "phrasal verb",
+    "meaning": "vứt bỏ",
+    "definition": "to discard broken or unneeded household items into rubbish",
+    "examples": [
+      "Spring cleaning helps people throw out piles of old magazines."
+    ],
+    "level": "B1",
+    "topic": "Phrasal: Home and housing"
+  },
+  {
+    "id": "v-ielts-pv-add-on",
+    "word": "add on",
+    "ipa": "/ˌad ˈɒn/",
+    "pos": "phrasal verb",
+    "meaning": "xây thêm, thêm vào",
+    "definition": "to build an extra room or structure onto a house",
+    "examples": [
+      "The owners received permission to add on a small glass balcony."
+    ],
+    "level": "B1",
+    "topic": "Phrasal: Home and housing"
+  },
+  {
+    "id": "v-ielts-pv-air-out",
+    "word": "air out",
+    "ipa": "/ˌeə ˈaʊt/",
+    "pos": "phrasal verb",
+    "meaning": "làm thông thoáng",
+    "definition": "to open doors or windows to let fresh air circulate indoors",
+    "examples": [
+      "I open the windows to air out the room."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Home and housing"
+  },
+  {
+    "id": "v-ielts-pv-break-into",
+    "word": "break into",
+    "ipa": "/ˌbɹeɪk ˈɪntʊ/",
+    "pos": "phrasal verb",
+    "meaning": "đột nhập",
+    "definition": "to enter a locked house or system illegally by force",
+    "examples": [
+      "Better locks make it harder for burglars to break into empty houses."
+    ],
+    "level": "B1",
+    "topic": "Phrasal: Crime and law"
+  },
+  {
+    "id": "v-ielts-pv-turn-in",
+    "word": "turn in",
+    "ipa": "/ˌtɜːn ˈɪn/",
+    "pos": "phrasal verb",
+    "meaning": "tự thú, giao nộp",
+    "definition": "to hand over suspect items or report a fugitive to police",
+    "examples": [
+      "Witnesses may turn in suspicious evidence to the investigating officer."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Crime and law"
+  },
+  {
+    "id": "v-ielts-pv-own-up-to",
+    "word": "own up to",
+    "ipa": "/ˌəʊn ˈʌp tə/",
+    "pos": "phrasal verb",
+    "meaning": "thú nhận",
+    "definition": "to admit honestly that you were responsible for a mistake",
+    "examples": [
+      "Courageous individuals own up to honest mistakes promptly."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Crime and law"
+  },
+  {
+    "id": "v-ielts-pv-let-off",
+    "word": "let off",
+    "ipa": "/ˌlɛt ˈɒf/",
+    "pos": "phrasal verb",
+    "meaning": "tha, miễn hình phạt",
+    "definition": "to give someone little or no punishment for an offence",
+    "examples": [
+      "First-time offenders are sometimes let off with a warning."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Crime and law"
+  },
+  {
+    "id": "v-ielts-pv-send-down",
+    "word": "send down",
+    "ipa": "/ˌsɛnd ˈdaʊn/",
+    "pos": "phrasal verb",
+    "meaning": "kết án tù",
+    "definition": "to sentence a convicted offender to serve time in prison",
+    "examples": [
+      "Strict judges may send down serious fraudsters for several years."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Crime and law"
+  },
+  {
+    "id": "v-ielts-pv-cover-up",
+    "word": "cover up",
+    "ipa": "/ˌkʌvə ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "che giấu, bưng bít",
+    "definition": "to hide illegal actions or embarrassing mistakes from public view",
+    "examples": [
+      "Some officials try to cover up their mistakes."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Crime and law"
+  },
+  {
+    "id": "v-ielts-pv-round-up",
+    "word": "round up",
+    "ipa": "/ˌɹaʊnd ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "vây bắt, tập hợp",
+    "definition": "to locate and gather suspects together in a police operation",
+    "examples": [
+      "Police patrols worked swiftly to round up a group of suspects."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Crime and law"
+  },
+  {
+    "id": "v-ielts-pv-tip-off",
+    "word": "tip off",
+    "ipa": "/ˌtɪp ˈɒf/",
+    "pos": "phrasal verb",
+    "meaning": "báo tin trước cho ai",
+    "definition": "to warn police or investigators secretly about an illegal plan",
+    "examples": [
+      "Anonymous witnesses helped tip off detectives before the robbery happened."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Crime and law"
+  },
+  {
+    "id": "v-ielts-pv-fall-for",
+    "word": "fall for",
+    "ipa": "/ˈfɔːl fɔː/",
+    "pos": "phrasal verb",
+    "meaning": "bị lừa, sập bẫy",
+    "definition": "to be tricked into believing a lie or financial scam",
+    "examples": [
+      "Many elderly people fall for online scams."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Crime and law"
+  },
+  {
+    "id": "v-ielts-pv-lock-away",
+    "word": "lock away",
+    "ipa": "/ˌlɒk əˈweɪ/",
+    "pos": "phrasal verb",
+    "meaning": "giam giữ",
+    "definition": "to keep a dangerous criminal securely inside prison",
+    "examples": [
+      "Courts sometimes have to lock away dangerous offenders to protect the public."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Crime and law"
+  },
+  {
+    "id": "v-ielts-pv-come-clean",
+    "word": "come clean",
+    "ipa": "/ˌkʌm ˈkliːn/",
+    "pos": "phrasal verb",
+    "meaning": "thú nhận hết sự thật",
+    "definition": "to confess the whole truth after hiding something wrong",
+    "examples": [
+      "Faced with clear audit records, he decided to come clean about the funds."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Crime and law"
+  },
+  {
+    "id": "v-ielts-pv-break-out-of",
+    "word": "break out of",
+    "ipa": "/ˌbɹeɪk ˈaʊt əv/",
+    "pos": "phrasal verb",
+    "meaning": "vượt ngục, thoát khỏi",
+    "definition": "to escape forcibly from a prison or locked building",
+    "examples": [
+      "Security upgrades prevent dangerous inmates from trying to break out of high-security prisons."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Crime and law"
+  },
+  {
+    "id": "v-ielts-pv-go-after",
+    "word": "go after",
+    "ipa": "/ˌɡəʊ ˈɑːftə/",
+    "pos": "phrasal verb",
+    "meaning": "truy đuổi, nhắm tới",
+    "definition": "to chase or prosecute someone suspected of committing a crime",
+    "examples": [
+      "Dedicated investigators often go after financial crime networks for months."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Crime and law"
+  },
+  {
+    "id": "v-ielts-pv-weed-out",
+    "word": "weed out",
+    "ipa": "/ˌwiːd ˈaʊt/",
+    "pos": "phrasal verb",
+    "meaning": "loại bỏ, sàng lọc",
+    "definition": "to identify and remove unsuitable candidates through selective testing",
+    "examples": [
+      "Entrance exams are used to weed out weaker candidates."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Education system and teaching"
+  },
+  {
+    "id": "v-ielts-pv-branch-out",
+    "word": "branch out",
+    "ipa": "/ˌbɹɑːntʃ ˈaʊt/",
+    "pos": "phrasal verb",
+    "meaning": "mở rộng sang lĩnh vực mới",
+    "definition": "to expand into new subjects, formats, or areas of work",
+    "examples": [
+      "Many universities plan to branch out into flexible online degree courses."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Education system and teaching"
+  },
+  {
+    "id": "v-ielts-pv-opt-out-of",
+    "word": "opt out of",
+    "ipa": "/ˌɒpt ˈaʊt əv/",
+    "pos": "phrasal verb",
+    "meaning": "chọn không tham gia",
+    "definition": "to choose formally not to participate in a scheme or class",
+    "examples": [
+      "Some parents opt out of private tuition."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Education system and teaching"
+  },
+  {
+    "id": "v-ielts-pv-phase-in",
+    "word": "phase in",
+    "ipa": "/ˌfeɪz ˈɪn/",
+    "pos": "phrasal verb",
+    "meaning": "đưa vào áp dụng dần dần",
+    "definition": "to introduce a new curriculum or rule in planned stages",
+    "examples": [
+      "Schools intend to phase in the updated science curriculum over three years."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Education system and teaching"
+  },
+  {
+    "id": "v-ielts-pv-drum-into",
+    "word": "drum into",
+    "ipa": "/ˌdɹʌm ˈɪntʊ/",
+    "pos": "phrasal verb",
+    "meaning": "nhồi nhét, lặp đi lặp lại cho nhớ",
+    "definition": "to force learners to remember rules through constant repetition",
+    "examples": [
+      "Strict schools try to drum into young pupils the same fixed rules repeatedly."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Education system and teaching"
+  },
+  {
+    "id": "v-ielts-pv-weigh-down",
+    "word": "weigh down",
+    "ipa": "/ˌweɪ ˈdaʊn/",
+    "pos": "phrasal verb",
+    "meaning": "đè nặng",
+    "definition": "to cause heavy stress and tiredness through excessive demands",
+    "examples": [
+      "Heavy workloads weigh down many students."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Education system and teaching"
+  },
+  {
+    "id": "v-ielts-pv-shut-out",
+    "word": "shut out",
+    "ipa": "/ˌʃʌt ˈaʊt/",
+    "pos": "phrasal verb",
+    "meaning": "loại ra khỏi, ngăn cản",
+    "definition": "to prevent a group from entering or participating in something",
+    "examples": [
+      "Rising fees may shut out poorer students."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Education system and teaching"
+  },
+  {
+    "id": "v-ielts-pv-pass-down",
+    "word": "pass down",
+    "ipa": "/ˌpɑːs ˈdaʊn/",
+    "pos": "phrasal verb",
+    "meaning": "truyền lại",
+    "definition": "to hand knowledge, skills, or traditions to the next generation",
+    "examples": [
+      "Experienced teachers pass down practical wisdom to younger colleagues."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Education system and teaching"
+  },
+  {
+    "id": "v-ielts-pv-sit-through",
+    "word": "sit through",
+    "ipa": "/ˌsɪt ˈθɹuː/",
+    "pos": "phrasal verb",
+    "meaning": "ngồi nghe hết (một việc nhàm chán)",
+    "definition": "to stay patiently until the end of a dull session",
+    "examples": [
+      "Students have to sit through hours of lectures."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Education system and teaching"
+  },
+  {
+    "id": "v-ielts-pv-mark-down",
+    "word": "mark down",
+    "ipa": "/ˌmɑːk ˈdaʊn/",
+    "pos": "phrasal verb",
+    "meaning": "trừ điểm",
+    "definition": "to deduct points on an assignment or test paper",
+    "examples": [
+      "Teachers may mark down late essays."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Education system and teaching"
+  },
+  {
+    "id": "v-ielts-pv-sit-in-on",
+    "word": "sit in on",
+    "ipa": "/ˌsɪt ˌɪn ˈɒn/",
+    "pos": "phrasal verb",
+    "meaning": "dự thính",
+    "definition": "to attend a lesson or meeting quietly as an observer",
+    "examples": [
+      "Parents were invited to sit in on a lesson."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Education system and teaching"
+  },
+  {
+    "id": "v-ielts-pv-lead-up-to",
+    "word": "lead up to",
+    "ipa": "/ˌliːd ˈʌp tə/",
+    "pos": "phrasal verb",
+    "meaning": "dẫn đến, là bước chuẩn bị cho",
+    "definition": "to form the preparatory weeks immediately before an event",
+    "examples": [
+      "Careful revision weeks should lead up to the final university exam smoothly."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Education system and teaching"
+  },
+  {
+    "id": "v-ielts-pv-switch-over",
+    "word": "switch over",
+    "ipa": "/ˌswɪtʃ ˈəʊvə/",
+    "pos": "phrasal verb",
+    "meaning": "chuyển kênh",
+    "definition": "to change from one television channel to another",
+    "examples": [
+      "People switch over when the adverts start."
+    ],
+    "level": "B1",
+    "topic": "Phrasal: Media and advertising"
+  },
+  {
+    "id": "v-ielts-pv-buy-into",
+    "word": "buy into",
+    "ipa": "/ˌbaɪ ˈɪntʊ/",
+    "pos": "phrasal verb",
+    "meaning": "tin vào, chấp nhận",
+    "definition": "to accept a claim, trend, or idea completely as true",
+    "examples": [
+      "Many consumers buy into the idea that expensive means better."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Media and advertising"
+  },
+  {
+    "id": "v-ielts-pv-hype-up",
+    "word": "hype up",
+    "ipa": "/ˌhaɪp ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "thổi phồng, quảng bá rầm rộ",
+    "definition": "to advertise or praise something excessively to build excitement",
+    "examples": [
+      "Companies hype up their products before launch."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Media and advertising"
+  },
+  {
+    "id": "v-ielts-pv-tone-down",
+    "word": "tone down",
+    "ipa": "/ˌtəʊn ˈdaʊn/",
+    "pos": "phrasal verb",
+    "meaning": "giảm bớt mức độ",
+    "definition": "to make language, imagery, or criticism milder and less extreme",
+    "examples": [
+      "Broadcasters were asked to tone down violent scenes."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Media and advertising"
+  },
+  {
+    "id": "v-ielts-pv-weigh-in",
+    "word": "weigh in",
+    "ipa": "/ˌweɪ ˈɪn/",
+    "pos": "phrasal verb",
+    "meaning": "lên tiếng, tham gia bình luận",
+    "definition": "to contribute an opinion to a lively public discussion",
+    "examples": [
+      "Celebrities often weigh in on public debates."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Media and advertising"
+  },
+  {
+    "id": "v-ielts-pv-screen-out",
+    "word": "screen out",
+    "ipa": "/ˌskɹiːn ˈaʊt/",
+    "pos": "phrasal verb",
+    "meaning": "lọc bỏ",
+    "definition": "to filter and block unsuitable content or applicants automatically",
+    "examples": [
+      "Parents can screen out harmful content."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Media and advertising"
+  },
+  {
+    "id": "v-ielts-pv-dumb-down",
+    "word": "dumb down",
+    "ipa": "/ˌdʌm ˈdaʊn/",
+    "pos": "phrasal verb",
+    "meaning": "đơn giản hóa quá mức",
+    "definition": "to oversimplify information until serious depth is lost",
+    "examples": [
+      "Critics argue that serious news programmes should not dumb down complex debates."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Media and advertising"
+  },
+  {
+    "id": "v-ielts-pv-tie-in-with",
+    "word": "tie in with",
+    "ipa": "/ˌtaɪ ˈɪn wɪð/",
+    "pos": "phrasal verb",
+    "meaning": "gắn liền với, đi cùng",
+    "definition": "to connect closely or launch alongside a related product",
+    "examples": [
+      "Promotional campaigns often tie in with a major film release."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Media and advertising"
+  },
+  {
+    "id": "v-ielts-pv-cash-in-on",
+    "word": "cash in on",
+    "ipa": "/ˌkaʃ ˌɪn ˈɒn/",
+    "pos": "phrasal verb",
+    "meaning": "trục lợi từ",
+    "definition": "to exploit a popular trend for quick financial profit",
+    "examples": [
+      "Brands cash in on popular trends."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Media and advertising"
+  },
+  {
+    "id": "v-ielts-pv-talk-up",
+    "word": "talk up",
+    "ipa": "/ˌtɔːk ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "đề cao, quảng bá",
+    "definition": "to praise something enthusiastically to make it seem attractive",
+    "examples": [
+      "Advertisers talk up the benefits of their products."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Media and advertising"
+  },
+  {
+    "id": "v-ielts-pv-bail-out",
+    "word": "bail out",
+    "ipa": "/ˌbeɪl ˈaʊt/",
+    "pos": "phrasal verb",
+    "meaning": "giải cứu về tài chính",
+    "definition": "to rescue a struggling business or bank with emergency funds",
+    "examples": [
+      "Public funds were needed to bail out the failing commercial bank."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Economy and business"
+  },
+  {
+    "id": "v-ielts-pv-buy-out",
+    "word": "buy out",
+    "ipa": "/ˌbaɪ ˈaʊt/",
+    "pos": "phrasal verb",
+    "meaning": "mua lại toàn bộ",
+    "definition": "to purchase full ownership control of a competing firm",
+    "examples": [
+      "Larger corporations sometimes buy out smaller regional competitors."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Economy and business"
+  },
+  {
+    "id": "v-ielts-pv-cut-back",
+    "word": "cut back",
+    "ipa": "/ˌkʌt ˈbak/",
+    "pos": "phrasal verb",
+    "meaning": "cắt giảm",
+    "definition": "to lower expenses or output in response to tighter budgets",
+    "examples": [
+      "Many companies cut back on spending during a crisis."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Economy and business"
+  },
+  {
+    "id": "v-ielts-pv-drive-up",
+    "word": "drive up",
+    "ipa": "/ˌdɹaɪv ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "đẩy giá lên",
+    "definition": "to force costs, prices, or demand noticeably higher",
+    "examples": [
+      "Shortages drive up prices."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Economy and business"
+  },
+  {
+    "id": "v-ielts-pv-drive-down",
+    "word": "drive down",
+    "ipa": "/ˌdɹaɪv ˈdaʊn/",
+    "pos": "phrasal verb",
+    "meaning": "kéo giảm",
+    "definition": "to force prices, wages, or expenses lower through competition",
+    "examples": [
+      "Competition tends to drive down prices."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Economy and business"
+  },
+  {
+    "id": "v-ielts-pv-pull-out-of",
+    "word": "pull out of",
+    "ipa": "/ˌpʊl ˈaʊt əv/",
+    "pos": "phrasal verb",
+    "meaning": "rút khỏi",
+    "definition": "to withdraw formally from a business deal or agreement",
+    "examples": [
+      "Cautious investors may pull out of a risky infrastructure project."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Economy and business"
+  },
+  {
+    "id": "v-ielts-pv-scale-up",
+    "word": "scale up",
+    "ipa": "/ˌskeɪl ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "mở rộng quy mô",
+    "definition": "to increase the production size or reach of a venture",
+    "examples": [
+      "Start-ups need funding to scale up."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Economy and business"
+  },
+  {
+    "id": "v-ielts-pv-ramp-up",
+    "word": "ramp up",
+    "ipa": "/ˌɹamp ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "đẩy mạnh, tăng cường",
+    "definition": "to boost output or commercial activity sharply before peak demand",
+    "examples": [
+      "Local factories always ramp up production ahead of major holidays."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Economy and business"
+  },
+  {
+    "id": "v-ielts-pv-write-off",
+    "word": "write off",
+    "ipa": "/ˌɹaɪt ˈɒf/",
+    "pos": "phrasal verb",
+    "meaning": "xóa nợ, coi như mất",
+    "definition": "to cancel an unrecoverable debt officially in accounting books",
+    "examples": [
+      "Banks had to write off billions in bad loans."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Economy and business"
+  },
+  {
+    "id": "v-ielts-pv-tie-up",
+    "word": "tie up",
+    "ipa": "/ˌtaɪ ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "(vốn) bị chôn, bị chiếm dụng",
+    "definition": "to keep money or resources locked so they cannot be spent",
+    "examples": [
+      "Slow inventory can tie up essential capital inside unsold stock."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Economy and business"
+  },
+  {
+    "id": "v-ielts-pv-ride-out",
+    "word": "ride out",
+    "ipa": "/ˌɹaɪd ˈaʊt/",
+    "pos": "phrasal verb",
+    "meaning": "vượt qua (khủng hoảng)",
+    "definition": "to survive an economic downturn without collapsing",
+    "examples": [
+      "Small businesses struggled to ride out the recession."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Economy and business"
+  },
+  {
+    "id": "v-ielts-pv-hold-out",
+    "word": "hold out",
+    "ipa": "/ˌhəʊld ˈaʊt/",
+    "pos": "phrasal verb",
+    "meaning": "cầm cự, trụ lại",
+    "definition": "to survive under pressure until better conditions arrive",
+    "examples": [
+      "Small shops can hold out only for so long."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Economy and business"
+  },
+  {
+    "id": "v-ielts-pv-link-up",
+    "word": "link up",
+    "ipa": "/ˌlɪŋk ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "liên kết, kết nối",
+    "definition": "to join forces or connect operational networks together",
+    "examples": [
+      "Airlines link up to offer cheaper tickets."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Globalisation and trade"
+  },
+  {
+    "id": "v-ielts-pv-spill-over",
+    "word": "spill over",
+    "ipa": "/ˌspɪl ˈəʊvə/",
+    "pos": "phrasal verb",
+    "meaning": "lan sang",
+    "definition": "to spread beyond borders and affect neighbouring regions",
+    "examples": [
+      "Economic problems in one country can spill over into others."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Globalisation and trade"
+  },
+  {
+    "id": "v-ielts-pv-trickle-down",
+    "word": "trickle down",
+    "ipa": "/ˌtɹɪkəl ˈdaʊn/",
+    "pos": "phrasal verb",
+    "meaning": "lan tỏa dần xuống tầng lớp dưới",
+    "definition": "to pass gradually from top earners down to ordinary workers",
+    "examples": [
+      "Wealth does not always trickle down to ordinary workers."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Globalisation and trade"
+  },
+  {
+    "id": "v-ielts-pv-feed-into",
+    "word": "feed into",
+    "ipa": "/ˌfiːd ˈɪntʊ/",
+    "pos": "phrasal verb",
+    "meaning": "góp phần vào, tác động tới",
+    "definition": "to contribute steadily to a broader economic trend",
+    "examples": [
+      "Cheap imports feed into rising consumer demand."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Globalisation and trade"
+  },
+  {
+    "id": "v-ielts-pv-squeeze-out",
+    "word": "squeeze out",
+    "ipa": "/ˌskwiːz ˈaʊt/",
+    "pos": "phrasal verb",
+    "meaning": "ép ra khỏi thị trường",
+    "definition": "to push smaller competitors out through pricing or scale",
+    "examples": [
+      "Large chains squeeze out local traders."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Globalisation and trade"
+  },
+  {
+    "id": "v-ielts-pv-edge-out",
+    "word": "edge out",
+    "ipa": "/ˌɛdʒ ˈaʊt/",
+    "pos": "phrasal verb",
+    "meaning": "vượt sát nút, loại dần",
+    "definition": "to replace or defeat a close competitor by a small margin",
+    "examples": [
+      "Stronger international brands can gradually edge out smaller local producers."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Globalisation and trade"
+  },
+  {
+    "id": "v-ielts-pv-pour-in",
+    "word": "pour in",
+    "ipa": "/ˌpɔː ˈɪn/",
+    "pos": "phrasal verb",
+    "meaning": "đổ vào ào ạt",
+    "definition": "to flow rapidly in huge amounts from many sources",
+    "examples": [
+      "International investment began to pour in soon after trade reforms."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Globalisation and trade"
+  },
+  {
+    "id": "v-ielts-pv-pull-ahead",
+    "word": "pull ahead",
+    "ipa": "/ˌpʊl əˈhɛd/",
+    "pos": "phrasal verb",
+    "meaning": "vượt lên dẫn đầu",
+    "definition": "to gain a clear lead over competitors in growth",
+    "examples": [
+      "Some economies pull ahead because of strong exports."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Globalisation and trade"
+  },
+  {
+    "id": "v-ielts-pv-crowd-out",
+    "word": "crowd out",
+    "ipa": "/ˌkɹaʊd ˈaʊt/",
+    "pos": "phrasal verb",
+    "meaning": "chèn ép, lấn át",
+    "definition": "to leave little room or market share for local rivals",
+    "examples": [
+      "Imported goods crowd out domestic products."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Globalisation and trade"
+  },
+  {
+    "id": "v-ielts-pv-buy-up",
+    "word": "buy up",
+    "ipa": "/ˌbaɪ ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "thu mua hết",
+    "definition": "to purchase large amounts of goods or companies rapidly",
+    "examples": [
+      "Multinational corporations sometimes buy up smaller local suppliers."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Globalisation and trade"
+  },
+  {
+    "id": "v-ielts-pv-snap-up",
+    "word": "snap up",
+    "ipa": "/ˌsnap ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "nhanh tay mua",
+    "definition": "to purchase scarce bargains eagerly before stocks vanish",
+    "examples": [
+      "Bargain hunters quickly snap up discounted goods during seasonal sales."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Globalisation and trade"
+  },
+  {
+    "id": "v-ielts-pv-fan-out",
+    "word": "fan out",
+    "ipa": "/ˌfan ˈaʊt/",
+    "pos": "phrasal verb",
+    "meaning": "tỏa ra, lan rộng",
+    "definition": "to expand outward across wide markets or geographic regions",
+    "examples": [
+      "Multinational firms fan out across Asia."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Globalisation and trade"
+  },
+  {
+    "id": "v-ielts-pv-kick-in",
+    "word": "kick in",
+    "ipa": "/ˌkɪk ˈɪn/",
+    "pos": "phrasal verb",
+    "meaning": "bắt đầu có hiệu lực",
+    "definition": "to take effect officially or start producing noticeable results",
+    "examples": [
+      "New tariffs will kick in next year."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Globalisation and trade"
+  },
+  {
+    "id": "v-ielts-pv-plug-into",
+    "word": "plug into",
+    "ipa": "/ˌplʌɡ ˈɪntʊ/",
+    "pos": "phrasal verb",
+    "meaning": "kết nối vào",
+    "definition": "to integrate smoothly with a larger system or trade network",
+    "examples": [
+      "Developing economies increasingly plug into global manufacturing supply chains."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Globalisation and trade"
+  },
+  {
+    "id": "v-ielts-pv-ship-out",
+    "word": "ship out",
+    "ipa": "/ˌʃɪp ˈaʊt/",
+    "pos": "phrasal verb",
+    "meaning": "chuyển hàng đi",
+    "definition": "to dispatch manufactured goods abroad by sea or air",
+    "examples": [
+      "Container terminals ship out thousands of exported parcels daily."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Globalisation and trade"
+  },
+  {
+    "id": "v-ielts-pv-fall-back-on",
+    "word": "fall back on",
+    "ipa": "/ˌfɔːl ˌbak ˈɒn/",
+    "pos": "phrasal verb",
+    "meaning": "dựa vào (khi cần)",
+    "definition": "to rely on emergency savings when regular income drops",
+    "examples": [
+      "Many retired people fall back on their savings."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Ageing, population and welfare"
+  },
+  {
+    "id": "v-ielts-pv-top-up",
+    "word": "top up",
+    "ipa": "/ˌtɒp ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "bổ sung thêm",
+    "definition": "to add extra money or supply to bring a total up",
+    "examples": [
+      "Workers may top up their pensions with private savings."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Ageing, population and welfare"
+  },
+  {
+    "id": "v-ielts-pv-wind-down",
+    "word": "wind down",
+    "ipa": "/ˌwaɪnd ˈdaʊn/",
+    "pos": "phrasal verb",
+    "meaning": "giảm dần hoạt động, thư giãn",
+    "definition": "to reduce busy work schedules gradually toward retirement",
+    "examples": [
+      "Older workers often wind down before retirement."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Ageing, population and welfare"
+  },
+  {
+    "id": "v-ielts-pv-run-down",
+    "word": "run down",
+    "ipa": "/ˌɹʌn ˈdaʊn/",
+    "pos": "phrasal verb",
+    "meaning": "suy giảm, xuống cấp",
+    "definition": "to neglect public facilities until their quality declines badly",
+    "examples": [
+      "Rural health services have been run down."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Ageing, population and welfare"
+  },
+  {
+    "id": "v-ielts-pv-make-do-with",
+    "word": "make do with",
+    "ipa": "/ˌmeɪk ˈduː wɪð/",
+    "pos": "phrasal verb",
+    "meaning": "xoay xở với (cái có sẵn)",
+    "definition": "to manage despite limited money or fewer supplies than desired",
+    "examples": [
+      "Many pensioners must make do with very little."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Ageing, population and welfare"
+  },
+  {
+    "id": "v-ielts-pv-scrape-by",
+    "word": "scrape by",
+    "ipa": "/ˌskɹeɪp ˈbaɪ/",
+    "pos": "phrasal verb",
+    "meaning": "sống chật vật qua ngày",
+    "definition": "to cover only essential daily expenses with minimal income",
+    "examples": [
+      "Some families scrape by on a single income."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Ageing, population and welfare"
+  },
+  {
+    "id": "v-ielts-pv-tide-over",
+    "word": "tide over",
+    "ipa": "/ˌtaɪd ˈəʊvə/",
+    "pos": "phrasal verb",
+    "meaning": "giúp vượt qua giai đoạn khó khăn",
+    "definition": "to support people temporarily through a short financial crisis",
+    "examples": [
+      "Emergency welfare payments help tide over vulnerable households after job losses."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Ageing, population and welfare"
+  },
+  {
+    "id": "v-ielts-pv-pension-off",
+    "word": "pension off",
+    "ipa": "/ˌpɛnʃən ˈɒf/",
+    "pos": "phrasal verb",
+    "meaning": "cho nghỉ hưu",
+    "definition": "to retire older staff officially with a regular allowance",
+    "examples": [
+      "Some industries choose to pension off long-serving staff around age fifty-five."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Ageing, population and welfare"
+  },
+  {
+    "id": "v-ielts-pv-pull-through",
+    "word": "pull through",
+    "ipa": "/ˌpʊl ˈθɹuː/",
+    "pos": "phrasal verb",
+    "meaning": "vượt qua, hồi phục",
+    "definition": "to recover alive after serious illness or harsh hardship",
+    "examples": [
+      "Many patients pull through with proper care."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Ageing, population and welfare"
+  },
+  {
+    "id": "v-ielts-pv-lean-on",
+    "word": "lean on",
+    "ipa": "/ˌliːn ˈɒn/",
+    "pos": "phrasal verb",
+    "meaning": "dựa dẫm vào",
+    "definition": "to rely emotionally or practically on family support",
+    "examples": [
+      "Elderly parents often lean on their children."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Ageing, population and welfare"
+  },
+  {
+    "id": "v-ielts-pv-live-out",
+    "word": "live out",
+    "ipa": "/ˌlɪv ˈaʊt/",
+    "pos": "phrasal verb",
+    "meaning": "sống nốt (quãng đời)",
+    "definition": "to spend the remaining years of life in a chosen setting",
+    "examples": [
+      "Many seniors want to live out their lives at home."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Ageing, population and welfare"
+  },
+  {
+    "id": "v-ielts-pv-cut-off-from",
+    "word": "cut off from",
+    "ipa": "/ˌkʌt ˈɒf fɹəm/",
+    "pos": "phrasal verb",
+    "meaning": "bị cô lập khỏi",
+    "definition": "to isolate elderly citizens from community life and services",
+    "examples": [
+      "Older people can feel cut off from society."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Ageing, population and welfare"
+  },
+  {
+    "id": "v-ielts-pv-taper-off",
+    "word": "taper off",
+    "ipa": "/ˌteɪpə ˈɒf/",
+    "pos": "phrasal verb",
+    "meaning": "giảm dần",
+    "definition": "to become progressively lower or slower over several years",
+    "examples": [
+      "Population birth rates have begun to taper off in many developed nations."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Ageing, population and welfare"
+  },
+  {
+    "id": "v-ielts-pv-put-down",
+    "word": "put down",
+    "ipa": "/ˌpʊt ˈdaʊn/",
+    "pos": "phrasal verb",
+    "meaning": "hạ thấp, xem thường",
+    "definition": "to humiliate or criticise somebody unfairly in public",
+    "examples": [
+      "Nobody should be put down because of their gender."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Gender, equality and discrimination"
+  },
+  {
+    "id": "v-ielts-pv-fight-back",
+    "word": "fight back",
+    "ipa": "/ˌfaɪt ˈbak/",
+    "pos": "phrasal verb",
+    "meaning": "đấu tranh lại",
+    "definition": "to resist unfair treatment or opposition actively",
+    "examples": [
+      "Community groups frequently fight back against unfair hiring practices."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Gender, equality and discrimination"
+  },
+  {
+    "id": "v-ielts-pv-push-for",
+    "word": "push for",
+    "ipa": "/ˈpʊʃ fɔː/",
+    "pos": "phrasal verb",
+    "meaning": "thúc đẩy, đòi",
+    "definition": "to campaign persistently for fair reforms or rights",
+    "examples": [
+      "Equality advocates continue to push for transparent equal pay standards."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Gender, equality and discrimination"
+  },
+  {
+    "id": "v-ielts-pv-even-out",
+    "word": "even out",
+    "ipa": "/ˌiːvən ˈaʊt/",
+    "pos": "phrasal verb",
+    "meaning": "làm cho đồng đều",
+    "definition": "to make imbalances fair and equal across groups",
+    "examples": [
+      "Quotas may even out the gender balance."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Gender, equality and discrimination"
+  },
+  {
+    "id": "v-ielts-pv-pass-over",
+    "word": "pass over",
+    "ipa": "/ˌpɑːs ˈəʊvə/",
+    "pos": "phrasal verb",
+    "meaning": "bỏ qua (khi xét thăng chức)",
+    "definition": "to ignore a qualified candidate for promotion unfairly",
+    "examples": [
+      "Fair evaluation systems prevent employers from letting committees pass over talented women for promotion."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Gender, equality and discrimination"
+  },
+  {
+    "id": "v-ielts-pv-walk-out",
+    "word": "walk out",
+    "ipa": "/ˌwɔːk ˈaʊt/",
+    "pos": "phrasal verb",
+    "meaning": "đình công, bỏ ra về",
+    "definition": "to leave a workplace together in organised protest",
+    "examples": [
+      "Factory staff threatened to walk out unless pay gaps were resolved."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Gender, equality and discrimination"
+  },
+  {
+    "id": "v-ielts-pv-talk-down-to",
+    "word": "talk down to",
+    "ipa": "/ˌtɔːk ˈdaʊn tə/",
+    "pos": "phrasal verb",
+    "meaning": "nói với giọng kẻ cả",
+    "definition": "to speak to someone as if they are less intelligent",
+    "examples": [
+      "Managers should never talk down to their employees."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Gender, equality and discrimination"
+  },
+  {
+    "id": "v-ielts-pv-make-way-for",
+    "word": "make way for",
+    "ipa": "/ˌmeɪk ˈweɪ fɔː/",
+    "pos": "phrasal verb",
+    "meaning": "nhường chỗ cho",
+    "definition": "to give room for fairer systems or modern ideas",
+    "examples": [
+      "Old stereotypes must make way for new attitudes."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Gender, equality and discrimination"
+  },
+  {
+    "id": "v-ielts-pv-rise-above",
+    "word": "rise above",
+    "ipa": "/ˌɹaɪz əˈbʌv/",
+    "pos": "phrasal verb",
+    "meaning": "vượt lên trên",
+    "definition": "to overcome unfair obstacles or prejudice with dignity",
+    "examples": [
+      "Many people rise above prejudice and succeed."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Gender, equality and discrimination"
+  },
+  {
+    "id": "v-ielts-pv-hold-down",
+    "word": "hold down",
+    "ipa": "/ˌhəʊld ˈdaʊn/",
+    "pos": "phrasal verb",
+    "meaning": "giữ được (một công việc)",
+    "definition": "to keep steady employment over an extended period",
+    "examples": [
+      "Mothers can hold down a full-time job with proper support."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Gender, equality and discrimination"
+  },
+  {
+    "id": "v-ielts-pv-speak-up-for",
+    "word": "speak up for",
+    "ipa": "/ˌspiːk ˈʌp fɔː/",
+    "pos": "phrasal verb",
+    "meaning": "lên tiếng bảo vệ",
+    "definition": "to defend the rights of marginalised people publicly",
+    "examples": [
+      "We should speak up for those who are treated unfairly."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Gender, equality and discrimination"
+  },
+  {
+    "id": "v-ielts-pv-shake-up",
+    "word": "shake up",
+    "ipa": "/ˌʃeɪk ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "làm thay đổi mạnh mẽ",
+    "definition": "to reform an outdated system thoroughly from within",
+    "examples": [
+      "Equal-opportunity reforms helped shake up traditional recruitment habits."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Gender, equality and discrimination"
+  },
+  {
+    "id": "v-ielts-pv-open-up-to",
+    "word": "open up to",
+    "ipa": "/ˌəʊpən ˈʌp tə/",
+    "pos": "phrasal verb",
+    "meaning": "mở ra cho",
+    "definition": "to make jobs or opportunities accessible to everyone",
+    "examples": [
+      "Leadership pathways should open up to applicants from every background."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Gender, equality and discrimination"
+  },
+  {
+    "id": "v-ielts-pv-slip-into",
+    "word": "slip into",
+    "ipa": "/ˌslɪp ˈɪntʊ/",
+    "pos": "phrasal verb",
+    "meaning": "rơi vào (tình trạng)",
+    "definition": "to fall gradually into financial hardship or difficulty",
+    "examples": [
+      "A sudden illness can make a family slip into poverty."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Poverty and inequality"
+  },
+  {
+    "id": "v-ielts-pv-drag-down",
+    "word": "drag down",
+    "ipa": "/ˌdɹaɡ ˈdaʊn/",
+    "pos": "phrasal verb",
+    "meaning": "kéo xuống",
+    "definition": "to pull people or standards into a worse state",
+    "examples": [
+      "Debt can drag down entire communities."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Poverty and inequality"
+  },
+  {
+    "id": "v-ielts-pv-climb-out-of",
+    "word": "climb out of",
+    "ipa": "/ˌklaɪm ˈaʊt əv/",
+    "pos": "phrasal verb",
+    "meaning": "thoát ra khỏi (nghèo đói)",
+    "definition": "to rise slowly out of serious financial hardship",
+    "examples": [
+      "Economic growth has helped millions climb out of poverty."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Poverty and inequality"
+  },
+  {
+    "id": "v-ielts-pv-eke-out",
+    "word": "eke out",
+    "ipa": "/ˌiːk ˈaʊt/",
+    "pos": "phrasal verb",
+    "meaning": "xoay xở kiếm sống từ ít ỏi",
+    "definition": "to survive barely on tiny income or scarce resources",
+    "examples": [
+      "Farmers eke out a living on poor land."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Poverty and inequality"
+  },
+  {
+    "id": "v-ielts-pv-claw-back",
+    "word": "claw back",
+    "ipa": "/ˌklɔː ˈbak/",
+    "pos": "phrasal verb",
+    "meaning": "lấy lại được",
+    "definition": "to recover money or funds slowly with difficulty",
+    "examples": [
+      "Governments claw back some money through taxes."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Poverty and inequality"
+  },
+  {
+    "id": "v-ielts-pv-hold-on-to",
+    "word": "hold on to",
+    "ipa": "/ˌhəʊld ˈɒn tə/",
+    "pos": "phrasal verb",
+    "meaning": "giữ chặt",
+    "definition": "to keep possessions or housing despite financial pressure",
+    "examples": [
+      "Poor families struggle to hold on to their homes."
+    ],
+    "level": "B1",
+    "topic": "Phrasal: Poverty and inequality"
+  },
+  {
+    "id": "v-ielts-pv-sink-into",
+    "word": "sink into",
+    "ipa": "/ˌsɪŋk ˈɪntʊ/",
+    "pos": "phrasal verb",
+    "meaning": "chìm vào",
+    "definition": "to fall deeply into severe poverty or despair",
+    "examples": [
+      "Some regions sink into poverty after factories close."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Poverty and inequality"
+  },
+  {
+    "id": "v-ielts-pv-scrape-together",
+    "word": "scrape together",
+    "ipa": "/ˌskɹeɪp təˈɡɛðə/",
+    "pos": "phrasal verb",
+    "meaning": "gom góp được",
+    "definition": "to gather just enough money with great difficulty",
+    "examples": [
+      "Working families tried hard to scrape together enough savings for rent."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Poverty and inequality"
+  },
+  {
+    "id": "v-ielts-pv-dip-into",
+    "word": "dip into",
+    "ipa": "/ˌdɪp ˈɪntʊ/",
+    "pos": "phrasal verb",
+    "meaning": "rút bớt từ (tiền tiết kiệm)",
+    "definition": "to spend small portions of money kept for emergencies",
+    "examples": [
+      "Families dip into their savings to cover basic needs."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Poverty and inequality"
+  },
+  {
+    "id": "v-ielts-pv-tighten-up",
+    "word": "tighten up",
+    "ipa": "/ˌtaɪtən ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "siết chặt",
+    "definition": "to control budgets or rules much more strictly",
+    "examples": [
+      "Households tighten up their budgets during a crisis."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Poverty and inequality"
+  },
+  {
+    "id": "v-ielts-pv-pile-on",
+    "word": "pile on",
+    "ipa": "/ˌpaɪl ˈɒn/",
+    "pos": "phrasal verb",
+    "meaning": "chồng chất thêm",
+    "definition": "to add extra burdens onto existing hardship rapidly",
+    "examples": [
+      "Rising prices pile on the pressure."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Poverty and inequality"
+  },
+  {
+    "id": "v-ielts-pv-struggle-on",
+    "word": "struggle on",
+    "ipa": "/ˌstɹʌɡəl ˈɒn/",
+    "pos": "phrasal verb",
+    "meaning": "vật lộn tiếp tục",
+    "definition": "to keep coping bravely despite severe ongoing poverty",
+    "examples": [
+      "Many families struggle on with very little."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Poverty and inequality"
+  },
+  {
+    "id": "v-ielts-pv-lift-out-of",
+    "word": "lift out of",
+    "ipa": "/ˌlɪft ˈaʊt əv/",
+    "pos": "phrasal verb",
+    "meaning": "giúp thoát khỏi",
+    "definition": "to raise people permanently above the poverty line",
+    "examples": [
+      "Community grants aim to lift out of hardship those facing sudden unemployment."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Poverty and inequality"
+  },
+  {
+    "id": "v-ielts-pv-fend-for",
+    "word": "fend for",
+    "ipa": "/ˈfɛnd fɔː/",
+    "pos": "phrasal verb",
+    "meaning": "tự lo cho bản thân",
+    "definition": "to care and provide for yourself without outside help",
+    "examples": [
+      "Many orphans have to fend for themselves."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Poverty and inequality"
+  },
+  {
+    "id": "v-ielts-pv-hack-into",
+    "word": "hack into",
+    "ipa": "/ˌhak ˈɪntʊ/",
+    "pos": "phrasal verb",
+    "meaning": "xâm nhập trái phép",
+    "definition": "to break illegally into a protected computer system",
+    "examples": [
+      "Online attackers often try to hack into poorly protected company databases."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Cyber security and privacy"
+  },
+  {
+    "id": "v-ielts-pv-spy-on",
+    "word": "spy on",
+    "ipa": "/ˌspaɪ ˈɒn/",
+    "pos": "phrasal verb",
+    "meaning": "theo dõi, do thám",
+    "definition": "to monitor private user activity secretly online",
+    "examples": [
+      "Some apps spy on their users."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Cyber security and privacy"
+  },
+  {
+    "id": "v-ielts-pv-pry-into",
+    "word": "pry into",
+    "ipa": "/ˌpɹaɪ ˈɪntʊ/",
+    "pos": "phrasal verb",
+    "meaning": "tọc mạch vào",
+    "definition": "to ask or look too closely into private affairs",
+    "examples": [
+      "Companies should not pry into private lives."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Cyber security and privacy"
+  },
+  {
+    "id": "v-ielts-pv-sift-through",
+    "word": "sift through",
+    "ipa": "/ˌsɪft ˈθɹuː/",
+    "pos": "phrasal verb",
+    "meaning": "lục lọi, sàng lọc",
+    "definition": "to examine huge datasets closely to find key clues",
+    "examples": [
+      "Analysts sift through huge amounts of data."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Cyber security and privacy"
+  },
+  {
+    "id": "v-ielts-pv-lock-out",
+    "word": "lock out",
+    "ipa": "/ˌlɒk ˈaʊt/",
+    "pos": "phrasal verb",
+    "meaning": "khóa không cho truy cập",
+    "definition": "to block users from accessing their own online accounts",
+    "examples": [
+      "Faulty updates or hackers can lock out registered users from their accounts."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Cyber security and privacy"
+  },
+  {
+    "id": "v-ielts-pv-keep-out",
+    "word": "keep out",
+    "ipa": "/ˌkiːp ˈaʊt/",
+    "pos": "phrasal verb",
+    "meaning": "ngăn không cho vào",
+    "definition": "to prevent unauthorised intruders from entering a network",
+    "examples": [
+      "Strong passwords keep out intruders."
+    ],
+    "level": "B1",
+    "topic": "Phrasal: Cyber security and privacy"
+  },
+  {
+    "id": "v-ielts-pv-fend-off",
+    "word": "fend off",
+    "ipa": "/ˌfɛnd ˈɒf/",
+    "pos": "phrasal verb",
+    "meaning": "chống đỡ",
+    "definition": "to defend a system successfully against cyber attacks",
+    "examples": [
+      "Banks use software to fend off cyber attacks."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Cyber security and privacy"
+  },
+  {
+    "id": "v-ielts-pv-dig-up",
+    "word": "dig up",
+    "ipa": "/ˌdɪɡ ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "đào ra, tìm ra (thông tin)",
+    "definition": "to uncover hidden files or secret facts through investigation",
+    "examples": [
+      "Investigative reporters worked for weeks to dig up the leaked files."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Cyber security and privacy"
+  },
+  {
+    "id": "v-ielts-pv-leak-out",
+    "word": "leak out",
+    "ipa": "/ˌliːk ˈaʊt/",
+    "pos": "phrasal verb",
+    "meaning": "rò rỉ ra ngoài",
+    "definition": "to escape publicly when confidential data becomes exposed",
+    "examples": [
+      "Private customer details can easily leak out without strict encryption."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Cyber security and privacy"
+  },
+  {
+    "id": "v-ielts-pv-opt-in",
+    "word": "opt in",
+    "ipa": "/ˌɒpt ˈɪn/",
+    "pos": "phrasal verb",
+    "meaning": "đồng ý tham gia",
+    "definition": "to choose explicitly to participate in data collection",
+    "examples": [
+      "Users should opt in before their data is collected."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Cyber security and privacy"
+  },
+  {
+    "id": "v-ielts-pv-snoop-around",
+    "word": "snoop around",
+    "ipa": "/ˌsnuːp əˈɹaʊnd/",
+    "pos": "phrasal verb",
+    "meaning": "rình mò",
+    "definition": "to search quietly for weak points without permission",
+    "examples": [
+      "Hackers snoop around for weak spots."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Cyber security and privacy"
+  },
+  {
+    "id": "v-ielts-pv-trawl-through",
+    "word": "trawl through",
+    "ipa": "/ˌtɹɔːl ˈθɹuː/",
+    "pos": "phrasal verb",
+    "meaning": "lục tìm kỹ lưỡng",
+    "definition": "to search through long digital logs carefully for evidence",
+    "examples": [
+      "Security analysts systematically trawl through logs to locate suspicious logins."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: Cyber security and privacy"
+  },
+  {
+    "id": "v-ielts-pv-lock-down",
+    "word": "lock down",
+    "ipa": "/ˌlɒk ˈdaʊn/",
+    "pos": "phrasal verb",
+    "meaning": "siết chặt bảo mật",
+    "definition": "to restrict access across a network immediately after a breach",
+    "examples": [
+      "Companies lock down their networks after an attack."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Cyber security and privacy"
+  },
+  {
+    "id": "v-ielts-pv-sign-off",
+    "word": "sign off",
+    "ipa": "/ˌsaɪn ˈɒf/",
+    "pos": "phrasal verb",
+    "meaning": "ký duyệt, xác nhận",
+    "definition": "to grant formal management approval for a software update",
+    "examples": [
+      "Managers must sign off on every security update."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: Cyber security and privacy"
+  },
+  {
+    "id": "v-ielts-pv-cut-off",
+    "word": "cut off",
+    "ipa": "/ˌkʌt ˈɒf/",
+    "pos": "phrasal verb",
+    "meaning": "cắt đứt, ngắt kết nối",
+    "definition": "to sever internet connections or system access completely",
+    "examples": [
+      "Hackers cut off access to the network."
+    ],
+    "level": "B1",
+    "topic": "Phrasal: Cyber security and privacy"
+  },
+  {
+    "id": "v-ielts-pv-churn-out",
+    "word": "churn out",
+    "ipa": "/ˌtʃɜːn ˈaʊt/",
+    "pos": "phrasal verb",
+    "meaning": "sản xuất ồ ạt",
+    "definition": "to generate large quantities of content very quickly",
+    "examples": [
+      "AI can churn out articles in seconds."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: AI and automation"
+  },
+  {
+    "id": "v-ielts-pv-roll-out",
+    "word": "roll out",
+    "ipa": "/ˌɹəʊl ˈaʊt/",
+    "pos": "phrasal verb",
+    "meaning": "triển khai",
+    "definition": "to launch a new digital service across an organisation",
+    "examples": [
+      "Tech firms plan to roll out automated assistants for customer service."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: AI and automation"
+  },
+  {
+    "id": "v-ielts-pv-tap-into",
+    "word": "tap into",
+    "ipa": "/ˌtap ˈɪntʊ/",
+    "pos": "phrasal verb",
+    "meaning": "khai thác",
+    "definition": "to access and use valuable data resources effectively",
+    "examples": [
+      "Businesses tap into big data to understand customers."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: AI and automation"
+  },
+  {
+    "id": "v-ielts-pv-gear-up",
+    "word": "gear up",
+    "ipa": "/ˌɡɪə ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "chuẩn bị sẵn sàng",
+    "definition": "to prepare people or infrastructure for upcoming changes",
+    "examples": [
+      "Schools are starting to gear up for safe AI integration in classrooms."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: AI and automation"
+  },
+  {
+    "id": "v-ielts-pv-kick-off",
+    "word": "kick off",
+    "ipa": "/ˌkɪk ˈɒf/",
+    "pos": "phrasal verb",
+    "meaning": "bắt đầu",
+    "definition": "to launch a project, trial, or meeting officially",
+    "examples": [
+      "Research teams plan to kick off the automation trial next month."
+    ],
+    "level": "B1",
+    "topic": "Phrasal: AI and automation"
+  },
+  {
+    "id": "v-ielts-pv-feed-in",
+    "word": "feed in",
+    "ipa": "/ˌfiːd ˈɪn/",
+    "pos": "phrasal verb",
+    "meaning": "nhập vào",
+    "definition": "to supply training examples into a software model",
+    "examples": [
+      "Engineers feed in thousands of examples."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: AI and automation"
+  },
+  {
+    "id": "v-ielts-pv-power-up",
+    "word": "power up",
+    "ipa": "/ˌpaʊə ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "bật nguồn, khởi động",
+    "definition": "to switch electrical machinery on ready for operation",
+    "examples": [
+      "Modern assembly robots power up quickly at the start of every shift."
+    ],
+    "level": "B1",
+    "topic": "Phrasal: AI and automation"
+  },
+  {
+    "id": "v-ielts-pv-power-down",
+    "word": "power down",
+    "ipa": "/ˌpaʊə ˈdaʊn/",
+    "pos": "phrasal verb",
+    "meaning": "tắt nguồn",
+    "definition": "to switch off an electronic device to save power",
+    "examples": [
+      "Devices power down to save energy."
+    ],
+    "level": "B1",
+    "topic": "Phrasal: AI and automation"
+  },
+  {
+    "id": "v-ielts-pv-map-out",
+    "word": "map out",
+    "ipa": "/ˌmap ˈaʊt/",
+    "pos": "phrasal verb",
+    "meaning": "vạch ra",
+    "definition": "to plan a strategy or assess future risks systematically",
+    "examples": [
+      "Experts map out the risks of automation."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: AI and automation"
+  },
+  {
+    "id": "v-ielts-pv-sift-out",
+    "word": "sift out",
+    "ipa": "/ˌsɪft ˈaʊt/",
+    "pos": "phrasal verb",
+    "meaning": "lọc ra",
+    "definition": "to separate unwanted items or spam automatically",
+    "examples": [
+      "Algorithms sift out spam messages."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: AI and automation"
+  },
+  {
+    "id": "v-ielts-pv-lag-behind",
+    "word": "lag behind",
+    "ipa": "/ˌlaɡ bɪˈhaɪnd/",
+    "pos": "phrasal verb",
+    "meaning": "tụt hậu",
+    "definition": "to develop more slowly than competing peers or cities",
+    "examples": [
+      "Rural areas lag behind in digital skills."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: AI and automation"
+  },
+  {
+    "id": "v-ielts-pv-bolt-on",
+    "word": "bolt on",
+    "ipa": "/ˌbəʊlt ˈɒn/",
+    "pos": "phrasal verb",
+    "meaning": "gắn thêm",
+    "definition": "to attach extra features onto existing software tools",
+    "examples": [
+      "Developers bolt on new features to old software."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: AI and automation"
+  },
+  {
+    "id": "v-ielts-pv-lock-in",
+    "word": "lock in",
+    "ipa": "/ˌlɒk ˈɪn/",
+    "pos": "phrasal verb",
+    "meaning": "cố định, khóa chặt",
+    "definition": "to bind customers to one vendor through closed standards",
+    "examples": [
+      "Proprietary formats can lock in customers who want to switch providers."
+    ],
+    "level": "C1",
+    "topic": "Phrasal: AI and automation"
+  },
+  {
+    "id": "v-ielts-pv-wire-up",
+    "word": "wire up",
+    "ipa": "/ˌwaɪə ˈʌp/",
+    "pos": "phrasal verb",
+    "meaning": "nối dây, lắp đặt",
+    "definition": "to connect sensors or electrical circuits inside a building",
+    "examples": [
+      "Contractors wire up smart homes with automated energy sensors."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: AI and automation"
+  },
+  {
+    "id": "v-ielts-pv-hand-off",
+    "word": "hand off",
+    "ipa": "/ˌhand ˈɒf/",
+    "pos": "phrasal verb",
+    "meaning": "chuyển giao",
+    "definition": "to transfer control of routine steps to automation",
+    "examples": [
+      "Software workflows can safely hand off repetitive tasks to machines."
+    ],
+    "level": "B2",
+    "topic": "Phrasal: AI and automation"
+  }
+]

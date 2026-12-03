@@ -4261,5 +4261,579 @@
       "chấm bài",
       "writing page"
     ]
+  },
+  {
+    "id": "g-google-signin",
+    "category": "account",
+    "question": {
+      "vi": "Đăng nhập hoặc đăng ký bằng tài khoản Gmail thế nào?",
+      "en": "How do I sign in or register with a Gmail account?"
+    },
+    "answer": {
+      "vi": "Trên trang Đăng nhập (/login), bạn có thể bấm nút Tiếp tục với tài khoản Gmail (hoặc Đăng ký bằng tài khoản Gmail ở tab Tạo tài khoản), hoặc nhập địa chỉ @gmail.com và mật khẩu để vào ngay. Tài khoản Gmail đăng nhập lần đầu sẽ mặc định là Học viên, được khởi tạo sẵn lộ trình A1 đến A2 và đi thẳng vào Trang học tập để đồng bộ tiến độ trên mọi thiết bị.",
+      "en": "On the Sign-in page (/login), click Continue with Gmail (or Sign up with Gmail on the Create account tab), or enter your @gmail.com address and password. A Gmail account defaults to the Learner role, receives a starter A1 to A2 learning path and goes straight into the Learning page so your progress syncs across devices."
+    },
+    "keywords": [
+      "đăng nhập gmail",
+      "đăng ký gmail",
+      "google login",
+      "sign in with google",
+      "tài khoản google",
+      "vào trang học tập"
+    ]
+  },
+  {
+    "id": "g-admin-approval",
+    "category": "account",
+    "question": {
+      "vi": "Tài khoản Học viên và Quản trị viên khác nhau thế nào?",
+      "en": "What is the difference between a Learner account and an Admin account?"
+    },
+    "answer": {
+      "vi": "Mọi tài khoản đăng ký mới hoặc đăng nhập bằng Gmail đều mặc định là Học viên và chỉ truy cập khu vực học tập. Chỉ những tài khoản được Quản trị viên bấm Duyệt quản trị và Xác nhận duyệt trong danh sách Người dùng của trang Quản trị (/admin) mới có quyền Quản trị để xem thống kê hệ thống, quản lý học liệu và quản lý dữ liệu RAG.",
+      "en": "Every newly registered or Gmail account defaults to a Learner and only accesses the learning workspace. Only accounts explicitly approved by an existing administrator via Grant admin and Confirm admin in the Users list of the Admin page (/admin) receive the Admin role to view system metrics, manage lessons and manage RAG chunks."
+    },
+    "keywords": [
+      "quyền admin",
+      "duyệt quản trị",
+      "học viên",
+      "quản trị viên",
+      "trang admin",
+      "grant admin"
+    ]
+  },
+  {
+    "id": "g-tutor-voice",
+    "category": "practice",
+    "question": {
+      "vi": "Làm sao hỏi Tom bằng giọng nói và nghe Tom đọc câu trả lời?",
+      "en": "How do I ask Tom by voice and hear answers read aloud?"
+    },
+    "answer": {
+      "vi": "Trong khung chat của Trợ giảng Tom, bấm nút VI hoặc EN để chọn ngôn ngữ nói, rồi bấm biểu tượng micro (Hỏi bằng giọng nói) để đọc câu hỏi; chữ sẽ hiện trực tiếp trong ô nhập để bạn kiểm tra trước khi bấm Gửi. Để nghe Tom đọc, bấm nút Nghe dưới từng câu trả lời hoặc bật công tắc Tự đọc câu trả lời ở thanh đầu khung chat.",
+      "en": "In Tutor Tom's chat box, click the VI or EN button to pick your speaking language, then click the microphone button (Ask by voice) to dictate your question; the transcript appears in the input box so you can review it before pressing Send. To hear Tom speak, click Listen under any reply or turn on Read answers aloud in the chat header."
+    },
+    "keywords": [
+      "hỏi bằng giọng nói",
+      "tự đọc câu trả lời",
+      "micro trợ giảng",
+      "nghe tom đọc",
+      "voice input",
+      "read answers aloud"
+    ]
+  },
+  {
+    "id": "g-vstep-practice",
+    "category": "practice",
+    "question": {
+      "vi": "Ôn thi VSTEP B1, B2, C1 trong EnglishUp như thế nào?",
+      "en": "How do I prepare for the VSTEP B1, B2 and C1 exam in EnglishUp?"
+    },
+    "answer": {
+      "vi": "EnglishUp có bộ 250 từ vựng VSTEP chia theo 8 chủ đề ở trang Từ vựng (nhóm Từ vựng VSTEP) và 200 đề viết theo đúng cấu trúc VSTEP từ B1 đến C2 ở trang Luyện viết: 100 đề Task 1 viết thư hoặc email phản hồi (tối thiểu 120 từ) và 100 đề Task 2 viết bài luận học thuật (tối thiểu 250 từ) kèm câu hỏi gợi ý dàn bài và chấm điểm tự động.",
+      "en": "EnglishUp includes 250 VSTEP vocabulary words across 8 topics on the Vocabulary page (under the VSTEP section) and 200 VSTEP-format writing tasks from B1 to C2 on the Writing page: 100 Task 1 email reply prompts (120+ words) and 100 Task 2 essay prompts (250+ words) with guiding outline questions and automatic feedback."
+    },
+    "keywords": [
+      "vstep",
+      "ôn thi vstep",
+      "vstep b1 b2 c1",
+      "vstep writing task 1 task 2",
+      "từ vựng vstep"
+    ]
+  },
+  {
+    "id": "g-multi-language",
+    "category": "about",
+    "question": {
+      "vi": "EnglishUp có học tiếng Nhật và tiếng Trung được không?",
+      "en": "Can I also practise Japanese and Chinese in EnglishUp?"
+    },
+    "answer": {
+      "vi": "Có. Ngoài chương trình tiếng Anh A1–C2, bạn có thể chuyển bộ chọn ngôn ngữ ở thanh bên sang Tiếng Nhật (JLPT N5–N1) hoặc Tiếng Trung (HSK 1–6) để học 4.000 mục từ vựng chuyên biệt kèm phiên âm Romaji hoặc Pinyin, nghĩa tiếng Việt, câu ví dụ và bài luyện tương ứng.",
+      "en": "Yes. Alongside the A1–C2 English curriculum, you can switch the language picker in the sidebar to Japanese (JLPT N5–N1) or Chinese (HSK 1–6) to study 4,000 dedicated vocabulary items with Romaji or Pinyin, Vietnamese meanings, example sentences and practice exercises."
+    },
+    "keywords": [
+      "tiếng nhật",
+      "tiếng trung",
+      "japanese",
+      "chinese",
+      "jlpt",
+      "hsk",
+      "ngôn ngữ học"
+    ]
+  },
+  {
+    "id": "g-gr-conditional-3",
+    "category": "grammar",
+    "question": {
+      "vi": "Câu điều kiện loại 3 và câu điều kiện hỗn hợp dùng thế nào?",
+      "en": "How do I use the third conditional and mixed conditionals?"
+    },
+    "answer": {
+      "vi": "Câu điều kiện loại 3 giả định điều trái với quá khứ: If + S + had + V3/ed, S + would/could/might + have + V3/ed (If I had left earlier, I wouldn't have missed the train). Câu điều kiện hỗn hợp nối nguyên nhân trong quá khứ với kết quả ở hiện tại: If + S + had + V3/ed, S + would + V nguyên mẫu (If I had slept well last night, I wouldn't feel tired now).",
+      "en": "The third conditional imagines a different past: If + S + had + past participle, S + would/could/might + have + past participle (If I had left earlier, I wouldn't have missed the train). A mixed conditional links a past cause to a present result: If + S + had + past participle, S + would + base verb (If I had slept well last night, I wouldn't feel tired now)."
+    },
+    "keywords": [
+      "điều kiện loại 3",
+      "third conditional",
+      "mixed conditional",
+      "điều kiện hỗn hợp",
+      "if had would have"
+    ]
+  },
+  {
+    "id": "g-gr-wish-if-only",
+    "category": "grammar",
+    "question": {
+      "vi": "Cách dùng wish và if only ở hiện tại, quá khứ và tương lai?",
+      "en": "How do I use wish and if only for the present, past and future?"
+    },
+    "answer": {
+      "vi": "Khi ước điều trái với hiện tại, lùi về quá khứ đơn: S + wish(es) + S + V2/ed hoặc were (I wish I knew the answer; I wish it were warmer). Khi tiếc nuối điều đã xảy ra trong quá khứ, lùi về quá khứ hoàn thành: S + wish(es) + S + had + V3/ed (I wish I had prepared better). Khi phàn nàn hoặc mong thay đổi ở tương lai, dùng would + V (I wish the rain would stop). If only dùng giống hệt wish nhưng nhấn mạnh hơn.",
+      "en": "For a wish about the present, use the past simple: S + wish(es) + S + past verb or were (I wish I knew the answer; I wish it were warmer). For regret about the past, use the past perfect: S + wish(es) + S + had + past participle (I wish I had prepared better). For a change you want in the future, use would + base verb (I wish the rain would stop). If only follows the same patterns with stronger emphasis."
+    },
+    "keywords": [
+      "câu ước",
+      "wish",
+      "if only",
+      "i wish i were",
+      "i wish i had"
+    ]
+  },
+  {
+    "id": "g-gr-inversion",
+    "category": "grammar",
+    "question": {
+      "vi": "Đảo ngữ với Never, Not only, Hardly, No sooner dùng thế nào?",
+      "en": "How does inversion work with Never, Not only, Hardly and No sooner?"
+    },
+    "answer": {
+      "vi": "Khi đặt trạng từ phủ định hoặc giới hạn lên đầu câu để nhấn mạnh, ta đảo trợ động từ lên trước chủ ngữ như câu hỏi: Never have I seen such a clear plan; Not only did she finish early, but she also helped the team; Hardly/Scarcely had we arrived when it started to rain; No sooner had the meeting begun than the power went out. Lưu ý Hardly đi với when, còn No sooner đi với than.",
+      "en": "When a negative or limiting adverb opens a sentence for emphasis, put the auxiliary before the subject as in a question: Never have I seen such a clear plan; Not only did she finish early, but she also helped the team; Hardly/Scarcely had we arrived when it started to rain; No sooner had the meeting begun than the power went out. Pair Hardly with when and No sooner with than."
+    },
+    "keywords": [
+      "đảo ngữ",
+      "inversion",
+      "not only but also",
+      "no sooner than",
+      "hardly when",
+      "never have i"
+    ]
+  },
+  {
+    "id": "g-gr-cleft-sentences",
+    "category": "grammar",
+    "question": {
+      "vi": "Câu chẻ (It is... that... và What... is...) dùng để làm gì?",
+      "en": "How do I use cleft sentences with It is... that... and What... is...?"
+    },
+    "answer": {
+      "vi": "Câu chẻ dùng để nhấn mạnh một thành phần trong câu. Mẫu 1: It + is/was + phần nhấn mạnh + that/who + mệnh đề còn lại (It was Lan who solved the problem yesterday). Mẫu 2 (Wh-cleft): What + S + V + is/was +(to) V hoặc danh từ (What matters most is daily practice; What we need is a clear schedule). Hai cấu trúc này rất hữu ích trong Speaking và Writing để làm nổi bật luận điểm.",
+      "en": "Cleft sentences highlight one specific part of a statement. Pattern 1: It + is/was + focused element + that/who + rest of clause (It was Lan who solved the problem yesterday). Pattern 2 (Wh-cleft): What + S + V + is/was + (to) V or noun phrase (What matters most is daily practice; What we need is a clear schedule). Both structures help spotlight key arguments in Speaking and Writing."
+    },
+    "keywords": [
+      "câu chẻ",
+      "cleft sentence",
+      "it is that",
+      "what i need is",
+      "nhấn mạnh câu"
+    ]
+  },
+  {
+    "id": "g-gr-participle-clauses",
+    "category": "grammar",
+    "question": {
+      "vi": "Rút gọn mệnh đề cùng chủ ngữ bằng V-ing và V3/ed thế nào?",
+      "en": "How do I reduce clauses with the same subject using V-ing and past participles?"
+    },
+    "answer": {
+      "vi": "Khi hai mệnh đề có cùng chủ ngữ, bạn có thể rút gọn mệnh đề phụ: dùng V-ing nếu hành động mang nghĩa chủ động (Feeling tired, she went to bed early), dùng V3/ed nếu mang nghĩa bị động (Written in simple English, the book is easy to read), và dùng Having + V3/ed để nhấn mạnh hành động đã hoàn tất trước hành động chính (Having finished the report, he went home). Không rút gọn nếu hai vế khác chủ ngữ.",
+      "en": "When two clauses share the same subject, you can shorten the dependent clause: use V-ing for an active action (Feeling tired, she went to bed early), a past participle (V3/ed) for a passive meaning (Written in simple English, the book is easy to read), and Having + past participle when the first action finished before the main one (Having finished the report, he went home). Never reduce if the two clauses have different subjects."
+    },
+    "keywords": [
+      "rút gọn mệnh đề",
+      "participle clause",
+      "having v3",
+      "đồng chủ ngữ",
+      "dangling participle"
+    ]
+  },
+  {
+    "id": "g-gr-subjunctive",
+    "category": "grammar",
+    "question": {
+      "vi": "Sau suggest, recommend, essential, important chia động từ thế nào?",
+      "en": "How do I use the subjunctive after suggest, recommend, essential and important?"
+    },
+    "answer": {
+      "vi": "Trong thức giả định (Subjunctive), sau các động từ như suggest, recommend, insist, demand, propose hoặc tính từ như essential, important, necessary, vital, urgent + that + S + (should) + V nguyên mẫu không chia theo ngôi hay thì: The doctor recommended that he drink more water; It is essential that every learner practise regularly. Nếu không có that + S, sau suggest và recommend dùng V-ing (She suggested taking a break).",
+      "en": "In the mandative subjunctive, after verbs like suggest, recommend, insist, demand, propose or adjectives like essential, important, necessary, vital, urgent + that + subject, use (should +) the base verb for all persons and tenses: The doctor recommended that he drink more water; It is essential that every learner practise regularly. Without that + subject, follow suggest and recommend with V-ing (She suggested taking a break)."
+    },
+    "keywords": [
+      "thức giả định",
+      "subjunctive",
+      "suggest that",
+      "recommend that",
+      "it is essential that"
+    ]
+  },
+  {
+    "id": "g-gr-modal-perfect",
+    "category": "grammar",
+    "question": {
+      "vi": "Must have, should have, could have, might have + V3 khác nhau thế nào?",
+      "en": "What is the difference between must have, should have, could have and might have + past participle?"
+    },
+    "answer": {
+      "vi": "Cấu trúc modal + have + V3/ed nói về quá khứ: must have + V3 là suy đoán chắc chắn đã xảy ra (He must have forgotten the meeting); can't/couldn't have + V3 là chắc chắn đã không xảy ra (She can't have left yet); might/may/could have + V3 là có lẽ đã xảy ra nhưng không chắc (They might have taken an earlier bus); còn should have + V3 là đáng lẽ nên làm nhưng thực tế đã không làm (I should have checked the deadline).",
+      "en": "Modal + have + past participle looks back at the past: must have + V3 expresses a strong deduction that something happened (He must have forgotten the meeting); can't/couldn't have + V3 means it almost certainly did not happen (She can't have left yet); might/may/could have + V3 means it possibly happened (They might have taken an earlier bus); and should have + V3 expresses regret about something that was not done (I should have checked the deadline)."
+    },
+    "keywords": [
+      "modal have v3",
+      "must have",
+      "should have",
+      "could have",
+      "might have",
+      "suy đoán quá khứ"
+    ]
+  },
+  {
+    "id": "g-w-complement-compliment",
+    "category": "words",
+    "question": {
+      "vi": "Complement và compliment khác nhau thế nào?",
+      "en": "What is the difference between complement and compliment?"
+    },
+    "answer": {
+      "vi": "Complement (chữ e ở giữa, liên quan đến complete) là bổ sung, kết hợp hài hòa làm nhau trọn vẹn hơn: The simple diagram complements the clear explanation. Compliment (chữ i ở giữa) là lời khen ngợi hoặc khen ai đó: She paid him a nice compliment on his pronunciation.",
+      "en": "Complement (spelled with an e, like complete) means to go well with something and make it more complete: The simple diagram complements the clear explanation. Compliment (spelled with an i) is a polite expression of praise: She paid him a nice compliment on his pronunciation."
+    },
+    "keywords": [
+      "complement",
+      "compliment",
+      "bổ sung",
+      "khen ngợi",
+      "complement vs compliment"
+    ]
+  },
+  {
+    "id": "g-w-historic-historical",
+    "category": "words",
+    "question": {
+      "vi": "Historic và historical khác nhau ở đâu?",
+      "en": "What is the difference between historic and historical?"
+    },
+    "answer": {
+      "vi": "Historic dùng cho sự kiện, địa điểm hoặc quyết định mang tính bước ngoặt, quan trọng và đi vào lịch sử (a historic agreement: hiệp định lịch sử; a historic building: tòa nhà có giá trị lịch sử lớn). Historical nghĩa là thuộc về lịch sử, có thật trong quá khứ hoặc liên quan đến việc nghiên cứu lịch sử (historical documents: tài liệu lịch sử; a historical novel: tiểu thuyết lịch sử).",
+      "en": "Historic describes something famous, important or influential in history (a historic agreement, a historic building). Historical means connected with the study of history or existing in the past (historical documents, a historical novel, historical research)."
+    },
+    "keywords": [
+      "historic",
+      "historical",
+      "lịch sử",
+      "historic vs historical"
+    ]
+  },
+  {
+    "id": "g-w-chance-opportunity",
+    "category": "words",
+    "question": {
+      "vi": "Chance, opportunity và possibility khác nhau thế nào?",
+      "en": "How do chance, opportunity and possibility differ?"
+    },
+    "answer": {
+      "vi": "Opportunity là cơ hội thuận lợi để bạn đạt được mục tiêu (thường mang sắc thái tích cực, trang trọng: a career opportunity, equal opportunities). Chance vừa là cơ hội vừa có yếu tố may rủi, tình cờ hoặc xác suất (by chance: tình cờ; a 50% chance of rain; give me a chance). Possibility là khả năng một việc có thể xảy ra hay không (There is a possibility that the flight will be delayed).",
+      "en": "Opportunity is a favourable situation that lets you achieve something positive (a career opportunity, equal opportunities). Chance can mean an opportunity, luck or probability (by chance, a 50% chance of rain, give me a chance). Possibility refers to whether something might happen or be true (There is a possibility that the flight will be delayed)."
+    },
+    "keywords": [
+      "chance",
+      "opportunity",
+      "possibility",
+      "cơ hội",
+      "khả năng"
+    ]
+  },
+  {
+    "id": "g-w-problem-issue-trouble",
+    "category": "words",
+    "question": {
+      "vi": "Problem, issue và trouble dùng khác nhau thế nào?",
+      "en": "What is the difference between problem, issue and trouble?"
+    },
+    "answer": {
+      "vi": "Problem là danh từ đếm được chỉ vấn đề, trục trặc cần giải quyết (solve a problem, a technical problem). Issue là danh từ đếm được chỉ chủ đề đang bàn luận, tranh luận hoặc vấn đề xã hội/công việc nhẹ nhàng hơn problem (environmental issues, raise an issue). Trouble thường không đếm được, chỉ rắc rối, phiền phức hoặc khó khăn cá nhân (be in trouble, have trouble sleeping).",
+      "en": "Problem is a countable noun for a difficulty that needs to be solved (solve a problem, a technical problem). Issue is a countable noun for a topic of debate, a social question or a diplomatic way to name a problem (environmental issues, raise an issue). Trouble is usually uncountable and refers to distress, inconvenience or difficulty (be in trouble, have trouble sleeping)."
+    },
+    "keywords": [
+      "problem",
+      "issue",
+      "trouble",
+      "vấn đề",
+      "rắc rối"
+    ]
+  },
+  {
+    "id": "g-w-salary-wage-income",
+    "category": "words",
+    "question": {
+      "vi": "Salary, wage và income khác nhau ra sao?",
+      "en": "What is the difference between salary, wage and income?"
+    },
+    "answer": {
+      "vi": "Salary là tiền lương cố định trả theo tháng hoặc năm cho công việc chuyên môn, văn phòng (a monthly salary). Wage (thường dùng số nhiều wages) là tiền công trả theo giờ, theo ngày hoặc theo tuần (an hourly wage, minimum wage). Income là tổng thu nhập từ mọi nguồn như lương, kinh doanh, đầu tư (household income, high-income families).",
+      "en": "Salary is a fixed regular payment agreed per month or per year for professional or office work (a monthly salary). Wage (often plural, wages) is pay calculated by the hour, day or week (an hourly wage, minimum wage). Income is all the money a person or household receives from work, business or investments (household income, high-income families)."
+    },
+    "keywords": [
+      "salary",
+      "wage",
+      "wages",
+      "income",
+      "tiền lương",
+      "thu nhập"
+    ]
+  },
+  {
+    "id": "g-w-travel-trip-journey",
+    "category": "words",
+    "question": {
+      "vi": "Travel, trip, journey và voyage phân biệt thế nào?",
+      "en": "How do I distinguish travel, trip, journey and voyage?"
+    },
+    "answer": {
+      "vi": "Travel là động từ hoặc danh từ không đếm được chỉ việc đi lại nói chung (Air travel is faster; không nói a travel). Trip là danh từ đếm được chỉ toàn bộ chuyến đi có đi và về cùng mục đích cụ thể (a business trip, a day trip, take a trip). Journey chỉ quãng đường di chuyển từ điểm A đến điểm B, thường dài (a two-hour train journey). Voyage là chuyến hải trình dài bằng tàu biển hoặc vào vũ trụ.",
+      "en": "Travel is a verb or an uncountable noun for travelling in general (Air travel is faster; never say a travel). Trip is a countable noun for the whole visit there and back for business or pleasure (a business trip, a day trip, take a trip). Journey focuses on the act and distance of travelling from one place to another (a two-hour train journey). Voyage is a long journey by sea or in space."
+    },
+    "keywords": [
+      "travel",
+      "trip",
+      "journey",
+      "voyage",
+      "chuyến đi"
+    ]
+  },
+  {
+    "id": "g-p-online-meeting",
+    "category": "phrases",
+    "question": {
+      "vi": "Họp trực tuyến (Zoom, Meet, Teams) cần những mẫu câu nào?",
+      "en": "What English phrases are useful in online meetings?"
+    },
+    "answer": {
+      "vi": "Kiểm tra âm thanh và màn hình: Can everyone hear me clearly? / Let me share my screen. / Can you see my slide now? Khi bị ồn hoặc mất tiếng: You're on mute. / Your audio is breaking up a bit; could you repeat that? Khi muốn phát biểu: Sorry to jump in, may I add a quick point? Kết thúc cuộc họp: I'll send a quick recap in the chat. Thanks everyone for joining!",
+      "en": "Checking audio and screen: Can everyone hear me clearly? / Let me share my screen. / Can you see my slide now? When there is noise or a connection issue: You're on mute. / Your audio is breaking up a bit; could you repeat that? Joining the discussion: Sorry to jump in, may I add a quick point? Wrapping up: I'll send a quick recap in the chat. Thanks everyone for joining!"
+    },
+    "keywords": [
+      "họp online",
+      "online meeting",
+      "zoom",
+      "share screen",
+      "you are on mute"
+    ]
+  },
+  {
+    "id": "g-p-presentation",
+    "category": "phrases",
+    "question": {
+      "vi": "Thuyết trình bằng tiếng Anh mở đầu, chuyển ý và kết bài thế nào?",
+      "en": "How do I open, transition and close a presentation in English?"
+    },
+    "answer": {
+      "vi": "Mở đầu: Good morning everyone. Today I'd like to walk you through our plan for... / My talk is divided into three main parts. Chuyển ý: Moving on to the second point... / Let's take a closer look at this chart. Tóm tắt và mở phần hỏi đáp: To sum up, our key priority is... / Thank you for your attention. I'd be happy to take any questions now.",
+      "en": "Opening: Good morning everyone. Today I'd like to walk you through our plan for... / My talk is divided into three main parts. Transitioning: Moving on to the second point... / Let's take a closer look at this chart. Summarising and Q&A: To sum up, our key priority is... / Thank you for your attention. I'd be happy to take any questions now."
+    },
+    "keywords": [
+      "thuyết trình",
+      "presentation",
+      "bài thuyết trình",
+      "chuyển ý",
+      "q and a"
+    ]
+  },
+  {
+    "id": "g-p-negotiation",
+    "category": "phrases",
+    "question": {
+      "vi": "Đồng tình một phần hoặc từ chối khéo trong công việc nói thế nào?",
+      "en": "How do I partially agree or politely decline at work?"
+    },
+    "answer": {
+      "vi": "Đồng tình một phần: I see your point, However, we also need to consider... / That makes sense in theory, but timeline-wise it might be tight. Đề xuất phương án thay thế: What if we split the delivery into two phases? Từ chối khéo khi quá tải: I'd love to help, but my plate is full today. Could we look at it tomorrow morning?",
+      "en": "Partially agreeing: I see your point; however, we also need to consider... / That makes sense in theory, but timeline-wise it might be tight. Proposing an alternative: What if we split the delivery into two phases? Declining politely when busy: I'd love to help, but my plate is full today. Could we look at it tomorrow morning?"
+    },
+    "keywords": [
+      "từ chối khéo",
+      "thương lượng",
+      "negotiation",
+      "đồng ý một phần",
+      "polite disagreement"
+    ]
+  },
+  {
+    "id": "g-p-networking",
+    "category": "phrases",
+    "question": {
+      "vi": "Làm quen với đồng nghiệp mới hoặc đối tác nói những câu nào?",
+      "en": "What phrases help when meeting new colleagues or partners?"
+    },
+    "answer": {
+      "vi": "Chào và giới thiệu: Hi, I don't think we've met yet — I'm Minh from the product team. Hỏi thăm công việc: How long have you been with the company? / What project are you focusing on this quarter? Giữ liên lạc khi kết thúc: It was great talking with you. Let's stay in touch / Shall we connect on email?",
+      "en": "Greeting and introducing yourself: Hi, I don't think we've met yet — I'm Minh from the product team. Asking about work: How long have you been with the company? / What project are you focusing on this quarter? Keeping in touch: It was great talking with you. Let's stay in touch / Shall we connect on email?"
+    },
+    "keywords": [
+      "làm quen đồng nghiệp",
+      "networking",
+      "giao tiếp công sở",
+      "new colleague",
+      "stay in touch"
+    ]
+  },
+  {
+    "id": "g-pr-flap-t",
+    "category": "pronunciation",
+    "question": {
+      "vi": "Vì sao người Mỹ đọc water, better, city nghe giống âm /d/?",
+      "en": "Why does /t/ in water, better and city sound like /d/ in American English?"
+    },
+    "answer": {
+      "vi": "Đó là hiện tượng Flap T (/ɾ/) trong tiếng Anh Mỹ: khi âm /t/ (hoặc /d/) đứng giữa hai nguyên âm và âm tiết sau không nhận trọng âm, đầu lưỡi chỉ chạm nhanh vào vòm miệng như âm /d/ nhẹ trong water, better, letter, city, meeting, hoặc khi nối từ như get up, put it on. Trong tiếng Anh Anh chuẩn, âm /t/ ở các từ này vẫn được bật rõ là /t/.",
+      "en": "That is the American English Flap T (/ɾ/): when /t/ (or /d/) stands between two vowels and the second syllable is unstressed, the tongue taps the ridge behind the upper teeth quickly, sounding like a soft /d/ in water, better, letter, city, meeting, or across words in get up and put it on. In standard British English, /t/ is still pronounced as a crisp /t/."
+    },
+    "keywords": [
+      "flap t",
+      "water better",
+      "anh mỹ đọc t thành d",
+      "american t",
+      "phát âm t"
+    ]
+  },
+  {
+    "id": "g-pr-ed-adjectives",
+    "category": "pronunciation",
+    "question": {
+      "vi": "Những tính từ đuôi -ed nào luôn đọc là /ɪd/ dù không kết thúc bằng t, d?",
+      "en": "Which -ed adjectives are pronounced with /ɪd/ even without a /t/ or /d/ ending?"
+    },
+    "answer": {
+      "vi": "Một số tính từ cổ đuôi -ed luôn đọc phần đuôi là /ɪd/ thay vì theo quy tắc động từ thông thường: naked /ˈneɪkɪd/ (trần trụi), wicked /ˈwɪkɪd/ (độc ác), beloved /bɪˈlʌvɪd/ (yêu dấu), sacred /ˈseɪkrɪd/ (thiêng liêng), rugged /ˈrʌɡɪd/ (gồ ghề), và learned /ˈlɜːnɪd/ khi là tính từ nghĩa là uyên bác (khác với động từ learned /lɜːnd/).",
+      "en": "Several historical -ed adjectives always pronounce the ending as /ɪd/ rather than following regular verb rules: naked /ˈneɪkɪd/, wicked /ˈwɪkɪd/, beloved /bɪˈlʌvɪd/, sacred /ˈseɪkrɪd/, rugged /ˈrʌɡɪd/, and learned /ˈlɜːnɪd/ when used as an adjective meaning scholarly (unlike the past verb learned /lɜːnd/)."
+    },
+    "keywords": [
+      "naked wicked",
+      "ngoại lệ đuôi ed",
+      "tính từ đuôi ed",
+      "beloved learned sacred"
+    ]
+  },
+  {
+    "id": "g-pr-word-family-stress",
+    "category": "pronunciation",
+    "question": {
+      "vi": "Vì sao photograph và photographer nhấn trọng âm khác nhau?",
+      "en": "Why do photograph and photographer have different stress?"
+    },
+    "answer": {
+      "vi": "Trong tiếng Anh, hậu tố làm trọng âm dịch chuyển: danh từ gốc PHO-to-graph /ˈfəʊtəɡrɑːf/ nhấn âm 1; khi thêm hậu tố -er/-graphy chỉ người hoặc lĩnh vực, trọng âm rơi vào âm tiết thứ 3 tính từ cuối trong pho-TOG-ra-pher /fəˈtɒɡrəfə/ và pho-TOG-ra-phy; khi thêm hậu tố -ic, trọng âm luôn rơi ngay trước -ic trong pho-to-GRAPH-ic /ˌfəʊtəˈɡræfɪk/. Quy tắc này cũng đúng với e-CON-o-my, e-co-NOM-ic và pol-i-TI-cian.",
+      "en": "In English, suffixes shift primary stress across a word family: the base noun PHO-to-graph /ˈfəʊtəɡrɑːf/ stresses syllable 1; adding -er or -graphy puts stress on the third syllable from the end in pho-TOG-ra-pher /fəˈtɒɡrəfə/ and pho-TOG-ra-phy; adding -ic pulls stress onto the syllable right before -ic in pho-to-GRAPH-ic /ˌfəʊtəˈɡræfɪk/. The same shift appears in e-CON-o-my and e-co-NOM-ic."
+    },
+    "keywords": [
+      "trọng âm họ từ",
+      "photograph photographer photographic",
+      "economy economic",
+      "word family stress"
+    ]
+  },
+  {
+    "id": "g-wr-vstep-task1",
+    "category": "writing",
+    "question": {
+      "vi": "Viết thư và email VSTEP Writing Task 1 cần lưu ý gì?",
+      "en": "How should I write a VSTEP Writing Task 1 letter or email?"
+    },
+    "answer": {
+      "vi": "Bài VSTEP Writing Task 1 yêu cầu viết tối thiểu 120 từ trong khoảng 20 phút để phản hồi một email hoặc bức thư. Bước 1: xác định người nhận là bạn bè (thân mật: Hi Alex, ... Best wishes,) hay cấp trên/khách hàng (trang trọng: Dear Mr. Smith, ... Yours sincerely,). Bước 2: nêu rõ lý do viết thư ngay câu đầu. Bước 3: trả lời đầy đủ tất cả 3–4 câu hỏi hoặc yêu cầu trong email gốc, mỗi ý phát triển 2–3 câu rõ ràng.",
+      "en": "VSTEP Writing Task 1 asks for at least 120 words in about 20 minutes to reply to an email or letter. Step 1: check whether the recipient is a friend (informal: Hi Alex, ... Best wishes,) or a manager/organization (formal: Dear Mr. Smith, ... Yours sincerely,). Step 2: state the purpose of your email in the opening line. Step 3: answer all 3–4 questions or requests from the source email, developing each point in 2–3 clear sentences."
+    },
+    "keywords": [
+      "vstep task 1",
+      "viết thư vstep",
+      "email vstep",
+      "120 từ",
+      "vstep writing"
+    ]
+  },
+  {
+    "id": "g-wr-vstep-task2",
+    "category": "writing",
+    "question": {
+      "vi": "Viết bài luận VSTEP Writing Task 2 đạt điểm B2, C1 thế nào?",
+      "en": "How do I write a VSTEP Writing Task 2 essay for B2 or C1?"
+    },
+    "answer": {
+      "vi": "Bài VSTEP Writing Task 2 chiếm 2/3 tổng điểm viết, yêu cầu ít nhất 250 từ trong 40 phút. Bố cục chuẩn gồm 4 đoạn: Mở bài (paraphrase chủ đề từ đoạn trích và nêu rõ quan điểm/mục đích bài luận); 2 đoạn Thân bài (mỗi đoạn có câu chủ đề rõ ràng, giải thích lý do và đưa ví dụ thực tế kèm từ nối mạch lạc); Kết bài (tóm tắt lại các ý chính bằng từ ngữ khác). Để lên B2–C1, hãy kết hợp câu phức, mệnh đề quan hệ và collocation học thuật.",
+      "en": "VSTEP Writing Task 2 carries two-thirds of the writing score and requires at least 250 words in 40 minutes. Use a 4-paragraph structure: Introduction (paraphrase the topic from the article extract and state your thesis); 2 Body paragraphs (each with a clear topic sentence, explanation and concrete example linked smoothly); Conclusion (restate the main points in fresh words). For B2–C1, combine complex sentences, relative clauses and academic collocations."
+    },
+    "keywords": [
+      "vstep task 2",
+      "bài luận vstep",
+      "250 từ",
+      "vstep essay",
+      "cấu trúc bài luận"
+    ]
+  },
+  {
+    "id": "g-wr-topic-sentences",
+    "category": "writing",
+    "question": {
+      "vi": "Câu chủ đề (Topic sentence) của đoạn thân bài viết thế nào cho rõ?",
+      "en": "How do I write a clear topic sentence for a body paragraph?"
+    },
+    "answer": {
+      "vi": "Câu chủ đề đứng đầu đoạn thân bài và báo ngay cho người đọc biết toàn bộ đoạn đó chứng minh ý gì. Một câu chủ đề tốt gồm chủ đề + hướng lập luận cụ thể (Thay vì viết chung chung: Public transport is important, hãy viết rõ: Investing in public transport reduces traffic congestion in major cities). Mọi câu giải thích và ví dụ phía sau trong đoạn chỉ tập trung làm rõ cho câu chủ đề này.",
+      "en": "A topic sentence opens a body paragraph and tells the reader exactly what that paragraph proves. A strong topic sentence names the topic and the specific controlling idea (instead of a vague Public transport is important, write Investing in public transport reduces traffic congestion in major cities). Every explanation and example in the rest of the paragraph should support that single claim."
+    },
+    "keywords": [
+      "câu chủ đề",
+      "topic sentence",
+      "mở đầu đoạn thân bài",
+      "controlling idea"
+    ]
+  },
+  {
+    "id": "g-wr-cohesion",
+    "category": "writing",
+    "question": {
+      "vi": "Làm sao liên kết câu mượt mà mà không lặp từ nối đầu câu?",
+      "en": "How can I connect sentences smoothly without overusing sentence-initial linkers?"
+    },
+    "answer": {
+      "vi": "Thay vì đầu câu nào cũng đặt Firstly, Moreover, Furthermore, bạn hãy dùng từ tham chiếu và danh từ tóm tắt (this trend, these measures, such policies, doing so) để móc nối với ý vừa nêu ở câu trước: Many cities have expanded cycling lanes. This investment not only cuts emissions but also encourages daily exercise. Cách này giúp bài viết tự nhiên và đạt điểm Cohesion cao hơn.",
+      "en": "Instead of starting every sentence with Firstly, Moreover or Furthermore, use reference words and summary nouns (this trend, these measures, such policies, doing so) to hook back to the previous sentence: Many cities have expanded cycling lanes. This investment not only cuts emissions but also encourages daily exercise. Referencing creates natural flow and raises your Cohesion score."
+    },
+    "keywords": [
+      "cohesion",
+      "liên kết câu",
+      "this trend",
+      "such measures",
+      "coherence and cohesion"
+    ]
+  },
+  {
+    "id": "g-wr-common-errors",
+    "category": "writing",
+    "question": {
+      "vi": "5 lỗi ngữ pháp làm mất điểm nhiều nhất trong bài viết tiếng Anh là gì?",
+      "en": "What are the 5 most common grammar mistakes that lower writing scores?"
+    },
+    "answer": {
+      "vi": "5 lỗi phổ biến nhất là: (1) Nối hai mệnh đề độc lập chỉ bằng dấu phẩy (Comma splice: It rained heavily, we stayed home -> sửa bằng dấu chấm, dấu chấm phẩy hoặc thêm so/because); (2) Quên chia động từ số ít/số nhiều theo chủ ngữ chính của cụm danh từ dài; (3) Dùng danh từ đếm được số ít mà thiếu mạo từ a/an/the; (4) Viết câu cụt thiếu động từ chính sau Because/Although; (5) Dùng từ viết tắt (don't, can't) trong bài luận trang trọng.",
+      "en": "The 5 most common mistakes are: (1) Joining two independent clauses with only a comma (comma splice: It rained heavily, we stayed home — fix with a full stop, semicolon or conjunction like so/because); (2) Subject-verb disagreement after a long noun phrase; (3) Leaving a singular countable noun without a/an/the; (4) Writing sentence fragments starting with Because or Although with no main clause; (5) Using contractions (don't, can't) in formal essays."
+    },
+    "keywords": [
+      "lỗi bài viết",
+      "comma splice",
+      "run-on sentence",
+      "lỗi ngữ pháp writing",
+      "mất điểm writing"
+    ]
   }
 ]

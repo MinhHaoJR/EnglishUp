@@ -5,6 +5,8 @@ import collocations from './vocabulary-collocations.json';
 import commonVerbs from './vocabulary-verbs.json';
 import synonyms from './vocabulary-synonyms.json';
 import vstepVocabulary from './vocabulary-vstep.json';
+import ieltsCollocations from './vocabulary-ielts-collocations.json';
+import ieltsPhrasal from './vocabulary-ielts-phrasal.json';
 import structures from './structures.json';
 import reading from './reading.json';
 import listening from './listening.json';
@@ -33,6 +35,8 @@ const files: Record<string, { id: string }[]> = {
     ...commonVerbs,
     ...synonyms,
     ...vstepVocabulary,
+    ...ieltsCollocations,
+    ...ieltsPhrasal,
   ],
   structure: structures,
   reading,

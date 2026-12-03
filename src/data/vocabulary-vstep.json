@@ -1584,5 +1584,1669 @@
     ],
     "level": "B1",
     "topic": "VSTEP: Causes, effects and money"
+  },
+  {
+    "id": "v-vstep-excessive-consumption",
+    "word": "excessive consumption",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "việc tiêu thụ quá mức",
+    "definition": "eating, drinking, or using far more of something than is healthy or necessary",
+    "examples": [
+      "Doctors warn that excessive consumption of sweet soda harms children's teeth and weight."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Health and lifestyle"
+  },
+  {
+    "id": "v-vstep-pre-made-food",
+    "word": "pre-made food",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "thức ăn được chuẩn bị sẵn",
+    "definition": "ready-to-eat meals cooked and packaged in advance so people only heat them",
+    "examples": [
+      "Busy office workers often buy pre-made food instead of cooking fresh soup at home."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Health and lifestyle"
+  },
+  {
+    "id": "v-vstep-processed-food",
+    "word": "processed food",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "thực phẩm chế biến sẵn",
+    "definition": "food changed in factories with extra salt, sugar, or oil to last longer",
+    "examples": [
+      "Replacing salty processed food with fresh fruit helps lower blood pressure naturally."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Health and lifestyle"
+  },
+  {
+    "id": "v-vstep-home-cooked-food",
+    "word": "home-cooked food",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "thức ăn được nấu tại nhà",
+    "definition": "meals prepared freshly in a family kitchen rather than ordered from outside",
+    "examples": [
+      "Sharing warm home-cooked food every evening helps family members stay healthier together."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Health and lifestyle"
+  },
+  {
+    "id": "v-vstep-unhealthy-diet",
+    "word": "unhealthy diet",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "chế độ ăn không lành mạnh",
+    "definition": "an eating habit high in fried meals, sugar, or salt and low in nutrients",
+    "examples": [
+      "An unhealthy diet filled with fried snacks makes students feel tired during afternoon lessons."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Health and lifestyle"
+  },
+  {
+    "id": "v-vstep-participate-in",
+    "word": "participate in",
+    "ipa": "",
+    "pos": "phrasal verb",
+    "meaning": "tham gia vào",
+    "definition": "to join an activity, sport, or event alongside other people",
+    "examples": [
+      "Every weekend, neighborhood youths participate in morning badminton games at the park."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Health and lifestyle"
+  },
+  {
+    "id": "v-vstep-engage-in",
+    "word": "engage in",
+    "ipa": "",
+    "pos": "phrasal verb",
+    "meaning": "tham gia; dấn thân vào",
+    "definition": "to take part actively in an activity, discussion, or regular habit",
+    "examples": [
+      "Community doctors encourage older adults to engage in gentle outdoor walking each morning."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Health and lifestyle"
+  },
+  {
+    "id": "v-vstep-rapid-weight-gain",
+    "word": "rapid weight gain",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "sự tăng cân nhanh chóng",
+    "definition": "becoming noticeably heavier within a short period of weeks or months",
+    "examples": [
+      "Sitting all day and drinking sweet tea can trigger rapid weight gain in young adults."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Health and lifestyle"
+  },
+  {
+    "id": "v-vstep-weight-problem",
+    "word": "weight problem",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "vấn đề về cân nặng",
+    "definition": "a health difficulty caused by being noticeably heavier or lighter than healthy",
+    "examples": [
+      "Regular swimming and sensible meals helped him manage his early weight problem safely."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Health and lifestyle"
+  },
+  {
+    "id": "v-vstep-regular-exercise",
+    "word": "regular exercise",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "việc tập thể dục thường xuyên",
+    "definition": "physical training or sports repeated on a steady weekly routine",
+    "examples": [
+      "Thirty minutes of regular exercise each morning boosts both energy and sleep quality."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Health and lifestyle"
+  },
+  {
+    "id": "v-vstep-food-choice",
+    "word": "food choice",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "sự lựa chọn thực phẩm",
+    "definition": "the decision a person makes about what meals or snacks to eat",
+    "examples": [
+      "Clear nutrition labels help busy shoppers make smarter daily food choice decisions."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Health and lifestyle"
+  },
+  {
+    "id": "v-vstep-public-health-campaign",
+    "word": "public health campaign",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "chiến dịch cộng đồng vì sức khỏe",
+    "definition": "an organized effort to teach citizens how to prevent illness and live well",
+    "examples": [
+      "The city launched a public health campaign encouraging cyclists to wear bright safety helmets."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Health and lifestyle"
+  },
+  {
+    "id": "v-vstep-health-issue",
+    "word": "health issue",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "vấn đề về sức khỏe",
+    "definition": "a medical condition, illness, or physical problem affecting someone",
+    "examples": [
+      "Ignoring a minor health issue for months can turn it into an expensive hospital stay."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Health and lifestyle"
+  },
+  {
+    "id": "v-vstep-heart-disease",
+    "word": "heart disease",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "bệnh tim",
+    "definition": "a serious medical condition affecting how well the heart pumps blood",
+    "examples": [
+      "Quitting smoking and walking briskly every day strongly lower the risk of heart disease."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Health and lifestyle"
+  },
+  {
+    "id": "v-vstep-treatment-cost",
+    "word": "treatment cost",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "chi phí chữa trị",
+    "definition": "the amount of money needed to pay for medicine and medical care",
+    "examples": [
+      "Health insurance protects rural families when unexpected hospital treatment cost burdens arise."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Health and lifestyle"
+  },
+  {
+    "id": "v-vstep-prevalence",
+    "word": "prevalence",
+    "ipa": "/ˈprɛvələns/",
+    "pos": "noun",
+    "meaning": "sự phổ biến; mức độ thịnh hành",
+    "definition": "how common a habit, condition, or trend is within a population",
+    "examples": [
+      "Surveys show a growing prevalence of late-night snacking among university students."
+    ],
+    "level": "C1",
+    "topic": "VSTEP: Health and lifestyle"
+  },
+  {
+    "id": "v-vstep-anxiety-disorder",
+    "word": "anxiety disorder",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "chứng rối loạn lo âu",
+    "definition": "a mental health condition causing frequent, overwhelming worry or fear",
+    "examples": [
+      "Counselors teach breathing exercises to help patients cope calmly with an anxiety disorder."
+    ],
+    "level": "C1",
+    "topic": "VSTEP: Health and lifestyle"
+  },
+  {
+    "id": "v-vstep-stroke",
+    "word": "stroke",
+    "ipa": "/stroʊk/",
+    "pos": "noun",
+    "meaning": "cơn đột quỵ",
+    "definition": "a sudden medical emergency when blood stops flowing normally to the brain",
+    "examples": [
+      "Managing high blood pressure early is the safest way to prevent a dangerous stroke."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Health and lifestyle"
+  },
+  {
+    "id": "v-vstep-poor-health",
+    "word": "poor health",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "tình trạng sức khỏe giảm sút",
+    "definition": "a weak physical condition marked by frequent illness or low energy",
+    "examples": [
+      "Years of heavy overtime without proper rest eventually led to poor health."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Health and lifestyle"
+  },
+  {
+    "id": "v-vstep-carbon-dioxide",
+    "word": "carbon dioxide",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "khí các-bô-níc (CO2)",
+    "definition": "a gas released by breathing and burning fuel that traps heat in air",
+    "examples": [
+      "Urban trees absorb carbon dioxide from busy streets and release fresh oxygen."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Environment and disasters"
+  },
+  {
+    "id": "v-vstep-global-temperature",
+    "word": "global temperature",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "nhiệt độ trung bình toàn cầu",
+    "definition": "the average warmth measured across Earth's land and ocean surfaces",
+    "examples": [
+      "Cutting coal usage helps stop average global temperature levels from climbing rapidly."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Environment and disasters"
+  },
+  {
+    "id": "v-vstep-illegal-logging",
+    "word": "illegal logging",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "nạn chặt phá, khai thác gỗ trái phép",
+    "definition": "cutting down and selling forest trees without government permission",
+    "examples": [
+      "Forest rangers patrol mountain borders regularly to stop illegal logging gangs."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Environment and disasters"
+  },
+  {
+    "id": "v-vstep-fossil-fuel",
+    "word": "fossil fuel",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "nhiên liệu hóa thạch",
+    "definition": "energy sources like coal, oil, and natural gas formed underground long ago",
+    "examples": [
+      "Electric buses help cities replace imported fossil fuel engines with cleaner power."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Environment and disasters"
+  },
+  {
+    "id": "v-vstep-ozone-layer-depletion",
+    "word": "ozone layer depletion",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "sự suy giảm, phá hủy tầng ô-zôn",
+    "definition": "the thinning of Earth's upper protective gas shield caused by harmful chemicals",
+    "examples": [
+      "Global bans on harmful cooling gases slowed ozone layer depletion around Antarctica."
+    ],
+    "level": "C1",
+    "topic": "VSTEP: Environment and disasters"
+  },
+  {
+    "id": "v-vstep-polar-ice-caps",
+    "word": "polar ice caps",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "các tảng băng ở hai cực",
+    "definition": "thick sheets of permanent ice covering Earth's northern and southern poles",
+    "examples": [
+      "Satellite images show shrinking polar ice caps as ocean waters grow warmer."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Environment and disasters"
+  },
+  {
+    "id": "v-vstep-sea-levels",
+    "word": "sea levels",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "mực nước biển",
+    "definition": "the average height of ocean water along coastlines around the world",
+    "examples": [
+      "Low coastal villages build stronger stone dikes to protect farms from rising sea levels."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Environment and disasters"
+  },
+  {
+    "id": "v-vstep-extreme-weather",
+    "word": "extreme weather",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "điều kiện thời tiết khắc nghiệt",
+    "definition": "unusually severe storms, heatwaves, droughts, or heavy floods",
+    "examples": [
+      "Farmers plant flood-tolerant rice varieties to cope better with extreme weather."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Environment and disasters"
+  },
+  {
+    "id": "v-vstep-put-heavy-pressure-on",
+    "word": "put heavy pressure on",
+    "ipa": "",
+    "pos": "phrase",
+    "meaning": "đặt áp lực nặng nề lên",
+    "definition": "to create serious strain or demand on a system, resource, or person",
+    "examples": [
+      "Extended summer droughts put heavy pressure on clean drinking water reservoirs."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Environment and disasters"
+  },
+  {
+    "id": "v-vstep-extinction",
+    "word": "extinction",
+    "ipa": "/ɪkˈstɪŋkʃən/",
+    "pos": "noun",
+    "meaning": "sự tuyệt chủng",
+    "definition": "the permanent disappearance of an entire animal or plant species from Earth",
+    "examples": [
+      "Protected forest parks save rare birds and deer from complete extinction."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Environment and disasters"
+  },
+  {
+    "id": "v-vstep-solar-power",
+    "word": "solar power",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "năng lượng mặt trời",
+    "definition": "clean electricity or heat captured directly from sunlight",
+    "examples": [
+      "Many sunny coastal factories now install rooftop solar power panels to cut bills."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Environment and disasters"
+  },
+  {
+    "id": "v-vstep-wind-power",
+    "word": "wind power",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "năng lượng gió",
+    "definition": "electricity generated cleanly by large turbines turned by moving air",
+    "examples": [
+      "Offshore wind power farms supply steady clean electricity to southern towns."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Environment and disasters"
+  },
+  {
+    "id": "v-vstep-power-plant",
+    "word": "power plant",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "nhà máy điện; trạm năng lượng",
+    "definition": "an industrial station where electricity is generated for cities and homes",
+    "examples": [
+      "Engineers upgraded the old power plant with cleaner filters to cut smoke."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Environment and disasters"
+  },
+  {
+    "id": "v-vstep-absorb",
+    "word": "absorb",
+    "ipa": "/əbˈzɔrb/",
+    "pos": "verb",
+    "meaning": "hấp thụ; hút vào",
+    "definition": "to take in liquid, gas, heat, or energy gradually into something",
+    "examples": [
+      "Healthy rainforests absorb huge amounts of carbon gas and cool nearby land."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Environment and disasters"
+  },
+  {
+    "id": "v-vstep-car-user",
+    "word": "car user",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "người đi lại bằng ô tô",
+    "definition": "a person who regularly drives or travels in a private car",
+    "examples": [
+      "Cheaper train passes encourage every daily car user to try leaving vehicles home."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Environment and disasters"
+  },
+  {
+    "id": "v-vstep-private-vehicle",
+    "word": "private vehicle",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "phương tiện cá nhân",
+    "definition": "a personally owned motorbike or car rather than a shared bus or train",
+    "examples": [
+      "Parking a private vehicle near downtown offices often costs more than a bus pass."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Environment and disasters"
+  },
+  {
+    "id": "v-vstep-commute",
+    "word": "commute",
+    "ipa": "/kəˈmjut/",
+    "pos": "verb",
+    "meaning": "đi lại hằng ngày giữa nhà và nơi làm việc",
+    "definition": "to travel regularly between home and work or school each day",
+    "examples": [
+      "Thousands of office workers commute by metro train every weekday morning."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Environment and disasters"
+  },
+  {
+    "id": "v-vstep-daily-commute",
+    "word": "daily commute",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "việc đi lại hằng ngày",
+    "definition": "the regular everyday trip from home to school or workplace and back",
+    "examples": [
+      "Listening to short English podcasts makes a forty-minute daily commute feel productive."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Environment and disasters"
+  },
+  {
+    "id": "v-vstep-commuting-cost",
+    "word": "commuting cost",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "chi phí đi lại hằng ngày",
+    "definition": "money spent regularly on fuel, tickets, or tolls for traveling to work",
+    "examples": [
+      "Remote work options help young families reduce monthly commuting cost pressures."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Environment and disasters"
+  },
+  {
+    "id": "v-vstep-driving-under-the-influence",
+    "word": "driving under the influence",
+    "ipa": "",
+    "pos": "phrase",
+    "meaning": "lái xe khi say rượu hoặc dùng chất kích thích",
+    "definition": "operating a vehicle illegally after drinking alcohol or taking drugs",
+    "examples": [
+      "Police run weekend checkpoints to stop driving under the influence and save lives."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Environment and disasters"
+  },
+  {
+    "id": "v-vstep-run-a-red-light",
+    "word": "run a red light",
+    "ipa": "",
+    "pos": "phrase",
+    "meaning": "vượt đèn đỏ",
+    "definition": "to drive illegally through a street intersection when the traffic signal is red",
+    "examples": [
+      "Intersection cameras catch drivers who run a red light during evening rush hour."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Environment and disasters"
+  },
+  {
+    "id": "v-vstep-cycle-lane",
+    "word": "cycle lane",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "làn đường dành cho xe đạp",
+    "definition": "a marked part of a road reserved safely for people riding bicycles",
+    "examples": [
+      "Adding a painted cycle lane along main streets encourages students to bike safely."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Environment and disasters"
+  },
+  {
+    "id": "v-vstep-traffic-accident",
+    "word": "traffic accident",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "tai nạn giao thông",
+    "definition": "an unintended crash involving vehicles, cyclists, or pedestrians on a road",
+    "examples": [
+      "Slowing down in heavy rain prevents a dangerous traffic accident on slippery highways."
+    ],
+    "level": "A2",
+    "topic": "VSTEP: Environment and disasters"
+  },
+  {
+    "id": "v-vstep-driving-offence",
+    "word": "driving offence",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "hành vi vi phạm luật giao thông",
+    "definition": "an illegal action committed by a driver on public roads, like speeding",
+    "examples": [
+      "Repeating a serious driving offence can quickly lead to heavy fines or court hearings."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Environment and disasters"
+  },
+  {
+    "id": "v-vstep-licence-suspension",
+    "word": "licence suspension",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "việc đình chỉ hoặc tước bằng lái",
+    "definition": "an official penalty that temporarily takes away a driver's permission to drive",
+    "examples": [
+      "Repeated drunk driving results in an immediate one-year licence suspension."
+    ],
+    "level": "C1",
+    "topic": "VSTEP: Environment and disasters"
+  },
+  {
+    "id": "v-vstep-speed-camera",
+    "word": "speed camera",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "camera theo dõi tốc độ",
+    "definition": "a roadside device that takes photos of cars moving faster than legal limits",
+    "examples": [
+      "Installing a clear speed camera near schools makes drivers slow down carefully."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Environment and disasters"
+  },
+  {
+    "id": "v-vstep-speeding",
+    "word": "speeding",
+    "ipa": "/ˈspidɪŋ/",
+    "pos": "noun",
+    "meaning": "việc lái xe quá tốc độ",
+    "definition": "driving a vehicle faster than the legal limit allowed on that road",
+    "examples": [
+      "Highway signs remind motorists that speeding causes many serious night collisions."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Environment and disasters"
+  },
+  {
+    "id": "v-vstep-bad-driving-habit",
+    "word": "bad driving habit",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "thói quen xấu khi lái xe",
+    "definition": "an unsafe repeated action behind the wheel, such as checking a phone",
+    "examples": [
+      "Texting in slow traffic is a dangerous bad driving habit that causes rear collisions."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Environment and disasters"
+  },
+  {
+    "id": "v-vstep-congestion-charge",
+    "word": "congestion charge",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "phí chống ùn tắc giao thông",
+    "definition": "a fee drivers pay to enter busy city centers during peak hours",
+    "examples": [
+      "London introduced a daily congestion charge to cut traffic and fund clean buses."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Environment and disasters"
+  },
+  {
+    "id": "v-vstep-parking-space",
+    "word": "parking space",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "chỗ đậu xe",
+    "definition": "an area marked off for leaving one car, van, or motorbike temporarily",
+    "examples": [
+      "Finding an empty parking space near the central market takes patience on Sundays."
+    ],
+    "level": "A2",
+    "topic": "VSTEP: Environment and disasters"
+  },
+  {
+    "id": "v-vstep-dangerous-driver",
+    "word": "dangerous driver",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "người lái xe nguy hiểm",
+    "definition": "a person who operates a vehicle recklessly without caring for others' safety",
+    "examples": [
+      "Stricter traffic points help keep a reckless dangerous driver off crowded city roads."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Environment and disasters"
+  },
+  {
+    "id": "v-vstep-taxation",
+    "word": "taxation",
+    "ipa": "/tækˈseɪʃən/",
+    "pos": "noun",
+    "meaning": "việc đánh thuế; sự thu thuế",
+    "definition": "the government system of collecting money from earnings and sales for public needs",
+    "examples": [
+      "Higher taxation on sugary drinks can raise funds for community sports centers."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Causes, effects and money"
+  },
+  {
+    "id": "v-vstep-national-budget",
+    "word": "national budget",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "ngân sách quốc gia",
+    "definition": "a country's annual plan showing expected state income and public spending",
+    "examples": [
+      "Lawmakers debate each autumn how much of the national budget goes to rural schools."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Causes, effects and money"
+  },
+  {
+    "id": "v-vstep-government-funding",
+    "word": "government funding",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "nguồn tài trợ của chính phủ",
+    "definition": "money supplied officially by the state to support public projects or research",
+    "examples": [
+      "Local clean-water projects depend heavily on steady government funding every year."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Causes, effects and money"
+  },
+  {
+    "id": "v-vstep-essential-sector",
+    "word": "essential sector",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "lĩnh vực thiết yếu",
+    "definition": "a vital part of society or the economy, such as healthcare, power, or education",
+    "examples": [
+      "Clean energy has quickly become an essential sector for long-term national growth."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Causes, effects and money"
+  },
+  {
+    "id": "v-vstep-medical-care",
+    "word": "medical care",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "sự chăm sóc y tế",
+    "definition": "professional treatment and attention given by doctors or nurses to patients",
+    "examples": [
+      "Mobile clinics bring basic medical care directly to remote mountain villages."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Causes, effects and money"
+  },
+  {
+    "id": "v-vstep-waste-of-public-money",
+    "word": "waste of public money",
+    "ipa": "",
+    "pos": "phrase",
+    "meaning": "sự lãng phí tiền công quỹ",
+    "definition": "spending taxpayer funds carelessly on projects that bring little public benefit",
+    "examples": [
+      "Critics called the empty riverside stadium an unnecessary waste of public money."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Causes, effects and money"
+  },
+  {
+    "id": "v-vstep-financial-support",
+    "word": "financial support",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "sự hỗ trợ tài chính",
+    "definition": "money or grants given to help people, students, or projects succeed",
+    "examples": [
+      "Scholarships offer practical financial support to talented learners from low-income towns."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Causes, effects and money"
+  },
+  {
+    "id": "v-vstep-financial-resources",
+    "word": "financial resources",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "các nguồn lực tài chính",
+    "definition": "available money, savings, or funds that an organization or family can spend",
+    "examples": [
+      "Small rural hospitals often lack sufficient financial resources for modern scanners."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Causes, effects and money"
+  },
+  {
+    "id": "v-vstep-government-incentive",
+    "word": "government incentive",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "trợ cấp, chính sách khuyến khích của chính phủ",
+    "definition": "a state grant or tax discount offered to encourage helpful actions by citizens",
+    "examples": [
+      "A green government incentive encourages families to install solar heaters at home."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Causes, effects and money"
+  },
+  {
+    "id": "v-vstep-alternative-source",
+    "word": "alternative source",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "nguồn thay thế",
+    "definition": "another option or supply used instead of the usual primary one",
+    "examples": [
+      "Universities seek an alternative source of funding from local engineering companies."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Causes, effects and money"
+  },
+  {
+    "id": "v-vstep-cut-costs",
+    "word": "cut costs",
+    "ipa": "",
+    "pos": "phrase",
+    "meaning": "cắt giảm chi phí",
+    "definition": "to reduce regular spending carefully so money goes further",
+    "examples": [
+      "Sharing digital study guides lets schools cut costs while reaching more pupils."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Causes, effects and money"
+  },
+  {
+    "id": "v-vstep-responsible-for",
+    "word": "responsible for",
+    "ipa": "",
+    "pos": "phrase",
+    "meaning": "chịu trách nhiệm về",
+    "definition": "having the duty to manage something or be accountable when problems occur",
+    "examples": [
+      "City councils are responsible for maintaining clean public parks and streetlights."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Causes, effects and money"
+  },
+  {
+    "id": "v-vstep-infrastructure-investment",
+    "word": "infrastructure investment",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "sự đầu tư vào cơ sở hạ tầng",
+    "definition": "public spending on essential bridges, roads, power lines, and transit networks",
+    "examples": [
+      "Smart infrastructure investment helps rural towns transport farm goods quickly to markets."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Causes, effects and money"
+  },
+  {
+    "id": "v-vstep-research-spending",
+    "word": "research spending",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "chi tiêu cho lĩnh vực nghiên cứu",
+    "definition": "funds allocated to scientific experiments, universities, and medical discovery",
+    "examples": [
+      "Long-term research spending in clean batteries brings cleaner cars for everyone."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Causes, effects and money"
+  },
+  {
+    "id": "v-vstep-adverse-impact",
+    "word": "adverse impact",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "tác động tiêu cực, có hại",
+    "definition": "an unfavorable or damaging effect caused by an action, event, or policy",
+    "examples": [
+      "Chronic overtime can have an adverse impact on a worker's mood and family life."
+    ],
+    "level": "C1",
+    "topic": "VSTEP: Causes, effects and money"
+  },
+  {
+    "id": "v-vstep-restrict",
+    "word": "restrict",
+    "ipa": "/rɪˈstrɪkt/",
+    "pos": "verb",
+    "meaning": "hạn chế; giới hạn",
+    "definition": "to put clear legal or practical limits on the size, amount, or freedom of something",
+    "examples": [
+      "New city rules restrict heavy trucks from entering narrow downtown streets at noon."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Causes, effects and money"
+  },
+  {
+    "id": "v-vstep-a-case-in-point",
+    "word": "a case in point",
+    "ipa": "",
+    "pos": "phrase",
+    "meaning": "một ví dụ điển hình",
+    "definition": "a clear, specific real-life example that proves the general statement just made",
+    "examples": [
+      "Strict work stress harms focus; rising office mistakes are a case in point."
+    ],
+    "level": "C1",
+    "topic": "VSTEP: Causes, effects and money"
+  },
+  {
+    "id": "v-vstep-serious-consequence",
+    "word": "serious consequence",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "hậu quả nghiêm trọng",
+    "definition": "an important, often harmful result that follows a poor choice or action",
+    "examples": [
+      "Ignoring safety checks on bridges could lead to a serious consequence for commuters."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Causes, effects and money"
+  },
+  {
+    "id": "v-vstep-live-in-poverty",
+    "word": "live in poverty",
+    "ipa": "",
+    "pos": "phrase",
+    "meaning": "sống trong cảnh nghèo đói",
+    "definition": "to exist without enough income for proper food, shelter, or basic healthcare",
+    "examples": [
+      "Free vocational courses help families who live in poverty build stable skills."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Society and family"
+  },
+  {
+    "id": "v-vstep-social-security",
+    "word": "social security",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "an sinh xã hội",
+    "definition": "government financial protection supporting elderly, ill, or unemployed citizens",
+    "examples": [
+      "Reliable social security payments help retired workers cover rent and medicine."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Society and family"
+  },
+  {
+    "id": "v-vstep-personal-relationship",
+    "word": "personal relationship",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "mối quan hệ cá nhân",
+    "definition": "a close emotional connection between friends, family members, or partners",
+    "examples": [
+      "Putting phones away during dinner strengthens every personal relationship at home."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Society and family"
+  },
+  {
+    "id": "v-vstep-loved-ones",
+    "word": "loved ones",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "những người thân yêu",
+    "definition": "close family members and dear friends whom you care about deeply",
+    "examples": [
+      "Video calls help overseas students stay close to their loved ones back home."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Society and family"
+  },
+  {
+    "id": "v-vstep-society",
+    "word": "society",
+    "ipa": "/səˈsaɪəti/",
+    "pos": "noun",
+    "meaning": "xã hội",
+    "definition": "people living together as an organized community with shared laws and customs",
+    "examples": [
+      "Good public libraries benefit the whole society by giving everyone free access to books."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Society and family"
+  },
+  {
+    "id": "v-vstep-devote-time-to",
+    "word": "devote time to",
+    "ipa": "",
+    "pos": "phrase",
+    "meaning": "dành thời gian cho",
+    "definition": "to set aside meaningful hours regularly for a person, hobby, or goal",
+    "examples": [
+      "Even busy managers should devote time to playing outdoors with their young children."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Society and family"
+  },
+  {
+    "id": "v-vstep-way-of-communication",
+    "word": "way of communication",
+    "ipa": "",
+    "pos": "phrase",
+    "meaning": "cách thức giao tiếp",
+    "definition": "a method people use to share messages, news, or ideas with one another",
+    "examples": [
+      "Instant voice messaging has become a popular everyday way of communication."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Technology and crime"
+  },
+  {
+    "id": "v-vstep-technological-device",
+    "word": "technological device",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "thiết bị công nghệ",
+    "definition": "an electronic tool like a tablet, laptop, or smartwatch built for modern tasks",
+    "examples": [
+      "Every technological device in the lab helps students test audio pronunciation clearly."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Technology and crime"
+  },
+  {
+    "id": "v-vstep-telecommunications",
+    "word": "telecommunications",
+    "ipa": "/ˌtɛlɪkəˌmjunəˈkeɪʃənz/",
+    "pos": "noun",
+    "meaning": "viễn thông; truyền thông từ xa",
+    "definition": "the technology and industry of sending voice, data, and video over distances",
+    "examples": [
+      "Faster telecommunications networks allow highland schools to stream clear video lessons."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Technology and crime"
+  },
+  {
+    "id": "v-vstep-internet-connected",
+    "word": "internet-connected",
+    "ipa": "",
+    "pos": "adjective",
+    "meaning": "được kết nối internet",
+    "definition": "linked actively to online networks so data and messages can flow freely",
+    "examples": [
+      "Learners can review flashcards anywhere using an internet-connected phone or tablet."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Technology and crime"
+  },
+  {
+    "id": "v-vstep-multitask",
+    "word": "multitask",
+    "ipa": "/ˌmʌltiˈtæsk/",
+    "pos": "verb",
+    "meaning": "làm nhiều việc cùng lúc",
+    "definition": "to try handling two or more separate tasks at the very same time",
+    "examples": [
+      "Students who multitask while watching videos often remember fewer grammar rules."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Technology and crime"
+  },
+  {
+    "id": "v-vstep-interactive",
+    "word": "interactive",
+    "ipa": "/ˌɪntɚˈæktɪv/",
+    "pos": "adjective",
+    "meaning": "có tính tương tác",
+    "definition": "allowing active two-way response between a learner and software or a teacher",
+    "examples": [
+      "Short interactive quizzes give immediate feedback so learners fix errors fast."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Technology and crime"
+  },
+  {
+    "id": "v-vstep-video-lesson",
+    "word": "video lesson",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "buổi học hoặc bài học qua video",
+    "definition": "an educational class taught either live on camera or via a recorded clip",
+    "examples": [
+      "She joined an evening English video lesson directly from her quiet bedroom desk."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Technology and crime"
+  },
+  {
+    "id": "v-vstep-face-to-face",
+    "word": "face-to-face",
+    "ipa": "",
+    "pos": "adjective",
+    "meaning": "trực tiếp; mặt đối mặt",
+    "definition": "meeting and talking together physically in the same room rather than online",
+    "examples": [
+      "Many employees still prefer face-to-face discussions when brainstorming fresh ideas."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Technology and crime"
+  },
+  {
+    "id": "v-vstep-virtual-meeting",
+    "word": "virtual meeting",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "cuộc họp trực tuyến",
+    "definition": "a group discussion held over video software instead of inside a physical office",
+    "examples": [
+      "Teams across three cities can join a single virtual meeting in less than one minute."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Technology and crime"
+  },
+  {
+    "id": "v-vstep-real-interaction",
+    "word": "real interaction",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "sự tương tác trực tiếp ngoài đời",
+    "definition": "genuine in-person conversation and shared experiences with people nearby",
+    "examples": [
+      "Spending hours scrolling social feeds can slowly replace real interaction with friends."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Technology and crime"
+  },
+  {
+    "id": "v-vstep-discourage",
+    "word": "discourage",
+    "ipa": "/dɪˈskɝɪdʒ/",
+    "pos": "verb",
+    "meaning": "ngăn cản; làm nản lòng",
+    "definition": "to make someone feel less willing or less confident to do something",
+    "examples": [
+      "Overusing smartphones during breaks can discourage lively conversation among classmates."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Technology and crime"
+  },
+  {
+    "id": "v-vstep-access-to-information",
+    "word": "access to information",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "sự tiếp cận thông tin",
+    "definition": "the practical ability to find and read reliable facts, articles, or news",
+    "examples": [
+      "Public Wi-Fi at village libraries gives students faster access to information."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Technology and crime"
+  },
+  {
+    "id": "v-vstep-reoffend",
+    "word": "reoffend",
+    "ipa": "/ˌriəˈfɛnd/",
+    "pos": "verb",
+    "meaning": "tái phạm tội",
+    "definition": "to break the law again after previously being caught or punished for a crime",
+    "examples": [
+      "Job training programs help released prisoners find steady work and rarely reoffend."
+    ],
+    "level": "C1",
+    "topic": "VSTEP: Technology and crime"
+  },
+  {
+    "id": "v-vstep-offender",
+    "word": "offender",
+    "ipa": "/əˈfɛndɚ/",
+    "pos": "noun",
+    "meaning": "người phạm tội",
+    "definition": "a person who breaks an official law or commits an illegal act",
+    "examples": [
+      "Community judges may assign a young first-time offender to clean local parks."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Technology and crime"
+  },
+  {
+    "id": "v-vstep-unlawful-act",
+    "word": "unlawful act",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "hành vi phạm pháp",
+    "definition": "any action that is forbidden by official rules or national law",
+    "examples": [
+      "Copying protected software without permission is considered an unlawful act."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Technology and crime"
+  },
+  {
+    "id": "v-vstep-shoplifting",
+    "word": "shoplifting",
+    "ipa": "/ˈʃɑpˌlɪftɪŋ/",
+    "pos": "noun",
+    "meaning": "tội ăn trộm vặt tại cửa hàng",
+    "definition": "stealing goods from a store while pretending to browse as a customer",
+    "examples": [
+      "Bright lighting and helpful store staff help supermarkets cut down on shoplifting."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Technology and crime"
+  },
+  {
+    "id": "v-vstep-pickpocketing",
+    "word": "pickpocketing",
+    "ipa": "/ˈpɪkˌpɑkətɪŋ/",
+    "pos": "noun",
+    "meaning": "nạn móc túi",
+    "definition": "secretly stealing wallets or phones from someone's pocket or bag in a crowd",
+    "examples": [
+      "Zip bags tightly in crowded bus stations to guard yourself against pickpocketing."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Technology and crime"
+  },
+  {
+    "id": "v-vstep-robbery",
+    "word": "robbery",
+    "ipa": "/ˈrɑbəri/",
+    "pos": "noun",
+    "meaning": "vụ cướp",
+    "definition": "the serious crime of taking property from someone using force or threats",
+    "examples": [
+      "Police reviewed street camera footage quickly after a late-night shop robbery."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Technology and crime"
+  },
+  {
+    "id": "v-vstep-murder",
+    "word": "murder",
+    "ipa": "/ˈmɝdɚ/",
+    "pos": "noun",
+    "meaning": "tội giết người",
+    "definition": "the unlawful crime of intentionally killing another human being",
+    "examples": [
+      "Courts impose the harshest prison sentences for violent crimes such as murder."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Technology and crime"
+  },
+  {
+    "id": "v-vstep-prison-sentence",
+    "word": "prison sentence",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "bản án tù",
+    "definition": "a period of time ordered by a court that a convicted person spends in jail",
+    "examples": [
+      "The judge handed down a five-year prison sentence for repeated online bank fraud."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Technology and crime"
+  },
+  {
+    "id": "v-vstep-life-imprisonment",
+    "word": "life imprisonment",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "án tù chung thân",
+    "definition": "the penalty of staying confined in prison for the remainder of one's life",
+    "examples": [
+      "Some legal systems replace death sentences with life imprisonment for extreme crimes."
+    ],
+    "level": "C1",
+    "topic": "VSTEP: Technology and crime"
+  },
+  {
+    "id": "v-vstep-release-from-prison",
+    "word": "release from prison",
+    "ipa": "",
+    "pos": "phrase",
+    "meaning": "thả tự do; cho ra tù",
+    "definition": "to let a person leave jail officially after finishing a sentence",
+    "examples": [
+      "Mentors meet former inmates upon release from prison to help them rent safe rooms."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Technology and crime"
+  },
+  {
+    "id": "v-vstep-rehabilitation",
+    "word": "rehabilitation",
+    "ipa": "/ˌrihəˌbɪləˈteɪʃən/",
+    "pos": "noun",
+    "meaning": "sự cải tạo; phục hồi để tái hòa nhập",
+    "definition": "support, training, and counseling that help someone recover and live lawfully",
+    "examples": [
+      "Effective rehabilitation classes focus on job habits and anger management."
+    ],
+    "level": "C1",
+    "topic": "VSTEP: Technology and crime"
+  },
+  {
+    "id": "v-vstep-serve-as-a-deterrent",
+    "word": "serve as a deterrent",
+    "ipa": "",
+    "pos": "phrase",
+    "meaning": "đóng vai trò như sự răn đe, ngăn chặn",
+    "definition": "to discourage people from committing a bad act out of fear of consequences",
+    "examples": [
+      "Visible street patrols serve as a deterrent against late-night vandalism and theft."
+    ],
+    "level": "C1",
+    "topic": "VSTEP: Technology and crime"
+  },
+  {
+    "id": "v-vstep-security-camera",
+    "word": "security camera",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "camera an ninh",
+    "definition": "a video camera mounted at buildings or streets to monitor safety",
+    "examples": [
+      "A bright entrance and a working security camera help protect small neighborhood shops."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Technology and crime"
+  },
+  {
+    "id": "v-vstep-surveillance",
+    "word": "surveillance",
+    "ipa": "/sɚˈveɪləns/",
+    "pos": "noun",
+    "meaning": "sự giám sát an ninh",
+    "definition": "careful watching of public areas or systems to prevent illegal activity",
+    "examples": [
+      "Debates often arise over balancing public camera surveillance with personal privacy."
+    ],
+    "level": "C1",
+    "topic": "VSTEP: Technology and crime"
+  },
+  {
+    "id": "v-vstep-innocent",
+    "word": "innocent",
+    "ipa": "/ˈɪnəsənt/",
+    "pos": "adjective",
+    "meaning": "vô tội",
+    "definition": "not guilty of having broken any law or caused harm",
+    "examples": [
+      "DNA evidence proved that the accused suspect was completely innocent."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Technology and crime"
+  },
+  {
+    "id": "v-vstep-convict",
+    "word": "convict",
+    "ipa": "/kənˈvɪkt/",
+    "pos": "verb",
+    "meaning": "kết án; tuyên có tội",
+    "definition": "to decide officially in a law court that someone is guilty of a crime",
+    "examples": [
+      "Judges require solid proof before they convict a defendant of financial fraud."
+    ],
+    "level": "C1",
+    "topic": "VSTEP: Technology and crime"
+  },
+  {
+    "id": "v-vstep-execute",
+    "word": "execute",
+    "ipa": "/ˈɛksəˌkjut/",
+    "pos": "verb",
+    "meaning": "xử tử; thi hành án",
+    "definition": "to put a condemned prisoner to death by law, or carry out an official order",
+    "examples": [
+      "Many nations refuse to execute prisoners because irreversible legal mistakes can happen."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Technology and crime"
+  },
+  {
+    "id": "v-vstep-violent-culture",
+    "word": "violent culture",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "nền văn hóa bạo lực",
+    "definition": "a social environment where fighting or aggressive behavior becomes normalized",
+    "examples": [
+      "Parents worry that harsh games without guidance may encourage a violent culture."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Technology and crime"
+  },
+  {
+    "id": "v-vstep-traditional-culture",
+    "word": "traditional culture",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "văn hóa truyền thống",
+    "definition": "long-held customs, arts, and shared beliefs passed across generations",
+    "examples": [
+      "Local storytelling festivals keep traditional culture vibrant for younger city residents."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Travel and culture"
+  },
+  {
+    "id": "v-vstep-education-programme",
+    "word": "education programme",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "chương trình giáo dục",
+    "definition": "a planned series of school lessons or workshops designed to teach key habits",
+    "examples": [
+      "A clear nutrition education programme teaches pupils how to pack healthy lunches."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Education and work"
+  },
+  {
+    "id": "v-vstep-schooling",
+    "word": "schooling",
+    "ipa": "/ˈskulɪŋ/",
+    "pos": "noun",
+    "meaning": "việc học hành; giáo dục ở trường",
+    "definition": "formal education and daily instruction received by children in schools",
+    "examples": [
+      "Free primary schooling gives every child a fair foundation in reading and math."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Education and work"
+  },
+  {
+    "id": "v-vstep-business-network",
+    "word": "business network",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "mạng lưới kinh doanh",
+    "definition": "a group of professional contacts, partners, and companies sharing work ties",
+    "examples": [
+      "Attending regional trade fairs helps graduates expand their local business network."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Education and work"
+  },
+  {
+    "id": "v-vstep-sick-leave",
+    "word": "sick leave",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "nghỉ phép vì bệnh; ngày nghỉ ốm",
+    "definition": "authorized time away from work granted when an employee is ill",
+    "examples": [
+      "Staff members can take paid sick leave whenever they catch a fever or flu."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Education and work"
+  },
+  {
+    "id": "v-vstep-work-performance",
+    "word": "work performance",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "hiệu suất làm việc",
+    "definition": "how accurately, quickly, and reliably an employee carries out job duties",
+    "examples": [
+      "Sleeping less than six hours regularly damages concentration and daily work performance."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Education and work"
+  },
+  {
+    "id": "v-vstep-low-productivity",
+    "word": "low productivity",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "năng suất làm việc thấp",
+    "definition": "producing little useful output despite spending long hours on the job",
+    "examples": [
+      "Constant noise and tired staff often result in low productivity across an office."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Education and work"
+  },
+  {
+    "id": "v-vstep-make-an-error",
+    "word": "make an error",
+    "ipa": "",
+    "pos": "phrase",
+    "meaning": "gây ra sai sót",
+    "definition": "to do something inaccurate or wrong while completing a task",
+    "examples": [
+      "Tired accountants are far more likely to make an error when checking long tables."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Education and work"
+  },
+  {
+    "id": "v-vstep-working-schedule",
+    "word": "working schedule",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "lịch trình làm việc",
+    "definition": "a timetable showing the days and hours someone is expected to work",
+    "examples": [
+      "A predictable working schedule makes it easier for parents to pick up kids on time."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Education and work"
+  },
+  {
+    "id": "v-vstep-overworked",
+    "word": "overworked",
+    "ipa": "/ˌoʊvɚˈwɝkt/",
+    "pos": "adjective",
+    "meaning": "làm việc quá sức",
+    "definition": "forced or pressured to work too hard for too many hours without enough rest",
+    "examples": [
+      "Hiring two extra nurses gave immediate relief to overworked clinic staff."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Education and work"
+  },
+  {
+    "id": "v-vstep-nine-to-five-job",
+    "word": "nine-to-five job",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "công việc hành chính từ 9 giờ sáng tới 5 giờ chiều",
+    "definition": "a standard daytime office job with fixed regular weekday working hours",
+    "examples": [
+      "Many young parents prefer a steady nine-to-five job over unpredictable weekend shifts."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Education and work"
+  },
+  {
+    "id": "v-vstep-well-paid-job",
+    "word": "well-paid job",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "công việc được trả lương tốt",
+    "definition": "employment that provides a comfortable, above-average regular salary",
+    "examples": [
+      "Fluent technical English helps young engineers land a well-paid job after university."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Education and work"
+  },
+  {
+    "id": "v-vstep-single-sex-school",
+    "word": "single-sex school",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "trường học một giới",
+    "definition": "a school attended exclusively by either boys only or girls only",
+    "examples": [
+      "Supporters say a single-sex school can help some teens focus calmly in science labs."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Education and work"
+  },
+  {
+    "id": "v-vstep-co-ed-school",
+    "word": "co-ed school",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "trường học hai giới (nam nữ học chung)",
+    "definition": "a school where boys and girls study together in the same classes",
+    "examples": [
+      "Learning inside a co-ed school prepares students naturally for mixed adult workplaces."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Education and work"
+  },
+  {
+    "id": "v-vstep-early-relationship",
+    "word": "early relationship",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "tình cảm học trò sớm",
+    "definition": "romantic dating begun during middle or high school years",
+    "examples": [
+      "Parents often worry an early relationship might distract teenagers before entrance exams."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Education and work"
+  },
+  {
+    "id": "v-vstep-academic-result",
+    "word": "academic result",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "kết quả học tập",
+    "definition": "the grades or scores a student earns in school exams and coursework",
+    "examples": [
+      "Steady daily review raises a learner's final academic result more than late cramming."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Education and work"
+  },
+  {
+    "id": "v-vstep-group-work",
+    "word": "group work",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "hoạt động làm việc nhóm",
+    "definition": "classroom tasks completed collaboratively by several students together",
+    "examples": [
+      "Lively group work teaches shy students how to share ideas politely in class."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Education and work"
+  },
+  {
+    "id": "v-vstep-opposite-sex",
+    "word": "opposite-sex",
+    "ipa": "",
+    "pos": "adjective",
+    "meaning": "khác giới",
+    "definition": "relating to male peers when female or female peers when male",
+    "examples": [
+      "Mixed sports clubs encourage respectful friendship among opposite-sex teenagers."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Education and work"
+  },
+  {
+    "id": "v-vstep-teamwork-skill",
+    "word": "teamwork skill",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "kỹ năng làm việc nhóm",
+    "definition": "the ability to listen, share tasks, and cooperate smoothly with teammates",
+    "examples": [
+      "Employers value strong teamwork skill training alongside high university exam marks."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Education and work"
+  },
+  {
+    "id": "v-vstep-coexistence",
+    "word": "coexistence",
+    "ipa": "/ˌkoʊɪɡˈzɪstəns/",
+    "pos": "noun",
+    "meaning": "sự cùng tồn tại hòa bình",
+    "definition": "living or working peacefully together despite differing backgrounds or views",
+    "examples": [
+      "Inclusive classrooms teach mutual respect and peaceful coexistence from an early age."
+    ],
+    "level": "C1",
+    "topic": "VSTEP: Education and work"
+  },
+  {
+    "id": "v-vstep-perspective",
+    "word": "perspective",
+    "ipa": "/pɚˈspɛktɪv/",
+    "pos": "noun",
+    "meaning": "quan điểm; góc nhìn",
+    "definition": "a particular attitude or way of viewing a situation based on experience",
+    "examples": [
+      "Class debates help teenagers understand a social problem from another classmate's perspective."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Education and work"
+  },
+  {
+    "id": "v-vstep-in-depth-knowledge",
+    "word": "in-depth knowledge",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "kiến thức chuyên sâu",
+    "definition": "thorough, detailed understanding of an academic subject rather than surface facts",
+    "examples": [
+      "University labs help engineering majors build in-depth knowledge beyond textbooks."
+    ],
+    "level": "B2",
+    "topic": "VSTEP: Education and work"
+  },
+  {
+    "id": "v-vstep-core-subject",
+    "word": "core subject",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "môn học nòng cốt",
+    "definition": "an essential school course such as math, science, or English taken by all pupils",
+    "examples": [
+      "Science remains a core subject for secondary learners across national curricula."
+    ],
+    "level": "B1",
+    "topic": "VSTEP: Education and work"
+  },
+  {
+    "id": "v-vstep-league-table",
+    "word": "league table",
+    "ipa": "",
+    "pos": "noun",
+    "meaning": "bảng xếp hạng chất lượng trường học",
+    "definition": "a published list ranking schools or universities according to exam results",
+    "examples": [
+      "Parents often read the annual school league table before choosing high schools."
+    ],
+    "level": "C1",
+    "topic": "VSTEP: Education and work"
   }
 ]

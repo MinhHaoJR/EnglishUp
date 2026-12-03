@@ -10,7 +10,7 @@ import { wordSchema, questionSchema } from './schema';
 import { topics, topicVi } from '../i18n';
 import { topicSectionFor, topicSections } from './topicSections';
 test('expanded catalog has translated topics, complete IT entries and stable original IDs', () => {
-  expect(vocabulary).toHaveLength(3950);
+  expect(vocabulary).toHaveLength(5124);
   // The phrasal verbs (their own test below) are left out of the original catalog's counts.
   expect(
     vocabulary.filter(
@@ -20,10 +20,12 @@ test('expanded catalog has translated topics, complete IT entries and stable ori
         !word.topic.startsWith('Writing: ') &&
         !word.topic.startsWith('Synonyms: ') &&
         !word.topic.startsWith('VSTEP: ') &&
+        !word.topic.startsWith('IELTS: ') &&
+        !word.topic.startsWith('Phrasal: ') &&
         !word.id.startsWith('v-verb-'),
     ),
   ).toHaveLength(1860);
-  expect(new Set(vocabulary.map((word) => word.topic)).size).toBe(87);
+  expect(new Set(vocabulary.map((word) => word.topic)).size).toBe(139);
   for (const topic of topics) {
     expect(topicVi[topic]).toBeTruthy();
     expect(vocabulary.some((word) => word.topic === topic)).toBe(true);
@@ -174,6 +176,8 @@ test('advanced vocabulary covers B2 and C1 across six learning topics', () => {
       !word.topic.startsWith('Writing: ') &&
       !word.topic.startsWith('Synonyms: ') &&
       !word.topic.startsWith('VSTEP: ') &&
+      !word.topic.startsWith('IELTS: ') &&
+      !word.topic.startsWith('Phrasal: ') &&
       !word.id.startsWith('v-verb-'),
   );
   expect(catalog.filter((word) => word.level === 'B1')).toHaveLength(174);
@@ -263,9 +267,9 @@ test('the phrasal verbs are complete, in their own exam topic and shown in conte
   expect(order).toEqual([...order].sort((a, b) => a - b));
 });
 
-test('the VSTEP word list adds 122 new headwords in 8 topics of its own section', () => {
+test('the VSTEP word list adds 250 new headwords in 8 topics of its own section', () => {
   const vstep = vocabulary.filter((word) => word.topic.startsWith('VSTEP: '));
-  expect(vstep).toHaveLength(122);
+  expect(vstep).toHaveLength(250);
   expect(new Set(vstep.map((word) => word.topic)).size).toBe(8);
   const bare = (w: string) =>
     w
@@ -282,13 +286,13 @@ test('the VSTEP word list adds 122 new headwords in 8 topics of its own section'
     expect(word.examples[0].toLowerCase(), word.word).toContain(word.word.toLowerCase());
     expect(['A2', 'B1', 'B2', 'C1']).toContain(word.level);
   }
-  expect(new Set(vstep.map((word) => bare(word.word))).size).toBe(122);
+  expect(new Set(vstep.map((word) => bare(word.word))).size).toBe(250);
 });
 
-test('the IELTS Writing collocations fill 18 themed topics in their own section, each headword once', () => {
+test('the IELTS Writing collocations fill 25 themed topics in their own section, each headword once', () => {
   const writing = vocabulary.filter((word) => word.topic.startsWith('Writing: '));
-  expect(writing).toHaveLength(1070);
-  expect(new Set(writing.map((word) => word.topic)).size).toBe(18);
+  expect(writing).toHaveLength(1615);
+  expect(new Set(writing.map((word) => word.topic)).size).toBe(25);
   for (const word of writing) {
     expect(topicSectionFor(word.topic)).toBe('writing');
     expect(topicVi[word.topic]).toMatch(/^Collocation: /);
@@ -303,6 +307,46 @@ test('the IELTS Writing collocations fill 18 themed topics in their own section,
   for (const word of vocabulary)
     counts.set(bare(word.word), (counts.get(bare(word.word)) ?? 0) + 1);
   expect(writing.filter((word) => counts.get(bare(word.word))! > 1)).toEqual([]);
+});
+
+test('the IELTS Collocations (Topics 31–45) fill 15 themed topics with British IPA and unique headwords', () => {
+  const ielts = vocabulary.filter((word) => word.topic.startsWith('IELTS: '));
+  expect(ielts).toHaveLength(200);
+  expect(new Set(ielts.map((word) => word.topic)).size).toBe(15);
+  const bare = (w: string) => w.toLowerCase().replace(/^(a|an|the) /, '');
+  const counts = new Map<string, number>();
+  for (const word of vocabulary)
+    counts.set(bare(word.word), (counts.get(bare(word.word)) ?? 0) + 1);
+  for (const word of ielts) {
+    expect(topicSectionFor(word.topic), word.word).toBe('ielts');
+    expect(topicVi[word.topic], word.topic).toMatch(/^IELTS \d+: /);
+    expect(word.id).toMatch(/^v-ielts-[a-z-]+$/);
+    expect(word.pos).toBe('collocation');
+    expect(word.ipa).toMatch(/^\/.+\/$/);
+    expect(word.examples[0].toLowerCase(), word.word).toContain(word.word.toLowerCase());
+    expect(word.definition.split(/\s+/).length).toBeGreaterThanOrEqual(4);
+    expect(counts.get(bare(word.word))).toBe(1);
+  }
+});
+
+test('the IELTS Phrasal Verbs (Topics 01–30) fill 30 themed topics with British IPA and unique headwords', () => {
+  const phrasal = vocabulary.filter((word) => word.topic.startsWith('Phrasal: '));
+  expect(phrasal).toHaveLength(301);
+  expect(new Set(phrasal.map((word) => word.topic)).size).toBe(30);
+  const bare = (w: string) => w.toLowerCase().replace(/^(a|an|the) /, '');
+  const counts = new Map<string, number>();
+  for (const word of vocabulary)
+    counts.set(bare(word.word), (counts.get(bare(word.word)) ?? 0) + 1);
+  for (const word of phrasal) {
+    expect(topicSectionFor(word.topic), word.word).toBe('phrasal');
+    expect(topicVi[word.topic], word.topic).toMatch(/^Phrasal \d+: /);
+    expect(word.id).toMatch(/^v-ielts-pv-[a-z-]+$/);
+    expect(word.pos).toBe('phrasal verb');
+    expect(word.ipa).toMatch(/^\/.+\/$/);
+    expect(word.examples[0].toLowerCase(), word.word).toContain(word.word.toLowerCase());
+    expect(word.definition.split(/\s+/).length).toBeGreaterThanOrEqual(4);
+    expect(counts.get(bare(word.word))).toBe(1);
+  }
 });
 
 test('the added common verbs join Everyday verbs with their IPA and repeat a headword only for a new verb sense', () => {
