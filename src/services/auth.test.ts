@@ -193,9 +193,11 @@ describe('account page', () => {
     });
     await user.click(screen.getAllByRole('button', { name: 'Đăng nhập' })[1]);
     expect(await screen.findByText('learner@example.test')).toBeInTheDocument();
+    // Signing out sends anything unsynced first, then clears the device and shows the sign-in form again.
     await user.click(screen.getByRole('button', { name: 'Đăng xuất' }));
     await waitFor(() => expect(useAuth.getState().email).toBeNull());
-    expect(screen.getByLabelText('Email')).toBeInTheDocument();
+    expect(await screen.findByLabelText('Email')).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledWith('/api/sync', expect.anything());
   });
 
   it('explains a rejected password when creating an account', async () => {

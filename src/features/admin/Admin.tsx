@@ -6,8 +6,8 @@ import { useBi } from '../../i18n';
 import { Notice, PageTitle } from '../../components/shared';
 import SkillIcon from '../../components/SkillIcon';
 import { useApp } from '../../app/store';
-import { ApiError, logout, useAuth } from '../../services/auth';
-import { clearOwnedSettingsOnSignOut } from '../../services/storage';
+import { ApiError, useAuth } from '../../services/auth';
+import { useSignOut } from '../account/useSignOut';
 import '../../styles/admin.css';
 import {
   fetchOverview,
@@ -502,6 +502,7 @@ export default function Admin() {
 /** The admin frame: sticky header aligned to the main container, 3-tab navigation, and app actions. */
 function AdminShell({ children }: { children: React.ReactNode }) {
   const bi = useBi();
+  const leave = useSignOut();
   const { settings, update } = useApp();
   const email = useAuth((state) => state.email);
   const checkedFor = useAdmin((state) => state.checkedFor);
@@ -572,15 +573,7 @@ function AdminShell({ children }: { children: React.ReactNode }) {
               <SkillIcon skill={settings.theme === 'dark' ? 'sun' : 'moon'} size={15} />
             </button>
             {email && (
-              <button
-                type="button"
-                onClick={() => {
-                  logout();
-                  void clearOwnedSettingsOnSignOut().then((guest) => {
-                    if (guest) useApp.setState({ settings: guest });
-                  });
-                }}
-              >
+              <button type="button" onClick={() => void leave()}>
                 <SkillIcon skill="logout" size={16} />
                 {bi('Đăng xuất', 'Sign out')}
               </button>

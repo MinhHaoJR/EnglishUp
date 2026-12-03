@@ -4,9 +4,10 @@ import { useBi, useT } from '../../i18n';
 import { Notice, useLive } from '../../components/shared';
 import SkillIcon, { type IconName } from '../../components/SkillIcon';
 import { useApp } from '../../app/store';
-import { AuthError, changePassword, logout, useAuth } from '../../services/auth';
+import { AuthError, changePassword, useAuth } from '../../services/auth';
 import { syncNow, useSync } from '../../services/sync';
-import { clearOwnedSettingsOnSignOut, db } from '../../services/storage';
+import { db } from '../../services/storage';
+import { useSignOut } from './useSignOut';
 import { dayKey } from '../../services/srs';
 import { getProgress, skills } from '../../services/progress';
 import {
@@ -35,6 +36,7 @@ const initial = (name: string) => (name.trim()[0] ?? '?').toUpperCase();
 
 export default function Account() {
   const bi = useBi();
+  const leave = useSignOut();
   const email = useAuth((state) => state.email);
   const [params] = useSearchParams();
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -144,15 +146,7 @@ export default function Account() {
                 </li>
               ))}
               <li>
-                <button
-                  type="button"
-                  onClick={() => {
-                    logout();
-                    void clearOwnedSettingsOnSignOut().then((guest) => {
-                      if (guest) useApp.setState({ settings: guest });
-                    });
-                  }}
-                >
+                <button type="button" onClick={() => void leave()}>
                   <span className="account-menu-tile" aria-hidden="true">
                     <SkillIcon skill="logout" size={18} />
                   </span>

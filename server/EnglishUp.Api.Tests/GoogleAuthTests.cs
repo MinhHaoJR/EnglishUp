@@ -102,6 +102,8 @@ public class GoogleAuthTests : IDisposable
         var email = NewEmail();
         var response = await Google(Token("sub-new", email));
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        // The app moves a guest's progress only into an account the sign-in has just created.
+        Assert.Equal("true", Assert.Single(response.Headers.GetValues(GoogleAuth.CreatedHeader)));
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal("Bearer", body.GetProperty("tokenType").GetString());
         Assert.False(string.IsNullOrEmpty(body.GetProperty("refreshToken").GetString()));
@@ -126,7 +128,9 @@ public class GoogleAuthTests : IDisposable
     {
         var email = NewEmail();
         Assert.Equal(HttpStatusCode.OK, (await Google(Token("sub-twice", email))).StatusCode);
-        Assert.Equal(HttpStatusCode.OK, (await Google(Token("sub-twice", email))).StatusCode);
+        var again = await Google(Token("sub-twice", email));
+        Assert.Equal(HttpStatusCode.OK, again.StatusCode);
+        Assert.False(again.Headers.Contains(GoogleAuth.CreatedHeader));
         Assert.Equal(1, await UserCount(email));
     }
 
@@ -135,7 +139,9 @@ public class GoogleAuthTests : IDisposable
     {
         var email = NewEmail();
         (await client.PostAsJsonAsync("/api/register", new { email, password = "Learn#2026" })).EnsureSuccessStatusCode();
-        Assert.Equal(HttpStatusCode.OK, (await Google(Token("sub-link", email))).StatusCode);
+        var linked = await Google(Token("sub-link", email));
+        Assert.Equal(HttpStatusCode.OK, linked.StatusCode);
+        Assert.False(linked.Headers.Contains(GoogleAuth.CreatedHeader));
         Assert.Equal(1, await UserCount(email));
         using var scope = factory.Services.CreateScope();
         var users = scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>();

@@ -43,6 +43,9 @@ public static class GoogleAuth
 
     public record GoogleLogin(string? Credential);
 
+    /// <summary>Set on a Google sign-in that created the account; the token JSON itself stays as /api/login writes it.</summary>
+    public const string CreatedHeader = "X-Account-Created";
+
     public static void MapGoogleAuth(this IEndpointRouteBuilder api)
     {
         // The client ID is public; the browser needs it to start Google's sign-in.
@@ -54,7 +57,7 @@ public static class GoogleAuth
         });
 
         api.MapPost("/auth/google", async (GoogleLogin input, IConfiguration config, IGoogleTokenValidator validator,
-            UserManager<IdentityUser> users, SignInManager<IdentityUser> signIn, TimeProvider clock) =>
+            UserManager<IdentityUser> users, SignInManager<IdentityUser> signIn, TimeProvider clock, HttpContext http) =>
         {
             var clientId = ClientId(config);
             if (clientId is null) return Results.NotFound();
@@ -85,6 +88,8 @@ public static class GoogleAuth
                     user = new IdentityUser { UserName = identity.Email, Email = identity.Email, EmailConfirmed = true };
                     if (!(await users.CreateAsync(user)).Succeeded)
                         return Results.Problem(statusCode: StatusCodes.Status401Unauthorized, detail: "Failed");
+                    // The app moves the guest's progress into an account only when the sign-in has just created it.
+                    http.Response.Headers[CreatedHeader] = "true";
                 }
                 if (!(await users.AddLoginAsync(user, new UserLoginInfo(Provider, identity.Subject, Provider))).Succeeded)
                     return Results.Problem(statusCode: StatusCodes.Status401Unauthorized, detail: "Failed");

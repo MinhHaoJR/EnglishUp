@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { create } from 'zustand';
+import { markNewAccount } from './storage';
 
 /** Tokens live outside Dexie (localStorage when remembered, sessionStorage otherwise), never in backups. */
 const STORAGE_KEY = 'englishup.session';
@@ -122,6 +123,8 @@ export async function register(email: string, password: string, remember = true)
     );
   }
   if (!response.ok) throw new AuthError('network');
+  // The guest who created this account keeps what they learnt on this device.
+  markNewAccount(trimmed);
   await login(trimmed, password, remember);
 }
 
@@ -171,6 +174,8 @@ export async function loginWithGoogle(credential: string, remember = true) {
   if (!response.ok) throw new AuthError('network');
   const email = googleTokenEmail(credential);
   if (!email) throw new AuthError('invalid');
+  // The server says when this sign-in created the account, so the guest's progress moves into it.
+  if (response.headers.get('X-Account-Created') === 'true') markNewAccount(email);
   try {
     localStorage.setItem(REMEMBER_KEY, remember ? '1' : '0');
     if (remember) localStorage.setItem(REMEMBER_EMAIL_KEY, email);

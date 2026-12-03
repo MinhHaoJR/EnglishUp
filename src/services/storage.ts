@@ -193,76 +193,74 @@ export function download(name: string, text: string, type = 'application/json') 
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+const normalize = (email: string) => email.trim().toLowerCase();
+
+/** The account created on this device a moment ago: the guest who made it brings their progress along. */
+let createdAccount: string | null = null;
+export function markNewAccount(email: string) {
+  createdAccount = normalize(email);
+}
+
 /**
- * Ensures guest or previously signed-in onboarding state is cleared before syncing a different
- * or freshly registered account, so first-time accounts never inherit another user's completion.
+ * Empties every learner table (the lesson library stays) and leaves fresh settings that keep only the device's
+ * interface choices: owned by `owner`, or a guest's, who must take the level test again.
  */
-export async function prepareAccountSettings(email: string): Promise<Settings> {
-  const normalized = email.trim().toLowerCase();
+async function startClean(owner?: string): Promise<Settings> {
   const current = await db.settings.get('main');
-  if (current?.accountEmail?.trim().toLowerCase() === normalized) return current;
-  const fresh: Settings = {
+  const settings: Settings = {
     ...defaults,
     language: current?.language ?? defaults.language,
     learningLanguage: current?.learningLanguage ?? defaults.learningLanguage,
     accent: current?.accent ?? defaults.accent,
     rate: current?.rate ?? defaults.rate,
     theme: current?.theme ?? defaults.theme,
-    accountEmail: normalized,
-    updated: 0,
+    ...(owner ? { accountEmail: owner, updated: 0 } : {}),
   };
-  await db.settings.put(fresh);
-  return fresh;
+  await db.transaction('rw', userTables(), async () => {
+    for (const table of userTables()) await table.clear();
+    await db.settings.put(settings);
+  });
+  return settings;
 }
 
 /**
- * Ensures a Gmail / Google learner account has a default starter learning profile so signing in
- * with Gmail lands directly on the learning workspace (/) as a learner instead of /welcome.
+ * Makes this device hold only the signing-in account's learning data, before the first sync. The same account keeps
+ * what is here. A guest who has just created this account brings their progress and level test along. Anyone else's
+ * data (another account's, or a guest's on an existing account) is cleared, and the sync brings the account's own
+ * data, its level test and path included, down from the server.
  */
-export async function ensureGmailLearnerReady(email: string): Promise<Settings> {
-  const normalized = email.trim().toLowerCase();
-  const current = (await db.settings.get('main')) ?? defaults;
-  if (
-    current.accountEmail?.trim().toLowerCase() === normalized &&
-    current.placement &&
-    current.onboarding?.version === 2
-  ) {
-    return current;
+export async function prepareAccountSettings(email: string): Promise<Settings> {
+  const normalized = normalize(email);
+  const created = createdAccount === normalized;
+  createdAccount = null;
+  const current = await db.settings.get('main');
+  const owner = current?.accountEmail ? normalize(current.accountEmail) : undefined;
+  if (current && owner === normalized) return current;
+  if (current && !owner && created) {
+    const claimed: Settings = {
+      ...current,
+      accountEmail: normalized,
+      updated: Math.max(Date.now(), (current.updated ?? 0) + 1),
+    };
+    await db.settings.put(claimed);
+    return claimed;
   }
-  const now = Date.now();
-  const readySettings: Settings = {
-    ...current,
-    id: 'main',
-    accountEmail: normalized,
-    onboarding: current.onboarding?.version === 2
-      ? current.onboarding
-      : {
-          purpose: 'communication',
-          selfLevel: 'beginner',
-          dailyMinutes: 30,
-          completedAt: now,
-          version: 2,
-        },
-    placement: current.placement ?? { level: 'A1', score: 40, at: now },
-    roadmap: current.roadmap ?? { id: 'rm-a1-a2', done: {} },
-    updated: Math.max(now, (current.updated ?? 0) + 1),
-  };
-  await db.settings.put(readySettings);
-  return readySettings;
+  return startClean(normalized);
 }
 
-/** Clears local onboarding/placement state on sign-out so subsequent guests must complete mandatory onboarding. */
-export async function clearOwnedSettingsOnSignOut(): Promise<Settings | null> {
-  const current = await db.settings.get('main');
-  if (!current) return null;
-  const guest: Settings = {
-    ...defaults,
-    language: current.language,
-    learningLanguage: current.learningLanguage,
-    accent: current.accent,
-    rate: current.rate,
-    theme: current.theme,
-  };
-  await db.settings.put(guest);
-  return guest;
+/**
+ * Called by the sign-in page after a Google or Gmail sign-in. Such an account no longer skips the level test: like
+ * every account it takes the test once, and its own result chooses its path; an account that has a result already
+ * gets it back from the sync.
+ */
+export async function ensureGmailLearnerReady(email: string): Promise<Settings> {
+  return (await db.settings.get('main')) ?? prepareAccountSettings(email);
+}
+
+/**
+ * Signing out leaves the device to the next learner: the account's learning data is cleared from it (the lesson
+ * library and interface choices stay), and the next guest takes the level test again.
+ */
+export async function clearOwnedSettingsOnSignOut(): Promise<Settings> {
+  return startClean();
 }

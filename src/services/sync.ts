@@ -1,16 +1,19 @@
 import { z } from 'zod';
 import { create } from 'zustand';
 import { wordSchema } from '../data/schema';
-import { authFetch, useAuth } from './auth';
+import { authFetch, logout, useAuth } from './auth';
 import {
   attemptSchema,
+  clearOwnedSettingsOnSignOut,
   db,
   draftSchema,
   exportData,
+  prepareAccountSettings,
   reviewSchema,
   settingsSchema,
   submissionSchema,
   vocabularyStudySchema,
+  type Settings,
 } from './storage';
 
 /** Every synced store and the field that orders its versions (newest wins). Attempts sync separately. */
@@ -71,6 +74,11 @@ export async function syncNow() {
   if (useSync.getState().status === 'syncing') return false;
   useSync.setState({ status: 'syncing' });
   try {
+    // Never send one account's learning data to another: data owned by someone else is cleared first.
+    const email = useAuth.getState().email;
+    const owner = (await db.settings.get('main'))?.accountEmail;
+    if (email && owner && owner.trim().toLowerCase() !== email.trim().toLowerCase())
+      await prepareAccountSettings(email);
     const local = await exportData();
     const records = storeNames.flatMap((store) =>
       (store === 'settings'
@@ -140,4 +148,39 @@ export function startAutoSync(delay = 1500) {
     db.attempts.hook('creating').unsubscribe(onCreate);
     window.removeEventListener('online', onCreate);
   };
+}
+
+/** Resolves once no sync is running, or after `timeout` milliseconds. */
+function idle(timeout = 15_000) {
+  return new Promise<void>((resolve) => {
+    if (useSync.getState().status !== 'syncing') return resolve();
+    const timer = setTimeout(() => {
+      stop();
+      resolve();
+    }, timeout);
+    const stop = useSync.subscribe((state) => {
+      if (state.status === 'syncing') return;
+      clearTimeout(timer);
+      stop();
+      resolve();
+    });
+  });
+}
+
+/**
+ * Signs out without leaving the account's learning data on the device: unsent practice goes up first, then the
+ * device is cleared for the next learner. If the upload fails nothing changes unless `force`, so a learner who is
+ * offline can stay signed in and keep their unsent practice.
+ */
+export async function signOut(
+  force = false,
+): Promise<{ ok: true; settings: Settings } | { ok: false }> {
+  if (useAuth.getState().email) {
+    await idle();
+    if (!(await syncNow()) && !force) return { ok: false };
+  }
+  logout();
+  const settings = await clearOwnedSettingsOnSignOut();
+  useSync.setState({ status: 'idle', lastSynced: null, points: null });
+  return { ok: true, settings };
 }

@@ -107,35 +107,85 @@ test('signing in an onboarded account returns the learner to the page that sent 
   expect(useAuth.getState().email).toBe('learner@example.test');
 });
 
-test('newly registered or first-time accounts land on /welcome first and do not inherit guest onboarding', async () => {
+/** A guest who already took the level test and practised once on this device. */
+async function guestWithLevelTest() {
   const guestSettings = {
-    ...defaults,
+    ...onboardedSettings(''),
+    accountEmail: undefined,
     placement: { level: 'A2' as const, score: 40, at: 1 },
     roadmap: { id: 'rm-a2-b1', done: {} },
     updated: 5,
   };
   await db.settings.put(guestSettings);
-  useApp.setState({ settings: guestSettings, ready: true });
-
-  fetchMock.mockImplementation((path: string) => {
-    if (path === '/api/register') return Promise.resolve(json({}, 200));
-    if (path === '/api/login')
-      return Promise.resolve(json({ accessToken: 'a', refreshToken: 'r', expiresIn: 3600 }));
-    if (path === '/api/sync')
-      return Promise.resolve(json({ serverTime: 100, attempts: [], records: [] }));
-    if (path === '/api/points') return Promise.resolve(json({ total: 0, streak: 0, badges: [] }));
-    if (path === '/api/me')
-      return Promise.resolve(json({ email: 'brandnew@example.test', isAdmin: false }));
-    return Promise.resolve(json({}, 500));
+  await db.attempts.add({
+    id: 'guest-practice',
+    skill: 'reading',
+    score: 80,
+    duration: 60,
+    timestamp: 1000,
+    label: 'Passage 1',
   });
+  useApp.setState({ settings: guestSettings, ready: true });
+}
+
+const newAccountServer = (email: string) => (path: string) => {
+  if (path === '/api/register') return Promise.resolve(json({}, 200));
+  if (path === '/api/login')
+    return Promise.resolve(json({ accessToken: 'a', refreshToken: 'r', expiresIn: 3600 }));
+  if (path === '/api/sync')
+    return Promise.resolve(json({ serverTime: 100, attempts: [], records: [] }));
+  if (path === '/api/points') return Promise.resolve(json({ total: 0, streak: 0, badges: [] }));
+  if (path === '/api/me') return Promise.resolve(json({ email, isAdmin: false }));
+  return Promise.resolve(json({}, 500));
+};
+
+const sentToSync = () => {
+  const call = fetchMock.mock.calls.find(([path]) => path === '/api/sync') as
+    [string, RequestInit] | undefined;
+  return JSON.parse(String(call?.[1].body)) as {
+    attempts: { id: string }[];
+    records: { store: string; data: { accountEmail?: string } }[];
+  };
+};
+
+test('a guest who creates an account brings their level test and practice into it', async () => {
+  await guestWithLevelTest();
+  fetchMock.mockImplementation(newAccountServer('brandnew@example.test'));
 
   show('/login?next=/game');
   await userEvent.click(screen.getByRole('button', { name: 'Tạo tài khoản', pressed: false }));
   await userEvent.type(screen.getByRole('textbox', { name: 'Email' }), 'brandnew@example.test');
   await userEvent.type(screen.getByLabelText('Mật khẩu'), 'Learn#2026');
   await userEvent.click(submit());
+
+  // The level test the guest finished counts for the new account, so the learner goes on where they were heading.
+  expect(await screen.findByText('Game page')).toBeInTheDocument();
+  expect(useApp.getState().settings).toMatchObject({
+    accountEmail: 'brandnew@example.test',
+    placement: { level: 'A2' },
+    roadmap: { id: 'rm-a2-b1' },
+  });
+  const sent = sentToSync();
+  expect(sent.attempts.map((a) => a.id)).toEqual(['guest-practice']);
+  expect(sent.records.find((r) => r.store === 'settings')?.data.accountEmail).toBe(
+    'brandnew@example.test',
+  );
+});
+
+test("a guest signing in to an existing account gets that account's own data, never the guest's", async () => {
+  await guestWithLevelTest();
+  fetchMock.mockImplementation(newAccountServer('existing@example.test'));
+
+  show('/login?next=/game');
+  await userEvent.type(screen.getByRole('textbox', { name: 'Email' }), 'existing@example.test');
+  await userEvent.type(screen.getByLabelText('Mật khẩu'), 'Learn#2026');
+  await userEvent.click(submit());
+
+  // The account has no level test of its own yet, so it takes one before learning.
   expect(await screen.findByText('Landing page')).toBeInTheDocument();
   expect(useApp.getState().settings.placement).toBeUndefined();
+  expect(await db.attempts.count()).toBe(0);
+  expect(sentToSync().attempts).toEqual([]);
 });
 
 test('returning account with only legacy placement (no mandatory v2 onboarding) still lands on /welcome first', async () => {
@@ -302,7 +352,7 @@ function stubGoogleScript(options?: { fail?: boolean }) {
   return { initialize, renderButton, appended };
 }
 
-test('shows built-in Gmail sign-in/sign-up button when /api/auth/providers returns { google: null } and routes new Gmail accounts directly to the learning app as learners', async () => {
+test('shows built-in Gmail sign-in/sign-up button when /api/auth/providers returns { google: null } and sends a new Gmail account to its own level test', async () => {
   const { appended } = stubGoogleScript();
   fetchMock.mockImplementation((path: string) => {
     if (path === '/api/auth/providers') return Promise.resolve(json({ google: null }));
@@ -321,9 +371,7 @@ test('shows built-in Gmail sign-in/sign-up button when /api/auth/providers retur
   await waitFor(() => expect(fetchMock).toHaveBeenCalledWith('/api/auth/providers'));
   expect(document.querySelector('.signin-google')).not.toBeNull();
   expect(screen.getByText('hoặc')).toBeInTheDocument();
-  expect(
-    screen.getByRole('button', { name: 'Tiếp tục với tài khoản Gmail' }),
-  ).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Tiếp tục với tài khoản Gmail' })).toBeInTheDocument();
   expect(appended).toHaveLength(0);
 
   await userEvent.click(screen.getByRole('button', { name: 'Tạo tài khoản', pressed: false }));
@@ -334,8 +382,10 @@ test('shows built-in Gmail sign-in/sign-up button when /api/auth/providers retur
   await userEvent.type(screen.getByLabelText('Mật khẩu'), 'Learn#2026');
   await userEvent.click(gmailBtn);
 
-  expect(await screen.findByText('Home page')).toBeInTheDocument();
+  // Like every account, a Gmail one is placed by its own level test rather than handed a default level.
+  expect(await screen.findByText('Landing page')).toBeInTheDocument();
   expect(useAuth.getState().email).toBe('newlearner@gmail.com');
+  expect(useApp.getState().settings.placement).toBeUndefined();
   expect(useAdmin.getState().isAdmin).toBe(false);
 });
 
