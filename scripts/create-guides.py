@@ -1,6 +1,7 @@
 """Writes src/data/guides.json: the AI tutor's guide, 260 entries: 55 about EnglishUp itself (2026-11-11,
 updated 2026-11-21 when the level test became the way in, 2026-12-03 for the bigger library, guest access
-and AI writing marks), 40 grammar mistakes Vietnamese learners often make and 20 study tips (2026-11-12), 40 confusing word pairs and 20 everyday situations with phrases
+and AI writing marks, 2026-12-04 for the path map with days and gates, the new Dashboard and the AI
+speaking test), 40 grammar mistakes Vietnamese learners often make and 20 study tips (2026-11-12), 40 confusing word pairs and 20 everyday situations with phrases
 (2026-11-18), 30 pronunciation entries and 25 on writing skills and IELTS Writing (2026-11-21, in
 guide_skills.py), then 30 more (2026-12-03): 5 about the app (MORE_APP below), 7 advanced grammar
 structures, 6 confusing word groups, 4 workplace situations, 3 pronunciation entries and 5 on writing,
@@ -8,9 +9,10 @@ VSTEP included. All original. The 2026-12-03 batch comes last in the JSON, after
 
 Each entry answers one thing learners ask the tutor: greetings and who the tutor is, what the app offers,
 the level test, the learning paths, how each practice page works, accounts and study habits. The facts
-follow the app's real rules (README, services/placement.ts, roadmaps.json); update an entry here when a rule
-changes. Each tuple: id suffix, category, question (vi), question (en), answer (vi), answer (en), other ways
-to ask (help retrieval). Edit entries here, never in guides.json: the script rewrites the whole file.
+follow the app's real rules (README, services/placement.ts, services/journey.ts, roadmaps.json); update an
+entry here when a rule changes. Each tuple: id suffix, category, question (vi), question (en), answer (vi),
+answer (en), other ways to ask (help retrieval). Edit entries here, never in guides.json: the script
+rewrites the whole file.
 Run: python scripts/create-guides.py
 """
 import json
@@ -88,9 +90,9 @@ G = [
      "The lessons are written for EnglishUp, not copied from books or other websites. Admins can add, edit or hide lessons on the admin page, and changes reach you the next time you open the app.",
      ["nguồn bài học", "nội dung có bản quyền không", "ai viết bài", "lesson source"]),
     ("dashboard", "about", "Trang Tổng quan cho tôi biết gì?", "What does the Dashboard show?",
-     "Trên cùng là bảng chào với chuỗi ngày học, số phút luyện so với mục tiêu ngày và số nhiệm vụ đã xong. Ngay dưới là mục Lộ trình của bạn: thang trình độ từ A1 đến C2 đánh dấu trình độ của bạn và mục tiêu của lộ trình, điểm bài đánh giá đầu vào, nút Bắt đầu lộ trình, tiến độ và chặng tiếp theo. Bên dưới là Nhiệm vụ hôm nay, tuần này, điểm từng kỹ năng và hoạt động gần đây. Nhiệm vụ hôm nay ưu tiên thẻ từ đến hạn ôn, rồi kỹ năng bạn chưa thử, rồi kỹ năng có điểm gần đây thấp hoặc lâu chưa luyện.",
-     "At the top is the greeting board with your streak, practice minutes against your daily goal and the tasks done. Right below is the Your path section: a line of levels from A1 to C2 marking your level and the path's goal, your level test score, the Start the path button, your progress and the next stop. Below that are Today's tasks, this week, each skill's score and recent activity. Today's tasks put due word cards first, then skills you have not tried, then skills with low recent scores or long gaps.",
-     ["kế hoạch hôm nay", "daily plan", "streak", "chuỗi ngày học", "mục tiêu hằng ngày", "trang chủ"]),
+     "Trên cùng là bảng chào: ngọn lửa chuỗi ngày học (mỗi ngày học một bài để giữ lửa), số phút hôm nay so với mục tiêu, số nhiệm vụ đã xong, điểm và hạng tuần (khi đăng nhập). Ngay dưới là mục Lộ trình của bạn: thang A1 đến C2, nút Bắt đầu lộ trình và chặng tiếp theo. Sau đó là Nhiệm vụ hôm nay, bảng xếp hạng, Tuần này, điểm từng kỹ năng và bài gần đây. Nhiệm vụ hôm nay gồm tối đa 3 kỹ năng (thẻ từ đến hạn ôn đứng đầu, rồi kỹ năng chưa thử, điểm thấp hoặc lâu chưa luyện), một bài đạt từ 80% và đủ số phút mục tiêu.",
+     "At the top is the greeting board: your streak flame (do one lesson a day to keep it lit), minutes today against your goal, tasks done, and points and weekly rank when signed in. Right below is the Your path section: the A1 to C2 line, the Start the path button and the next stop. Then come Today's tasks, the leaderboard, This week, each skill's score and recent lessons. Today's tasks are up to three skills (due word cards first, then skills you have not tried, score low in or have left for a while), one lesson at 80% or more, and your daily minutes.",
+     ["nhiệm vụ hôm nay", "kế hoạch hôm nay", "daily plan", "streak", "chuỗi ngày học", "ngọn lửa", "mục tiêu hằng ngày", "trang chủ"]),
 
     # ---------- placement: the level test ----------
     ("placement-what", "placement", "Bài kiểm tra trình độ là gì?", "What is the level test?",
@@ -98,8 +100,8 @@ G = [
      "The level test is your first step in EnglishUp: until you take it, every page leads you back to it. It has 7 multiple-choice questions, taking turns between grammar blanks and word meanings. The first is at the level for the self-rating you chose just before (complete beginner: A1, basic: A2, intermediate: B1, advanced: B2); a right answer makes the next question one level harder and a wrong one one level easier, so the questions settle around your real level. They are drawn at random from the library and have no time limit.",
      ["kiểm tra trình độ", "placement test", "level test", "test đầu vào", "đánh giá trình độ"]),
     ("placement-required", "placement", "Vì sao tôi phải làm bài kiểm tra trước khi vào app?", "Why must I take the level test before using the app?",
-     "Vì EnglishUp xếp mọi thứ theo trình độ của bạn. Kết quả bài kiểm tra chọn lộ trình học riêng, và nhiệm vụ trong lộ trình mở đúng bài ở đúng cấp. Nếu bỏ qua bước này, bạn dễ học bài quá dễ hoặc quá khó. Chỉ cần làm một lần; sau đó mọi trang đều mở và bạn làm lại lúc nào cũng được.",
-     "Because EnglishUp arranges everything around your level. The test result picks your own learning path, and its tasks open the right lessons at the right level. Without it, lessons can easily be too easy or too hard. You only need to take it once; after that every page opens, and you can retake it any time.",
+     "Vì EnglishUp xếp mọi thứ theo trình độ của bạn. Kết quả bài kiểm tra chọn lộ trình học riêng, và mỗi ngày trong lộ trình đưa bạn nhóm từ và bài học ở đúng cấp. Nếu bỏ qua bước này, bạn dễ học bài quá dễ hoặc quá khó. Chỉ cần làm một lần; sau đó mọi trang đều mở và bạn làm lại lúc nào cũng được.",
+     "Because EnglishUp arranges everything around your level. The test result picks your own learning path, and each day on it gives you words and a lesson at the right level. Without it, lessons can easily be too easy or too hard. You only need to take it once; after that every page opens, and you can retake it any time.",
      ["bắt buộc", "tại sao phải kiểm tra", "không vào được app", "bị chuyển về bài kiểm tra", "required test"]),
     ("placement-skip", "placement", "Tôi có bỏ qua bài kiểm tra trình độ được không?", "Can I skip the level test?",
      "Không. Bài kiểm tra là bước bắt buộc và câu nào cũng cần một đáp án, không có nút bỏ qua. Câu nào không biết, bạn cứ chọn đáp án thấy gần đúng nhất: trả lời sai thì câu sau sẽ dễ hơn. Người mới học hoàn toàn có thể nhận kết quả chưa đạt A1 và bắt đầu từ lộ trình A1 → A2. Bài chỉ có 7 câu và không giới hạn thời gian.",
@@ -118,8 +120,8 @@ G = [
      "If you get fewer than 60% of the A1 questions right, the result is below A1. You are still pointed to the A1 → A2 path, which starts with everyday vocabulary and basic communication. That is a normal starting point, nothing to worry about.",
      ["dưới A1", "chưa đạt", "điểm thấp", "below A1", "mất gốc"]),
     ("placement-retake", "placement", "Tôi có làm lại bài kiểm tra được không?", "Can I retake the level test?",
-     "Được, bạn làm lại bao nhiêu lần cũng được, từ mục Kiểm tra trình độ ở thanh bên. Mỗi lần câu hỏi được rút ngẫu nhiên nên sẽ khác lần trước. Kết quả mới nhất sẽ chọn lại lộ trình theo trình độ mới; các nhiệm vụ bạn đã đánh dấu ở lộ trình cũ vẫn được giữ. Nên làm lại sau khi xong một lộ trình để xem tiến bộ.",
-     "Yes, as often as you like, from Level test in the sidebar. Questions are drawn at random each time, so they differ from the last attempt. Your latest result picks the path for your new level again, and the tasks you ticked on the old path are kept. Retake it after finishing a path to see your progress.",
+     "Được, bạn làm lại bao nhiêu lần cũng được, từ mục Kiểm tra trình độ ở thanh bên. Mỗi lần câu hỏi được rút ngẫu nhiên nên sẽ khác lần trước. Kết quả mới nhất chọn lại lộ trình theo trình độ mới. Tiến độ cũ không mất: ngày đã xong và cửa ải đã qua được tính từ lịch sử luyện tập, nên quay lại lộ trình cũ vẫn thấy đủ. Nên làm lại sau khi xong một lộ trình để xem tiến bộ.",
+     "Yes, as often as you like, from Level test in the sidebar. Questions are drawn at random each time, so they differ from the last attempt. Your latest result picks the path for your new level again. Nothing is lost: finished days and cleared gates are worked out from your practice history, so the old path still shows them if you go back. Retake it after finishing a path to see your progress.",
      ["làm lại", "retake", "kiểm tra lại", "thi lại"]),
     ("placement-saved", "placement", "Kết quả kiểm tra trình độ được lưu ở đâu?", "Where is my level test result saved?",
      "Kết quả được lưu như một lượt luyện ngữ pháp trong lịch sử và trong cài đặt của bạn, và được đồng bộ nếu có tài khoản. Trả lời xong câu cuối, app cho xem ngay trình độ ước tính, số câu đúng, thang trình độ từ A1 đến C2 và lộ trình đã chọn cho bạn; bấm Bắt đầu lộ trình để vào trang Tổng quan. Mục Lộ trình của bạn ở đó vẫn hiện trình độ và điểm bài đánh giá.",
@@ -140,45 +142,45 @@ G = [
 
     # ---------- roadmap: learning paths ----------
     ("roadmap-what", "roadmap", "Lộ trình học là gì?", "What are the learning paths?",
-     "Có 5 lộ trình: A1 → A2, A2 → B1, B1 → B2, B2 → C1 và C1 → C2. Mỗi lộ trình có 4 chặng, mỗi chặng 3 nhiệm vụ, tổng 12 nhiệm vụ. Bấm một nhiệm vụ để mở đúng trang luyện ở đúng cấp, ví dụ bài đọc B1 hay cuộc đua ngữ pháp về các thì.",
-     "There are 5 paths: A1 → A2, A2 → B1, B1 → B2, B2 → C1 and C1 → C2. Each has 4 stages of 3 tasks, 12 tasks in all. A task opens the right practice page at the right level, such as a B1 reading or a grammar race on tenses.",
-     ["lộ trình", "roadmap", "learning path", "lộ trình học tập", "kế hoạch học"]),
+     "Có 5 lộ trình, mỗi lộ trình là một thế giới trên bản đồ: A1 → A2 Đồng cỏ bình minh, A2 → B1 Rừng tre, B1 → B2 Phố cảng, B2 → C1 Núi tuyết và C1 → C2 Đài thiên văn. Lộ trình đi theo tuần, mỗi tuần 5 ngày học và một cửa ải cuối tuần; các tuần chia thành 4 chặng, ví dụ Từ vựng đời sống hay Câu đơn và các thì cơ bản. Mỗi ngày có một nhóm từ và một bài đọc, nghe, nói, viết hoặc một thì. Ngày học và cửa ải mở lần lượt: xong cái trước thì cái sau mới mở.",
+     "There are 5 paths, each a world on the map: A1 → A2 Dawn Meadow, A2 → B1 Bamboo Grove, B1 → B2 Harbour Town, B2 → C1 Snow Peaks and C1 → C2 Star Observatory. A path goes week by week, each week with 5 study days and a gate at the end; the weeks form 4 stages, such as Everyday words or Simple sentences and basic tenses. Each day has a word group and one reading, listening, speaking or writing lesson or a tense. Days and gates open in order: finish one to open the next.",
+     ["lộ trình", "roadmap", "learning path", "lộ trình học tập", "kế hoạch học", "thế giới", "bản đồ"]),
     ("roadmap-mine", "roadmap", "Mục Lộ trình của bạn trên trang Tổng quan là gì?", "What is the Your path section on the Dashboard?",
-     "Đó là lộ trình app chọn theo kết quả kiểm tra trình độ, nằm ngay dưới bảng chào trên trang Tổng quan. Thang từ A1 đến C2 đánh dấu các trình độ bạn đã đạt, chỗ bạn đang đứng (Bạn ở đây) và mục tiêu của lộ trình, kèm điểm bài đánh giá đầu vào. Bấm Bắt đầu lộ trình (đã học rồi thì là Tiếp tục lộ trình) để mở bản đồ của đúng lộ trình đó. Bên dưới là số ngày học và cửa ải đã qua, cùng chặng tiếp theo và nút vào thẳng chặng ấy.",
-     "It is the path the app picked from your level test result, right under the greeting board on the Dashboard. A line from A1 to C2 marks the levels you have reached, where you are (You are here) and the path's goal, with your level test score. Start the path (Continue the path once you have begun) opens the map of that path. Below are the days and gates you have cleared, the next stop and a link straight into it.",
-     ["lộ trình của tôi", "your path", "nhiệm vụ tiếp theo", "bắt đầu lộ trình", "next task"]),
+     "Đó là lộ trình app chọn theo kết quả kiểm tra trình độ, nằm ngay dưới bảng chào trên trang Tổng quan. Thang từ A1 đến C2 đánh dấu các trình độ bạn đã đạt, chỗ bạn đang đứng (Bạn ở đây) và mục tiêu của lộ trình, kèm điểm bài đánh giá đầu vào. Bấm Bắt đầu lộ trình (sau đó là Tiếp tục lộ trình, học xong là Xem lại lộ trình) để mở bản đồ lộ trình. Bên dưới là số ngày và cửa ải đã qua, cùng chặng tiếp theo với nút Học Ngày N hoặc Vào cửa ải N. Khách thấy Học thử Ngày 1 và chỉ học được nhóm từ của ngày đó.",
+     "It is the path the app picked from your level test result, right under the greeting board on the Dashboard. A line from A1 to C2 marks the levels you have reached, where you are (You are here) and the path's goal, with your level test score. Start the path (Continue the path once you have begun, Review the path when it is done) opens the map of that path. Below are the days and gates you have cleared and the next stop, with Start Day N or Enter the gate N. Guests see Try Day 1 and can only study that day's words.",
+     ["lộ trình của tôi", "your path", "nhiệm vụ tiếp theo", "bắt đầu lộ trình", "tiếp tục lộ trình", "next task", "start day"]),
     ("roadmap-choose", "roadmap", "Tôi nên chọn lộ trình nào?", "Which path should I choose?",
-     "Bạn không cần tự chọn: làm xong bài Kiểm tra trình độ, app chọn lộ trình bắt đầu từ trình độ của bạn. Kết quả B1 cho lộ trình B1 → B2, chưa đạt A1 cho A1 → A2, còn đạt C2 thì giữ C1 → C2 để duy trì. Nếu thấy chưa hợp, bạn vẫn đổi được ở trang Lộ trình học bằng nút Theo lộ trình này.",
-     "You do not have to choose: when you finish the Level test, the app picks the path that starts at your level. A B1 result gives B1 → B2, below A1 gives A1 → A2, and a C2 result keeps C1 → C2 for maintenance. If it does not feel right, switch on the Learning paths page with Follow this path.",
+     "Bạn không cần tự chọn: làm xong bài Kiểm tra trình độ, app chọn lộ trình bắt đầu từ trình độ của bạn. Kết quả B1 cho lộ trình B1 → B2, chưa đạt A1 cho A1 → A2, còn đạt C2 thì giữ C1 → C2 để duy trì. Nếu thấy chưa hợp, vào trang Lộ trình học, chọn thế giới khác ở hàng trên cùng rồi bấm Theo lộ trình này; lộ trình bạn đang theo ghi Đang theo.",
+     "You do not have to choose: when you finish the Level test, the app picks the path that starts at your level. A B1 result gives B1 → B2, below A1 gives A1 → A2, and a C2 result keeps C1 → C2 for maintenance. If it does not feel right, open the Learning paths page, pick another world in the top row and press Follow this path; the path you follow is marked Following.",
      ["chọn lộ trình", "lộ trình phù hợp", "which roadmap", "b1 lên b2", "nên học lộ trình nào"]),
     ("roadmap-duration", "roadmap", "Mỗi lộ trình học trong bao lâu?", "How long does each path take?",
-     "Thời lượng gợi ý: A1 → A2 khoảng 8 tuần, A2 → B1 10 tuần, B1 → B2 12 tuần, B2 → C1 16 tuần, C1 → C2 16 tuần, nếu học đều mỗi ngày. Bạn có thể đi nhanh hay chậm hơn, vì app không khoá nhiệm vụ theo ngày.",
-     "Suggested lengths with daily study: A1 → A2 about 8 weeks, A2 → B1 10 weeks, B1 → B2 12 weeks, B2 → C1 16 weeks and C1 → C2 16 weeks. You can go faster or slower, since tasks are not locked by date.",
-     ["bao lâu", "mấy tuần", "how long", "thời gian học", "bao nhiêu tuần"]),
-    ("roadmap-progress", "roadmap", "Làm sao đánh dấu nhiệm vụ đã xong?", "How do I mark a task as done?",
-     "Bấm ô đánh dấu cạnh nhiệm vụ. Chặng nào xong đủ 3 nhiệm vụ sẽ chuyển sang màu xanh, và ô tiến độ cho biết bạn đã làm bao nhiêu trên 12. Tiến độ của từng lộ trình được lưu riêng trong cài đặt và đồng bộ nếu bạn đăng nhập.",
-     "Tick the box next to a task. A stage turns green when its 3 tasks are done, and the progress tile shows how many of the 12 you have finished. Each path's progress is saved separately in your settings and synced if you sign in.",
-     ["đánh dấu", "tick", "hoàn thành nhiệm vụ", "tiến độ lộ trình", "mark done"]),
+     "Với 5 ngày học mỗi tuần: A1 → A2 dài 8 tuần (40 ngày học, 8 cửa ải), A2 → B1 10 tuần (50 ngày), B1 → B2 12 tuần (60 ngày), còn B2 → C1 và C1 → C2 mỗi lộ trình 16 tuần (80 ngày). Tuần nào cũng kết thúc bằng một cửa ải. Ngày học không khoá theo lịch: xong ngày này là ngày sau mở ra, nên bạn đi nhanh hay chậm hơn đều được.",
+     "At 5 study days a week: A1 → A2 takes 8 weeks (40 study days, 8 gates), A2 → B1 10 weeks (50 days), B1 → B2 12 weeks (60 days), and B2 → C1 and C1 → C2 16 weeks each (80 days). Every week ends with a gate. Days are not tied to the calendar: finishing one opens the next, so you can go faster or slower.",
+     ["bao lâu", "mấy tuần", "how long", "thời gian học", "bao nhiêu tuần", "bao nhiêu ngày"]),
+    ("roadmap-progress", "roadmap", "Làm sao để một ngày trong lộ trình được tính là xong?", "How does a day on my path count as done?",
+     "Không cần đánh dấu: app đọc lịch sử luyện tập của bạn. Một ngày xong khi bạn đã chấm mọi từ trong nhóm từ của ngày đó ít nhất một lần (Again, Hard, Good hoặc Easy; từ bỏ qua không tính) và làm xong bài học của ngày. Cửa ải được tính là qua khi bạn đạt từ 70%. Từ và bài bạn đã học ở trang khác cũng được tính, và tiến độ đồng bộ theo tài khoản. Đầu trang Lộ trình học ghi số ngày đã xong, số cửa ải đã qua và phần trăm hoàn thành.",
+     "There is nothing to tick: the app reads your practice history. A day is done when you have rated every word in its group at least once (Again, Hard, Good or Easy; skipped words do not count) and finished its lesson. A gate counts as cleared at 70% or more. Words and lessons you studied on other pages count too, and progress syncs with your account. The top of the Learning paths page shows days done, gates cleared and the share complete.",
+     ["đánh dấu", "tick", "hoàn thành nhiệm vụ", "tiến độ lộ trình", "mark done", "ngày đã xong", "chưa xong ngày"]),
     ("roadmap-switch", "roadmap", "Tôi có đổi sang lộ trình khác được không?", "Can I switch to another path?",
-     "Được. Chọn lộ trình khác trên bậc thang 5 cấp ở đầu trang Lộ trình học. Tiến độ của lộ trình cũ vẫn được giữ, nên bạn quay lại lúc nào cũng tiếp tục được.",
-     "Yes. Pick another path on the five-step ladder at the top of the Learning paths page. Your progress on the old path is kept, so you can return to it any time.",
+     "Được. Ở trang Lộ trình học, chọn thế giới khác ở hàng trên cùng để xem bản đồ của nó, rồi bấm Theo lộ trình này; mục Lộ trình của bạn ở Tổng quan sẽ theo lộ trình mới. Tiến độ không mất, vì ngày đã xong được tính từ lịch sử luyện tập: bạn quay lại lộ trình cũ lúc nào cũng được.",
+     "Yes. On the Learning paths page, pick another world in the top row to see its map, then press Follow this path; the Your path section on the Dashboard then follows the new one. No progress is lost, because finished days are worked out from your practice history: you can go back to the old path at any time.",
      ["đổi lộ trình", "chuyển lộ trình", "switch path", "học lộ trình khác"]),
-    ("roadmap-tasks", "roadmap", "Nhiệm vụ trong lộ trình gồm những gì?", "What kinds of tasks are in a path?",
-     "Nhiệm vụ có thể là: học một nhóm từ vựng, luyện dịch câu, từ đồng nghĩa và trái nghĩa, cấu trúc câu hoặc các thì, đọc, nghe, nói, viết, đua từ vựng hoặc ngữ pháp, hỏi trợ giảng Tom hay làm lại bài kiểm tra trình độ. Mỗi nhiệm vụ ghi rõ việc cần làm, ví dụ nghe bài B1 rồi ghi lại 3 ý chính.",
-     "Tasks can be: a vocabulary group, translation practice, synonyms and antonyms, sentence patterns or tenses, reading, listening, speaking, writing, a vocabulary or grammar race, asking Tutor Tom, or retaking the level test. Each says exactly what to do, for example listening to a B1 dialogue and noting three main points.",
-     ["nhiệm vụ", "task", "làm gì trong lộ trình", "các bước học"]),
-    ("roadmap-translation", "roadmap", "Vì sao nhiệm vụ dịch ở lộ trình C1, C2 dùng câu B2?", "Why do C-level paths use B2 translation sentences?",
-     "Câu luyện dịch hiện chỉ có ở cấp A2 đến B2, nên lộ trình B2 → C1 và C1 → C2 dùng câu B2 cho nhiệm vụ dịch và ghi rõ điều này. Các kỹ năng nghe, nói, đọc, viết đều đã có 50 bài cho mỗi cấp, kể cả C1 và C2.",
-     "Translation sentences currently exist only from A2 to B2, so the B2 → C1 and C1 → C2 paths use B2 sentences for translation and say so. Listening, speaking, reading and writing already have 50 lessons at every level, including C1 and C2.",
-     ["dịch câu", "translation", "câu B2", "C1 C2 dùng bài nào"]),
+    ("roadmap-tasks", "roadmap", "Mỗi ngày học trong lộ trình gồm những gì?", "What is in each day of a path?",
+     "Mỗi ngày có hai việc. Một là nhóm từ: tối đa 20 từ cùng chủ đề, đúng nhóm đó trên trang Từ vựng; bấm Học từ để mở. Nửa đầu lộ trình dùng từ của cấp bắt đầu, nửa sau dùng từ của cấp đích. Hai là một bài trong kho: bài đọc, nghe, nói, viết hoặc một thì ở trang Ngữ pháp; bấm Mở bài để vào. Loại bài theo trọng tâm của chặng, ví dụ chặng ngữ pháp xen kẽ các thì với bài đọc. Ngày đã xong vẫn mở được, với nút Làm lại để ôn.",
+     "Each day has two parts. First, a word group: up to 20 words on one topic, the same group as on the Vocabulary page; Study opens it. The first half of a path uses words of the starting level, the second half the target level. Second, one lesson from the library: a reading, listening, speaking or writing lesson, or a tense on the Grammar page; Open takes you there. The lesson type follows the stage's focus, for example the grammar stage mixes tenses with readings. Finished days stay open, with Again to review.",
+     ["nhiệm vụ", "task", "làm gì trong lộ trình", "các bước học", "ngày học", "học từ", "mở bài"]),
+    ("roadmap-gate", "roadmap", "Cửa ải trong lộ trình là gì?", "What is a gate on my path?",
+     "Cuối mỗi tuần có một cửa ải: 10 câu hỏi về các từ bạn đã học trong tuần, mỗi câu chọn nghĩa tiếng Việt đúng của từ trong 4 đáp án. Đạt từ 70% là qua và tuần sau mở ra; chưa đạt thì ôn lại các từ của tuần rồi thử lại, không giới hạn số lần, và app giữ điểm cao nhất. Cửa ải cuối có 15 câu về các từ của chặng cuối; qua cửa ải này là bạn hoàn thành lộ trình. Cửa ải cần tài khoản.",
+     "Each week ends with a gate: 10 questions on the words you studied that week, each asking for the word's Vietnamese meaning among 4 options. At 70% or more you pass and the next week opens; below that, review the week's words and try again, as often as you like, and your best score is kept. The final gate has 15 questions on the words of the last stage; passing it completes the path. Gates need an account.",
+     ["cửa ải", "gate", "qua cửa ải", "không qua được cửa ải", "kiểm tra cuối tuần", "70%", "final gate"]),
     ("roadmap-daily", "roadmap", "Mỗi ngày tôi nên học bao nhiêu?", "How much should I study each day?",
-     "Đều đặn quan trọng hơn học dồn: khoảng 20 đến 30 phút mỗi ngày là tốt. Bạn đặt mục tiêu số phút ở Cài đặt, và Tổng quan sẽ theo dõi. Mỗi ngày nên ôn thẻ từ đến hạn trước, rồi làm 1 hoặc 2 nhiệm vụ của lộ trình.",
-     "Consistency matters more than long sessions: about 20 to 30 minutes a day works well. Set a daily minute goal in Settings and the Dashboard tracks it. Each day, review due word cards first, then do one or two path tasks.",
+     "Đều đặn quan trọng hơn học dồn: khoảng 20 đến 30 phút mỗi ngày là tốt. Đặt số phút mục tiêu ở Cài đặt; Tổng quan theo dõi nó ở ô phút hôm nay và trong Nhiệm vụ hôm nay. Mỗi ngày nên ôn thẻ từ đến hạn trước, rồi học một ngày của lộ trình: một nhóm từ và một bài học. Còn thời gian thì làm tiếp Nhiệm vụ hôm nay.",
+     "Consistency matters more than long sessions: about 20 to 30 minutes a day works well. Set a daily minute goal in Settings; the Dashboard tracks it in the minutes-today tile and in Today's tasks. Each day, review due word cards first, then do one day of your path: a word group and a lesson. With time left, carry on with Today's tasks.",
      ["học bao lâu", "mỗi ngày", "daily goal", "mục tiêu phút", "bao nhiêu phút"]),
     ("roadmap-finish", "roadmap", "Xong một lộ trình rồi tôi làm gì tiếp?", "What do I do after finishing a path?",
-     "Hãy làm lại Kiểm tra trình độ để xem bạn đã lên cấp chưa. Nếu đã đạt cấp mới, chuyển sang lộ trình tiếp theo, ví dụ từ B1 → B2 sang B2 → C1. Nếu chưa, ôn lại các nhiệm vụ còn yếu và luyện thêm bài cùng cấp.",
-     "Retake the Level test to see whether you have moved up. If you reached the new level, move to the next path, for example from B1 → B2 to B2 → C1. If not, revisit weaker tasks and practise more lessons at the same level.",
-     ["hoàn thành lộ trình", "xong lộ trình", "next path", "lên cấp"]),
+     "Qua cửa ải cuối là bạn hoàn thành thế giới đó, và trang Lộ trình học có nút sang thế giới kế tiếp, ví dụ từ Phố cảng sang Núi tuyết. Hãy làm lại Kiểm tra trình độ: nếu đã lên cấp, app chuyển bạn sang lộ trình mới; bạn cũng có thể mở thế giới kế tiếp và bấm Theo lộ trình này. Nếu chưa lên cấp, mở lại các ngày và cửa ải đã qua để ôn, và luyện thêm bài cùng cấp.",
+     "Passing the final gate finishes that world, and the Learning paths page offers a button on to the next one, for example from Harbour Town to Snow Peaks. Retake the Level test: if you have moved up, the app moves you to the new path; you can also open the next world and press Follow this path. If not yet, reopen finished days and gates to review, and practise more lessons at the same level.",
+     ["hoàn thành lộ trình", "xong lộ trình", "next path", "lên cấp", "thế giới tiếp theo"]),
 
     # ---------- practice: how each page works ----------
     ("vocabulary", "practice", "Học từ vựng trong app như thế nào?", "How does vocabulary practice work?",
@@ -194,9 +196,9 @@ G = [
      "There are 300 dialogues and talks from A1 to C2, plus Dictation. Lessons are read by your browser's voice; you can change the speed and replay each sentence. The transcript, explanations and evidence appear after you answer.",
      ["luyện nghe", "listening", "nghe không rõ", "bản chép lời", "transcript", "chép chính tả"]),
     ("speaking", "practice", "Luyện nói có chấm phát âm không?", "Does speaking practice score my pronunciation?",
-     "Luyện nói có hai phần: Đọc và nhại mẫu, Nói theo chủ đề trong 60 đến 120 giây. Bạn ghi âm và nghe lại; nếu bật nhận dạng giọng nói (mặc định tắt, chủ yếu chạy trên Chrome và Edge), app so khớp lời bạn nói với câu mẫu. Đây là điểm so khớp chữ, không phải chấm phát âm chuyên sâu. Âm thanh không được lưu lại.",
-     "Speaking has two parts: Read and shadow, and Topic talk for 60 to 120 seconds. You record and listen back; if you turn on speech recognition (off by default, mainly in Chrome and Edge), the app matches what you said to the model text. It is a word-match score, not a detailed pronunciation rating. Audio is never saved.",
-     ["luyện nói", "phát âm", "speaking", "ghi âm", "micro", "microphone"]),
+     "Luyện nói có ba phần. Ở Đọc & nhại mẫu và Nói theo chủ đề (60 đến 120 giây), bạn ghi âm rồi nghe lại; bật nhận dạng giọng nói (mặc định tắt, chạy tốt nhất trên Chrome và Edge) thì app so khớp lời bạn với câu mẫu, tức là so khớp chữ chứ không chấm phát âm. Âm thanh không được lưu. Thi nói IELTS với AI (cần đăng nhập) thì có chấm: giám khảo AI đọc câu hỏi, Google Gemini chấm câu trả lời mà không lưu lại, và bạn nhận band ước lượng theo 4 tiêu chí, có cả Phát âm, kèm các từ phát âm chưa đúng. Mỗi ngày tối đa 3 lượt thi.",
+     "Speaking has three parts. In Read & shadow and Topic talk (60 to 120 seconds) you record yourself and listen back; turn on speech recognition (off by default, best in Chrome and Edge) and the app matches what you said to the model text, a word match rather than a pronunciation rating. Audio is never saved. The IELTS test with AI (sign-in needed) does mark you: an AI examiner reads the questions, Google Gemini marks your answers without storing them, and you get an estimated band on four criteria, Pronunciation included, with the words you mispronounced. You can take up to 3 tests a day.",
+     ["luyện nói", "phát âm", "speaking", "ghi âm", "micro", "microphone", "thi nói", "IELTS speaking", "giám khảo AI", "band"]),
     ("reading", "practice", "Luyện đọc có gì?", "What is in Reading practice?",
      "Có 300 bài đọc từ A1 đến C2, mỗi bài 5 câu hỏi: trắc nghiệm, Đúng/Sai/Không có thông tin và trả lời ngắn. Sau khi bấm Kiểm tra, bạn xem giải thích và câu trong bài làm bằng chứng. Bấm vào một từ trong bài để tra nghĩa.",
      "There are 300 readings from A1 to C2 with 5 questions each: multiple choice, True/False/Not Given and short answers. After Check answer you see explanations and the sentence that proves each answer. Tap a word in the text to look it up.",
@@ -249,8 +251,8 @@ G = [
      "Mistakes are a normal part of learning. Start with Read and shadow: listen to the model, record yourself, listen back and compare. When you feel ready, move to Topic talk and follow the task's three cues. Recordings stay on your device and are never saved.",
      ["sợ nói", "ngại nói", "tự tin", "nói tiếng Anh", "confidence"]),
     ("which-skill", "account", "Tôi nên học kỹ năng nào trước?", "Which skill should I learn first?",
-     "Nếu mới bắt đầu, hãy ưu tiên từ vựng và nghe, vì chúng là nền cho nói, đọc và viết. Cách dễ nhất là làm theo lộ trình học hợp với trình độ: mỗi chặng đã cân bằng sẵn các kỹ năng. Kế hoạch hôm nay ở Tổng quan cũng nhắc kỹ năng bạn đang bỏ quên.",
-     "If you are starting out, put vocabulary and listening first, because they support speaking, reading and writing. The easiest way is to follow the learning path for your level, where each stage already balances the skills. Your plan for today on the Dashboard also points out skills you are neglecting.",
+     "Nếu mới bắt đầu, hãy ưu tiên từ vựng và nghe, vì chúng là nền cho nói, đọc và viết. Cách dễ nhất là theo lộ trình hợp với trình độ: ngày nào cũng có một nhóm từ, còn bài học đổi dần qua đọc, nghe, nói, viết và các thì. Nhiệm vụ hôm nay ở Tổng quan cũng nhắc kỹ năng bạn chưa thử, điểm thấp hoặc lâu chưa luyện.",
+     "If you are starting out, put vocabulary and listening first, because they support speaking, reading and writing. The easiest way is to follow the path for your level: every day has a word group, and the lessons move through reading, listening, speaking, writing and tenses. Today's tasks on the Dashboard also point out skills you have not tried, score low in or have left for a while.",
      ["kỹ năng nào", "học gì trước", "which skill", "ưu tiên", "thứ tự học"]),
 ]
 

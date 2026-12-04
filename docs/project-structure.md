@@ -136,11 +136,11 @@ Trong `src/components/` còn có `Flag`, `LessonBrowser`, `LessonContinue`, `Off
 - **Nhật/Trung:** màn hình và catalog riêng, tìm kiếm chữ/phiên âm. Có 4.000 từ trong `language-vocabulary.json`; catalog này là JSON cục bộ, không thuộc danh sách seed tiếng Anh của server. `languages.json` có 6 bài đọc-nghe ngắn song ngữ.
 - **Reading:** bài đọc gốc, câu hỏi, bằng chứng, tra từ, tính thời gian/WPM.
 - **Listening:** hội thoại/bài nói, câu hỏi, nghe lại câu, giọng/tốc độ và transcript theo setting.
-- **Speaking:** đọc thành tiếng hoặc nói theo chủ đề; ghi âm tạm trong bộ nhớ, phát lại, tùy chọn nhận dạng giọng nói và tự đánh giá.
+- **Speaking:** ba tab. Đọc & nhại mẫu và Nói theo chủ đề: ghi âm tạm trong bộ nhớ, phát lại, tùy chọn nhận dạng giọng nói và tự đánh giá. Thi nói IELTS với AI (cần đăng nhập): giám khảo AI đọc câu hỏi từ `speaking-exam.json`, Gemini chép lời và chấm band theo 4 tiêu chí, kèm lỗi phát âm; tối đa 3 lượt mỗi người và 30 lượt toàn hệ thống mỗi ngày; hình camera chỉ xử lý trên máy.
 - **Writing:** đề theo genre (200 trong 300 đề là dạng VSTEP), autosave, câu hỏi gợi ý, đếm từ; người đã đăng nhập được Gemini chấm (giới hạn lượt mỗi ngày), hết lượt hoặc mất mạng thì chấm theo quy tắc offline; lịch sử và so sánh bản nộp.
 - **Grammar:** 100 mẫu câu theo nhóm; 13 mục phần Tenses (12 thì và “be going to”), mỗi mục có quick check.
 - **Placement:** 7 câu thích ứng, xen kẽ điền chỗ trống ngữ pháp và nghĩa từ, không lặp. Câu đầu ở cấp người học tự chọn; đúng thì câu sau khó hơn một cấp, sai thì dễ hơn một cấp (trong A1–C2). Mức đạt là cấp cao nhất đúng ít nhất 60% ở cấp đó và ở mọi cấp thấp hơn đã hỏi.
-- **Learning paths:** 5 lộ trình liên tiếp A1→A2 đến C1→C2; mỗi lộ trình có 4 giai đoạn và 12 nhiệm vụ.
+- **Learning paths:** 5 lộ trình liên tiếp A1→A2 đến C1→C2, vẽ thành 5 thế giới trên bản đồ (8 đến 16 tuần). `journey.ts` chia mỗi tuần thành 5 ngày học và một cửa ải, các tuần rải trên 4 chặng; mỗi ngày gồm một nhóm từ và một bài (đọc, nghe, nói, viết hoặc một thì) theo trọng tâm của chặng; cửa ải hỏi nghĩa 10 từ của tuần (cửa ải cuối 15 từ), qua ở 70%. Ngày và cửa ải mở lần lượt; tiến độ đọc từ attempt log nên đồng bộ theo tài khoản. Khách học thử được nhóm từ của Ngày 1.
 - **Game:** đua từ vựng hoặc ngữ pháp 60 giây; server giữ đáp án và chấm điểm. Cần tài khoản/server.
 
 ### Tài khoản, cộng đồng và AI
@@ -178,7 +178,7 @@ Các file dữ liệu chính: `vocabulary.json`, `vocabulary-it.json`, `vocabula
 
 Chi tiết schema, ví dụ, generator và quy tắc biên soạn nằm trong `docs/CONTENT.md`. Không sửa JSON sinh tự động nếu tài liệu yêu cầu cập nhật file nguồn trong `scripts/content/` rồi chạy generator phù hợp.
 
-Các nhóm logic trong `src/services/`: `storage`/`sync`/`auth`/`content` (lưu trữ, tài khoản, tải thư viện); `vocabulary`/`vocabularyStudy`/`srs`/`wordRelations`/`translation`/`csv`; `progress`/`recommend`/`placement`/`lessonNavigation`; `speech`/`useRecorder`/`speaking`; `feedback`/`diff`; `game`/`community`/`admin`/`assistant`; cùng các schema validators và service tests đi kèm.
+Các nhóm logic trong `src/services/`: `storage`/`sync`/`auth`/`content` (lưu trữ, tài khoản, tải thư viện); `vocabulary`/`vocabularyStudy`/`srs`/`wordRelations`/`translation`/`csv`; `progress`/`recommend`/`daily`/`placement`/`journey`/`lessonNavigation`; `speech`/`useRecorder`/`speaking`; `feedback`/`diff`; `game`/`community`/`admin`/`assistant`; cùng các schema validators và service tests đi kèm.
 
 ## 6. Persistence, đồng bộ và sao lưu
 
