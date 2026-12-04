@@ -1,0 +1,796 @@
+/*
+THESIS: one word at a time on a quiet full screen. The app shell, pile counters and shortcut hints
+step away; the only control at the top is the way back, top left, beside the group's progress.
+OWN-WORLD: EnglishUp tokens and Be Vietnam Pro; a white lesson sheet in light mode, the deep navy
+page in dark; pressable tiles with a thicker bottom edge, a blue-to-teal progress rail, and a
+footer band that turns green or red with the verdict.
+STORY: see the word, answer, read the verdict, rate how well it stuck, move on; Esc or the back
+arrow returns to the group chooser with progress kept.
+FIRST VIEWPORT: back arrow and rail across the top; mode chip and the word at display size in a
+640px column; answer tiles or a typing box under it; footer with "Bỏ qua" left, main action right.
+FORM: structure from the learner's reference screen (rail, exercise column, footer actions), look
+from the incumbent app; a refinement, so no roll.
+FINISH: checked in the preview at desktop, 375px and dark mode.
+*/
+
+/* The page behind stays put while a session is open. */
+html.study-focus-open,
+html.study-focus-open body {
+  overflow: hidden;
+}
+
+.study-focus {
+  --sf-surface: var(--panel);
+  --sf-tile: var(--panel);
+  --sf-edge: var(--border);
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background: var(--sf-surface);
+  color: var(--ink);
+  font-family: var(--font);
+  animation: sf-enter 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+html.dark .study-focus {
+  --sf-surface: var(--bg);
+}
+
+/* Pressable parts sit on a coloured bottom edge that sinks when pressed. */
+.study-focus :is(.focus-choice, .focus-skip, .focus-go, .rating, .focus-listen .speak-compact) {
+  --sf-press: 4px;
+  box-shadow: 0 var(--sf-press) 0 var(--sf-shadow, var(--sf-edge));
+  transition:
+    transform 120ms ease-out,
+    background-color 120ms ease-out,
+    border-color 120ms ease-out,
+    box-shadow 120ms ease-out;
+}
+.study-focus
+  :is(.focus-choice, .focus-skip, .focus-go, .rating, .focus-listen .speak-compact):active:not(
+    :disabled
+  ) {
+  --sf-press: 2px;
+  transform: translateY(2px);
+}
+
+/* ---------- Top: back, progress, count ---------- */
+.focus-top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: min(100%, 1040px);
+  margin: 0 auto;
+  padding: 20px 24px 8px;
+}
+.study-focus .focus-back {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--muted);
+}
+.study-focus .focus-back:hover:not(:disabled),
+.study-focus .focus-back:active:not(:disabled) {
+  background: var(--soft);
+  color: var(--ink);
+}
+.focus-back svg {
+  transform: rotate(180deg);
+}
+.focus-track {
+  flex: 1;
+  height: 16px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--soft);
+}
+/* The fill is full width and slides in from the left, so progress moves on the compositor. */
+.focus-fill {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--primary), var(--secondary));
+  transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* A light streak along the fill so the rail reads as a raised bar. */
+.focus-fill::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  right: 8px;
+  left: 8px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 32%);
+}
+.focus-count {
+  flex: none;
+  min-width: 4ch;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* ---------- Exercise column ---------- */
+.focus-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable both-edges;
+  padding: clamp(16px, 5vh, 52px) 24px 32px;
+}
+.focus-col {
+  display: grid;
+  align-content: start;
+  gap: 20px;
+  width: min(100%, 640px);
+  margin: 0 auto;
+  animation: sf-rise 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.focus-col > .notice {
+  margin: 0;
+}
+.focus-eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0;
+}
+.focus-mode {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px 5px 10px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary-strong);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.focus-meta {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.study-focus .focus-prompt {
+  margin: 0;
+  font-size: clamp(2.25rem, 6vw, 3.25rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.study-focus .focus-prompt.is-meaning {
+  font-size: clamp(1.625rem, 4.2vw, 2.25rem);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+/* Focused by code so screen readers read them out; none of these is a control. */
+.focus-prompt:focus,
+.focus-reveal:focus,
+.study-result-title h2:focus {
+  /* craft-ignore: outline-none */
+  outline: none;
+}
+.focus-sound,
+.focus-listen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+.focus-sound {
+  margin-top: -6px;
+}
+.focus-ipa {
+  color: var(--muted);
+  font-size: 1.0625rem;
+}
+.focus-sub {
+  max-width: 56ch;
+  margin: -6px 0 0;
+  color: var(--muted);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+/* "Listen" and "Hint" share one pill shape. */
+.study-focus .focus-sound > button,
+.study-focus .focus-hint-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px 0 12px;
+  border: 2px solid var(--sf-edge);
+  border-radius: 999px;
+  background: var(--sf-tile);
+  color: var(--primary);
+  font-weight: 700;
+}
+.study-focus .focus-sound > button:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--sf-edge));
+  background: var(--primary-soft);
+}
+.study-focus .focus-hint-toggle {
+  color: var(--warning);
+}
+.study-focus .focus-hint-toggle:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--warning) 45%, var(--sf-edge));
+  background: var(--warning-soft);
+}
+/* Listen and spell: the speaker is the whole question, so it is the largest control. */
+.study-focus .focus-listen .speak-compact {
+  --sf-shadow: color-mix(in srgb, var(--primary) 62%, #000);
+  display: inline-grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  min-height: 96px;
+  padding: 0;
+  border: 0;
+  border-radius: 28px;
+  background: var(--primary);
+  color: var(--primary-ink);
+}
+.study-focus .focus-listen .speak-compact:hover:not(:disabled),
+.study-focus .focus-listen .speak-compact:active:not(:disabled) {
+  background: var(--primary-strong);
+  color: var(--primary-ink);
+}
+.study-focus .focus-listen .speak-compact svg {
+  width: 44px;
+  height: 44px;
+}
+.focus-hint {
+  margin: 0;
+  padding: 10px 16px;
+  border: 2px solid color-mix(in srgb, var(--warning) 35%, var(--sf-edge));
+  border-radius: 14px;
+  background: var(--warning-soft);
+  color: var(--ink);
+}
+
+/* ---------- Answers ---------- */
+.focus-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 12px;
+  min-width: 0;
+  margin: 4px 0 0;
+  padding: 0 0 4px;
+  border: 0;
+}
+.study-focus .focus-choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 12px 16px;
+  border: 2px solid var(--sf-edge);
+  border-radius: 16px;
+  background: var(--sf-tile);
+  color: var(--ink);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: left;
+}
+.study-focus .focus-choice:hover:not(:disabled),
+.study-focus .focus-choice:active:not(:disabled) {
+  border-color: color-mix(in srgb, var(--primary) 40%, var(--sf-edge));
+  background: color-mix(in srgb, var(--primary) 5%, var(--sf-tile));
+}
+.study-focus .focus-choice[aria-pressed='true'] {
+  --sf-shadow: color-mix(in srgb, var(--primary) 70%, var(--sf-edge));
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary-strong);
+}
+.focus-key {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--sf-edge);
+  border-radius: 9px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.focus-choice-text {
+  flex: 1;
+  min-width: 0;
+}
+.focus-choice[aria-pressed='true'] .focus-key,
+.focus-choice.is-right .focus-key,
+.focus-choice.is-wrong .focus-key {
+  border-color: currentColor;
+  color: inherit;
+}
+.focus-choice svg {
+  flex: none;
+}
+/* After checking: the right meaning turns green, a wrong pick red, the rest step back. */
+.study-focus .focus-choice:disabled {
+  cursor: default;
+  opacity: 1;
+}
+.study-focus .focus-choice.is-right {
+  --sf-shadow: color-mix(in srgb, var(--success) 60%, var(--sf-edge));
+  border-color: var(--success);
+  background: var(--success-soft);
+  color: var(--success);
+}
+.study-focus .focus-choice.is-wrong {
+  --sf-shadow: color-mix(in srgb, var(--danger) 60%, var(--sf-edge));
+  border-color: var(--danger);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.study-focus .focus-choice.is-dim {
+  opacity: 0.55;
+}
+
+.focus-answer {
+  display: grid;
+  gap: 8px;
+}
+.focus-answer label {
+  color: var(--muted);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+html .study-focus .focus-answer input.focus-input {
+  width: 100%;
+  min-height: 60px;
+  padding: 12px 18px;
+  border: 2px solid var(--sf-edge);
+  border-radius: 16px;
+  background: var(--soft);
+  color: var(--ink);
+  font-size: 1.375rem;
+  font-weight: 600;
+}
+html .study-focus .focus-answer input.focus-input:focus {
+  background: var(--sf-tile);
+}
+
+/* The answer card: the word, its meaning, definition and examples. */
+.focus-reveal {
+  display: grid;
+  gap: 6px;
+  padding: 16px 20px;
+  border: 2px solid var(--sf-edge);
+  border-radius: 16px;
+  background: var(--soft);
+}
+.focus-reveal.is-right {
+  border-color: color-mix(in srgb, var(--success) 45%, var(--sf-edge));
+}
+.focus-reveal.is-wrong {
+  border-color: color-mix(in srgb, var(--danger) 45%, var(--sf-edge));
+}
+.focus-reveal h3 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+.focus-reveal p {
+  margin: 0;
+  line-height: 1.55;
+}
+.focus-reveal .focus-example {
+  color: var(--muted);
+}
+.focus-reveal .focus-typed {
+  color: var(--danger);
+  font-weight: 600;
+}
+.focus-typed span {
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
+
+/* ---------- Footer: skip and the main action, then the verdict and ratings ---------- */
+.focus-foot {
+  border-top: 2px solid var(--sf-edge);
+  background: var(--sf-surface);
+  transition:
+    background-color 160ms ease-out,
+    border-color 160ms ease-out;
+}
+.focus-foot.is-neutral {
+  border-top-color: transparent;
+  background: var(--soft);
+}
+.focus-foot.is-right {
+  border-top-color: transparent;
+  background: var(--success-soft);
+}
+.focus-foot.is-wrong {
+  border-top-color: transparent;
+  background: var(--danger-soft);
+}
+.focus-foot-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 24px;
+  width: min(100%, 1040px);
+  min-height: 108px;
+  margin: 0 auto;
+  padding: 20px 24px max(20px, env(safe-area-inset-bottom));
+}
+.study-focus .focus-skip,
+.study-focus .focus-go {
+  min-width: 160px;
+  min-height: 52px;
+  padding: 0 28px;
+  border-width: 2px;
+  border-radius: 16px;
+  font-size: 1rem;
+  font-weight: 800;
+}
+.study-focus .focus-skip {
+  border-color: var(--sf-edge);
+  background: var(--sf-tile);
+  color: var(--muted);
+}
+.study-focus .focus-skip:hover:not(:disabled),
+.study-focus .focus-skip:active:not(:disabled) {
+  border-color: var(--sf-edge);
+  background: var(--soft);
+  color: var(--ink);
+}
+.study-focus .focus-go {
+  --sf-shadow: color-mix(in srgb, var(--primary) 62%, #000);
+  margin-left: auto;
+}
+.study-focus .focus-go:active:not(:disabled) {
+  border-color: var(--primary-strong);
+  background: var(--primary-strong);
+}
+.study-focus .focus-go:disabled {
+  --sf-shadow: var(--sf-edge);
+  border-color: var(--sf-edge);
+  background: var(--soft);
+  color: var(--muted);
+  cursor: not-allowed;
+  opacity: 1;
+}
+.focus-verdict {
+  display: flex;
+  flex: 1 1 280px;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  margin: 0;
+}
+.focus-foot.is-right .focus-verdict {
+  color: var(--success);
+}
+.focus-foot.is-wrong .focus-verdict {
+  color: var(--danger);
+}
+.focus-verdict-icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--sf-tile);
+}
+.focus-verdict-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.focus-verdict-copy strong {
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.focus-verdict-copy > span {
+  font-weight: 600;
+}
+/* Ratings carry their word and a colour, never colour alone. */
+.focus-ratings {
+  display: grid;
+  grid-auto-columns: minmax(112px, 1fr);
+  grid-auto-flow: column;
+  gap: 10px;
+}
+.study-focus .rating {
+  --sf-shadow: color-mix(in srgb, var(--sf-tone) 55%, var(--sf-edge));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 2px solid color-mix(in srgb, var(--sf-tone) 55%, var(--sf-edge));
+  border-radius: 14px;
+  background: var(--sf-tile);
+  color: var(--sf-tone);
+  font-size: 1rem;
+  font-weight: 800;
+}
+.study-focus .rating.again {
+  --sf-tone: var(--danger);
+}
+.study-focus .rating.hard {
+  --sf-tone: var(--warning);
+}
+.study-focus .rating.good {
+  --sf-tone: var(--success);
+}
+.study-focus .rating.easy {
+  --sf-tone: var(--primary);
+}
+.study-focus .rating:hover:not(:disabled),
+.study-focus .rating:active:not(:disabled) {
+  border-color: var(--sf-tone);
+  background: color-mix(in srgb, var(--sf-tone) 9%, var(--sf-tile));
+}
+.study-focus .rating kbd {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--sf-tone) 13%, var(--sf-tile));
+  color: inherit;
+  font: inherit;
+  font-size: 0.8125rem;
+}
+/* A wrong answer leaves one way on: study the word again. */
+.study-focus .focus-ratings.single .rating {
+  --sf-shadow: color-mix(in srgb, var(--danger) 62%, #000);
+  min-width: 200px;
+  border-color: var(--danger);
+  background: var(--danger);
+  color: var(--sf-tile);
+}
+.study-focus .focus-ratings.single .rating:hover:not(:disabled),
+.study-focus .focus-ratings.single .rating:active:not(:disabled) {
+  border-color: color-mix(in srgb, var(--danger) 86%, #000);
+  background: color-mix(in srgb, var(--danger) 86%, #000);
+}
+.study-focus .focus-ratings.single .rating kbd {
+  background: rgb(255 255 255 / 22%);
+}
+
+/* ---------- Results board, inside the same frame ---------- */
+.study-focus .study-result {
+  gap: 22px;
+}
+.study-result-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.study-result-emblem {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  background: var(--success-soft);
+  color: var(--success);
+}
+.study-result-title {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.study-focus .study-result-title h2 {
+  margin: 0;
+  font-size: clamp(1.75rem, 4vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.study-result-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+.study-result-stats > div {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 2px solid var(--sf-edge);
+  border-radius: 16px;
+  background: var(--soft);
+}
+.study-result-stats dt {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.study-result-stats dd {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.study-result-stats [data-tone='studied'] dd {
+  color: var(--primary);
+}
+.study-result-stats [data-tone='strong'] {
+  background: var(--success-soft);
+}
+.study-result-stats [data-tone='strong'] dd {
+  color: var(--success);
+}
+.study-result-stats [data-tone='weak'] {
+  background: var(--warning-soft);
+}
+.study-result-stats [data-tone='weak'] dd {
+  color: var(--warning);
+}
+.study-result-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.study-result-words li {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 2px solid var(--sf-edge);
+  border-radius: 999px;
+  background: var(--sf-tile);
+  font-weight: 600;
+}
+.study-result-words small {
+  color: var(--muted);
+  font-weight: 600;
+}
+.study-result-words [data-rating='good'] small,
+.study-result-words [data-rating='easy'] small {
+  color: var(--success);
+}
+.study-result-words [data-rating='again'] small,
+.study-result-words [data-rating='hard'] small {
+  color: var(--warning);
+}
+
+/* ---------- Narrower screens ---------- */
+@media (max-width: 900px) {
+  .focus-ratings {
+    width: 100%;
+  }
+}
+@media (max-width: 640px) {
+  .focus-top {
+    gap: 10px;
+    padding: 12px 12px 4px;
+  }
+  .focus-body {
+    padding: 16px 16px 24px;
+  }
+  .focus-col {
+    gap: 16px;
+  }
+  .focus-choices {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .study-focus .focus-choice {
+    min-height: 56px;
+  }
+  .focus-foot-inner {
+    min-height: 0;
+    gap: 12px;
+    padding: 14px 16px max(14px, env(safe-area-inset-bottom));
+  }
+  .study-focus .focus-skip {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0 12px;
+  }
+  .study-focus .focus-go {
+    flex: 2 1 0;
+    min-width: 0;
+    padding: 0 12px;
+  }
+  .focus-verdict {
+    flex-basis: 100%;
+    gap: 12px;
+  }
+  .focus-verdict-icon {
+    width: 40px;
+    height: 40px;
+  }
+  .focus-verdict-copy strong {
+    font-size: 1.125rem;
+  }
+  .focus-ratings {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: row;
+    gap: 8px 10px;
+  }
+  .study-focus .rating {
+    min-height: 48px;
+  }
+  .focus-ratings.single {
+    grid-template-columns: 1fr;
+  }
+  .study-focus .focus-ratings.single .rating {
+    min-width: 0;
+  }
+  .study-focus .focus-listen .speak-compact {
+    width: 84px;
+    height: 84px;
+    min-height: 84px;
+  }
+  .study-result-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* Touch screens have no number keys to hint at. */
+@media (hover: none) {
+  .study-focus kbd,
+  .study-focus .rating kbd {
+    display: none;
+  }
+}
+
+/* craft-ignore: no-reduced-motion (switched off in the reduced-motion block below) */
+@keyframes sf-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+/* craft-ignore: no-reduced-motion (switched off in the reduced-motion block below) */
+@keyframes sf-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .study-focus,
+  .focus-col {
+    animation: none;
+  }
+  .focus-fill,
+  .focus-foot,
+  .study-focus button,
+  .study-focus :is(.focus-choice, .focus-skip, .focus-go, .rating, .focus-listen .speak-compact) {
+    transition: none;
+  }
+}

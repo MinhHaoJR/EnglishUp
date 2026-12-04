@@ -33,7 +33,7 @@ test('specialist section opens Marketing cards in a fixed twenty-word study grou
   const start = screen.getByRole('button', { name: /Start practice/ });
   fireEvent.click(start);
   await screen.findByRole('heading', { name: 'positioning' });
-  fireEvent.click(screen.getByRole('button', { name: 'Skip word →' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Skip' }));
   await screen.findByRole('heading', { name: 'buyer persona' });
   expect(await db.attempts.count()).toBe(0);
 });
@@ -78,7 +78,7 @@ test('IT topics expose new cards in twenty-word groups without recording a skipp
   await waitFor(() => expect(stations[1]).toHaveAttribute('aria-checked', 'true'));
   fireEvent.click(screen.getByRole('button', { name: /Start practice/ }));
   await screen.findByRole('heading', { name: 'class definition' });
-  fireEvent.click(screen.getByRole('button', { name: 'Skip word →' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Skip' }));
   await screen.findByRole('heading', { name: 'object instance' });
   expect(await db.attempts.count()).toBe(0);
 });

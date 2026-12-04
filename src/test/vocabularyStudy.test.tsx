@@ -45,7 +45,7 @@ test('twenty-word groups can be selected with a zero legacy daily limit and resu
   // A session hides the tabs and topic picker; only the card and its back button remain.
   expect(screen.queryByRole('button', { name: /Word library/ })).not.toBeInTheDocument();
   expect(screen.getByRole('heading', { name: words[20].word })).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: 'Skip word →' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Skip' }));
   await screen.findByRole('heading', { name: words[21].word });
   expect(await db.attempts.count()).toBe(0);
   expect(await db.reviews.count()).toBe(0);
@@ -70,10 +70,10 @@ test('skip is guarded against double clicks and a failed save keeps the current 
   show();
   await start();
   vi.spyOn(db.vocabularyStudy, 'put').mockRejectedValueOnce(new Error('storage full'));
-  fireEvent.click(screen.getByRole('button', { name: 'Skip word →' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Skip' }));
   expect(await screen.findByRole('alert')).toHaveTextContent('Could not save progress');
   expect(screen.getByRole('heading', { name: words[0].word })).toBeInTheDocument();
-  const skip = screen.getByRole('button', { name: 'Skip word →' });
+  const skip = screen.getByRole('button', { name: 'Skip' });
   fireEvent.click(skip);
   fireEvent.click(skip);
   await screen.findByRole('heading', { name: words[1].word });
@@ -87,7 +87,7 @@ test('finishing twenty skipped cards opens another group immediately without sco
   await start();
   for (let index = 0; index < 20; index++) {
     await screen.findByRole('heading', { name: words[index].word });
-    fireEvent.click(screen.getByRole('button', { name: 'Skip word →' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Skip' }));
   }
   // The results board has the page to itself until the learner goes back.
   await screen.findByRole('heading', { name: 'Session complete' });
@@ -97,7 +97,7 @@ test('finishing twenty skipped cards opens another group immediately without sco
   expect(board.querySelector('[data-tone="studied"]')).toHaveTextContent('Studied0');
   expect(within(board).getAllByRole('listitem')).toHaveLength(20);
   expect(await db.attempts.count()).toBe(0);
-  fireEvent.click(within(board).getByRole('button', { name: /Back/ }));
+  fireEvent.click(screen.getByRole('button', { name: 'Done' }));
   expect(screen.getByRole('button', { name: 'Review this group →' })).toBeEnabled();
   fireEvent.click(screen.getByRole('button', { name: 'Study next group →' }));
   await screen.findByRole('heading', { name: words[20].word });
@@ -106,7 +106,7 @@ test('finishing twenty skipped cards opens another group immediately without sco
 test('changing practice mode preserves the next word and typing starts with a fresh answer', async () => {
   show();
   await start();
-  fireEvent.click(screen.getByRole('button', { name: 'Skip word →' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Skip' }));
   await screen.findByRole('heading', { name: words[1].word });
   fireEvent.click(screen.getByRole('button', { name: 'Back, keep progress' }));
   fireEvent.click(screen.getByRole('radio', { name: 'Type the word' }));
@@ -130,7 +130,7 @@ test('listen and spell hides the meaning until the hint is asked for, and each n
   const button = screen.getByRole('button', { name: /Start practice/ });
   await waitFor(() => expect(button).toBeEnabled());
   fireEvent.click(button);
-  await screen.findByRole('heading', { name: 'Listen and spell' });
+  await screen.findByRole('heading', { name: 'Type the word you hear' });
   expect(screen.queryByText(words[0].meaning)).not.toBeInTheDocument();
   const hint = screen.getByRole('button', { name: 'Hint' });
   expect(hint).toHaveAttribute('aria-expanded', 'false');
@@ -140,7 +140,7 @@ test('listen and spell hides the meaning until the hint is asked for, and each n
     'true',
   );
   expect(screen.getByText(words[0].meaning)).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: 'Skip word →' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Skip' }));
   await waitFor(() => expect(screen.getByRole('button', { name: 'Hint' })).toBeInTheDocument());
   expect(screen.queryByText(words[1].meaning)).not.toBeInTheDocument();
 });
@@ -160,4 +160,60 @@ test('keyboard shortcuts reveal and rate, and a remembered word moves to the sec
   const toLearn = screen.getByRole('region', { name: /To learn/ });
   expect(within(toLearn).queryByText(words[0].word)).not.toBeInTheDocument();
   expect(within(toLearn).getByText(words[1].word)).toBeInTheDocument();
+});
+
+test('a session fills the screen with one way back at the top and its actions in the footer', async () => {
+  show();
+  await start();
+  const dialog = screen.getByRole('dialog', { name: 'Vocabulary practice: Flashcards' });
+  expect(document.documentElement).toHaveClass('study-focus-open');
+  // Back comes first and is the only control above the card; Skip and Reveal sit in the footer.
+  const buttons = within(dialog).getAllByRole('button');
+  expect(buttons).toHaveLength(4);
+  expect(buttons[0]).toHaveAccessibleName('Back, keep progress');
+  expect(buttons[1]).toHaveAccessibleName('Listen');
+  expect(buttons[2]).toHaveAccessibleName('Skip');
+  expect(buttons[3]).toHaveAccessibleName('Reveal answer');
+  expect(within(dialog).getByRole('progressbar', { name: 'Group progress' })).toHaveAttribute(
+    'aria-valuenow',
+    '0',
+  );
+  expect(screen.queryByText(/Space: reveal/)).not.toBeInTheDocument();
+  // Escape leaves the full screen; the chooser is back and the page scrolls again.
+  fireEvent.keyDown(window, { key: 'Escape' });
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(document.documentElement).not.toHaveClass('study-focus-open');
+  expect(screen.getByRole('button', { name: /Start practice/ })).toBeInTheDocument();
+});
+
+test('multiple choice picks with number keys, checks with Enter and offers only Again after a wrong pick', async () => {
+  show();
+  fireEvent.click(screen.getByRole('radio', { name: 'Multiple choice' }));
+  const button = screen.getByRole('button', { name: /Start practice/ });
+  await waitFor(() => expect(button).toBeEnabled());
+  fireEvent.click(button);
+  await screen.findByRole('heading', { name: words[0].word });
+  const check = screen.getByRole('button', { name: 'Check answer' });
+  expect(check).toBeDisabled();
+  const choices = within(
+    screen.getByRole('group', { name: 'Choose the meaning of the word' }),
+  ).getAllByRole('button');
+  expect(choices).toHaveLength(4);
+  const wrong = choices.findIndex(
+    (choice, slot) => choice.textContent !== `${slot + 1}${words[0].meaning}`,
+  );
+  fireEvent.keyDown(window, { key: String(wrong + 1) });
+  expect(choices[wrong]).toHaveAttribute('aria-pressed', 'true');
+  expect(check).toBeEnabled();
+  fireEvent.keyDown(window, { key: 'Enter' });
+  const verdict = screen.getByRole('group', { name: /Not quite/ });
+  expect(within(verdict).getAllByRole('button')).toHaveLength(1);
+  expect(within(verdict).getByRole('button', { name: 'Again' })).toBeEnabled();
+  // Good is not on offer after a wrong pick, so its key does nothing.
+  fireEvent.keyDown(window, { key: '3' });
+  expect(screen.getByRole('heading', { name: words[0].word })).toBeInTheDocument();
+  expect(await db.attempts.count()).toBe(0);
+  fireEvent.keyDown(window, { key: '1' });
+  await screen.findByRole('heading', { name: words[1].word });
+  expect(await db.attempts.count()).toBe(1);
 });

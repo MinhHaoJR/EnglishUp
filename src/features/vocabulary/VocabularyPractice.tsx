@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import type { Word } from '../../data/schema';
 import { useBi, useT, topicVi } from '../../i18n';
 import { Notice, useLive } from '../../components/shared';
@@ -16,6 +17,7 @@ import {
   visitedWords,
 } from '../../services/vocabularyStudy';
 import '../../styles/vocabulary-study.css';
+import '../../styles/study-focus.css';
 
 type Mode = 'flashcards' | 'choice' | 'type' | 'spell';
 const modes: [Mode, IconName, string, string][] = [
@@ -24,10 +26,36 @@ const modes: [Mode, IconName, string, string][] = [
   ['type', 'keyboard', 'Gõ từ tiếng Anh', 'Type the word'],
   ['spell', 'speaker', 'Nghe và viết từ', 'Listen and spell'],
 ];
-const ratings = ['again', 'hard', 'good', 'easy'] as const;
+const ratings: readonly Rating[] = ['again', 'hard', 'good', 'easy'];
 /** Lets keyboard shortcuts ignore keys typed into a field. */
 const typing = (target: EventTarget | null) =>
   target instanceof HTMLElement && !!target.closest('input, textarea, select');
+/** Space and Enter already press a focused button or link, so the page shortcut leaves them alone. */
+const onControl = (target: EventTarget | null) =>
+  target instanceof HTMLElement && !!target.closest('button, a[href], summary, [role="button"]');
+
+/**
+ * The full-screen study layer. It sits above the app shell, which goes inert and stops
+ * scrolling until the learner leaves the session.
+ */
+function FocusLayer({ label, children }: { label: string; children: ReactNode }) {
+  useLayoutEffect(() => {
+    const shell = document.getElementById('root');
+    shell?.setAttribute('inert', '');
+    document.documentElement.classList.add('study-focus-open');
+    return () => {
+      shell?.removeAttribute('inert');
+      document.documentElement.classList.remove('study-focus-open');
+    };
+  }, []);
+  return createPortal(
+    <div className="study-focus" role="dialog" aria-modal="true" aria-label={label}>
+      {children}
+    </div>,
+    document.body,
+  );
+}
+
 export default function VocabularyPractice({
   words,
   all,
@@ -66,6 +94,8 @@ export default function VocabularyPractice({
   const saving = useRef(false);
   const started = useRef(0);
   const heading = useRef<HTMLHeadingElement>(null);
+  const answerInput = useRef<HTMLInputElement>(null);
+  const answerBox = useRef<HTMLDivElement>(null);
   const chooser = useRef<HTMLHeadingElement>(null);
   const resultHeading = useRef<HTMLHeadingElement>(null);
   const groups = useMemo(() => studyGroups(words), [words]);
@@ -109,6 +139,7 @@ export default function VocabularyPractice({
   );
   const card = queue[index];
   const activeGroup = groups.find((group) => group.id === sessionGroup);
+  const [, modeIcon, modeVi, modeEn] = modes.find(([value]) => value === mode) ?? modes[0];
   const matched =
     card &&
     (mode === 'choice'
@@ -123,12 +154,18 @@ export default function VocabularyPractice({
       ].sort((a, b) => a.meaning.localeCompare(b.meaning))
     : [];
   useLayoutEffect(() => {
-    // A session owns the page from the first card to its results board.
+    // A session owns the screen from the first card to its results board.
     onActiveChange(!!card || finished);
-    heading.current?.focus();
+    // Typing modes start in the answer box; the others start on the word so it is read out.
+    if (answerInput.current) answerInput.current.focus();
+    else heading.current?.focus();
     if (!card && finished) resultHeading.current?.focus();
     stopSpeech();
   }, [card, finished, onActiveChange]);
+  useLayoutEffect(() => {
+    // Once checked, the verdict and the answer are read out before the rating buttons.
+    if (revealed) answerBox.current?.focus();
+  }, [revealed]);
   useEffect(
     () => () => {
       onActiveChange(false);
@@ -165,8 +202,6 @@ export default function VocabularyPractice({
       setFinished(false);
       setResults([]);
       started.current = Date.now();
-      // The session replaces the page, so start reading it from the top.
-      document.getElementById('main')?.scrollIntoView?.({ block: 'start' });
     });
   }
   function advance(rating?: Rating) {
@@ -182,15 +217,37 @@ export default function VocabularyPractice({
       if (index + 1 === queue.length) setFinished(true);
     });
   }
+  /** Leaves the full screen for the group chooser; progress is already saved word by word. */
+  function exit() {
+    setQueue([]);
+    setFinished(false);
+    requestAnimationFrame(() => chooser.current?.focus());
+  }
   useEffect(() => {
-    if (!card) return;
+    if (!card && !finished) return;
     const onKey = (event: KeyboardEvent) => {
-      if (typing(event.target) || busy) return;
-      if (!revealed && mode === 'flashcards' && (event.key === ' ' || event.key === 'Enter')) {
+      if (busy) return;
+      if (event.key === 'Escape') {
         event.preventDefault();
-        setRevealed(true);
-      } else if (revealed && /^[1-4]$/.test(event.key)) {
-        const rating = ratings[Number(event.key) - 1];
+        exit();
+        return;
+      }
+      if (!card || typing(event.target) || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (!revealed && (event.key === ' ' || event.key === 'Enter')) {
+        // Space or Enter shows the answer, or checks a picked meaning.
+        if (onControl(event.target)) return;
+        if (mode === 'flashcards' || (mode === 'choice' && answer)) {
+          event.preventDefault();
+          setRevealed(true);
+        }
+      } else if (/^[1-4]$/.test(event.key)) {
+        const slot = Number(event.key) - 1;
+        if (!revealed) {
+          // Before checking, 1–4 pick a meaning; after it, they rate the word.
+          if (mode === 'choice' && options[slot]) setAnswer(options[slot].id);
+          return;
+        }
+        const rating = ratings[slot];
         if (mode === 'flashcards' || matched || rating === 'again') advance(rating);
       }
     };
@@ -210,6 +267,37 @@ export default function VocabularyPractice({
       )}
     </>
   );
+  /** The only control at the top: the way back, beside the group's progress. */
+  const topBar = (done: number, total: number, count: string) => (
+    <div className="focus-top">
+      <button
+        type="button"
+        className="focus-back"
+        disabled={busy}
+        aria-label={bi('Quay lại, giữ tiến độ', 'Back, keep progress')}
+        onClick={exit}
+      >
+        <SkillIcon skill="arrow" size={24} />
+      </button>
+      <div
+        className="focus-track"
+        role="progressbar"
+        aria-label={bi('Tiến độ cụm từ', 'Group progress')}
+        aria-valuemin={0}
+        aria-valuemax={total}
+        aria-valuenow={done}
+        aria-valuetext={bi(`${done}/${total} từ`, `${done} of ${total} words`)}
+      >
+        <span
+          className="focus-fill"
+          style={{ transform: `translateX(${(total ? done / total : 0) * 100 - 100}%)` }}
+        />
+      </div>
+      <span className="focus-count" aria-hidden="true">
+        {count}
+      </span>
+    </div>
+  );
 
   const piles = (group: (typeof groups)[number]) => {
     const todo = group.words.filter((word) => !remembered.has(word.id));
@@ -218,193 +306,278 @@ export default function VocabularyPractice({
   };
 
   if (card) {
-    const counts = activeGroup ? piles(activeGroup) : { todo: queue, done: [] };
+    const total = activeGroup?.words.length ?? queue.length;
+    const done = activeGroup?.words.filter((word) => visited.has(word.id)).length ?? index;
+    const position = (activeGroup?.words.findIndex((word) => word.id === card.id) ?? index) + 1;
+    const typed = mode === 'type' || mode === 'spell';
+    const answered = mode === 'choice' ? !!answer : !!answer.trim();
+    const wrong = revealed && mode !== 'flashcards' && !matched;
+    const tone = !revealed
+      ? 'idle'
+      : mode === 'flashcards'
+        ? 'neutral'
+        : matched
+          ? 'right'
+          : 'wrong';
+    const check = () => {
+      if (answered) setRevealed(true);
+    };
+    const offered: readonly Rating[] = wrong ? ['again'] : ratings;
     return (
-      <section
-        className="panel vocabulary-study study-session"
-        aria-label={bi('Thẻ từ', 'Word card')}
-      >
-        {notices}
-        {/* One row of controls, so the whole card fits on a laptop screen. */}
-        <div className="study-topbar">
-          <button
-            className="quiet study-back"
-            disabled={busy}
-            aria-label={bi('Quay về, giữ tiến độ', 'Back, keep progress')}
-            onClick={() => {
-              setQueue([]);
-              setFinished(false);
-              requestAnimationFrame(() => chooser.current?.focus());
-            }}
-          >
-            <span aria-hidden="true">←</span> {bi('Quay về', 'Back')}
-          </button>
-          {/* Shortcuts, counters and "Skip" sit on the right, "Skip" in the corner. */}
-          <div className="study-topbar-end">
-            <span className="muted keys-hint" aria-hidden="true">
-              {mode === 'flashcards'
-                ? bi('Phím cách: xem đáp án · 1–4: đánh giá', 'Space: reveal · 1–4: rate')
-                : bi('1–4: đánh giá', '1–4: rate')}
-            </span>
-            <div className="pile-counters" aria-live="polite">
-              <span className="pile-count todo">
-                {bi('Cần học', 'To learn')} <strong>{counts.todo.length}</strong>
+      <FocusLayer label={bi(`Luyện từ vựng: ${modeVi}`, `Vocabulary practice: ${modeEn}`)}>
+        {topBar(done, total, `${position}/${total}`)}
+        <div className="focus-body">
+          <div className="focus-col" key={card.id}>
+            {notices}
+            <p className="focus-eyebrow">
+              <span className="focus-mode">
+                <SkillIcon skill={modeIcon} size={18} />
+                {bi(modeVi, modeEn)}
               </span>
-              <span className="pile-count done">
-                {bi('Đã nhớ', 'Remembered')} <strong>{counts.done.length}</strong>
+              <span className="focus-meta">
+                {card.level} · {bi(topicVi[card.topic] ?? card.topic, card.topic)}
+                {activeGroup && ` · ${bi('Cụm', 'Group')} ${activeGroup.number}`}
               </span>
-            </div>
-            <button disabled={busy} className="quiet study-skip" onClick={() => advance()}>
-              {bi('Bỏ qua / Tiếp tục →', 'Skip word →')}
-            </button>
-          </div>
-        </div>
-        <progress
-          value={activeGroup?.words.filter((word) => visited.has(word.id)).length ?? index}
-          max={activeGroup?.words.length ?? queue.length}
-          aria-label={t('progress')}
-        />
-        <div className={revealed ? 'study-card revealed' : 'study-card'}>
-          <p className="study-card-meta">
-            <span className="badge">
-              {card.level} · {bi(topicVi[card.topic] ?? card.topic, card.topic)}
-            </span>
-            <span>
-              {bi('Cụm', 'Group')} {activeGroup?.number} ·{' '}
-              {(activeGroup?.words.findIndex((word) => word.id === card.id) ?? index) + 1}/
-              {activeGroup?.words.length ?? queue.length}
-            </span>
-          </p>
-          <h2 ref={heading} tabIndex={-1} lang={mode === 'type' ? undefined : 'en'}>
-            {mode === 'spell'
-              ? bi('Nghe và viết từ', 'Listen and spell')
-              : mode === 'type'
-                ? card.meaning
-                : card.word}
-          </h2>
-          {mode === 'type' ? (
-            <p className="study-hint">{card.definition}</p>
-          ) : (
-            <div className="study-sound">
-              {mode !== 'spell' && (
-                <span className="muted">{`${card.ipa ? `${card.ipa} · ` : ''}${card.pos}`}</span>
-              )}
-              <SpeakButton text={card.word} />
-              {mode === 'spell' && !revealed && (
-                <button
-                  type="button"
-                  className="study-hint-toggle"
-                  aria-expanded={hint}
-                  aria-controls="study-hint-meaning"
-                  onClick={() => setHint((open) => !open)}
-                >
-                  <SkillIcon skill="bulb" size={16} />
-                  {hint ? bi('Ẩn gợi ý', 'Hide hint') : bi('Gợi ý', 'Hint')}
-                </button>
-              )}
-            </div>
-          )}
-          {mode === 'spell' && !revealed && hint && (
-            <p className="study-hint-meaning" id="study-hint-meaning">
-              {bi('Nghĩa', 'Meaning')}: <strong>{card.meaning}</strong>
             </p>
-          )}
-          <fieldset disabled={busy}>
-            <legend className="sr-only">{bi('Trả lời thẻ từ', 'Answer the word card')}</legend>
-            {mode === 'choice' && !revealed && (
-              <div className="choice-grid">
-                {options.map((option) => (
+            <h2
+              id="study-prompt"
+              ref={heading}
+              tabIndex={-1}
+              className={mode === 'type' ? 'focus-prompt is-meaning' : 'focus-prompt'}
+              lang={typed ? undefined : 'en'}
+            >
+              {mode === 'spell'
+                ? bi('Gõ lại từ bạn nghe được', 'Type the word you hear')
+                : mode === 'type'
+                  ? card.meaning
+                  : card.word}
+            </h2>
+            {mode === 'type' ? (
+              <p className="focus-sub" id="study-definition" lang="en">
+                {card.definition}
+              </p>
+            ) : mode === 'spell' ? (
+              <div className="focus-listen">
+                <SpeakButton text={card.word} compact />
+                {!revealed && (
                   <button
-                    key={option.id}
-                    aria-pressed={answer === option.id}
-                    className={answer === option.id ? 'selected' : ''}
-                    onClick={() => setAnswer(option.id)}
+                    type="button"
+                    className="focus-hint-toggle"
+                    aria-expanded={hint}
+                    aria-controls="study-hint-meaning"
+                    onClick={() => setHint((open) => !open)}
                   >
-                    {option.meaning}
+                    <SkillIcon skill="bulb" size={18} />
+                    {hint ? bi('Ẩn gợi ý', 'Hide hint') : bi('Gợi ý', 'Hint')}
                   </button>
-                ))}
+                )}
+              </div>
+            ) : (
+              <div className="focus-sound">
+                <span className="focus-ipa">{`${card.ipa ? `${card.ipa} · ` : ''}${card.pos}`}</span>
+                <SpeakButton text={card.word} />
               </div>
             )}
-            {(mode === 'type' || mode === 'spell') && !revealed && (
+            {mode === 'spell' && !revealed && hint && (
+              <p className="focus-hint" id="study-hint-meaning">
+                {bi('Nghĩa', 'Meaning')}: <strong>{card.meaning}</strong>
+              </p>
+            )}
+            {mode === 'choice' && (
+              <fieldset className="focus-choices" disabled={busy || revealed}>
+                <legend className="sr-only">
+                  {bi('Chọn nghĩa đúng của từ', 'Choose the meaning of the word')}
+                </legend>
+                {options.map((option, slot) => {
+                  const state = !revealed
+                    ? ''
+                    : option.id === card.id
+                      ? 'is-right'
+                      : option.id === answer
+                        ? 'is-wrong'
+                        : 'is-dim';
+                  return (
+                    <button
+                      key={option.id}
+                      type="button"
+                      className={`focus-choice ${state}`}
+                      aria-pressed={answer === option.id}
+                      aria-keyshortcuts={String(slot + 1)}
+                      onClick={() => setAnswer(option.id)}
+                    >
+                      <kbd className="focus-key" aria-hidden="true">
+                        {slot + 1}
+                      </kbd>
+                      <span className="focus-choice-text">{option.meaning}</span>
+                      {state === 'is-right' && (
+                        <>
+                          <SkillIcon skill="check" size={22} />
+                          <span className="sr-only">{bi('Đáp án đúng', 'Correct answer')}</span>
+                        </>
+                      )}
+                      {state === 'is-wrong' && (
+                        <>
+                          <SkillIcon skill="close" size={20} />
+                          <span className="sr-only">{bi('Bạn đã chọn', 'Your choice')}</span>
+                        </>
+                      )}
+                    </button>
+                  );
+                })}
+              </fieldset>
+            )}
+            {typed && !revealed && (
               <form
-                className="study-answer"
+                className="focus-answer"
                 onSubmit={(event) => {
                   event.preventDefault();
-                  if (answer.trim()) setRevealed(true);
+                  check();
                 }}
               >
-                <label>
-                  {t('answer')}
-                  <input
-                    autoComplete="off"
-                    autoCapitalize="off"
-                    spellCheck={false}
-                    lang="en"
-                    value={answer}
-                    onChange={(event) => setAnswer(event.target.value)}
-                  />
-                </label>
-                <button className="primary" disabled={!answer.trim()}>
-                  {t('check')}
-                </button>
+                <label htmlFor="study-answer-input">{t('answer')}</label>
+                <input
+                  id="study-answer-input"
+                  ref={answerInput}
+                  className="focus-input"
+                  autoComplete="off"
+                  autoCapitalize="off"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  lang="en"
+                  placeholder={bi('Gõ bằng tiếng Anh', 'Type in English')}
+                  aria-describedby={
+                    mode === 'type' ? 'study-prompt study-definition' : 'study-prompt'
+                  }
+                  disabled={busy}
+                  value={answer}
+                  onChange={(event) => setAnswer(event.target.value)}
+                />
               </form>
             )}
-            {revealed ? (
-              <>
-                <div
-                  className={`answer-box ${mode === 'flashcards' ? '' : matched ? 'right' : 'wrong'}`}
-                >
-                  {mode !== 'flashcards' && (
-                    <strong>{matched ? t('correct') : bi('Đáp án đúng', 'Correct answer')}</strong>
-                  )}
+            {revealed && (
+              <div ref={answerBox} tabIndex={-1} className={`focus-reveal is-${tone}`}>
+                {mode !== 'flashcards' && (
+                  <p className="sr-only">
+                    {matched
+                      ? t('correct')
+                      : `${bi('Chưa đúng. Đáp án đúng', 'Not quite. Correct answer')}: ${
+                          mode === 'choice' ? card.meaning : card.word
+                        }`}
+                  </p>
+                )}
+                {typed && !matched && (
+                  <p className="focus-typed">
+                    {bi('Bạn đã gõ', 'You typed')}: <span lang="en">{answer.trim()}</span>
+                  </p>
+                )}
+                {/* In multiple choice the tiles already show the meaning in green. */}
+                {mode !== 'choice' && (
                   <h3>
                     <span lang="en">{card.word}</span> — {card.meaning}
                   </h3>
-                  <p lang="en">{card.definition}</p>
-                  {card.examples.map((example) => (
-                    <p key={example} lang="en">
-                      <em>{example}</em>
-                    </p>
-                  ))}
-                </div>
-                <p className="rating-question">
-                  {bi('Bạn nhớ từ này tốt đến đâu?', 'How well did you remember?')}
+                )}
+                {mode !== 'type' && <p lang="en">{card.definition}</p>}
+                {card.examples.map((example) => (
+                  <p key={example} lang="en" className="focus-example">
+                    <em>{example}</em>
+                  </p>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+        <div className={`focus-foot is-${tone}`}>
+          <div className="focus-foot-inner">
+            {!revealed ? (
+              <>
+                <button
+                  type="button"
+                  className="focus-skip"
+                  disabled={busy}
+                  onClick={() => advance()}
+                >
+                  {bi('Bỏ qua', 'Skip')}
+                </button>
+                {mode === 'flashcards' ? (
+                  <button
+                    type="button"
+                    className="primary focus-go"
+                    disabled={busy}
+                    aria-keyshortcuts="Space"
+                    onClick={() => setRevealed(true)}
+                  >
+                    {t('reveal')}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="primary focus-go"
+                    disabled={busy || !answered}
+                    aria-keyshortcuts="Enter"
+                    onClick={check}
+                  >
+                    {t('check')}
+                  </button>
+                )}
+              </>
+            ) : (
+              <>
+                <p className="focus-verdict" id="study-verdict">
+                  {mode !== 'flashcards' && (
+                    <span className="focus-verdict-icon" aria-hidden="true">
+                      <SkillIcon skill={matched ? 'check' : 'close'} size={26} />
+                    </span>
+                  )}
+                  <span className="focus-verdict-copy">
+                    {mode === 'flashcards' ? (
+                      <strong>
+                        {bi('Bạn nhớ từ này tốt đến đâu?', 'How well did you remember?')}
+                      </strong>
+                    ) : matched ? (
+                      <>
+                        <strong>{t('correct')}</strong>
+                        <span>
+                          {bi('Bạn nhớ từ này tốt đến đâu?', 'How well did you remember?')}
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <strong>{bi('Chưa đúng', 'Not quite')}</strong>
+                        <span>
+                          {bi('Đáp án đúng', 'Correct answer')}:{' '}
+                          {mode === 'choice' ? card.meaning : <span lang="en">{card.word}</span>}
+                        </span>
+                      </>
+                    )}
+                  </span>
                 </p>
-                <div className="rating-row">
-                  {ratings.map((rating, i) => (
-                    <button
-                      key={rating}
-                      className={`rating ${rating}`}
-                      aria-keyshortcuts={String(i + 1)}
-                      disabled={mode !== 'flashcards' && !matched && rating !== 'again'}
-                      onClick={() => advance(rating)}
-                    >
-                      <kbd aria-hidden="true">{i + 1}</kbd>
-                      {t(rating)}
-                    </button>
-                  ))}
+                <div
+                  className={wrong ? 'focus-ratings single' : 'focus-ratings'}
+                  role="group"
+                  aria-labelledby="study-verdict"
+                >
+                  {offered.map((rating) => {
+                    const slot = ratings.indexOf(rating);
+                    return (
+                      <button
+                        key={rating}
+                        type="button"
+                        className={`rating ${rating}`}
+                        aria-keyshortcuts={String(slot + 1)}
+                        disabled={busy}
+                        onClick={() => advance(rating)}
+                      >
+                        <kbd aria-hidden="true">{slot + 1}</kbd>
+                        {t(rating)}
+                      </button>
+                    );
+                  })}
                 </div>
               </>
-            ) : mode === 'flashcards' ? (
-              <button
-                className="primary study-main"
-                aria-keyshortcuts="Space"
-                onClick={() => setRevealed(true)}
-              >
-                {t('reveal')}
-              </button>
-            ) : mode === 'choice' ? (
-              <button
-                className="primary study-main"
-                disabled={!answer}
-                onClick={() => setRevealed(true)}
-              >
-                {t('check')}
-              </button>
-            ) : null}
-          </fieldset>
+            )}
+          </div>
         </div>
-      </section>
+      </FocusLayer>
     );
   }
 
@@ -418,48 +591,55 @@ export default function VocabularyPractice({
       [bi('Cần ôn lại', 'Needs review'), weak, 'weak'],
       [bi('Bỏ qua', 'Skipped'), skippedCount, 'skipped'],
     ];
+    const total = activeGroup?.words.length ?? results.length;
     return (
-      <section className="panel vocabulary-study study-result" aria-labelledby="study-result-title">
-        {notices}
-        <div className="study-result-head">
-          <h2 id="study-result-title" ref={resultHeading} tabIndex={-1}>
-            <SkillIcon skill="achievements" size={26} />
-            {t('result')}
-          </h2>
-          {activeGroup && (
-            <span className="badge">
-              {bi('Cụm', 'Group')} {activeGroup.number}
-            </span>
-          )}
-        </div>
-        <dl className="study-result-stats">
-          {stats.map(([label, value, tone]) => (
-            <div key={tone} data-tone={tone}>
-              <dt>{label}</dt>
-              <dd>{value}</dd>
+      <FocusLayer label={t('result')}>
+        {topBar(total, total, `${total}/${total}`)}
+        <div className="focus-body">
+          <section className="focus-col study-result" aria-labelledby="study-result-title">
+            {notices}
+            <div className="study-result-head">
+              <span className="study-result-emblem" aria-hidden="true">
+                <SkillIcon skill="achievements" size={30} />
+              </span>
+              <div className="study-result-title">
+                <h2 id="study-result-title" ref={resultHeading} tabIndex={-1}>
+                  {t('result')}
+                </h2>
+                <p className="focus-meta">
+                  {activeGroup && `${bi('Cụm', 'Group')} ${activeGroup.number} · `}
+                  {bi(modeVi, modeEn)}
+                </p>
+              </div>
             </div>
-          ))}
-        </dl>
-        {results.length > 0 && (
-          <ul className="study-result-words" aria-label={bi('Từng từ', 'Each word')}>
-            {results.map(({ word, rating }) => (
-              <li key={word.id} data-rating={rating ?? 'skipped'}>
-                <span lang="en">{word.word}</span>
-                <small>{rating ? t(rating) : bi('Bỏ qua', 'Skipped')}</small>
-              </li>
-            ))}
-          </ul>
-        )}
-        <button
-          className="primary study-result-back"
-          onClick={() => {
-            setFinished(false);
-            requestAnimationFrame(() => chooser.current?.focus());
-          }}
-        >
-          <span aria-hidden="true">←</span> {bi('Quay về', 'Back')}
-        </button>
-      </section>
+            <dl className="study-result-stats">
+              {stats.map(([label, value, tone]) => (
+                <div key={tone} data-tone={tone}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+            {results.length > 0 && (
+              <ul className="study-result-words" aria-label={bi('Từng từ', 'Each word')}>
+                {results.map(({ word, rating }) => (
+                  <li key={word.id} data-rating={rating ?? 'skipped'}>
+                    <span lang="en">{word.word}</span>
+                    <small>{rating ? t(rating) : bi('Bỏ qua', 'Skipped')}</small>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+        <div className="focus-foot">
+          <div className="focus-foot-inner">
+            <button type="button" className="primary focus-go" onClick={exit}>
+              {bi('Hoàn thành', 'Done')}
+            </button>
+          </div>
+        </div>
+      </FocusLayer>
     );
   }
 
