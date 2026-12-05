@@ -1,11 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { useBi } from '../../i18n';
-import { Notice } from '../../components/shared';
 import SkillIcon from '../../components/SkillIcon';
 import { guideCategories } from '../../data/schema';
 import ContentForm, { blankItem } from './ContentForm';
 import BulkImport from './BulkImport';
-import { ApiError } from '../../services/auth';
+import { AdminSection, AdminToast, useFocusNext } from './AdminUi';
+import { LibraryGroup, LibraryRow, LibraryToolbar, type LibraryStatus } from './LibraryList';
+import { ApiError, AuthError } from '../../services/auth';
 import {
   deleteContent,
   fetchContentRows,
@@ -15,10 +16,10 @@ import {
   saveContent,
   type ContentRow,
 } from '../../services/content';
+import { useFormat } from './ragText';
 
 type Item = { id: string } & Record<string, unknown>;
-type Status = 'live' | 'hidden' | 'invalid';
-type Entry = { id: string; item: Item | null; status: Status; row: ContentRow };
+type Entry = { id: string; item: Item | null; status: LibraryStatus; row: ContentRow };
 
 function newGuideId(taken: Set<string>) {
   const base = `g-new-${Date.now().toString(36)}`;
@@ -33,30 +34,36 @@ function guideLabel(item: Item) {
 }
 
 /**
- * Integrated Tutor Tom Q&A guide manager inside the RAG Management tab.
- * Lets admins view, search, add, edit, bulk-import, hide/show and delete `guide` entries,
- * then notifies RagManager so pending/stale chunk counts refresh immediately.
+ * Zone 02 of the RAG page: Tutor Tom's Q&A guides, kept like any other library list (search, hidden or
+ * broken filter, add, edit, bulk import, hide or show, two-step delete). After a change it tells the page,
+ * so the pending and stale passage counts refresh at once.
  */
 export default function TutorGuideManager({
   headingRef,
   onChanged,
 }: {
-  headingRef?: React.RefObject<HTMLHeadingElement>;
+  headingRef?: RefObject<HTMLHeadingElement>;
   onChanged?: () => void;
 }) {
   const bi = useBi();
+  const { num } = useFormat();
   const [rows, setRows] = useState<ContentRow[]>([]);
+  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [onlyIssues, setOnlyIssues] = useState(false);
   const [editing, setEditing] = useState<{ item: Item; isNew: boolean } | null>(null);
   const [importing, setImporting] = useState(false);
   const importButton = useRef<HTMLButtonElement>(null);
-  const [message, setMessage] = useState('');
+  const ownHeading = useRef<HTMLHeadingElement>(null);
+  const heading = headingRef ?? ownHeading;
+  const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [confirming, setConfirming] = useState<string | null>(null);
   const [openGroups, setOpenGroups] = useState<Set<string>>(new Set());
+  const focusNext = useFocusNext(heading);
 
   async function reload(notifyParent = false) {
+    setLoading(true);
     try {
       setRows(await fetchContentRows());
       if (notifyParent) {
@@ -70,6 +77,8 @@ export default function TutorGuideManager({
           'Could not load tutor guides from the server.',
         ),
       );
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -132,174 +141,168 @@ export default function TutorGuideManager({
       }));
   }, [all]);
 
-  async function run(action: () => Promise<void>, done: string) {
+  async function run(action: () => Promise<void>, done: string, focus: string[] = []) {
     setError('');
-    setMessage('');
+    setMessage(null);
     setConfirming(null);
     try {
       await action();
       await reload(true);
       setMessage(done);
+      if (focus.length) focusNext(focus);
     } catch (e) {
       setError(
-        e instanceof ApiError && e.status === 400
+        e instanceof AuthError && e.kind === 'network'
           ? bi(
-              'Máy chủ từ chối dữ liệu: thiếu trường bắt buộc hoặc mã không hợp lệ.',
-              'The server rejected the item: a required field is missing or the id is invalid.',
+              'Mất kết nối tới máy chủ, thay đổi chưa được lưu. Kiểm tra mạng hoặc API rồi thử lại.',
+              'Lost the connection to the server; nothing was saved. Check the network or the API, then try again.',
             )
-          : e instanceof ApiError && e.status === 403
-            ? bi('Tài khoản này không còn quyền quản trị.', 'This account is no longer an admin.')
-            : bi(
-                'Không lưu được. Hãy kiểm tra kết nối rồi thử lại.',
-                'Could not save. Check the connection and try again.',
-              ),
+          : e instanceof ApiError && e.status === 400
+            ? bi(
+                'Máy chủ từ chối dữ liệu: thiếu trường bắt buộc hoặc mã không hợp lệ.',
+                'The server rejected the item: a required field is missing or the id is invalid.',
+              )
+            : e instanceof ApiError && e.status === 403
+              ? bi('Tài khoản này không còn quyền quản trị.', 'This account is no longer an admin.')
+              : bi(
+                  'Không lưu được. Hãy kiểm tra kết nối rồi thử lại.',
+                  'Could not save. Check the connection and try again.',
+                ),
       );
+      if (focus.length) focusNext(focus);
     }
   }
 
   function startNew() {
     const taken = new Set(all.map((e) => e.id));
     setEditing({ item: blankItem('guide', newGuideId(taken)), isNew: true });
-    setMessage('');
+    setMessage(null);
+    setError('');
   }
 
-  const statusText: Record<Status, string> = {
-    live: bi('Đang dùng', 'Live'),
-    hidden: bi('Đã ẩn', 'Hidden'),
-    invalid: bi('Lỗi dữ liệu', 'Invalid'),
-  };
+  const unit = (n: number) => bi(`${num(n)} mục`, `${num(n)} items`);
 
-  const renderRow = (e: Entry) => (
-    <li key={e.id} className={e.status}>
-      <div className="content-what">
-        <strong>{e.item ? guideLabel(e.item) : e.id}</strong>
-        <small>
-          <code className="content-id">{e.id}</code>
-        </small>
-      </div>
-      <span className={`content-status ${e.status}`}>{statusText[e.status]}</span>
-      <div className="content-actions">
-        {e.status !== 'hidden' && (
-          <button
-            type="button"
-            className="content-edit"
-            onClick={() => {
-              setEditing({ item: e.item ?? ((e.row.data as Item) || { id: e.id }), isNew: false });
-              setMessage('');
-            }}
-          >
-            <SkillIcon skill="writing" size={16} />
-            {bi('Sửa', 'Edit')}
-          </button>
-        )}
-        {e.status === 'hidden' ? (
-          <button
-            type="button"
-            onClick={() =>
-              void run(() => hideContent('guide', e.id, false), bi('Đã hiện lại.', 'Shown again.'))
-            }
-          >
-            <SkillIcon skill="eye" size={16} />
-            {bi('Hiện lại', 'Show')}
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={() =>
-              void run(
-                () => hideContent('guide', e.id, true),
-                bi('Đã ẩn khỏi người học.', 'Hidden from learners.'),
-              )
-            }
-          >
-            <SkillIcon skill="eyeOff" size={16} />
-            {bi('Ẩn', 'Hide')}
-          </button>
-        )}
-        {confirming === e.id ? (
-          <>
-            <button
-              type="button"
-              className="danger"
-              onClick={() =>
-                void run(() => deleteContent('guide', e.id), bi('Đã xoá.', 'Deleted.'))
-              }
-            >
-              {bi('Xác nhận xoá vĩnh viễn', 'Confirm permanent delete')}
-            </button>
-            <button type="button" onClick={() => setConfirming(null)}>
-              {bi('Huỷ', 'Cancel')}
-            </button>
-          </>
-        ) : (
-          <button type="button" className="danger-outline" onClick={() => setConfirming(e.id)}>
-            {bi('Xoá', 'Delete')}
-          </button>
-        )}
-      </div>
-    </li>
+  const row = (e: Entry) => (
+    <LibraryRow
+      key={e.id}
+      id={e.id}
+      title={e.item ? guideLabel(e.item) : e.id}
+      status={e.status}
+      confirming={confirming === e.id}
+      onEdit={() => {
+        setEditing({ item: e.item ?? ((e.row.data as Item) || { id: e.id }), isNew: false });
+        setMessage(null);
+        setError('');
+      }}
+      onHide={() =>
+        void run(
+          () => hideContent('guide', e.id, true),
+          bi('Đã ẩn khỏi người học.', 'Hidden from learners.'),
+          [`${e.id}:show`, `${e.id}:`],
+        )
+      }
+      onShow={() =>
+        void run(() => hideContent('guide', e.id, false), bi('Đã hiện lại.', 'Shown again.'), [
+          `${e.id}:hide`,
+          `${e.id}:`,
+        ])
+      }
+      onAskDelete={() => {
+        setConfirming(e.id);
+        focusNext([`${e.id}:cancel`]);
+      }}
+      onCancelDelete={() => {
+        setConfirming(null);
+        focusNext([`${e.id}:delete`]);
+      }}
+      onDelete={() => void run(() => deleteContent('guide', e.id), bi('Đã xoá.', 'Deleted.'))}
+    />
   );
 
+  const browsing = !editing && !importing;
+  const visibleGroups = groups
+    .map((group) => ({
+      group,
+      live: group.live.filter(isMatch),
+      other: group.other.filter(isMatch),
+    }))
+    .filter(({ live, other }) => !(term || onlyIssues) || live.length || other.length);
+
   return (
-    <section
-      className="content-admin rag-guides-section"
-      data-skill="service"
-      aria-labelledby="rag-guides-title"
-    >
-      <header className="rag-guides-head">
-        <div>
-          <div className="admin-zone-label">
-            <span className="admin-zone-pill">02</span>
-            <span>{bi('Tri thức hướng dẫn hệ thống', 'Platform Q&A knowledge')}</span>
-          </div>
-          <h2 id="rag-guides-title" ref={headingRef} tabIndex={-1}>
+    <AdminSection
+      id="rag-guides-title"
+      number="02"
+      className="ac-library"
+      headingRef={heading}
+      title={
+        <>
+          <span className="ac-title-icon" aria-hidden="true">
             <SkillIcon skill="assistant" size={18} />
-            <span>{bi('Hướng dẫn trợ giảng Tom', 'Tutor Tom guides')}</span>
-            <span className="rag-count">{all.length}</span>
-          </h2>
-          <p className="muted">
-            {bi(
-              'Quản lý các câu hỏi – đáp hướng dẫn hệ thống để gia sư Tom tra cứu và trích dẫn cho học viên.',
-              'Manage platform Q&A guides that Tutor Tom retrieves and cites when answering learners.',
-            )}
-          </p>
-        </div>
-        {!editing && !importing && !term && !onlyIssues && groups.length > 0 && (
-          <div className="content-topic-tools">
+          </span>
+          {bi('Hướng dẫn trợ giảng Tom', 'Tutor Tom guides')}
+        </>
+      }
+      badge={
+        term
+          ? bi(
+              `${num(matches.length)}/${num(all.length)} mục khớp · ${groups.length} nhóm`,
+              `${num(matches.length)} of ${num(all.length)} match · ${groups.length} groups`,
+            )
+          : bi(
+              `${num(all.length)} mục · ${groups.length} nhóm`,
+              `${num(all.length)} items · ${groups.length} groups`,
+            )
+      }
+      description={bi(
+        'Câu hỏi – đáp về cách dùng EnglishUp mà Tom tra cứu và trích dẫn; lưu xong, số đoạn chờ nhúng ở trên cập nhật ngay.',
+        'Q&A on using EnglishUp that Tom looks up and cites; after a save, the pending count above updates at once.',
+      )}
+      tools={
+        browsing &&
+        !term &&
+        !onlyIssues &&
+        groups.length > 0 && (
+          <>
             <button type="button" onClick={() => setOpenGroups(new Set(groups.map((g) => g.key)))}>
               {bi('Mở tất cả', 'Expand all')}
             </button>
             <button type="button" onClick={() => setOpenGroups(new Set())}>
               {bi('Thu gọn tất cả', 'Collapse all')}
             </button>
-          </div>
-        )}
-      </header>
-
-      {message && (
-        <p role="status" className="content-message">
-          {message}
-        </p>
+          </>
+        )
+      }
+    >
+      {error && (
+        <div className="ac-alert" role="alert">
+          <SkillIcon skill="alert" size={18} />
+          <p>{error}</p>
+        </div>
       )}
-      {error && <Notice error>{error}</Notice>}
 
       {editing ? (
-        <ContentForm
-          kind="guide"
-          initial={editing.item}
-          isNew={editing.isNew}
-          taken={new Set(all.map((e) => e.id))}
-          onCancel={() => setEditing(null)}
-          onSave={(item) =>
-            void run(
-              async () => {
-                await saveContent('guide', item);
-                setEditing(null);
-              },
-              bi('Đã lưu hướng dẫn trợ giảng.', 'Saved tutor guide.'),
-            )
-          }
-        />
+        <div className="ac-editor">
+          <ContentForm
+            kind="guide"
+            initial={editing.item}
+            isNew={editing.isNew}
+            taken={new Set(all.map((e) => e.id))}
+            onCancel={() => {
+              setEditing(null);
+              if (!editing.isNew) focusNext([`${String(editing.item.id)}:edit`]);
+            }}
+            onSave={(item) =>
+              void run(
+                async () => {
+                  await saveContent('guide', item);
+                  setEditing(null);
+                },
+                bi('Đã lưu hướng dẫn trợ giảng.', 'Saved tutor guide.'),
+                [`${item.id}:edit`],
+              )
+            }
+          />
+        </div>
       ) : importing ? (
         <BulkImport
           kind="guide"
@@ -313,103 +316,86 @@ export default function TutorGuideManager({
         />
       ) : (
         <>
-          <div className="content-toolbar">
-            <label className="content-search-field">
-              <span className="sr-only">
-                {bi('Tìm hướng dẫn trợ giảng', 'Search tutor guides')}
-              </span>
-              <SkillIcon skill="search" size={16} />
-              <input
-                type="search"
-                placeholder={bi('Tìm mã hoặc câu hỏi hướng dẫn', 'Search id or guide question')}
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-            </label>
-            <button
-              type="button"
-              className="content-filter-pill"
-              aria-pressed={onlyIssues}
-              onClick={() => setOnlyIssues((v) => !v)}
-            >
-              {bi(`Ẩn / Lỗi (${issueCount})`, `Hidden / Invalid (${issueCount})`)}
-            </button>
-            <div className="content-toolbar-actions">
-              <button
-                ref={importButton}
-                type="button"
-                className="bulk-open"
-                onClick={() => {
-                  setImporting(true);
-                  setMessage('');
-                }}
-              >
-                <SkillIcon skill="upload" size={16} />
-                {bi('Nhập nhiều mục', 'Import many')}
-              </button>
-              <button type="button" className="primary" onClick={startNew}>
-                + {bi('Thêm hướng dẫn trợ giảng', 'Add tutor guide')}
-              </button>
-            </div>
-          </div>
+          <LibraryToolbar
+            searchLabel={bi('Tìm hướng dẫn trợ giảng', 'Search tutor guides')}
+            placeholder={bi('Tìm mã hoặc câu hỏi hướng dẫn', 'Search id or guide question')}
+            search={search}
+            onSearch={setSearch}
+            issueCount={issueCount}
+            onlyIssues={onlyIssues}
+            onToggleIssues={() => setOnlyIssues((v) => !v)}
+            importRef={importButton}
+            onImport={() => {
+              setImporting(true);
+              setMessage(null);
+              setError('');
+            }}
+            addLabel={bi('Thêm hướng dẫn trợ giảng', 'Add tutor guide')}
+            onAdd={startNew}
+          />
 
-          <p className="muted content-count">
-            {term
-              ? bi(
-                  `${matches.length}/${all.length} mục khớp`,
-                  `${matches.length} of ${all.length} match`,
-                )
-              : bi(`${all.length} mục`, `${all.length} items`)}
-            {` · ${groups.length} ${bi('nhóm', 'groups')}`}
-          </p>
-
-          <div className="content-topics">
-            {groups.map((group) => {
-              const live = group.live.filter(isMatch);
-              const other = group.other.filter(isMatch);
-              if ((term || onlyIssues) && !live.length && !other.length) return null;
+          <div className="ac-groups" aria-busy={loading || undefined}>
+            {loading && !rows.length && (
+              <p className="ac-groups-wait">{bi('Đang tải hướng dẫn…', 'Loading guides…')}</p>
+            )}
+            {visibleGroups.map(({ group, live, other }) => {
               const open = Boolean(term) || onlyIssues || openGroups.has(group.key);
-              const unit = (n: number) => bi(`${n} mục`, `${n} items`);
               return (
-                <section key={group.key} className="content-topic">
-                  <h3>
-                    <button
-                      type="button"
-                      aria-expanded={open}
-                      disabled={Boolean(term)}
-                      onClick={() =>
-                        setOpenGroups((prev) => {
-                          const next = new Set(prev);
-                          if (next.has(group.key)) next.delete(group.key);
-                          else next.add(group.key);
-                          return next;
-                        })
-                      }
-                    >
-                      <SkillIcon skill="chevron" size={16} />
-                      <span className="content-topic-name">{bi(...group.name)}</span>
-                      <small>{unit(group.total)}</small>
-                    </button>
-                  </h3>
-                  {open && (
-                    <div className="content-clusters">
-                      {live.length > 0 && <ul className="content-list">{live.map(renderRow)}</ul>}
-                      {other.length > 0 && (
-                        <section className="content-cluster">
-                          <h4>
-                            {bi('Ẩn / Lỗi', 'Hidden / Invalid')} <small>{unit(other.length)}</small>
-                          </h4>
-                          <ul className="content-list">{other.map(renderRow)}</ul>
-                        </section>
-                      )}
-                    </div>
+                <LibraryGroup
+                  key={group.key}
+                  name={bi(...group.name)}
+                  meta={unit(group.total)}
+                  flag={
+                    group.other.length > 0
+                      ? bi(
+                          `${group.other.length} ẩn / lỗi`,
+                          `${group.other.length} hidden / invalid`,
+                        )
+                      : undefined
+                  }
+                  open={open}
+                  locked={Boolean(term)}
+                  onToggle={() =>
+                    setOpenGroups((prev) => {
+                      const next = new Set(prev);
+                      if (next.has(group.key)) next.delete(group.key);
+                      else next.add(group.key);
+                      return next;
+                    })
+                  }
+                >
+                  {live.length > 0 && <ul className="ac-items">{live.map(row)}</ul>}
+                  {other.length > 0 && (
+                    <section className="ac-cluster" data-tone="amber">
+                      <h4>
+                        {bi('Ẩn / Lỗi', 'Hidden / Invalid')} <small>{unit(other.length)}</small>
+                      </h4>
+                      <ul className="ac-items">{other.map(row)}</ul>
+                    </section>
                   )}
-                </section>
+                </LibraryGroup>
               );
             })}
+            {!loading && !visibleGroups.length && (
+              <div className="ac-empty">
+                <SkillIcon skill="assistant" size={20} />
+                <p>
+                  {term
+                    ? bi(
+                        `Không có hướng dẫn nào khớp “${search.trim()}”.`,
+                        `No guide matches “${search.trim()}”.`,
+                      )
+                    : onlyIssues
+                      ? bi('Không có hướng dẫn ẩn hay lỗi.', 'No hidden or invalid guides.')
+                      : bi('Chưa có hướng dẫn nào.', 'No guides yet.')}
+                </p>
+              </div>
+            )}
           </div>
         </>
       )}
-    </section>
+
+      <AdminToast message={message} onClose={() => setMessage(null)} />
+    </AdminSection>
   );
 }

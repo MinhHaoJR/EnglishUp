@@ -232,8 +232,8 @@ test('admin overview navigates to RAG & content and filters user activity bands'
     '/admin?tab=rag',
   );
 
-  // Filter by online band hides offline user Hoa.
-  await userEvent.click(screen.getByRole('button', { name: /Online \(1\)/ }));
+  // Filter by online band hides offline user Hoa (the chip shows its count in a pill).
+  await userEvent.click(screen.getByRole('button', { name: 'Online 1' }));
   const onlineRegion = screen.getByRole('region', { name: 'Online' });
   expect(within(onlineRegion).getByText('admin@example.test')).toBeInTheDocument();
   expect(screen.queryByText('hoa@example.test')).not.toBeInTheDocument();

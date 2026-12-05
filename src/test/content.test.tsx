@@ -340,13 +340,14 @@ describe('content manager', () => {
     expect(within(section).getAllByRole('listitem')).toHaveLength(daily.length);
 
     // A search shows every match, not a first page, in its real cluster.
+    const count = vocabulary.length.toLocaleString('vi-VN');
     await userEvent.type(screen.getByRole('searchbox'), 'v-');
     expect(
-      await screen.findByText(`${vocabulary.length}/${vocabulary.length} mục khớp`, {
+      await screen.findByText(`${count}/${count} mục khớp`, {
         exact: false,
       }),
     ).toBeInTheDocument();
-    expect(document.querySelectorAll('.content-topics li')).toHaveLength(vocabulary.length);
+    expect(document.querySelectorAll('.ac-groups li')).toHaveLength(vocabulary.length);
   });
 
   it('lists every kind from the library and deletes only after a confirmation', async () => {
@@ -359,7 +360,7 @@ describe('content manager', () => {
     await userEvent.click(screen.getByRole('tab', { name: /Cấu trúc câu/ }));
     expect(screen.getAllByRole('button', { expanded: false })).toHaveLength(12);
     await userEvent.click(screen.getByRole('button', { name: 'Mở tất cả' }));
-    expect(document.querySelectorAll('.content-topics li')).toHaveLength(100);
+    expect(document.querySelectorAll('.ac-groups li')).toHaveLength(100);
 
     await userEvent.click(screen.getByRole('tab', { name: /Câu dịch/ }));
     const first = seedRows.find((r) => r.kind === 'translation')!;

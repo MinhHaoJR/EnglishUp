@@ -128,7 +128,7 @@ export default function DeleteAccountDialog({
 
   return (
     <div
-      className="admin-modal-backdrop"
+      className="ac-dialog-backdrop"
       onMouseDown={(e) => {
         pressedBackdrop.current = e.target === e.currentTarget;
       }}
@@ -138,7 +138,7 @@ export default function DeleteAccountDialog({
     >
       <div
         ref={dialog}
-        className="admin-modal"
+        className="ac-dialog"
         role="dialog"
         aria-modal="true"
         aria-labelledby="delete-user-title"
@@ -146,57 +146,61 @@ export default function DeleteAccountDialog({
         aria-busy={busy}
         onKeyDown={trapTab}
       >
-        <div className="admin-modal-head">
-          <span className="admin-modal-icon" aria-hidden="true">
+        <div className="ac-dialog-head">
+          <span className="ac-dialog-icon" aria-hidden="true">
             <SkillIcon skill="trash" size={20} />
           </span>
           <div>
             <h2 id="delete-user-title">
               {bi('Xoá tài khoản vĩnh viễn?', 'Delete this account permanently?')}
             </h2>
-            <p className="admin-modal-sub">
+            <p className="ac-dialog-sub">
               {bi('Thao tác này không thể hoàn tác.', 'This cannot be undone.')}
             </p>
           </div>
         </div>
 
-        <div className="admin-modal-card">
+        <div className="ac-dialog-card">
           <span
-            className="admin-modal-avatar"
-            data-state={user.isAdmin ? 'admin' : undefined}
+            className="ac-avatar ac-avatar-lg"
+            data-state={user.locked ? 'locked' : user.isAdmin ? 'admin' : 'idle'}
             aria-hidden="true"
           >
             {initial}
           </span>
-          <dl className="admin-modal-facts">
-            <div className="wide">
+          <dl className="ac-dialog-facts">
+            <div className="is-wide">
               <dt>Email</dt>
-              <dd className="admin-modal-email">{user.email}</dd>
+              <dd className="ac-dialog-email">{user.email}</dd>
             </div>
-            <div className="wide">
+            <div className="is-wide">
               <dt>{bi('Tên hiển thị', 'Display name')}</dt>
               <dd>{name || bi('Chưa đặt', 'Not set')}</dd>
             </div>
             <div>
               <dt>{bi('Vai trò', 'Role')}</dt>
-              <dd className="admin-modal-tags">
-                <em className={`admin-tag${user.isAdmin ? '' : ' learner'}`}>
+              <dd className="ac-tags">
+                <em className="ac-tag" data-tone={user.isAdmin ? 'cobalt' : undefined}>
                   {user.isAdmin ? bi('Quản trị', 'Admin') : bi('Học viên', 'Learner')}
                 </em>
-                {user.locked && <em className="admin-tag locked">{bi('Bị khoá', 'Locked')}</em>}
+                {user.locked && (
+                  <em className="ac-tag" data-tone="crimson">
+                    {bi('Bị khoá', 'Locked')}
+                  </em>
+                )}
               </dd>
             </div>
             <div>
               <dt>{bi('Học tập', 'Learning')}</dt>
               <dd>
-                <span className="admin-num">{user.points}</span> {bi('điểm', 'points')} ·{' '}
-                <span className="admin-num">{user.attempts}</span> {bi('lượt', 'practices')}
+                <span className="ac-num">{user.points}</span> {bi('điểm', 'points')} ·{' '}
+                <span className="ac-num">{user.attempts}</span> {bi('lượt', 'practices')}
               </dd>
             </div>
           </dl>
         </div>
 
-        <p id="delete-user-warning" className="admin-modal-warn">
+        <p id="delete-user-warning" className="ac-dialog-warn">
           <SkillIcon skill="alert" size={16} />
           <span>
             {bi(
@@ -207,13 +211,13 @@ export default function DeleteAccountDialog({
         </p>
 
         {error !== null && (
-          <div ref={alert} className="admin-modal-error" role="alert" tabIndex={-1}>
+          <div ref={alert} className="ac-dialog-error" role="alert" tabIndex={-1}>
             <SkillIcon skill="alert" size={16} />
             <span>{deleteErrorText(error, bi)}</span>
           </div>
         )}
 
-        <div className="admin-modal-actions">
+        <div className="ac-dialog-actions">
           <button ref={cancel} type="button" disabled={busy} onClick={onClose}>
             {bi('Huỷ', 'Cancel')}
           </button>

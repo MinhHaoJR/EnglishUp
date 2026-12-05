@@ -1,343 +1,153 @@
-/* RAG management (admin > Quản lý RAG): health ledger, document intake with a diptych preview, documents,
-   retrieval test and passages. Inherits the admin shell tokens; scoped so it never reaches the learner app. */
+/*
+RAG page (Quản lý RAG), zones 01–04, in the console's ledger language from admin.css: the bands, KPI
+sheets, toolbars, alerts and the guide list (zone 02) are shared with the other admin pages. Teal belongs
+to the pipeline's measures (coverage, match score, source chips), emerald to what is embedded, amber to
+what waits, crimson to stale passages. Every selector starts at `html body .admin-shell`.
+*/
 
-html body .admin-shell .rag-page {
-  --rag-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --rag-warn-ink: #8a4b06;
-  --rag-warn-bg: #fef6e0;
-  --rag-warn-line: #f3cf86;
-  --rag-ok-ink: #046c4e;
-  --rag-ok-bg: #e3f6ee;
-  --rag-bad-ink: #b42318;
-  --rag-bad-bg: #fdecec;
-  --rag-tint: #f4f8fd;
-  --rag-float: 0 10px 28px rgb(15 23 42 / 12%);
-  display: grid;
-  gap: 20px;
-  min-width: 0;
-}
+/* ---------------------------------------------------------------- Shared pieces */
 
-html.dark body .admin-shell .rag-page {
-  --rag-warn-ink: #fcd34d;
-  --rag-warn-bg: rgb(217 119 6 / 16%);
-  --rag-warn-line: rgb(251 191 36 / 40%);
-  --rag-ok-ink: #6ee7b7;
-  --rag-ok-bg: rgb(5 150 105 / 18%);
-  --rag-bad-ink: #fca5a5;
-  --rag-bad-bg: rgb(220 38 38 / 16%);
-  --rag-tint: #11223b;
-  --rag-float: 0 10px 28px rgb(0 0 0 / 45%);
-}
-
-html body .admin-shell .rag-page .page-title {
-  margin-bottom: 0;
-}
-
-html body .admin-shell .rag-page > :not(.rag-guides-section) :is(p, ul, ol, dl, dd, h2, h3, h4) {
-  margin: 0;
-}
-
-html body .admin-shell .rag-page > :not(.rag-guides-section) :is(ul, ol) {
-  padding: 0;
-  list-style: none;
-}
-
-html body .admin-shell .rag-head-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-html body .admin-shell .rag-page > :not(.rag-guides-section) :is(button, .button) {
+html body .admin-shell .rag-source {
   display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  white-space: nowrap;
-}
-
-html body .admin-shell .rag-page button:disabled {
-  cursor: not-allowed;
-  opacity: 0.55;
-}
-
-html body .admin-shell .rag-page button[aria-busy='true'] {
-  cursor: progress;
-  opacity: 0.8;
-}
-
-/* Small shared pieces */
-html body .admin-shell .rag-count {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 24px;
-  height: 22px;
-  margin-left: 8px;
-  padding: 0 8px;
-  border-radius: 999px;
-  background: var(--soft);
-  color: var(--muted);
-  font-family: var(--font);
-  font-size: 0.75rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  vertical-align: middle;
-}
-
-html body .admin-shell .rag-figures {
-  color: var(--muted);
-  font-size: 0.8125rem;
-  font-variant-numeric: tabular-nums;
-}
-
-html body .admin-shell .rag-page [data-tone='warning'] {
-  color: var(--rag-warn-ink);
-}
-
-html body .admin-shell .rag-page [data-tone='danger'] {
-  color: var(--rag-bad-ink);
-}
-
-html body .admin-shell .rag-type {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  color: var(--ink);
-  font-size: 0.8125rem;
-  font-weight: 500;
-}
-
-html body .admin-shell .rag-type svg {
   flex: none;
-  color: var(--primary);
-}
-
-html body .admin-shell .rag-state {
-  display: inline-flex;
   align-items: center;
+  gap: 6px;
   height: 24px;
-  padding: 0 10px;
+  padding: 0 9px;
+  border: 1px solid color-mix(in srgb, var(--ac-teal) 28%, transparent);
   border-radius: 999px;
-  font-size: 0.75rem;
+  background: var(--ac-teal-soft);
+  color: var(--ac-teal-ink);
+  font-size: 12.5px;
   font-weight: 600;
   white-space: nowrap;
 }
 
-html body .admin-shell .rag-state[data-state='ready'] {
-  background: var(--rag-ok-bg);
-  color: var(--rag-ok-ink);
+html body .admin-shell .rag-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  color: var(--ac-ink-2);
+  font-size: 13px;
+  font-weight: 600;
 }
 
-html body .admin-shell .rag-state[data-state='attention'] {
-  background: var(--rag-warn-bg);
-  color: var(--rag-warn-ink);
+/* The outcome of a zone's last action. The slot stays in place so screen readers hear what lands in it. */
+html body .admin-shell .rag-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--ac-emerald) 30%, transparent);
+  border-radius: var(--ac-r-ctl);
+  background: var(--ac-emerald-soft);
+  color: var(--ac-emerald-ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.45;
 }
 
-html body .admin-shell .rag-state[data-state='blocked'] {
-  background: var(--rag-bad-bg);
-  color: var(--rag-bad-ink);
+html body .admin-shell .rag-note svg {
+  flex: none;
 }
 
-html body .admin-shell .rag-state[data-state='left'] {
-  background: var(--soft);
-  color: var(--muted);
+html body .admin-shell .rag-run + .rag-note-slot .rag-note {
+  margin-top: 12px;
 }
 
-html body .admin-shell .rag-page code {
-  padding: 2px 6px;
-  border-radius: 6px;
-  background: var(--soft);
-  color: var(--muted);
-  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
-  font-size: 0.75rem;
-  overflow-wrap: anywhere;
+html body .admin-shell .ac-band + .rag-note-slot .rag-note {
+  margin-bottom: 12px;
 }
 
-html body .admin-shell .rag-empty,
-html body .admin-shell .rag-loading {
-  padding: 12px 0;
-  color: var(--muted);
-  font-size: 0.875rem;
-}
-
-html body .admin-shell .rag-page .notice {
+html body .admin-shell .rag-note-slot + .ac-alert {
   margin: 12px 0 0;
 }
 
-html body .admin-shell .rag-icon-btn {
-  width: 36px;
-  min-width: 36px;
-  padding: 0;
-  border-color: transparent;
-  background: transparent;
-  color: var(--muted);
+html body .admin-shell .ac-band + .rag-note-slot + .ac-alert {
+  margin: 0 0 12px;
 }
 
-/* Panels */
-html body .admin-shell :is(.rag-health, .rag-intake, .rag-section, .rag-guides-section) {
-  min-width: 0;
-  padding: 20px 24px;
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  background: var(--panel);
+/* ---------------------------------------------------------------- Zone 01: index health */
+
+/* Four figure sheets in a row (the overview's KPI sheets, which sit two by two there). */
+html body .admin-shell .ac-kpis.rag-stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0 0 12px;
 }
 
-html body .admin-shell .rag-guides-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px 16px;
-  margin-bottom: 16px;
+html body .admin-shell .rag-wait .ac-skeleton {
+  display: block;
+  min-height: 236px;
 }
 
-html body .admin-shell .rag-guides-head h2 {
+/* The run bar: coverage on the left; the batch size and the two actions on the right. */
+html body .admin-shell .rag-run {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  margin: 0 0 4px;
-  color: var(--ink);
-  font-family: var(--font-display);
-  font-size: 1.125rem;
-  font-weight: 600;
-  line-height: 1.3;
-  letter-spacing: -0.01em;
+  justify-content: space-between;
+  gap: 14px 32px;
+  padding: 16px 18px;
+  border: 1px solid var(--ac-line);
+  border-radius: var(--ac-r-card);
+  background: var(--ac-control);
 }
 
-html body .admin-shell .rag-guides-head h2 svg {
-  color: var(--primary);
+html body .admin-shell .rag-coverage {
+  display: grid;
+  flex: 1 1 320px;
+  gap: 9px;
+  min-width: 0;
 }
 
-html body .admin-shell .rag-guides-head h2:focus {
-  /* craft-ignore: outline-none (the :focus-visible rule below draws the ring) */
-  outline: none;
-}
-
-html body .admin-shell .rag-guides-head h2:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 4px;
-}
-
-html body .admin-shell .rag-guides-head p {
-  max-width: 70ch;
+html body .admin-shell .rag-coverage-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
   margin: 0;
-  font-size: 0.875rem;
-  line-height: 1.5;
-}
-
-html body .admin-shell .rag-section-head {
-  display: grid;
-  gap: 4px;
-  margin-bottom: 16px;
-}
-
-html body .admin-shell .rag-section-head h2 {
-  display: flex;
-  align-items: center;
-  color: var(--ink);
-  font-family: var(--font-display);
-  font-size: 1.125rem;
+  color: var(--ac-ink);
+  font-size: 14px;
   font-weight: 600;
-  line-height: 1.3;
-  letter-spacing: -0.01em;
 }
 
-html body .admin-shell .rag-section-head h2:focus {
-  /* craft-ignore: outline-none (the :focus-visible rule below draws the ring) */
-  outline: none;
-}
-
-html body .admin-shell .rag-section-head h2:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 4px;
-}
-
-html body .admin-shell .rag-section-head p {
-  max-width: 70ch;
-  color: var(--muted);
-  font-size: 0.875rem;
-  line-height: 1.5;
-}
-
-/* Health ledger: four figures, then the coverage line */
-html body .admin-shell .rag-health-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px 24px;
-}
-
-html body .admin-shell .rag-ledger {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(110px, 1fr));
-  gap: 10px;
-  flex: 1 1 460px;
-  min-width: 0;
-}
-
-html body .admin-shell .rag-ledger > div {
-  display: grid;
-  gap: 4px;
-  min-width: 0;
-  padding: 12px 14px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--surface-tint, var(--soft));
-}
-
-html body .admin-shell .rag-ledger > div:first-child {
-  padding-left: 14px;
-  border-left: 1px solid var(--border);
-}
-
-html body .admin-shell .rag-ledger > div[data-tone='ok'] {
-  border-color: color-mix(in srgb, var(--rag-ok-ink) 26%, var(--border));
-  background: var(--rag-ok-bg);
-}
-
-html body .admin-shell .rag-ledger > div[data-tone='warning'] {
-  border-color: var(--rag-warn-line);
-  background: var(--rag-warn-bg);
-}
-
-html body .admin-shell .rag-ledger > div[data-tone='danger'] {
-  border-color: color-mix(in srgb, var(--rag-bad-ink) 32%, var(--border));
-  background: var(--rag-bad-bg);
-}
-
-html body .admin-shell .rag-ledger dt {
-  color: var(--muted);
-  font-size: 0.8125rem;
-  font-weight: 500;
-}
-
-html body .admin-shell .rag-ledger dd {
-  color: var(--ink);
-  font-family: var(--font-display);
-  font-size: 1.625rem;
+html body .admin-shell .rag-coverage-count {
+  color: var(--ac-ink-2);
+  font-family: var(--ac-display);
+  font-size: 14px;
   font-weight: 600;
-  line-height: 1.15;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
 }
 
-html body .admin-shell .rag-ledger [data-tone='ok'] dd {
-  color: var(--rag-ok-ink);
+html body .admin-shell .rag-coverage progress {
+  display: block;
+  width: 100%;
+  height: 10px;
+  margin: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ac-teal) 16%, var(--ac-card));
+  appearance: none;
 }
 
-html body .admin-shell .rag-ledger [data-tone='warning'] dd {
-  color: var(--rag-warn-ink);
+html body .admin-shell .rag-coverage progress::-webkit-progress-bar {
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ac-teal) 16%, var(--ac-card));
 }
 
-html body .admin-shell .rag-ledger [data-tone='danger'] dd {
-  color: var(--rag-bad-ink);
+html body .admin-shell .rag-coverage progress::-webkit-progress-value {
+  border-radius: 999px;
+  background: var(--ac-teal);
 }
 
-html body .admin-shell .rag-health-actions {
+html body .admin-shell .rag-coverage progress::-moz-progress-bar {
+  border-radius: 999px;
+  background: var(--ac-teal);
+}
+
+html body .admin-shell .rag-run-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -348,1225 +158,471 @@ html body .admin-shell .rag-batch {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.8125rem;
-  font-weight: 500;
-}
-
-html body .admin-shell .rag-page select,
-html body .admin-shell .rag-page input:not([type='checkbox']):not([type='file']),
-html body .admin-shell .rag-page textarea {
-  width: 100%;
-  min-height: 40px;
-  margin: 0;
-  padding: 8px 12px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--panel);
-  color: var(--ink);
-  font-family: var(--font);
-  font-size: 0.9375rem;
-  box-shadow: none;
-  transition: border-color 150ms var(--rag-ease);
-}
-
-html body .admin-shell .rag-page select {
-  width: auto;
-  min-width: 72px;
-  padding-right: 28px;
-}
-
-html body .admin-shell .rag-page :is(input, textarea, select):hover:not(:disabled) {
-  border-color: color-mix(in srgb, var(--ink) 25%, var(--border));
-}
-
-html body .admin-shell .rag-page :is(input, textarea, select):focus-visible {
-  border-color: var(--primary);
-  outline: 2px solid var(--focus);
-  outline-offset: 1px;
-}
-
-html body .admin-shell .rag-page :is(input, textarea)::placeholder {
-  color: color-mix(in srgb, var(--muted) 80%, transparent);
-}
-
-html body .admin-shell .rag-page input[type='checkbox'] {
-  flex: none;
-  width: 18px;
-  height: 18px;
-  margin: 0;
-  accent-color: var(--primary);
-  cursor: pointer;
-}
-
-html body .admin-shell .rag-page input[type='checkbox']:disabled {
-  cursor: not-allowed;
-}
-
-html body .admin-shell .rag-coverage {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 16px;
-  color: var(--muted);
-  font-size: 0.8125rem;
-  font-variant-numeric: tabular-nums;
-}
-
-html body .admin-shell .rag-coverage span {
-  flex: none;
+  margin: 0 4px 0 0;
+  color: var(--ac-ink-2);
+  font-size: 13px;
+  font-weight: 600;
   white-space: nowrap;
 }
 
-html body .admin-shell .rag-coverage progress {
-  flex: 1 1 auto;
-  min-width: 0;
-  height: 6px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--soft);
-  overflow: hidden;
-  appearance: none;
+/* Same weight as the shell's field rule (its :not chain), so the select keeps its own width. */
+html
+  body
+  .admin-shell
+  .rag-batch
+  select:not([type='checkbox']):not([type='range']):not([type='radio']) {
+  width: auto;
+  min-width: 86px;
+  min-height: 36px;
 }
 
-html body .admin-shell .rag-coverage progress::-webkit-progress-bar {
-  border-radius: 999px;
-  background: var(--soft);
-}
-
-html body .admin-shell .rag-coverage progress::-webkit-progress-value {
-  border-radius: 999px;
-  background: var(--primary);
-}
-
-html body .admin-shell .rag-coverage progress::-moz-progress-bar {
-  border-radius: 999px;
-  background: var(--primary);
-}
-
+/* By source type: a collapsible ledger under the run bar. */
 html body .admin-shell .rag-types {
-  margin-top: 16px;
-  border-top: 1px solid var(--border);
+  margin: 12px 0 0;
+  overflow: hidden;
+  border: 1px solid var(--ac-line);
+  border-radius: var(--ac-r-card);
+  background: var(--ac-card);
+  box-shadow: var(--ac-shadow);
 }
 
-html body .admin-shell .rag-types summary {
+html body .admin-shell .rag-types > summary {
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding-top: 12px;
-  color: var(--ink);
-  font-size: 0.875rem;
+  gap: 10px;
+  min-height: 52px;
+  padding: 10px 20px;
+  color: var(--ac-ink);
+  font-size: 14.5px;
   font-weight: 600;
-  cursor: pointer;
   list-style: none;
+  cursor: pointer;
 }
 
-html body .admin-shell .rag-types summary::-webkit-details-marker {
+html body .admin-shell .rag-types > summary::-webkit-details-marker {
   display: none;
 }
 
-html body .admin-shell .rag-types summary::before {
-  content: '';
-  width: 7px;
-  height: 7px;
-  border-right: 2px solid var(--muted);
-  border-bottom: 2px solid var(--muted);
-  transform: rotate(-45deg);
-  transition: transform 150ms var(--rag-ease);
+html body .admin-shell .rag-types > summary:hover {
+  background: var(--ac-control);
 }
 
-html body .admin-shell .rag-types[open] summary::before {
-  transform: rotate(45deg);
+html body .admin-shell .rag-types > summary:focus-visible {
+  outline-offset: -3px;
 }
 
-html body .admin-shell .rag-types summary .rag-count {
-  margin-left: 0;
+html body .admin-shell .rag-types > summary svg {
+  color: var(--ac-ink-3);
+  transition: transform 180ms var(--ac-ease);
 }
 
-html body .admin-shell .rag-types .rag-table {
-  margin-top: 8px;
+html body .admin-shell .rag-types[open] > summary {
+  border-bottom: 1px solid var(--ac-line);
+  background: var(--ac-control);
 }
 
-/* Ledger tables */
+html body .admin-shell .rag-types[open] > summary svg {
+  color: var(--ac-cobalt-ink);
+  transform: rotate(90deg);
+}
+
 html body .admin-shell .rag-table {
   width: 100%;
+  margin: 0;
   border-collapse: collapse;
-  font-size: 0.875rem;
+  color: var(--ac-ink);
+  font-size: 14px;
 }
 
 html body .admin-shell .rag-table :is(th, td) {
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--border);
-  color: var(--ink);
+  padding: 10px 20px;
+  border-top: 1px solid color-mix(in srgb, var(--ac-line) 75%, transparent);
   text-align: left;
   vertical-align: middle;
 }
 
 html body .admin-shell .rag-table thead th {
-  padding-top: 8px;
-  padding-bottom: 8px;
-  color: var(--muted);
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-
-html body .admin-shell .rag-table tbody tr:last-child :is(th, td) {
-  border-bottom: 0;
-}
-
-html body .admin-shell .rag-table :is(th, td):first-child {
-  padding-left: 0;
-}
-
-html body .admin-shell .rag-table :is(th, td):last-child {
-  padding-right: 0;
+  border-top: 0;
+  color: var(--ac-ink-2);
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 html body .admin-shell .rag-table tbody th {
-  font-weight: 500;
+  font-weight: 600;
 }
 
 html body .admin-shell .rag-table .num {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-html body .admin-shell .rag-stack {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-
-html body .admin-shell .rag-stack strong {
+  font-family: var(--ac-display);
   font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-html body .admin-shell .rag-stack small {
-  color: var(--muted);
-  font-size: 0.78125rem;
-  overflow-wrap: anywhere;
-}
-
-html body .admin-shell .rag-row-actions {
   text-align: right;
 }
 
-html body .admin-shell .rag-row-actions,
-html body .admin-shell .rag-chunk-actions {
+html body .admin-shell .rag-table thead .num {
+  font-family: var(--ac-text);
+  font-weight: 700;
+}
+
+html body .admin-shell .rag-table td[data-tone] {
+  color: var(--ac-tone-ink);
+}
+
+html body .admin-shell .rag-table td.rag-row-actions {
+  text-align: right;
   white-space: nowrap;
 }
 
-html body .admin-shell .rag-row-actions button + button,
-html body .admin-shell .rag-chunk-actions button + button {
+html body .admin-shell .rag-row-actions button,
+html body .admin-shell .rag-chunk-actions button {
+  min-height: 32px;
+  padding: 0 10px;
+  gap: 6px;
+  border-radius: 9px;
+  font-size: 13px;
+}
+
+html body .admin-shell .rag-row-actions button + button {
   margin-left: 6px;
 }
 
-html body .admin-shell :is(.rag-row-actions, .rag-chunk-actions) button {
-  min-height: 32px;
-  padding: 4px 10px;
-  font-size: 0.8125rem;
-}
+/* ---------------------------------------------------------------- Zone 03: retrieval check */
 
-/* Intake: the typed/file switch, then the composer */
-html body .admin-shell .rag-switch {
-  display: inline-flex;
-  gap: 4px;
-  max-width: 100%;
-  padding: 4px;
-  border-radius: 12px;
-  background: var(--soft);
-}
-
-html body .admin-shell .rag-switch [role='tab'] {
-  min-height: 36px;
-  padding: 0 14px;
-  border-color: transparent;
-  background: transparent;
-  color: var(--muted);
-}
-
-html body .admin-shell .rag-switch [role='tab']:hover:not(:disabled) {
-  border-color: transparent;
-  background: color-mix(in srgb, var(--panel) 60%, transparent);
-  color: var(--ink);
-}
-
-html body .admin-shell .rag-switch [role='tab'][aria-selected='true'] {
-  border-color: var(--border);
-  background: var(--panel);
-  color: var(--ink);
-  font-weight: 600;
-}
-
-html body .admin-shell .rag-switch [role='tab'] .rag-count {
-  height: 20px;
-  margin-left: 2px;
-  background: var(--primary-soft);
-  color: var(--primary);
-}
-
-html body .admin-shell .rag-compose {
-  margin-top: 16px;
-}
-
-html body .admin-shell .rag-fields {
-  display: grid;
-  gap: 16px;
-}
-
-html body .admin-shell .rag-field {
-  display: grid;
-  gap: 6px;
-  min-width: 0;
-  margin: 0;
-  color: var(--ink);
-  font-size: 0.875rem;
-  font-weight: 500;
-}
-
-html body .admin-shell .rag-page .rag-field textarea {
-  min-height: 220px;
-  font-size: 0.9375rem;
-  line-height: 1.6;
-  resize: vertical;
-}
-
-html body .admin-shell .rag-page .rag-field input[aria-invalid='true'] {
-  border-color: var(--rag-bad-ink);
-}
-
-html body .admin-shell .rag-field-hint {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 4px 16px;
-  color: var(--muted);
-  font-size: 0.8125rem;
-  font-weight: 400;
-}
-
-html body .admin-shell .rag-field-error {
-  color: var(--rag-bad-ink);
-  font-size: 0.8125rem;
-  font-weight: 500;
-}
-
-html body .admin-shell .rag-files-pick {
-  display: grid;
-  gap: 12px;
-}
-
-/* The real file input covers the drop zone, so a click anywhere opens the chooser (as in Học liệu). */
-html body .admin-shell .rag-drop {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-height: 96px;
-  margin: 0;
-  padding: 16px 20px;
-  border: 1.5px dashed color-mix(in srgb, var(--primary) 45%, var(--border));
-  border-radius: 12px;
-  background: var(--rag-tint);
-  color: var(--ink);
-  cursor: pointer;
-  transition:
-    border-color 150ms var(--rag-ease),
-    background-color 150ms var(--rag-ease);
-}
-
-html body .admin-shell .rag-drop:hover,
-html body .admin-shell .rag-drop.dragging {
-  border-color: var(--primary);
-  background: var(--primary-soft);
-}
-
-html body .admin-shell .rag-drop:focus-within {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-
-html body .admin-shell .rag-drop input[type='file'] {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-
-html body .admin-shell .rag-drop-icon {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
-  background: var(--primary-soft);
-  color: var(--primary);
-}
-
-html body .admin-shell .rag-drop-text {
-  display: grid;
-  gap: 4px;
-  min-width: 0;
-}
-
-html body .admin-shell .rag-drop-text strong {
-  font-size: 0.9375rem;
-  font-weight: 600;
-}
-
-html body .admin-shell .rag-drop-text small {
-  color: var(--muted);
-  font-size: 0.8125rem;
-}
-
-html body .admin-shell .rag-picked {
-  border: 1px solid var(--border);
-  border-radius: 12px;
-}
-
-html body .admin-shell .rag-picked li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 10px;
-  min-height: 48px;
-  padding: 6px 6px 6px 14px;
-  border-bottom: 1px solid var(--border);
-  font-size: 0.875rem;
-}
-
-html body .admin-shell .rag-picked li:last-child {
-  border-bottom: 0;
-}
-
-html body .admin-shell .rag-picked li > svg {
-  flex: none;
-  color: var(--primary);
-}
-
-html body .admin-shell .rag-picked li[data-problem] > svg {
-  color: var(--rag-bad-ink);
-}
-
-html body .admin-shell .rag-picked-name {
-  flex: 1 1 160px;
-  min-width: 0;
-  font-weight: 500;
-  overflow-wrap: anywhere;
-}
-
-html body .admin-shell .rag-picked-size {
-  color: var(--muted);
-  font-size: 0.8125rem;
-  font-variant-numeric: tabular-nums;
-}
-
-html body .admin-shell .rag-picked-problem {
-  color: var(--rag-bad-ink);
-  font-size: 0.8125rem;
-  font-weight: 500;
-}
-
-html body .admin-shell .rag-formats {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px 24px;
-  padding-top: 4px;
-}
-
-html body .admin-shell .rag-formats > div {
-  display: grid;
-  grid-template-columns: 84px minmax(0, 1fr);
-  gap: 8px;
-  font-size: 0.8125rem;
-  line-height: 1.5;
-}
-
-html body .admin-shell .rag-formats dt {
-  color: var(--ink);
-  font-weight: 600;
-}
-
-html body .admin-shell .rag-formats dd {
-  color: var(--muted);
-}
-
-html body .admin-shell .rag-compose-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-top: 16px;
-}
-
-html body .admin-shell .rag-compose-actions .primary {
-  min-height: 40px;
-  padding: 0 18px;
-}
-
-/* What happened after confirming */
-html body .admin-shell .rag-outcome {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 14px;
-  margin-top: 16px;
-  padding: 14px 16px;
-  border: 1px solid color-mix(in srgb, var(--rag-ok-ink) 30%, transparent);
-  border-radius: 12px;
-  background: var(--rag-ok-bg);
-}
-
-html body .admin-shell .rag-outcome:focus {
-  /* craft-ignore: outline-none (the :focus-visible rule below draws the ring) */
-  outline: none;
-}
-
-html body .admin-shell .rag-outcome:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-
-html body .admin-shell .rag-outcome > div {
-  display: grid;
-  flex: 1 1 280px;
-  gap: 4px;
-  min-width: 0;
-}
-
-html body .admin-shell .rag-outcome-icon {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 999px;
-  background: var(--panel);
-  color: var(--rag-ok-ink);
-}
-
-html body .admin-shell .rag-outcome-main {
-  color: var(--ink);
-  font-size: 0.9375rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-html body .admin-shell .rag-outcome-sub {
-  color: var(--ink);
-  font-size: 0.8125rem;
-  line-height: 1.5;
-}
-
-/* Preview */
-html body .admin-shell .rag-review {
-  display: grid;
-  gap: 12px;
-  margin-top: 20px;
-  padding-top: 20px;
-  border-top: 1px solid var(--border);
-}
-
-html body .admin-shell .rag-review-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 4px 16px;
-}
-
-html body .admin-shell .rag-review-head h3 {
-  color: var(--ink);
-  font-family: var(--font-display);
-  font-size: 1.0625rem;
-  font-weight: 600;
-}
-
-html body .admin-shell .rag-review-head h3:focus {
-  /* craft-ignore: outline-none (the :focus-visible rule below draws the ring) */
-  outline: none;
-}
-
-html body .admin-shell .rag-review-head h3:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 4px;
-}
-
-html body .admin-shell .rag-stale {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: var(--rag-warn-bg);
-  color: var(--rag-warn-ink);
-  font-size: 0.875rem;
-  font-weight: 500;
-}
-
-html body .admin-shell .rag-stale svg {
-  flex: none;
-}
-
-html body .admin-shell .rag-file-report {
-  display: grid;
-  gap: 8px;
-}
-
-html body .admin-shell .rag-file-report > li {
-  display: grid;
-  gap: 8px;
-  padding: 12px 14px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-}
-
-html body .admin-shell .rag-file-report-name {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 8px;
-  font-size: 0.875rem;
-}
-
-html body .admin-shell .rag-file-report-name svg {
-  color: var(--muted);
-}
-
-html body .admin-shell .rag-file-report-name strong {
-  overflow-wrap: anywhere;
-}
-
-html body .admin-shell .rag-file-report-name small {
-  color: var(--muted);
-  font-size: 0.8125rem;
-}
-
-html body .admin-shell .rag-review-list {
-  display: grid;
-  gap: 8px;
-}
-
-html body .admin-shell .rag-doc {
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--panel);
-}
-
-html body .admin-shell .rag-doc[data-state='attention'] {
-  border-color: var(--rag-warn-line);
-}
-
-html body .admin-shell .rag-doc[data-state='left'] .rag-doc-name strong {
-  color: var(--muted);
-}
-
-html body .admin-shell .rag-doc-head {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding-left: 14px;
-}
-
-html body .admin-shell .rag-page button.rag-doc-toggle {
-  display: grid;
-  flex: 1 1 auto;
-  grid-template-columns: minmax(0, 1fr) auto auto 20px;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-  min-height: 56px;
-  padding: 8px 14px 8px 8px;
-  border: 0;
-  border-radius: 0 12px 12px 0;
-  background: transparent;
-  color: var(--ink);
-  text-align: left;
-  white-space: normal;
-}
-
-html body .admin-shell .rag-page button.rag-doc-toggle:hover:not(:disabled) {
-  border: 0;
-  background: transparent;
-}
-
-html body .admin-shell .rag-page button.rag-doc-toggle:hover .rag-doc-name strong {
-  color: var(--primary);
-}
-
-html body .admin-shell .rag-page button.rag-doc-toggle:active:not(:disabled) {
-  transform: none;
-}
-
-html body .admin-shell .rag-doc-name {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-
-html body .admin-shell .rag-doc-name strong {
-  font-size: 0.9375rem;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-  transition: color 150ms var(--rag-ease);
-}
-
-html body .admin-shell .rag-doc-name small {
-  color: var(--muted);
-  font-size: 0.78125rem;
-  font-weight: 400;
-  overflow-wrap: anywhere;
-}
-
-html body .admin-shell .rag-chevron {
-  display: inline-flex;
-  color: var(--muted);
-  transition: transform 150ms var(--rag-ease);
-}
-
-html body .admin-shell .rag-doc-toggle[aria-expanded='true'] .rag-chevron {
-  transform: rotate(90deg);
-}
-
-html body .admin-shell .rag-doc-body {
-  display: grid;
-  gap: 12px;
-  padding: 4px 14px 14px;
-}
-
-html body .admin-shell .rag-issues-hint {
-  color: var(--muted);
-  font-size: 0.8125rem;
-}
-
-html body .admin-shell .rag-issues {
-  display: grid;
-  gap: 6px;
-}
-
-html body .admin-shell .rag-issues > li {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 9px 12px;
-  border-radius: 8px;
-  font-size: 0.875rem;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-
-html body .admin-shell .rag-issues > li > svg {
-  flex: none;
-  margin-top: 2px;
-}
-
-html body .admin-shell .rag-issues > li[data-severity='error'] {
-  background: var(--rag-bad-bg);
-  color: var(--rag-bad-ink);
-}
-
-html body .admin-shell .rag-issues > li[data-severity='warning'] {
-  background: var(--rag-warn-bg);
-  color: var(--rag-warn-ink);
-}
-
-html body .admin-shell .rag-issues > li[data-severity='info'] {
-  background: var(--soft);
-  color: var(--muted);
-}
-
-html body .admin-shell .rag-issues label {
-  display: flex;
-  flex: 1 1 auto;
-  align-items: flex-start;
-  gap: 10px;
-  margin: 0;
-  font-weight: 500;
-  cursor: pointer;
-}
-
-html body .admin-shell .rag-issues label input[type='checkbox'] {
-  margin-top: 2px;
-  accent-color: var(--rag-warn-ink);
-}
-
-html body .admin-shell .rag-diptych {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-html body .admin-shell .rag-pane {
-  display: grid;
-  grid-template-rows: auto 1fr;
-  min-width: 0;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  overflow: hidden;
-}
-
-html body .admin-shell .rag-diptych h4 {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 10px 14px;
-  border-bottom: 1px solid var(--border);
-  background: var(--soft);
-  color: var(--ink);
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-
-html body .admin-shell .rag-diptych h4 small {
-  color: var(--muted);
-  font-size: 0.78125rem;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-}
-
-html body .admin-shell .rag-original,
-html body .admin-shell .rag-passages {
-  max-height: 360px;
-  overflow: auto;
-  overscroll-behavior: contain;
-}
-
-html body .admin-shell .rag-original {
-  padding: 12px 14px;
-  color: var(--ink);
-  font-size: 0.875rem;
-  line-height: 1.65;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-html body .admin-shell .rag-passages > li {
-  padding: 12px 14px;
-  border-bottom: 1px solid var(--border);
-}
-
-html body .admin-shell .rag-passages > li:last-child {
-  border-bottom: 0;
-}
-
-html body .admin-shell .rag-passage-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.8125rem;
-}
-
-html body .admin-shell .rag-passage-head strong {
-  flex: 1 1 auto;
-  min-width: 0;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-html body .admin-shell .rag-passage-head small {
-  flex: none;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-
-html body .admin-shell .rag-passage-n,
-html body .admin-shell .rag-hit-rank {
-  display: inline-grid;
-  flex: none;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 999px;
-  background: var(--primary-soft);
-  color: var(--primary);
-  font-size: 0.75rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-html body .admin-shell .rag-passage-text {
-  margin-top: 6px;
-  color: var(--ink);
-  font-size: 0.875rem;
-  line-height: 1.6;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-/* Keyboard focus never lands under the floating confirm bar. */
-html:has(body .admin-shell .rag-confirm) {
-  scroll-padding-bottom: 160px;
-}
-
-/* The confirm bar stays in view while the preview scrolls past. */
-html body .admin-shell .rag-confirm {
-  position: sticky;
-  bottom: 12px;
-  z-index: 5;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 16px;
-  margin-top: 4px;
-  padding: 12px 16px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--panel);
-  box-shadow: var(--rag-float);
-}
-
-html body .admin-shell .rag-confirm-text {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-
-html body .admin-shell .rag-confirm-main {
-  color: var(--ink);
-  font-size: 0.9375rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-html body .admin-shell .rag-confirm-sub {
-  color: var(--muted);
-  font-size: 0.8125rem;
-  font-variant-numeric: tabular-nums;
-}
-
-html body .admin-shell .rag-confirm-gate {
-  color: var(--rag-warn-ink);
-  font-size: 0.8125rem;
-  font-weight: 500;
-}
-
-html body .admin-shell .rag-confirm-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-html body .admin-shell .rag-confirm-actions .primary {
-  min-height: 40px;
-  padding: 0 18px;
-}
-
-/* Retrieval test */
 html body .admin-shell .rag-test {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 120px auto;
   align-items: end;
   gap: 12px;
-  padding: 14px 16px;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  background: var(--surface-tint, var(--soft));
+  padding: 16px 18px;
+  border: 1px solid var(--ac-line);
+  border-radius: var(--ac-r-card);
+  background: var(--ac-control);
 }
 
-html body .admin-shell .rag-test .rag-test-k select {
-  width: 100%;
+html body .admin-shell .rag-test button[type='submit'] {
+  min-height: 38px;
+  padding: 0 18px;
 }
 
-html body .admin-shell .rag-test button {
-  min-height: 40px;
+html body .admin-shell .rag-test + .ac-alert {
+  margin: 12px 0 0;
 }
 
 html body .admin-shell .rag-hits {
-  margin-top: 8px;
-}
-
-html body .admin-shell .rag-hits > li,
-html body .admin-shell .rag-chunks > li {
   display: grid;
-  gap: 6px;
-  padding: 14px 0;
-  border-bottom: 1px solid var(--border);
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
 }
 
-html body .admin-shell .rag-hits > li:last-child,
-html body .admin-shell .rag-chunks > li:last-child {
-  border-bottom: 0;
+/* One hit: its rank, what it is and says, and how closely it matched. */
+html body .admin-shell .rag-hit {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 196px;
+  align-items: start;
+  gap: 12px 18px;
+  padding: 16px 18px;
+  border: 1px solid var(--ac-line);
+  border-radius: var(--ac-r-card);
+  background: var(--ac-card);
+  box-shadow: var(--ac-shadow);
 }
 
-html body .admin-shell .rag-hit-head,
-html body .admin-shell .rag-chunk-head {
+html body .admin-shell .rag-hit-rank {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--ac-line);
+  border-radius: var(--ac-r-ctl);
+  background: var(--ac-control);
+  color: var(--ac-ink-2);
+  font-family: var(--ac-display);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+html body .admin-shell .rag-hit-main {
+  min-width: 0;
+}
+
+html body .admin-shell .rag-hit-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 10px;
-  font-size: 0.875rem;
+  margin: 0;
 }
 
-html body .admin-shell .rag-hit-head strong,
-html body .admin-shell .rag-chunk-head strong {
+html body .admin-shell .rag-hit-head strong {
   min-width: 0;
+  color: var(--ac-ink);
+  font-size: 15px;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
 
+html body .admin-shell .rag-hit-text {
+  max-width: 92ch;
+  margin: 8px 0 10px;
+  color: var(--ac-ink-2);
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
 html body .admin-shell .rag-hit-score {
-  display: inline-flex;
-  align-items: center;
+  display: grid;
+  justify-items: end;
   gap: 8px;
-  margin-left: auto;
-  color: var(--muted);
-  font-size: 0.8125rem;
-  font-variant-numeric: tabular-nums;
+  padding-top: 6px;
+}
+
+html body .admin-shell .rag-score-label {
+  color: var(--ac-teal-ink);
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 html body .admin-shell .rag-score-bar {
   display: block;
-  width: 64px;
-  height: 6px;
-  border-radius: 999px;
-  background: var(--soft);
+  width: 100%;
+  height: 8px;
   overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ac-teal) 16%, var(--ac-card));
 }
 
 html body .admin-shell .rag-score-bar > span {
   display: block;
   height: 100%;
-  border-radius: 999px;
-  background: var(--secondary);
+  border-radius: inherit;
+  background: var(--ac-teal);
 }
 
-html body .admin-shell .rag-hit-text,
+html body .admin-shell .rag-empty {
+  margin-top: 14px;
+  border: 1px dashed var(--ac-line-strong);
+  border-radius: var(--ac-r-card);
+}
+
+/* ---------------------------------------------------------------- Zone 04: stored passages */
+
+html body .admin-shell .ac-toolbar.rag-filters {
+  display: grid;
+  grid-template-columns: minmax(180px, 260px) minmax(0, 1fr);
+  align-items: end;
+}
+
+html body .admin-shell .rag-chunks-frame {
+  overflow: hidden;
+  border: 1px solid var(--ac-line);
+  border-top: 0;
+  border-radius: 0 0 var(--ac-r-card) var(--ac-r-card);
+  background: var(--ac-card);
+  box-shadow: var(--ac-shadow);
+}
+
+html body .admin-shell .rag-chunks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+html body .admin-shell .rag-chunk {
+  padding: 14px 20px 16px;
+  transition: background-color 150ms ease;
+}
+
+html body .admin-shell .rag-chunk + .rag-chunk {
+  border-top: 1px solid color-mix(in srgb, var(--ac-line) 75%, transparent);
+}
+
+html body .admin-shell .rag-chunk:hover {
+  background: color-mix(in srgb, var(--ac-control) 75%, transparent);
+}
+
+/* A stale passage: its source changed or is gone, so Tom should not read it. */
+html body .admin-shell .rag-chunk[data-stale] {
+  background: color-mix(in srgb, var(--ac-crimson-soft) 60%, var(--ac-card));
+}
+
+html body .admin-shell .rag-chunk-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  min-width: 0;
+}
+
+html body .admin-shell .rag-chunk-title {
+  min-width: 0;
+  color: var(--ac-ink);
+  font-size: 14.5px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+html body .admin-shell .rag-chunk-actions {
+  display: inline-flex;
+  margin-left: auto;
+}
+
 html body .admin-shell .rag-chunk-text {
-  color: var(--ink);
-  font-size: 0.875rem;
+  max-width: 96ch;
+  margin: 8px 0 0;
+  color: var(--ac-ink-2);
+  font-size: 13.5px;
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
 
-html body .admin-shell .rag-hits code {
-  justify-self: start;
-}
-
-/* Passages */
-html body .admin-shell .rag-filters {
-  display: grid;
-  grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
-  gap: 12px;
-  margin-bottom: 10px;
-  padding: 14px 16px;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  background: var(--surface-tint, var(--soft));
-}
-
-html body .admin-shell .rag-filters select {
-  width: 100%;
-}
-
 html body .admin-shell .rag-chunk[data-stale] .rag-chunk-text {
-  color: var(--muted);
-}
-
-html body .admin-shell .rag-chunk-head small {
-  color: var(--muted);
-  font-size: 0.75rem;
-}
-
-html body .admin-shell .rag-chunk-actions {
-  margin-left: auto;
+  color: var(--ac-ink-3);
 }
 
 html body .admin-shell .rag-pager {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   gap: 12px;
-  margin-top: 12px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--ac-line);
+  background: var(--ac-control);
 }
 
-@media (max-width: 900px) {
-  html body .admin-shell .rag-diptych {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  html body .admin-shell .rag-formats {
-    grid-template-columns: minmax(0, 1fr);
-  }
+html body .admin-shell .rag-page-no {
+  color: var(--ac-ink-2);
+  font-size: 13.5px;
+  font-weight: 600;
 }
 
-@media (max-width: 640px) {
-  html body .admin-shell :is(.rag-health, .rag-intake, .rag-section, .rag-guides-section) {
-    padding: 16px;
-  }
+/* ---------------------------------------------------------------- Widths */
 
-  html body .admin-shell .rag-page :is(button, .button) {
-    min-height: 44px;
-  }
-
-  html body .admin-shell .rag-ledger {
+@media (max-width: 960px) {
+  html body .admin-shell .ac-kpis.rag-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+  }
+}
+
+@media (max-width: 767px) {
+  html body .admin-shell .rag-run,
+  html body .admin-shell .rag-test {
+    padding: 14px;
+  }
+
+  html body .admin-shell .rag-run-actions {
     width: 100%;
   }
 
-  html body .admin-shell .rag-ledger > div,
-  html body .admin-shell .rag-ledger > div:first-child {
-    padding: 12px;
-    border: 1px solid var(--border);
+  html body .admin-shell .rag-chunk {
+    padding: 14px 16px;
   }
 
-  html body .admin-shell .rag-health-actions {
-    width: 100%;
+  html body .admin-shell .rag-pager {
+    padding: 12px 16px;
   }
 
-  html body .admin-shell .rag-health-actions button {
-    flex: 1 1 140px;
+  html body .admin-shell .rag-types > summary {
+    padding: 10px 16px;
   }
+}
 
-  html body .admin-shell .rag-switch {
-    display: flex;
-  }
-
-  html body .admin-shell .rag-switch [role='tab'] {
-    flex: 1 1 0;
-    min-height: 44px;
-    padding: 0 10px;
-  }
-
-  /* The reason a file is refused goes under its name, so every remove button stays in one column. */
-  html body .admin-shell .rag-picked-problem {
-    order: 1;
-    flex-basis: 100%;
-    padding-left: 26px;
-  }
-
-  html body .admin-shell .rag-formats > div {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2px;
-  }
-
-  html body .admin-shell .rag-compose-actions .primary {
-    flex: 1 1 auto;
-  }
-
-  html body .admin-shell .rag-page button.rag-doc-toggle {
-    grid-template-columns: minmax(0, 1fr) 20px;
-    gap: 6px 10px;
-  }
-
-  html body .admin-shell .rag-doc-toggle .rag-doc-name {
-    grid-column: 1 / 2;
-  }
-
-  html body .admin-shell .rag-doc-toggle .rag-chevron {
-    grid-row: 1;
-    grid-column: 2;
-  }
-
-  html body .admin-shell .rag-doc-toggle .rag-figures,
-  html body .admin-shell .rag-doc-toggle .rag-state {
-    grid-column: 1 / 2;
-    justify-self: start;
-  }
-
-  /* On a phone the bar would cover a quarter of the screen, so it waits at the end of the list. */
-  html:has(body .admin-shell .rag-confirm) {
-    scroll-padding-bottom: 0;
-  }
-
-  html body .admin-shell .rag-confirm {
-    position: static;
-    box-shadow: none;
-  }
-
-  html body .admin-shell .rag-confirm-actions {
-    width: 100%;
-  }
-
-  html body .admin-shell .rag-confirm-actions button {
-    flex: 1 1 0;
-  }
-
+@media (max-width: 720px) {
   html body .admin-shell .rag-test {
     grid-template-columns: minmax(0, 1fr) auto;
   }
 
-  html body .admin-shell .rag-test .rag-test-query {
+  html body .admin-shell .rag-test-query {
     grid-column: 1 / -1;
   }
 
-  html body .admin-shell .rag-filters {
+  html body .admin-shell .ac-toolbar.rag-filters {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  html body .admin-shell .rag-hit {
+    grid-template-columns: 36px minmax(0, 1fr);
+  }
+
   html body .admin-shell .rag-hit-score {
-    margin-left: 0;
+    grid-column: 2;
+    justify-items: start;
+    padding-top: 0;
   }
 
-  html body .admin-shell .rag-chunk-actions {
-    width: 100%;
-    margin-left: 0;
+  html body .admin-shell .rag-hit-score .rag-score-bar {
+    max-width: 220px;
   }
 
-  /* Tables become one card-free block per row: the label sits beside each figure. */
+  /* The source-type ledger becomes one block per type, each figure labelled. */
   html body .admin-shell .rag-table thead {
     position: absolute;
     width: 1px;
     height: 1px;
     overflow: hidden;
-    clip-path: inset(50%);
+    clip: rect(0 0 0 0);
     white-space: nowrap;
+  }
+
+  html body .admin-shell .rag-table,
+  html body .admin-shell .rag-table tbody {
+    display: block;
   }
 
   html body .admin-shell .rag-table tr {
     display: grid;
-    gap: 6px;
-    padding: 12px 0;
-    border-bottom: 1px solid var(--border);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px 8px;
+    padding: 14px 16px;
+    border-top: 1px solid color-mix(in srgb, var(--ac-line) 75%, transparent);
   }
 
-  html body .admin-shell .rag-table tbody tr:last-child {
-    border-bottom: 0;
+  html body .admin-shell .rag-table tbody tr:first-child {
+    border-top: 0;
   }
 
   html body .admin-shell .rag-table :is(th, td) {
     padding: 0;
-    border-bottom: 0;
+    border: 0;
   }
 
-  html body .admin-shell .rag-table td[data-label] {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    text-align: right;
-  }
-
-  html body .admin-shell .rag-table td[data-label]::before {
-    content: attr(data-label);
-    color: var(--muted);
-    font-size: 0.8125rem;
-    font-weight: 400;
-    text-align: left;
-  }
-
-  html body .admin-shell .rag-table .rag-row-actions {
+  html body .admin-shell .rag-table tbody th,
+  html body .admin-shell .rag-row-actions {
     grid-column: 1 / -1;
-    padding-top: 6px;
+  }
+
+  html body .admin-shell .rag-table td.num {
+    display: grid;
+    gap: 2px;
     text-align: left;
-    white-space: normal;
+  }
+
+  html body .admin-shell .rag-table td.num::before {
+    content: attr(data-label);
+    color: var(--ac-ink-3);
+    font-family: var(--ac-text);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  html body .admin-shell .rag-table td.rag-row-actions {
+    text-align: left;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html body .admin-shell .rag-page *,
-  html body .admin-shell .rag-page *::before {
-    transition: none !important;
+@media (max-width: 480px) {
+  html body .admin-shell .rag-test {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  html body .admin-shell .rag-test button[type='submit'] {
+    width: 100%;
+  }
+
+  html body .admin-shell .rag-chunk-actions {
+    margin-left: 0;
   }
 }

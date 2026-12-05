@@ -200,26 +200,71 @@ test('presence heartbeats only while signed in', async () => {
   vi.useRealTimers();
 });
 
-test('overview renders hero online card, 2x2 metric cards without summary line, and refresh button', async () => {
-  const { container } = show();
+test('zone 01 pairs the online sheet with four activity figures and three quick filters', async () => {
+  show();
   await screen.findByText('1/3 tài khoản');
-  const metrics = container.querySelector('.admin-overview-grid.admin-metrics');
-  expect(metrics).not.toBeNull();
-  const hero = container.querySelector('.admin-hero');
-  expect(hero).not.toBeNull();
-  expect(within(hero as HTMLElement).getByText('Đang online')).toBeInTheDocument();
-  const kpisGrid = container.querySelector('.admin-kpis-grid');
-  expect(kpisGrid).not.toBeNull();
-  for (const label of ['Mở app hôm nay', 'Lượt luyện tập', 'Câu hỏi cho Tom', 'Ván đua 60 giây']) {
-    expect(within(kpisGrid as HTMLElement).getByText(label)).toBeInTheDocument();
-  }
-  const govBar = container.querySelector('.admin-gov-bar');
-  expect(govBar).not.toBeNull();
-  for (const label of ['Quản trị viên', 'Tài khoản khoá', 'Kho RAG Tom']) {
-    expect(within(govBar as HTMLElement).getByText(label)).toBeInTheDocument();
-  }
-  expect(container.querySelector('.admin-summary')).toBeNull();
+  const zone = screen.getByRole('region', { name: 'Hiện diện & hoạt động hôm nay' });
+  const hero = within(zone).getByRole('article', { name: 'Đang online' });
+  expect(within(hero).getByText('1/3 tài khoản')).toBeInTheDocument();
+  expect(within(hero).getByText('Tổng tài khoản')).toBeInTheDocument();
+  const kpis = within(zone).getByRole('list', { name: 'Hoạt động hôm nay' });
+  for (const label of ['Mở app hôm nay', 'Lượt luyện tập', 'Câu hỏi cho Tom', 'Ván đua 60 giây'])
+    expect(within(kpis).getByText(label)).toBeInTheDocument();
+  expect(within(zone).getByRole('link', { name: /Kho RAG Tom/ })).toHaveAttribute(
+    'href',
+    '/admin?tab=rag',
+  );
+
+  // The admin quick card filters the list below and says so.
+  const admins = within(zone).getByRole('button', { name: /Quản trị viên/ });
+  expect(admins).toHaveAttribute('aria-pressed', 'false');
+  await userEvent.click(admins);
+  expect(admins).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.queryByText('lan@example.test')).not.toBeInTheDocument();
+  expect(screen.getByText('admin@example.test')).toBeInTheDocument();
+  await userEvent.click(within(zone).getByRole('button', { name: /Tài khoản khoá/ }));
+  expect(screen.getByText('Không có người dùng phù hợp với bộ lọc.')).toBeInTheDocument();
+
   expect(screen.getByRole('button', { name: 'Làm mới' })).toBeInTheDocument();
+});
+
+test('the header marks only the open area as current', async () => {
+  show();
+  const nav = screen.getByRole('navigation', { name: 'Khu quản trị' });
+  expect(within(nav).getByRole('link', { name: 'Tổng quan' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+  expect(within(nav).getByRole('link', { name: 'Học liệu' })).not.toHaveAttribute('aria-current');
+  expect(within(nav).getByRole('link', { name: 'Quản lý RAG' })).not.toHaveAttribute(
+    'aria-current',
+  );
+  await screen.findByText('1/3 tài khoản');
+});
+
+test('every inline confirm can be cancelled, and a failed action is explained in its row', async () => {
+  fetchMock.mockImplementation((path: string) =>
+    Promise.resolve(
+      path === '/api/admin/overview'
+        ? json(overview)
+        : path.startsWith('/api/admin/users?') || path === '/api/admin/users'
+          ? json(users)
+          : new Response(null, { status: 500 }),
+    ),
+  );
+  show();
+  const row = (await screen.findByText('lan@example.test')).closest('li')!;
+
+  await userEvent.click(within(row).getByRole('button', { name: 'Duyệt quản trị' }));
+  await userEvent.click(within(row).getByRole('button', { name: 'Huỷ' }));
+  expect(within(row).queryByRole('button', { name: 'Xác nhận duyệt' })).not.toBeInTheDocument();
+  expect(within(row).getByRole('button', { name: 'Duyệt quản trị' })).toHaveFocus();
+
+  await userEvent.click(within(row).getByRole('button', { name: 'Khoá' }));
+  expect(within(row).getByRole('button', { name: 'Huỷ' })).toHaveFocus();
+  await userEvent.click(within(row).getByRole('button', { name: 'Xác nhận khoá' }));
+  expect(await within(row).findByRole('alert')).toHaveTextContent('Máy chủ báo lỗi (HTTP 500)');
+  expect(screen.queryByText(/Đã khoá tài khoản/)).not.toBeInTheDocument();
 });
 
 /** Users and overview follow `remaining`; DELETE answers from `answers` in turn (the last one repeats). */
@@ -257,7 +302,12 @@ test('the delete dialog names the account, starts on Cancel and closes without a
   show();
   const { dialog } = await openDelete();
   expect(dialog).toHaveAttribute('aria-modal', 'true');
-  for (const text of ['lan@example.test', 'Lan', 'Học viên', /Mọi dữ liệu của tài khoản sẽ bị xoá vĩnh viễn/])
+  for (const text of [
+    'lan@example.test',
+    'Lan',
+    'Học viên',
+    /Mọi dữ liệu của tài khoản sẽ bị xoá vĩnh viễn/,
+  ])
     expect(within(dialog).getByText(text)).toBeInTheDocument();
   expect(within(dialog).getByText('40')).toBeInTheDocument();
   expect(within(dialog).getByRole('button', { name: 'Huỷ' })).toHaveFocus();
