@@ -125,22 +125,44 @@ it('plays through the questions with server feedback and shows the result', asyn
     category: null,
   });
 
+  // The race fills the screen, with the time left on the rail.
+  expect(screen.getByRole('dialog', { name: 'Đua từ vựng' })).toBeInTheDocument();
+  expect(screen.getByRole('progressbar', { name: 'Thời gian còn lại' })).toBeInTheDocument();
+
   await userEvent.click(screen.getByRole('button', { name: 'thói quen' }));
-  expect(await screen.findByText('Đúng!')).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'thói quen ✓' })).toBeDisabled();
+  expect(await screen.findByText('Đúng!', { selector: 'strong' })).toBeInTheDocument();
+  const right = screen.getByRole('button', { name: /^thói quen/ });
+  expect(right).toBeDisabled();
+  expect(right).toHaveClass('is-right');
 
   expect(await screen.findByRole('heading', { name: 'harbour' })).toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'ngọn núi' }));
+  expect(await screen.findByText('Chưa đúng', { selector: 'strong' })).toBeInTheDocument();
   expect(
-    await screen.findByText(
-      (_, el) => el?.tagName === 'P' && el.textContent === 'Chưa đúng. Đáp án: bến cảng',
-    ),
+    screen.getByText((_, el) => el?.tagName === 'SPAN' && el.textContent === 'Đáp án: bến cảng'),
   ).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'ngọn núi ✗' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: /^ngọn núi/ })).toHaveClass('is-wrong');
 
-  expect(await screen.findByRole('heading', { name: 'Kỷ lục mới!' })).toBeInTheDocument();
+  // The result board opens on its heading.
+  expect(await screen.findByRole('heading', { name: 'Kỷ lục mới!' })).toHaveFocus();
   expect(screen.getByText('+1')).toBeInTheDocument();
   await waitFor(() => expect(called('/api/sync')).toBe(true));
+  expect(screen.getByRole('button', { name: 'Chơi lại' })).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Hoàn thành' }));
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+});
+
+it('stopping a race keeps its score and closes the full screen', async () => {
+  serve();
+  show();
+  await userEvent.click(screen.getByRole('button', { name: 'Bắt đầu' }));
+  expect(await screen.findByRole('heading', { name: 'routine' })).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Dừng ván, giữ điểm' }));
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  // The score still counts: it shows in the page, without the full-screen board.
+  expect(await screen.findByRole('heading', { name: 'Kỷ lục mới!' })).toBeInTheDocument();
+  expect(called('/finish')).toBe(true);
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Chơi lại' })).toBeInTheDocument();
 });
 

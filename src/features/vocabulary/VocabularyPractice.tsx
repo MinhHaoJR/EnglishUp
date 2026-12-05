@@ -1,10 +1,21 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { createPortal } from 'react-dom';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Word } from '../../data/schema';
 import { useBi, useT, topicVi } from '../../i18n';
 import { Notice, useLive } from '../../components/shared';
 import { SpeakButton } from '../../components/SpeakButton';
 import SkillIcon, { type IconName } from '../../components/SkillIcon';
+import {
+  FocusChoices,
+  FocusFoot,
+  FocusLayer,
+  FocusResultHead,
+  FocusStats,
+  FocusTop,
+  FocusVerdict,
+  inField,
+  onControl,
+  withModifier,
+} from '../../components/StudyFocus';
 import { db } from '../../services/storage';
 import { stopSpeech } from '../../services/speech';
 import type { Rating } from '../../services/srs';
@@ -17,7 +28,6 @@ import {
   visitedWords,
 } from '../../services/vocabularyStudy';
 import '../../styles/vocabulary-study.css';
-import '../../styles/study-focus.css';
 
 type Mode = 'flashcards' | 'choice' | 'type' | 'spell';
 const modes: [Mode, IconName, string, string][] = [
@@ -27,35 +37,6 @@ const modes: [Mode, IconName, string, string][] = [
   ['spell', 'speaker', 'Nghe và viết từ', 'Listen and spell'],
 ];
 const ratings: readonly Rating[] = ['again', 'hard', 'good', 'easy'];
-/** Lets keyboard shortcuts ignore keys typed into a field. */
-const typing = (target: EventTarget | null) =>
-  target instanceof HTMLElement && !!target.closest('input, textarea, select');
-/** Space and Enter already press a focused button or link, so the page shortcut leaves them alone. */
-const onControl = (target: EventTarget | null) =>
-  target instanceof HTMLElement && !!target.closest('button, a[href], summary, [role="button"]');
-
-/**
- * The full-screen study layer. It sits above the app shell, which goes inert and stops
- * scrolling until the learner leaves the session.
- */
-function FocusLayer({ label, children }: { label: string; children: ReactNode }) {
-  useLayoutEffect(() => {
-    const shell = document.getElementById('root');
-    shell?.setAttribute('inert', '');
-    document.documentElement.classList.add('study-focus-open');
-    return () => {
-      shell?.removeAttribute('inert');
-      document.documentElement.classList.remove('study-focus-open');
-    };
-  }, []);
-  return createPortal(
-    <div className="study-focus" role="dialog" aria-modal="true" aria-label={label}>
-      {children}
-    </div>,
-    document.body,
-  );
-}
-
 export default function VocabularyPractice({
   words,
   all,
@@ -232,7 +213,7 @@ export default function VocabularyPractice({
         exit();
         return;
       }
-      if (!card || typing(event.target) || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (!card || inField(event.target) || withModifier(event)) return;
       if (!revealed && (event.key === ' ' || event.key === 'Enter')) {
         // Space or Enter shows the answer, or checks a picked meaning.
         if (onControl(event.target)) return;
@@ -269,34 +250,16 @@ export default function VocabularyPractice({
   );
   /** The only control at the top: the way back, beside the group's progress. */
   const topBar = (done: number, total: number, count: string) => (
-    <div className="focus-top">
-      <button
-        type="button"
-        className="focus-back"
-        disabled={busy}
-        aria-label={bi('Quay lại, giữ tiến độ', 'Back, keep progress')}
-        onClick={exit}
-      >
-        <SkillIcon skill="arrow" size={24} />
-      </button>
-      <div
-        className="focus-track"
-        role="progressbar"
-        aria-label={bi('Tiến độ cụm từ', 'Group progress')}
-        aria-valuemin={0}
-        aria-valuemax={total}
-        aria-valuenow={done}
-        aria-valuetext={bi(`${done}/${total} từ`, `${done} of ${total} words`)}
-      >
-        <span
-          className="focus-fill"
-          style={{ transform: `translateX(${(total ? done / total : 0) * 100 - 100}%)` }}
-        />
-      </div>
-      <span className="focus-count" aria-hidden="true">
-        {count}
-      </span>
-    </div>
+    <FocusTop
+      onBack={exit}
+      backLabel={bi('Quay lại, giữ tiến độ', 'Back, keep progress')}
+      disabled={busy}
+      label={bi('Tiến độ cụm từ', 'Group progress')}
+      done={done}
+      total={total}
+      valueText={bi(`${done}/${total} từ`, `${done} of ${total} words`)}
+      count={count}
+    />
   );
 
   const piles = (group: (typeof groups)[number]) => {
@@ -384,47 +347,15 @@ export default function VocabularyPractice({
               </p>
             )}
             {mode === 'choice' && (
-              <fieldset className="focus-choices" disabled={busy || revealed}>
-                <legend className="sr-only">
-                  {bi('Chọn nghĩa đúng của từ', 'Choose the meaning of the word')}
-                </legend>
-                {options.map((option, slot) => {
-                  const state = !revealed
-                    ? ''
-                    : option.id === card.id
-                      ? 'is-right'
-                      : option.id === answer
-                        ? 'is-wrong'
-                        : 'is-dim';
-                  return (
-                    <button
-                      key={option.id}
-                      type="button"
-                      className={`focus-choice ${state}`}
-                      aria-pressed={answer === option.id}
-                      aria-keyshortcuts={String(slot + 1)}
-                      onClick={() => setAnswer(option.id)}
-                    >
-                      <kbd className="focus-key" aria-hidden="true">
-                        {slot + 1}
-                      </kbd>
-                      <span className="focus-choice-text">{option.meaning}</span>
-                      {state === 'is-right' && (
-                        <>
-                          <SkillIcon skill="check" size={22} />
-                          <span className="sr-only">{bi('Đáp án đúng', 'Correct answer')}</span>
-                        </>
-                      )}
-                      {state === 'is-wrong' && (
-                        <>
-                          <SkillIcon skill="close" size={20} />
-                          <span className="sr-only">{bi('Bạn đã chọn', 'Your choice')}</span>
-                        </>
-                      )}
-                    </button>
-                  );
-                })}
-              </fieldset>
+              <FocusChoices
+                legend={bi('Chọn nghĩa đúng của từ', 'Choose the meaning of the word')}
+                options={options.map((option) => ({ id: option.id, label: option.meaning }))}
+                picked={answer}
+                answer={card.id}
+                checked={revealed}
+                disabled={busy}
+                onPick={setAnswer}
+              />
             )}
             {typed && !revealed && (
               <form
@@ -486,97 +417,87 @@ export default function VocabularyPractice({
             )}
           </div>
         </div>
-        <div className={`focus-foot is-${tone}`}>
-          <div className="focus-foot-inner">
-            {!revealed ? (
-              <>
+        <FocusFoot tone={tone}>
+          {!revealed ? (
+            <>
+              <button
+                type="button"
+                className="focus-skip"
+                disabled={busy}
+                onClick={() => advance()}
+              >
+                {bi('Bỏ qua', 'Skip')}
+              </button>
+              {mode === 'flashcards' ? (
                 <button
                   type="button"
-                  className="focus-skip"
+                  className="primary focus-go"
                   disabled={busy}
-                  onClick={() => advance()}
+                  aria-keyshortcuts="Space"
+                  onClick={() => setRevealed(true)}
                 >
-                  {bi('Bỏ qua', 'Skip')}
+                  {t('reveal')}
                 </button>
-                {mode === 'flashcards' ? (
-                  <button
-                    type="button"
-                    className="primary focus-go"
-                    disabled={busy}
-                    aria-keyshortcuts="Space"
-                    onClick={() => setRevealed(true)}
-                  >
-                    {t('reveal')}
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    className="primary focus-go"
-                    disabled={busy || !answered}
-                    aria-keyshortcuts="Enter"
-                    onClick={check}
-                  >
-                    {t('check')}
-                  </button>
-                )}
-              </>
-            ) : (
-              <>
-                <p className="focus-verdict" id="study-verdict">
-                  {mode !== 'flashcards' && (
-                    <span className="focus-verdict-icon" aria-hidden="true">
-                      <SkillIcon skill={matched ? 'check' : 'close'} size={26} />
-                    </span>
-                  )}
-                  <span className="focus-verdict-copy">
-                    {mode === 'flashcards' ? (
-                      <strong>
-                        {bi('Bạn nhớ từ này tốt đến đâu?', 'How well did you remember?')}
-                      </strong>
-                    ) : matched ? (
-                      <>
-                        <strong>{t('correct')}</strong>
-                        <span>
-                          {bi('Bạn nhớ từ này tốt đến đâu?', 'How well did you remember?')}
-                        </span>
-                      </>
-                    ) : (
-                      <>
-                        <strong>{bi('Chưa đúng', 'Not quite')}</strong>
-                        <span>
-                          {bi('Đáp án đúng', 'Correct answer')}:{' '}
-                          {mode === 'choice' ? card.meaning : <span lang="en">{card.word}</span>}
-                        </span>
-                      </>
-                    )}
-                  </span>
-                </p>
-                <div
-                  className={wrong ? 'focus-ratings single' : 'focus-ratings'}
-                  role="group"
-                  aria-labelledby="study-verdict"
+              ) : (
+                <button
+                  type="button"
+                  className="primary focus-go"
+                  disabled={busy || !answered}
+                  aria-keyshortcuts="Enter"
+                  onClick={check}
                 >
-                  {offered.map((rating) => {
-                    const slot = ratings.indexOf(rating);
-                    return (
-                      <button
-                        key={rating}
-                        type="button"
-                        className={`rating ${rating}`}
-                        aria-keyshortcuts={String(slot + 1)}
-                        disabled={busy}
-                        onClick={() => advance(rating)}
-                      >
-                        <kbd aria-hidden="true">{slot + 1}</kbd>
-                        {t(rating)}
-                      </button>
-                    );
-                  })}
-                </div>
-              </>
-            )}
-          </div>
-        </div>
+                  {t('check')}
+                </button>
+              )}
+            </>
+          ) : (
+            <>
+              <FocusVerdict
+                id="study-verdict"
+                tone={tone}
+                title={
+                  mode === 'flashcards' || matched
+                    ? mode === 'flashcards'
+                      ? bi('Bạn nhớ từ này tốt đến đâu?', 'How well did you remember?')
+                      : t('correct')
+                    : bi('Chưa đúng', 'Not quite')
+                }
+                detail={
+                  mode === 'flashcards' ? undefined : matched ? (
+                    bi('Bạn nhớ từ này tốt đến đâu?', 'How well did you remember?')
+                  ) : (
+                    <>
+                      {bi('Đáp án đúng', 'Correct answer')}:{' '}
+                      {mode === 'choice' ? card.meaning : <span lang="en">{card.word}</span>}
+                    </>
+                  )
+                }
+              />
+              <div
+                className={wrong ? 'focus-ratings single' : 'focus-ratings'}
+                role="group"
+                aria-labelledby="study-verdict"
+              >
+                {offered.map((rating) => {
+                  const slot = ratings.indexOf(rating);
+                  return (
+                    <button
+                      key={rating}
+                      type="button"
+                      className={`rating ${rating}`}
+                      aria-keyshortcuts={String(slot + 1)}
+                      disabled={busy}
+                      onClick={() => advance(rating)}
+                    >
+                      <kbd aria-hidden="true">{slot + 1}</kbd>
+                      {t(rating)}
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          )}
+        </FocusFoot>
       </FocusLayer>
     );
   }
@@ -598,28 +519,18 @@ export default function VocabularyPractice({
         <div className="focus-body">
           <section className="focus-col study-result" aria-labelledby="study-result-title">
             {notices}
-            <div className="study-result-head">
-              <span className="study-result-emblem" aria-hidden="true">
-                <SkillIcon skill="achievements" size={30} />
-              </span>
-              <div className="study-result-title">
-                <h2 id="study-result-title" ref={resultHeading} tabIndex={-1}>
-                  {t('result')}
-                </h2>
-                <p className="focus-meta">
+            <FocusResultHead
+              id="study-result-title"
+              headingRef={resultHeading}
+              title={t('result')}
+              meta={
+                <>
                   {activeGroup && `${bi('Cụm', 'Group')} ${activeGroup.number} · `}
                   {bi(modeVi, modeEn)}
-                </p>
-              </div>
-            </div>
-            <dl className="study-result-stats">
-              {stats.map(([label, value, tone]) => (
-                <div key={tone} data-tone={tone}>
-                  <dt>{label}</dt>
-                  <dd>{value}</dd>
-                </div>
-              ))}
-            </dl>
+                </>
+              }
+            />
+            <FocusStats items={stats.map(([label, value, tone]) => ({ label, value, tone }))} />
             {results.length > 0 && (
               <ul className="study-result-words" aria-label={bi('Từng từ', 'Each word')}>
                 {results.map(({ word, rating }) => (
@@ -632,13 +543,11 @@ export default function VocabularyPractice({
             )}
           </section>
         </div>
-        <div className="focus-foot">
-          <div className="focus-foot-inner">
-            <button type="button" className="primary focus-go" onClick={exit}>
-              {bi('Hoàn thành', 'Done')}
-            </button>
-          </div>
-        </div>
+        <FocusFoot>
+          <button type="button" className="primary focus-go" onClick={exit}>
+            {bi('Hoàn thành', 'Done')}
+          </button>
+        </FocusFoot>
       </FocusLayer>
     );
   }

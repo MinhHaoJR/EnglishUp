@@ -1,31 +1,31 @@
 /* Writing practice: one writing card (task, sheet, word goal and submit), then feedback and history cards with the same icon headers as speaking. */
-html body .workspace[data-skill='writing'] .writing-layout {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-layout {
   display: grid;
   gap: 20px;
   align-items: start;
 }
-html body .workspace[data-skill='writing'] .writing-card {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-card {
   display: grid;
   gap: 16px;
   align-content: start;
   margin: 0;
   padding: 22px 24px;
 }
-html body .workspace[data-skill='writing'] .writing-card + .writing-card,
-html body .workspace[data-skill='writing'] .writing-layout + .writing-card {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-card + .writing-card,
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-layout + .writing-card {
   margin-top: 20px;
 }
-html body .workspace[data-skill='writing'] .writing-card-head {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-card-head {
   display: flex;
   align-items: center;
   gap: 12px;
 }
-html body .workspace[data-skill='writing'] .writing-card-head h2 {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-card-head h2 {
   flex: 1;
   margin: 0;
   font-size: 1.125rem;
 }
-html body .workspace[data-skill='writing'] .writing-card-icon {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-card-icon {
   display: inline-grid;
   flex: none;
   place-items: center;
@@ -35,13 +35,13 @@ html body .workspace[data-skill='writing'] .writing-card-icon {
   background: linear-gradient(135deg, #e11d48 0%, #7c3aed 100%);
   color: #ffffff;
 }
-html body .workspace[data-skill='writing'] .writing-card-icon.check {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-card-icon.check {
   background: linear-gradient(135deg, #059669 0%, #0e8581 100%);
 }
-html body .workspace[data-skill='writing'] .writing-card-icon.history {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-card-icon.history {
   background: linear-gradient(135deg, #1860c2 0%, #4f46e5 100%);
 }
-html body .workspace[data-skill='writing'] .writing-chip {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-chip {
   flex: none;
   padding: 4px 12px;
   border-radius: 999px;
@@ -53,7 +53,7 @@ html body .workspace[data-skill='writing'] .writing-chip {
 }
 
 /* Task text as a quote, then the writing sheet. */
-html body .workspace[data-skill='writing'] .writing-prompt {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-prompt {
   margin: 0;
   padding: 14px 18px;
   border-left: 4px solid #e11d48;
@@ -64,20 +64,20 @@ html body .workspace[data-skill='writing'] .writing-prompt {
   line-height: 1.65;
 }
 /* A VSTEP task laid out like the exam paper: lead-in, the email or extract, the instruction, the word floor. */
-html body .workspace[data-skill='writing'] .writing-chip.exam {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-chip.exam {
   letter-spacing: 0.02em;
 }
-html body .workspace[data-skill='writing'] .writing-exam {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-exam {
   display: grid;
   gap: 12px;
   color: var(--ink);
   font-size: 1.0625rem;
   line-height: 1.65;
 }
-html body .workspace[data-skill='writing'] .writing-exam p {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-exam p {
   margin: 0;
 }
-html body .workspace[data-skill='writing'] .writing-extract {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-extract {
   display: grid;
   gap: 10px;
   margin: 0;
@@ -86,19 +86,19 @@ html body .workspace[data-skill='writing'] .writing-extract {
   border-radius: 0 14px 14px 0;
   background: #f0f7ff;
 }
-html body .workspace[data-skill='writing'] .writing-extract.email {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-extract.email {
   font-style: italic;
 }
-html body .workspace[data-skill='writing'] .writing-exam-task {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-exam-task {
   font-weight: 600;
 }
 /* Ideas: guiding questions under the task, closed until the learner opens them. */
-html body .workspace[data-skill='writing'] .writing-hints {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-hints {
   border: 1px solid #fcd34d;
   border-radius: 14px;
   background: #fffbeb;
 }
-html body .workspace[data-skill='writing'] .writing-hints summary {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-hints summary {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -107,10 +107,14 @@ html body .workspace[data-skill='writing'] .writing-hints summary {
   cursor: pointer;
   list-style: none;
 }
-html body .workspace[data-skill='writing'] .writing-hints summary::-webkit-details-marker {
+html
+  body
+  :is(.workspace, .study-focus)[data-skill='writing']
+  .writing-hints
+  summary::-webkit-details-marker {
   display: none;
 }
-html body .workspace[data-skill='writing'] .writing-hints summary::after {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-hints summary::after {
   content: '';
   flex: none;
   width: 8px;
@@ -121,19 +125,19 @@ html body .workspace[data-skill='writing'] .writing-hints summary::after {
   transform: rotate(45deg);
   transition: transform 0.15s ease-out;
 }
-html body .workspace[data-skill='writing'] .writing-hints[open] summary::after {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-hints[open] summary::after {
   margin-top: 4px;
   transform: rotate(-135deg);
 }
-html body .workspace[data-skill='writing'] .writing-hints summary:focus-visible {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-hints summary:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
-html body .workspace[data-skill='writing'] .writing-hints summary > svg {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-hints summary > svg {
   flex: none;
   color: #d97706;
 }
-html body .workspace[data-skill='writing'] .writing-hints-count {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-hints-count {
   display: inline-grid;
   place-items: center;
   min-width: 24px;
@@ -146,10 +150,10 @@ html body .workspace[data-skill='writing'] .writing-hints-count {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-html body .workspace[data-skill='writing'] .writing-hints summary strong {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-hints summary strong {
   color: var(--ink);
 }
-html body .workspace[data-skill='writing'] .writing-hints ol {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-hints ol {
   display: grid;
   gap: 8px;
   margin: 0;
@@ -159,60 +163,60 @@ html body .workspace[data-skill='writing'] .writing-hints ol {
   font-size: 0.9875rem;
   line-height: 1.55;
 }
-html body .workspace[data-skill='writing'] .writing-hints li {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-hints li {
   list-style: inherit;
 }
-html body .workspace[data-skill='writing'] .writing-hints li::marker {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-hints li::marker {
   color: #b45309;
   font-weight: 700;
 }
-html.dark body .workspace[data-skill='writing'] .writing-hints {
+html.dark body :is(.workspace, .study-focus)[data-skill='writing'] .writing-hints {
   border-color: #92651a;
   background: #241d11;
 }
-html.dark body .workspace[data-skill='writing'] .writing-hints-count {
+html.dark body :is(.workspace, .study-focus)[data-skill='writing'] .writing-hints-count {
   background: #fbbf24;
   color: #241d11;
 }
-html.dark body .workspace[data-skill='writing'] .writing-prompt {
+html.dark body :is(.workspace, .study-focus)[data-skill='writing'] .writing-prompt {
   background: #2a1218;
   color: var(--ink);
 }
-html.dark body .workspace[data-skill='writing'] .writing-prompt {
+html.dark body :is(.workspace, .study-focus)[data-skill='writing'] .writing-prompt {
   border-left-color: #fb7185;
 }
-html.dark body .workspace[data-skill='writing'] .writing-extract {
+html.dark body :is(.workspace, .study-focus)[data-skill='writing'] .writing-extract {
   border-left-color: #5b9bf0;
   background: #13243c;
 }
-html.dark body .workspace[data-skill='writing'] .writing-chip {
+html.dark body :is(.workspace, .study-focus)[data-skill='writing'] .writing-chip {
   background: linear-gradient(135deg, #1860c2 0%, #0b6a67 100%);
 }
-html.dark body .workspace[data-skill='writing'] .writing-hints summary > svg,
-html.dark body .workspace[data-skill='writing'] .writing-hints li::marker {
+html.dark body :is(.workspace, .study-focus)[data-skill='writing'] .writing-hints summary > svg,
+html.dark body :is(.workspace, .study-focus)[data-skill='writing'] .writing-hints li::marker {
   color: #fbbf24;
 }
 @media (prefers-reduced-motion: reduce) {
-  html body .workspace[data-skill='writing'] .writing-hints summary::after {
+  html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-hints summary::after {
     transition: none;
   }
 }
-html body .workspace[data-skill='writing'] .writing-sheet {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-sheet {
   display: grid;
   gap: 8px;
 }
-html body .workspace[data-skill='writing'] .writing-sheet-head {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-sheet-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px 12px;
 }
-html body .workspace[data-skill='writing'] .writing-sheet-head h3 {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-sheet-head h3 {
   margin: 0;
   font-size: 0.9375rem;
 }
-html body .workspace[data-skill='writing'] .writing-status {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-status {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -224,17 +228,17 @@ html body .workspace[data-skill='writing'] .writing-status {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-html.dark body .workspace[data-skill='writing'] .writing-status {
+html.dark body :is(.workspace, .study-focus)[data-skill='writing'] .writing-status {
   background: #0f2e25;
   color: #6ee7b7;
 }
-html body .workspace[data-skill='writing'] .writing-status svg {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-status svg {
   color: #059669;
 }
-html.dark body .workspace[data-skill='writing'] .writing-status svg {
+html.dark body :is(.workspace, .study-focus)[data-skill='writing'] .writing-status svg {
   color: #34d399;
 }
-html body .workspace[data-skill='writing'] .writing-desk .writing-editor {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-desk .writing-editor {
   min-height: 300px;
   padding: 16px 18px;
   border: 1px solid var(--border);
@@ -243,58 +247,68 @@ html body .workspace[data-skill='writing'] .writing-desk .writing-editor {
   font-size: 1.0625rem !important;
   line-height: 1.8 !important;
 }
-html body .workspace[data-skill='writing'] .writing-desk {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-desk {
   border-color: var(--border);
   background: var(--panel);
 }
-html body .workspace[data-skill='writing'] .writing-desk-foot {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-desk-foot {
   padding-top: 4px;
 }
-html body .workspace[data-skill='writing'] .word-meter {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .word-meter {
   height: 8px;
   border-radius: 999px;
 }
-html body .workspace[data-skill='writing'] .word-goal strong {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .word-goal strong {
   color: #b45309;
   transition: color 0.25s ease;
 }
-html body .workspace[data-skill='writing'] .word-meter > span {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .word-meter > span {
   background: #f59e0b;
   transition:
     width 0.25s ease,
     background-color 0.25s ease;
 }
-html body .workspace[data-skill='writing'] .word-goal.ok strong {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .word-goal.ok strong {
   color: #047857;
 }
-html body .workspace[data-skill='writing'] .word-goal.ok .word-meter > span {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .word-goal.ok .word-meter > span {
   background: #059669;
 }
-html body .workspace[data-skill='writing'] .word-goal.over strong {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .word-goal.over strong {
   color: #be123c;
 }
-html body .workspace[data-skill='writing'] .word-goal.over .word-meter > span {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .word-goal.over .word-meter > span {
   background: #e11d48;
 }
-html.dark body .workspace[data-skill='writing'] .word-goal strong {
+html.dark body :is(.workspace, .study-focus)[data-skill='writing'] .word-goal strong {
   color: #fbbf24;
 }
-html.dark body .workspace[data-skill='writing'] .word-goal.ok strong {
+html.dark body :is(.workspace, .study-focus)[data-skill='writing'] .word-goal.ok strong {
   color: #34d399;
 }
-html.dark body .workspace[data-skill='writing'] .word-goal.over strong {
+html.dark body :is(.workspace, .study-focus)[data-skill='writing'] .word-goal.over strong {
   color: #fb7185;
 }
-html.dark body .workspace[data-skill='writing'] .word-meter > span {
+html.dark body :is(.workspace, .study-focus)[data-skill='writing'] .word-meter > span {
   background: #fbbf24;
 }
-html.dark body .workspace[data-skill='writing'] .word-goal.ok .word-meter > span {
+html.dark
+  body
+  :is(.workspace, .study-focus)[data-skill='writing']
+  .word-goal.ok
+  .word-meter
+  > span {
   background: #34d399;
 }
-html.dark body .workspace[data-skill='writing'] .word-goal.over .word-meter > span {
+html.dark
+  body
+  :is(.workspace, .study-focus)[data-skill='writing']
+  .word-goal.over
+  .word-meter
+  > span {
   background: #fb7185;
 }
-html body .workspace[data-skill='writing'] .writing-submit.primary {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-submit.primary {
   min-height: 56px;
   padding: 0 32px;
   border: 0;
@@ -308,15 +322,21 @@ html body .workspace[data-skill='writing'] .writing-submit.primary {
     transform 0.15s ease,
     box-shadow 0.15s ease;
 }
-html body .workspace[data-skill='writing'] .writing-submit.primary:hover:not(:disabled) {
+html
+  body
+  :is(.workspace, .study-focus)[data-skill='writing']
+  .writing-submit.primary:hover:not(:disabled) {
   transform: translateY(-1px);
   box-shadow: 0 12px 26px rgba(24, 96, 194, 0.4);
 }
-html body .workspace[data-skill='writing'] .writing-submit.primary:focus-visible {
+html
+  body
+  :is(.workspace, .study-focus)[data-skill='writing']
+  .writing-submit.primary:focus-visible {
   outline: 3px solid #1860c2;
   outline-offset: 3px;
 }
-html body .workspace[data-skill='writing'] .writing-submit.primary:disabled {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-submit.primary:disabled {
   border: 2px dashed #94a3b8;
   background: #e2e8f0;
   color: #475569;
@@ -325,29 +345,38 @@ html body .workspace[data-skill='writing'] .writing-submit.primary:disabled {
   cursor: not-allowed;
   opacity: 1;
 }
-html.dark body .workspace[data-skill='writing'] .writing-submit.primary {
+html.dark body :is(.workspace, .study-focus)[data-skill='writing'] .writing-submit.primary {
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
 }
-html.dark body .workspace[data-skill='writing'] .writing-submit.primary:focus-visible {
+html.dark
+  body
+  :is(.workspace, .study-focus)[data-skill='writing']
+  .writing-submit.primary:focus-visible {
   outline-color: #93c5fd;
 }
-html.dark body .workspace[data-skill='writing'] .writing-submit.primary:disabled {
+html.dark
+  body
+  :is(.workspace, .study-focus)[data-skill='writing']
+  .writing-submit.primary:disabled {
   border-color: #475569;
   background: #1e293b;
   color: #94a3b8;
 }
 @media (prefers-reduced-motion: reduce) {
-  html body .workspace[data-skill='writing'] .word-goal strong,
-  html body .workspace[data-skill='writing'] .word-meter > span,
-  html body .workspace[data-skill='writing'] .writing-submit.primary {
+  html body :is(.workspace, .study-focus)[data-skill='writing'] .word-goal strong,
+  html body :is(.workspace, .study-focus)[data-skill='writing'] .word-meter > span,
+  html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-submit.primary {
     transition: none;
   }
-  html body .workspace[data-skill='writing'] .writing-submit.primary:hover:not(:disabled) {
+  html
+    body
+    :is(.workspace, .study-focus)[data-skill='writing']
+    .writing-submit.primary:hover:not(:disabled) {
     transform: none;
   }
 }
 
-html body .workspace[data-skill='writing'] .writing-wait {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-wait {
   margin: 0;
   padding: 10px 14px;
   border-radius: 12px;
@@ -357,25 +386,25 @@ html body .workspace[data-skill='writing'] .writing-wait {
 }
 
 /* Feedback: score ring with source tags, four criterion rows with bars and comments, quoted mistakes, advice. */
-html body .workspace[data-skill='writing'] .writing-feedback {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-feedback {
   gap: 18px;
 }
-html body .workspace[data-skill='writing'] .writing-feedback-top {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-feedback-top {
   display: flex;
   align-items: center;
   gap: 16px;
 }
-html body .workspace[data-skill='writing'] .writing-feedback-title h2 {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-feedback-title h2 {
   margin: 0 0 6px;
   font-size: 1.25rem;
 }
-html body .workspace[data-skill='writing'] .writing-feedback-tags {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-feedback-tags {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
 }
-html body .workspace[data-skill='writing'] .writing-source,
-html body .workspace[data-skill='writing'] .writing-cefr {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-source,
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-cefr {
   padding: 3px 10px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--ink) 6%, var(--panel));
@@ -383,11 +412,11 @@ html body .workspace[data-skill='writing'] .writing-cefr {
   font-size: 0.75rem;
   font-weight: 700;
 }
-html body .workspace[data-skill='writing'] .writing-source.ai {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-source.ai {
   background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
   color: #ffffff;
 }
-html body .workspace[data-skill='writing'] .writing-score {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-score {
   --tone: #059669;
   display: inline-flex;
   flex: none;
@@ -400,27 +429,33 @@ html body .workspace[data-skill='writing'] .writing-score {
   border-radius: 50%;
   color: var(--ink);
 }
-html body .workspace[data-skill='writing'] .writing-score strong {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-score strong {
   font-size: 1.625rem;
   line-height: 1;
 }
-html body .workspace[data-skill='writing'] .writing-score span {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-score span {
   color: var(--muted);
   font-size: 0.75rem;
 }
-html body .workspace[data-skill='writing'] :is(.writing-score, .writing-criterion).fair {
+html
+  body
+  :is(.workspace, .study-focus)[data-skill='writing']
+  :is(.writing-score, .writing-criterion).fair {
   --tone: #d97706;
 }
-html body .workspace[data-skill='writing'] :is(.writing-score, .writing-criterion).low {
+html
+  body
+  :is(.workspace, .study-focus)[data-skill='writing']
+  :is(.writing-score, .writing-criterion).low {
   --tone: #e11d48;
 }
-html body .workspace[data-skill='writing'] .writing-summary {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-summary {
   margin: 0;
   color: var(--ink);
   font-size: 1rem;
   line-height: 1.6;
 }
-html body .workspace[data-skill='writing'] .writing-fallback {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-fallback {
   margin: 0;
   padding: 10px 14px;
   border-radius: 12px;
@@ -428,16 +463,16 @@ html body .workspace[data-skill='writing'] .writing-fallback {
   color: var(--ink);
   font-size: 0.875rem;
 }
-html body .workspace[data-skill='writing'] .writing-criteria {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-criteria {
   display: grid;
   gap: 12px;
 }
 @media (min-width: 700px) {
-  html body .workspace[data-skill='writing'] .writing-criteria {
+  html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-criteria {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-html body .workspace[data-skill='writing'] .writing-criterion {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-criterion {
   --tone: #059669;
   display: grid;
   align-content: start;
@@ -447,56 +482,56 @@ html body .workspace[data-skill='writing'] .writing-criterion {
   border-radius: 14px;
   background: var(--panel);
 }
-html body .workspace[data-skill='writing'] .writing-criterion-head {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-criterion-head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
 }
-html body .workspace[data-skill='writing'] .writing-criterion h3 {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-criterion h3 {
   margin: 0;
   font-size: 0.9375rem;
 }
-html body .workspace[data-skill='writing'] .writing-criterion strong {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-criterion strong {
   color: var(--tone);
   font-size: 1.375rem;
   font-variant-numeric: tabular-nums;
 }
-html body .workspace[data-skill='writing'] .writing-bar {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-bar {
   display: block;
   height: 8px;
   border-radius: 999px;
   background: var(--border);
   overflow: hidden;
 }
-html body .workspace[data-skill='writing'] .writing-bar span {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-bar span {
   display: block;
   height: 100%;
   border-radius: inherit;
   background: var(--tone);
 }
-html body .workspace[data-skill='writing'] .writing-criterion p {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-criterion p {
   margin: 0;
   color: var(--ink);
   font-size: 0.875rem;
   line-height: 1.55;
 }
-html body .workspace[data-skill='writing'] .writing-errors h3,
-html body .workspace[data-skill='writing'] .writing-advice h3 {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-errors h3,
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-advice h3 {
   display: flex;
   align-items: center;
   gap: 8px;
   margin: 0 0 10px;
   font-size: 1rem;
 }
-html body .workspace[data-skill='writing'] .writing-errors ol {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-errors ol {
   display: grid;
   gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-html body .workspace[data-skill='writing'] .writing-errors li {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-errors li {
   display: grid;
   gap: 4px;
   padding: 12px 14px;
@@ -505,13 +540,13 @@ html body .workspace[data-skill='writing'] .writing-errors li {
   border-radius: 12px;
   background: var(--panel);
 }
-html body .workspace[data-skill='writing'] .writing-error-type {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-error-type {
   justify-self: start;
   color: var(--muted);
   font-size: 0.75rem;
   font-weight: 700;
 }
-html body .workspace[data-skill='writing'] .writing-error-fix {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-error-fix {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -519,60 +554,60 @@ html body .workspace[data-skill='writing'] .writing-error-fix {
   margin: 0;
   font-size: 1rem;
 }
-html body .workspace[data-skill='writing'] .writing-error-fix del {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-error-fix del {
   color: #be123c;
   text-decoration-thickness: 2px;
 }
-html body .workspace[data-skill='writing'] .writing-error-fix ins {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-error-fix ins {
   color: #047857;
   font-weight: 700;
   text-decoration: none;
 }
-html.dark body .workspace[data-skill='writing'] .writing-error-fix del {
+html.dark body :is(.workspace, .study-focus)[data-skill='writing'] .writing-error-fix del {
   color: #fb7185;
 }
-html.dark body .workspace[data-skill='writing'] .writing-error-fix ins {
+html.dark body :is(.workspace, .study-focus)[data-skill='writing'] .writing-error-fix ins {
   color: #34d399;
 }
-html body .workspace[data-skill='writing'] .writing-error-why {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-error-why {
   margin: 0;
   color: var(--ink);
   font-size: 0.875rem;
 }
-html body .workspace[data-skill='writing'] .writing-advice {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-advice {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 16px;
 }
-html body .workspace[data-skill='writing'] .writing-notes.good svg {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-notes.good svg {
   color: #059669;
 }
-html body .workspace[data-skill='writing'] .writing-rewrite {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-rewrite {
   padding: 12px 16px;
   border: 1px solid var(--border);
   border-radius: 12px;
 }
-html body .workspace[data-skill='writing'] .writing-rewrite summary {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-rewrite summary {
   color: var(--primary);
   font-weight: 700;
   cursor: pointer;
 }
-html body .workspace[data-skill='writing'] .writing-rewrite p {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-rewrite p {
   margin: 10px 0 0;
   line-height: 1.7;
 }
-html body .workspace[data-skill='writing'] .writing-disclaimer {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-disclaimer {
   margin: 0;
   font-size: 0.8125rem;
 }
-html body .workspace[data-skill='writing'] .writing-notes {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-notes {
   display: grid;
   gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-html body .workspace[data-skill='writing'] .writing-notes li {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-notes li {
   display: flex;
   align-items: flex-start;
   gap: 8px;
@@ -580,26 +615,26 @@ html body .workspace[data-skill='writing'] .writing-notes li {
   font-size: 0.9375rem;
   line-height: 1.55;
 }
-html body .workspace[data-skill='writing'] .writing-notes svg {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-notes svg {
   flex: none;
   margin-top: 3px;
   color: #d97706;
 }
 
 /* History: an empty line, or compact rows that open to the text and its notes. */
-html body .workspace[data-skill='writing'] .writing-empty {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-empty {
   margin: 0;
   font-size: 0.875rem;
 }
-html body .workspace[data-skill='writing'] .writing-compare {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-compare {
   display: grid;
   gap: 12px;
 }
-html body .workspace[data-skill='writing'] .writing-history-list {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-history-list {
   display: grid;
   gap: 8px;
 }
-html body .workspace[data-skill='writing'] .writing-history .history-item {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-history .history-item {
   margin: 0;
   padding: 0;
   border: 1px solid var(--border);
@@ -607,7 +642,12 @@ html body .workspace[data-skill='writing'] .writing-history .history-item {
   border-radius: 12px;
   background: var(--panel);
 }
-html body .workspace[data-skill='writing'] .writing-history .history-item summary {
+html
+  body
+  :is(.workspace, .study-focus)[data-skill='writing']
+  .writing-history
+  .history-item
+  summary {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -615,13 +655,18 @@ html body .workspace[data-skill='writing'] .writing-history .history-item summar
   color: var(--ink);
   font-size: 0.875rem;
 }
-html body .workspace[data-skill='writing'] .writing-history .history-item[open] {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-history .history-item[open] {
   padding-bottom: 14px;
 }
-html body .workspace[data-skill='writing'] .writing-history .history-item > :not(summary) {
+html
+  body
+  :is(.workspace, .study-focus)[data-skill='writing']
+  .writing-history
+  .history-item
+  > :not(summary) {
   margin: 0 14px 10px;
 }
-html body .workspace[data-skill='writing'] .writing-history-score {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-history-score {
   display: inline-grid;
   place-items: center;
   min-width: 40px;
@@ -634,23 +679,23 @@ html body .workspace[data-skill='writing'] .writing-history-score {
   font-variant-numeric: tabular-nums;
 }
 @media (max-width: 520px) {
-  html body .workspace[data-skill='writing'] .writing-card {
+  html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-card {
     padding: 18px;
   }
-  html body .workspace[data-skill='writing'] .writing-card-head {
+  html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-card-head {
     flex-wrap: wrap;
   }
-  html body .workspace[data-skill='writing'] .writing-submit.primary {
+  html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-submit.primary {
     width: 100%;
   }
 }
-html.dark body .workspace[data-skill='writing'] .writing-history-score {
+html.dark body :is(.workspace, .study-focus)[data-skill='writing'] .writing-history-score {
   background: #13243c;
   color: #93c5fd;
 }
-html body .workspace[data-skill='writing'] .writing-rewrite summary {
+html body :is(.workspace, .study-focus)[data-skill='writing'] .writing-rewrite summary {
   color: #1860c2;
 }
-html.dark body .workspace[data-skill='writing'] .writing-rewrite summary {
+html.dark body :is(.workspace, .study-focus)[data-skill='writing'] .writing-rewrite summary {
   color: #93c5fd;
 }

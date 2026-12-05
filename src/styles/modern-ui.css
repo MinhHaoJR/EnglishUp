@@ -553,9 +553,11 @@ html body {
   font-family: var(--font);
 }
 
-/* Scoped learning-area tokens synchronized with /login (does not alter :root / .signin / .lp) */
+/* Scoped learning-area tokens synchronized with /login (does not alter :root / .signin / .lp).
+   The full-screen study layer sits outside the shell, so it takes the same tokens. */
 html body .workspace,
-html body .sidebar {
+html body .sidebar,
+html body .study-focus {
   --bg: #eef4fb;
   --panel: color-mix(in srgb, #ffffff 95%, transparent);
   --panel-solid: #ffffff;
@@ -604,7 +606,8 @@ html body .sidebar {
 }
 
 html.dark body .workspace,
-html.dark body .sidebar {
+html.dark body .sidebar,
+html.dark body .study-focus {
   --bg: #091322;
   --panel: color-mix(in srgb, #101d32 94%, transparent);
   --panel-solid: #101d32;

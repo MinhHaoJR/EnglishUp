@@ -1,6 +1,6 @@
 /* Grammar page (/grammar): compact hero with the two parts, one command bar, colour-coded pattern cards and
    the practice card. Scoped to the page. Tenses (.tense-*) live in tenses.css. */
-html body .workspace[data-skill='grammar'] {
+html body :is(.workspace, .study-focus)[data-skill='grammar'] {
   --gr-brand: linear-gradient(142deg, #0b2952 0%, #1860c2 48%, #0e8581 100%);
   --gr-ice: #e8f1fb;
   --gr-ice-line: #c7d9ee;
@@ -22,7 +22,7 @@ html body .workspace[data-skill='grammar'] {
   --gr-bad-line: #e11d48;
   --gr-bad-ink: #9f1239;
 }
-html.dark body .workspace[data-skill='grammar'] {
+html.dark body :is(.workspace, .study-focus)[data-skill='grammar'] {
   --gr-brand: linear-gradient(142deg, #071936 0%, #12468a 50%, #0b515b 100%);
   --gr-ice: #13233b;
   --gr-ice-line: #24406a;
@@ -46,7 +46,7 @@ html.dark body .workspace[data-skill='grammar'] {
 }
 
 /* Hero */
-html body .workspace[data-skill='grammar'] .grammar-hero {
+html body :is(.workspace, .study-focus)[data-skill='grammar'] .grammar-hero {
   position: relative;
   display: grid;
   gap: 14px;
@@ -58,14 +58,14 @@ html body .workspace[data-skill='grammar'] .grammar-hero {
   background: var(--gr-hero);
   box-shadow: 0 8px 24px -14px rgb(11 41 82 / 28%);
 }
-html body .workspace[data-skill='grammar'] .grammar-hero > * {
+html body :is(.workspace, .study-focus)[data-skill='grammar'] .grammar-hero > * {
   position: relative;
   z-index: 1;
 }
-html body .workspace[data-skill='grammar'] .grammar-hero .page-title {
+html body :is(.workspace, .study-focus)[data-skill='grammar'] .grammar-hero .page-title {
   margin-bottom: 0;
 }
-html body .workspace[data-skill='grammar'] .grammar-hero .grammar-hero-art {
+html body :is(.workspace, .study-focus)[data-skill='grammar'] .grammar-hero .grammar-hero-art {
   position: absolute;
   inset: 0 0 0 auto;
   z-index: 0;
@@ -77,7 +77,7 @@ html body .workspace[data-skill='grammar'] .grammar-hero .grammar-hero-art {
   opacity: 0.2;
   pointer-events: none;
 }
-html body .workspace[data-skill='grammar'] .grammar-hero-art text {
+html body :is(.workspace, .study-focus)[data-skill='grammar'] .grammar-hero-art text {
   fill: var(--gr-wave);
   stroke: none;
   font:
@@ -87,13 +87,13 @@ html body .workspace[data-skill='grammar'] .grammar-hero-art text {
 }
 
 /* Part tabs */
-html body .workspace[data-skill='grammar'] .grammar-parts {
+html body :is(.workspace, .study-focus)[data-skill='grammar'] .grammar-parts {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
   margin: 0;
 }
-html body .workspace[data-skill='grammar'] .grammar-parts button {
+html body :is(.workspace, .study-focus)[data-skill='grammar'] .grammar-parts button {
   align-items: center;
   min-height: 72px;
   padding: 12px 18px;
@@ -107,43 +107,66 @@ html body .workspace[data-skill='grammar'] .grammar-parts button {
     border-color 0.18s ease,
     box-shadow 0.18s ease;
 }
-html body .workspace[data-skill='grammar'] .grammar-parts button strong {
+html body :is(.workspace, .study-focus)[data-skill='grammar'] .grammar-parts button strong {
   font-size: 1.05rem;
 }
-html body .workspace[data-skill='grammar'] .grammar-parts button .line-tile {
+html body :is(.workspace, .study-focus)[data-skill='grammar'] .grammar-parts button .line-tile {
   background: #dbeafe;
   color: #1860c2;
 }
-html.dark body .workspace[data-skill='grammar'] .grammar-parts button .line-tile {
+html.dark
+  body
+  :is(.workspace, .study-focus)[data-skill='grammar']
+  .grammar-parts
+  button
+  .line-tile {
   background: #1d3a66;
   color: #93c5fd;
 }
-html body .workspace[data-skill='grammar'] .grammar-parts button:hover:not([aria-selected='true']) {
+html
+  body
+  :is(.workspace, .study-focus)[data-skill='grammar']
+  .grammar-parts
+  button:hover:not([aria-selected='true']) {
   transform: translateY(-2px);
   border-color: #1860c2;
   background: var(--gr-ice);
 }
-html body .workspace[data-skill='grammar'] .grammar-parts button[aria-selected='true'] {
+html
+  body
+  :is(.workspace, .study-focus)[data-skill='grammar']
+  .grammar-parts
+  button[aria-selected='true'] {
   border-color: transparent;
   background: var(--gr-brand);
   color: #fff;
   box-shadow: 0 12px 28px -8px rgb(24 96 194 / 45%);
 }
-html body .workspace[data-skill='grammar'] .grammar-parts button[aria-selected='true'] small {
+html
+  body
+  :is(.workspace, .study-focus)[data-skill='grammar']
+  .grammar-parts
+  button[aria-selected='true']
+  small {
   color: rgb(255 255 255 / 82%);
 }
-html body .workspace[data-skill='grammar'] .grammar-parts button[aria-selected='true'] .line-tile {
+html
+  body
+  :is(.workspace, .study-focus)[data-skill='grammar']
+  .grammar-parts
+  button[aria-selected='true']
+  .line-tile {
   background: rgb(255 255 255 / 18%);
   color: #fde047;
 }
-html body .workspace[data-skill='grammar'] .grammar-parts button:focus-visible {
+html body :is(.workspace, .study-focus)[data-skill='grammar'] .grammar-parts button:focus-visible {
   outline: 3px solid #fde047;
   outline-offset: 2px;
   box-shadow: 0 0 0 5px #0b2952;
 }
 
 /* Command bar: mode switch, group, search and the count on one row */
-html body .workspace[data-skill='grammar'] .grammar-bar {
+html body :is(.workspace, .study-focus)[data-skill='grammar'] .grammar-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
@@ -155,7 +178,7 @@ html body .workspace[data-skill='grammar'] .grammar-bar {
   background: var(--panel);
   box-shadow: var(--shadow-xs);
 }
-html body .workspace[data-skill='grammar'] .grammar-bar .tabs {
+html body :is(.workspace, .study-focus)[data-skill='grammar'] .grammar-bar .tabs {
   display: inline-flex;
   flex: none;
   margin: 0;
@@ -165,20 +188,25 @@ html body .workspace[data-skill='grammar'] .grammar-bar .tabs {
   background: var(--gr-ice);
   border-color: var(--gr-ice-line);
 }
-html body .workspace[data-skill='grammar'] .grammar-bar .tabs button {
+html body :is(.workspace, .study-focus)[data-skill='grammar'] .grammar-bar .tabs button {
   min-height: 44px;
   padding: 0 18px;
   border-radius: 10px;
   font-weight: 700;
 }
-html body .workspace[data-skill='grammar'] .grammar-bar .tabs button:nth-child(2) {
+html
+  body
+  :is(.workspace, .study-focus)[data-skill='grammar']
+  .grammar-bar
+  .tabs
+  button:nth-child(2) {
   background: var(--gr-brand);
   color: #fff;
   box-shadow: 0 6px 16px -6px rgb(24 96 194 / 55%);
 }
 html
   body
-  .workspace[data-skill='grammar']
+  :is(.workspace, .study-focus)[data-skill='grammar']
   .grammar-bar
   .tabs
   button:nth-child(2)[aria-pressed='true'] {
@@ -188,7 +216,7 @@ html
 }
 html
   body
-  .workspace[data-skill='grammar']
+  :is(.workspace, .study-focus)[data-skill='grammar']
   .grammar-bar
   .tabs
   button:first-child[aria-pressed='true'] {
@@ -198,18 +226,23 @@ html
 }
 html.dark
   body
-  .workspace[data-skill='grammar']
+  :is(.workspace, .study-focus)[data-skill='grammar']
   .grammar-bar
   .tabs
   button:first-child[aria-pressed='true'] {
   color: #93c5fd;
   box-shadow: inset 0 0 0 2px #60a5fa;
 }
-html body .workspace[data-skill='grammar'] .grammar-bar .tabs button:focus-visible {
+html
+  body
+  :is(.workspace, .study-focus)[data-skill='grammar']
+  .grammar-bar
+  .tabs
+  button:focus-visible {
   outline: 3px solid #1860c2;
   outline-offset: 2px;
 }
-html body .workspace[data-skill='grammar'] .grammar-bar .filters {
+html body :is(.workspace, .study-focus)[data-skill='grammar'] .grammar-bar .filters {
   display: flex;
   flex: 1 1 360px;
   flex-wrap: wrap;
@@ -222,15 +255,20 @@ html body .workspace[data-skill='grammar'] .grammar-bar .filters {
   background: none;
   box-shadow: none;
 }
-html body .workspace[data-skill='grammar'] .grammar-bar .filters label {
+html body :is(.workspace, .study-focus)[data-skill='grammar'] .grammar-bar .filters label {
   flex: 1 1 200px;
   min-width: 0;
 }
-html body .workspace[data-skill='grammar'] .grammar-bar .filters :is(select, input) {
+html
+  body
+  :is(.workspace, .study-focus)[data-skill='grammar']
+  .grammar-bar
+  .filters
+  :is(select, input) {
   width: 100%;
   min-height: 44px;
 }
-html body .workspace[data-skill='grammar'] .grammar-count {
+html body :is(.workspace, .study-focus)[data-skill='grammar'] .grammar-count {
   flex: none;
   align-self: center;
   margin: 0;
@@ -245,19 +283,19 @@ html body .workspace[data-skill='grammar'] .grammar-count {
 }
 
 /* Pattern cards */
-html body .workspace[data-skill='grammar'] .structure-list {
+html body :is(.workspace, .study-focus)[data-skill='grammar'] .structure-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
 }
-html body .workspace[data-skill='grammar'] [data-group] {
+html body :is(.workspace, .study-focus)[data-skill='grammar'] [data-group] {
   --g: #1860c2;
   --g-soft: #dbeafe;
   --g-ink: #124b9a;
 }
 html
   body
-  .workspace[data-skill='grammar']
+  :is(.workspace, .study-focus)[data-skill='grammar']
   :is(
     [data-group='to-v'],
     [data-group='v-ing'],
@@ -269,26 +307,29 @@ html
   --g-soft: #d1fae5;
   --g-ink: #065f46;
 }
-html body .workspace[data-skill='grammar'] :is([data-group='habits'], [data-group='compare']) {
+html
+  body
+  :is(.workspace, .study-focus)[data-skill='grammar']
+  :is([data-group='habits'], [data-group='compare']) {
   --g: #d97706;
   --g-soft: #fef3c7;
   --g-ink: #92400e;
 }
 html
   body
-  .workspace[data-skill='grammar']
+  :is(.workspace, .study-focus)[data-skill='grammar']
   :is([data-group='time'], [data-group='it-there'], [data-group='academic']) {
   --g: #0891b2;
   --g-soft: #cffafe;
   --g-ink: #155e75;
 }
-html.dark body .workspace[data-skill='grammar'] [data-group] {
+html.dark body :is(.workspace, .study-focus)[data-skill='grammar'] [data-group] {
   --g-soft: rgb(24 96 194 / 28%);
   --g-ink: #bfdbfe;
 }
 html.dark
   body
-  .workspace[data-skill='grammar']
+  :is(.workspace, .study-focus)[data-skill='grammar']
   :is(
     [data-group='to-v'],
     [data-group='v-ing'],
@@ -299,18 +340,21 @@ html.dark
   --g-soft: rgb(5 150 105 / 24%);
   --g-ink: #a7f3d0;
 }
-html.dark body .workspace[data-skill='grammar'] :is([data-group='habits'], [data-group='compare']) {
+html.dark
+  body
+  :is(.workspace, .study-focus)[data-skill='grammar']
+  :is([data-group='habits'], [data-group='compare']) {
   --g-soft: rgb(217 119 6 / 24%);
   --g-ink: #fde68a;
 }
 html.dark
   body
-  .workspace[data-skill='grammar']
+  :is(.workspace, .study-focus)[data-skill='grammar']
   :is([data-group='time'], [data-group='it-there'], [data-group='academic']) {
   --g-soft: rgb(8 145 178 / 26%);
   --g-ink: #a5f3fc;
 }
-html body .workspace[data-skill='grammar'] .structure-card {
+html body :is(.workspace, .study-focus)[data-skill='grammar'] .structure-card {
   position: relative;
   display: grid;
   align-content: start;
@@ -325,14 +369,14 @@ html body .workspace[data-skill='grammar'] .structure-card {
   content-visibility: auto;
   contain-intrinsic-size: auto 220px;
 }
-html body .workspace[data-skill='grammar'] .structure-card::before {
+html body :is(.workspace, .study-focus)[data-skill='grammar'] .structure-card::before {
   content: '';
   position: absolute;
   inset: 0 auto 0 0;
   width: 4px;
   background: var(--g);
 }
-html body .workspace[data-skill='grammar'] .structure-card-top {
+html body :is(.workspace, .study-focus)[data-skill='grammar'] .structure-card-top {
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
@@ -340,7 +384,7 @@ html body .workspace[data-skill='grammar'] .structure-card-top {
   gap: 10px;
   min-width: 0;
 }
-html body .workspace[data-skill='grammar'] .structure-card-top .lesson-number {
+html body :is(.workspace, .study-focus)[data-skill='grammar'] .structure-card-top .lesson-number {
   flex: none;
   min-width: 44px;
   padding: 4px 10px;
@@ -350,10 +394,14 @@ html body .workspace[data-skill='grammar'] .structure-card-top .lesson-number {
   font-weight: 800;
   text-align: center;
 }
-html.dark body .workspace[data-skill='grammar'] .structure-card-top .lesson-number {
+html.dark
+  body
+  :is(.workspace, .study-focus)[data-skill='grammar']
+  .structure-card-top
+  .lesson-number {
   background: #2f6fd0;
 }
-html body .workspace[data-skill='grammar'] .structure-card-top .badge {
+html body :is(.workspace, .study-focus)[data-skill='grammar'] .structure-card-top .badge {
   display: block;
   flex: 0 1 auto;
   min-width: 0;
@@ -366,7 +414,7 @@ html body .workspace[data-skill='grammar'] .structure-card-top .badge {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-html body .workspace[data-skill='grammar'] .structure-card h2 {
+html body :is(.workspace, .study-focus)[data-skill='grammar'] .structure-card h2 {
   margin: 0;
   padding: 12px 14px;
   border-radius: 12px;
@@ -376,11 +424,11 @@ html body .workspace[data-skill='grammar'] .structure-card h2 {
   font-weight: 800;
   overflow-wrap: anywhere;
 }
-html body .workspace[data-skill='grammar'] .structure-meaning {
+html body :is(.workspace, .study-focus)[data-skill='grammar'] .structure-meaning {
   margin: 0;
   font-weight: 600;
 }
-html body .workspace[data-skill='grammar'] .structure-example-row {
+html body :is(.workspace, .study-focus)[data-skill='grammar'] .structure-example-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -390,11 +438,11 @@ html body .workspace[data-skill='grammar'] .structure-example-row {
   border-radius: 0 12px 12px 0;
   background: color-mix(in srgb, #0e8581 7%, transparent);
 }
-html body .workspace[data-skill='grammar'] .structure-example {
+html body :is(.workspace, .study-focus)[data-skill='grammar'] .structure-example {
   margin: 0;
   min-width: 0;
 }
-html body .workspace[data-skill='grammar'] .structure-example mark {
+html body :is(.workspace, .study-focus)[data-skill='grammar'] .structure-example mark {
   padding: 1px 6px;
   border: 1px solid var(--gr-mark-line);
   border-radius: 6px;
@@ -404,7 +452,7 @@ html body .workspace[data-skill='grammar'] .structure-example mark {
 }
 
 /* Practice */
-html body .workspace[data-skill='grammar'] .panel.flashcard {
+html body :is(.workspace, .study-focus)[data-skill='grammar'] .panel.flashcard {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
@@ -419,7 +467,7 @@ html body .workspace[data-skill='grammar'] .panel.flashcard {
     linear-gradient(90deg, #1860c2, #0e8581) border-box;
   box-shadow: 0 18px 40px -18px rgb(11 41 82 / 38%);
 }
-html body .workspace[data-skill='grammar'] .grammar-quiz-head {
+html body :is(.workspace, .study-focus)[data-skill='grammar'] .grammar-quiz-head {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -430,16 +478,16 @@ html body .workspace[data-skill='grammar'] .grammar-quiz-head {
   font-size: 1rem;
   font-weight: 800;
 }
-html body .workspace[data-skill='grammar'] .flashcard .structure-meaning {
+html body :is(.workspace, .study-focus)[data-skill='grammar'] .flashcard .structure-meaning {
   padding: 12px 14px;
   border-radius: 12px;
   background: var(--gr-hint);
 }
-html body .workspace[data-skill='grammar'] .flashcard .structure-example {
+html body :is(.workspace, .study-focus)[data-skill='grammar'] .flashcard .structure-example {
   font-size: 1.25rem;
   line-height: 1.7;
 }
-html body .workspace[data-skill='grammar'] .structure-blank {
+html body :is(.workspace, .study-focus)[data-skill='grammar'] .structure-blank {
   min-width: 5.5rem;
   padding: 0 10px;
   border: 2px dashed #1860c2;
@@ -448,11 +496,11 @@ html body .workspace[data-skill='grammar'] .structure-blank {
   color: #1860c2;
   text-align: center;
 }
-html.dark body .workspace[data-skill='grammar'] .structure-blank {
+html.dark body :is(.workspace, .study-focus)[data-skill='grammar'] .structure-blank {
   border-color: #60a5fa;
   color: #93c5fd;
 }
-html body .workspace[data-skill='grammar'] .flashcard .choice-grid {
+html body :is(.workspace, .study-focus)[data-skill='grammar'] .flashcard .choice-grid {
   display: grid;
   width: 100%;
   max-width: none;
@@ -460,7 +508,7 @@ html body .workspace[data-skill='grammar'] .flashcard .choice-grid {
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: 12px;
 }
-html body .workspace[data-skill='grammar'] .flashcard .choice-grid button {
+html body :is(.workspace, .study-focus)[data-skill='grammar'] .flashcard .choice-grid button {
   min-height: 56px;
   padding: 10px 14px;
   border: 2px solid var(--gr-ice-line);
@@ -469,72 +517,87 @@ html body .workspace[data-skill='grammar'] .flashcard .choice-grid button {
   font-size: 1.05rem;
   font-weight: 700;
 }
-html body .workspace[data-skill='grammar'] .flashcard .choice-grid button:hover:not(:disabled) {
+html
+  body
+  :is(.workspace, .study-focus)[data-skill='grammar']
+  .flashcard
+  .choice-grid
+  button:hover:not(:disabled) {
   border-color: #1860c2;
   transform: translateY(-2px);
 }
-html body .workspace[data-skill='grammar'] .flashcard .choice-grid button.right {
+html body :is(.workspace, .study-focus)[data-skill='grammar'] .flashcard .choice-grid button.right {
   border-color: var(--gr-ok-line);
   background: var(--gr-ok-bg);
   color: var(--gr-ok-ink);
   opacity: 1;
 }
-html body .workspace[data-skill='grammar'] .flashcard .choice-grid button.wrong {
+html body :is(.workspace, .study-focus)[data-skill='grammar'] .flashcard .choice-grid button.wrong {
   border-color: var(--gr-bad-line);
   background: var(--gr-bad-bg);
   color: var(--gr-bad-ink);
   opacity: 1;
 }
-html body .workspace[data-skill='grammar'] .flashcard .choice-grid button:focus-visible {
+html
+  body
+  :is(.workspace, .study-focus)[data-skill='grammar']
+  .flashcard
+  .choice-grid
+  button:focus-visible {
   outline: 3px solid #1860c2;
   outline-offset: 2px;
 }
 
 @media (max-width: 780px) {
-  html body .workspace[data-skill='grammar'] .structure-list {
+  html body :is(.workspace, .study-focus)[data-skill='grammar'] .structure-list {
     grid-template-columns: 1fr;
   }
 }
 @media (max-width: 640px) {
-  html body .workspace[data-skill='grammar'] .grammar-hero {
+  html body :is(.workspace, .study-focus)[data-skill='grammar'] .grammar-hero {
     padding: 14px;
   }
-  html body .workspace[data-skill='grammar'] .grammar-parts {
+  html body :is(.workspace, .study-focus)[data-skill='grammar'] .grammar-parts {
     gap: 8px;
   }
-  html body .workspace[data-skill='grammar'] .grammar-parts button {
+  html body :is(.workspace, .study-focus)[data-skill='grammar'] .grammar-parts button {
     padding: 10px;
     gap: 8px;
   }
-  html body .workspace[data-skill='grammar'] .grammar-parts button .line-tile {
+  html body :is(.workspace, .study-focus)[data-skill='grammar'] .grammar-parts button .line-tile {
     display: none;
   }
-  html body .workspace[data-skill='grammar'] .grammar-bar .tabs {
+  html body :is(.workspace, .study-focus)[data-skill='grammar'] .grammar-bar .tabs {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     width: 100%;
   }
-  html body .workspace[data-skill='grammar'] .grammar-bar .filters {
+  html body :is(.workspace, .study-focus)[data-skill='grammar'] .grammar-bar .filters {
     flex-basis: 100%;
   }
-  html body .workspace[data-skill='grammar'] .grammar-count {
+  html body :is(.workspace, .study-focus)[data-skill='grammar'] .grammar-count {
     margin-left: 0;
     white-space: normal;
   }
-  html body .workspace[data-skill='grammar'] .panel.flashcard {
+  html body :is(.workspace, .study-focus)[data-skill='grammar'] .panel.flashcard {
     padding: 16px;
   }
-  html body .workspace[data-skill='grammar'] .flashcard .choice-grid {
+  html body :is(.workspace, .study-focus)[data-skill='grammar'] .flashcard .choice-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html body .workspace[data-skill='grammar'] * {
+  html body :is(.workspace, .study-focus)[data-skill='grammar'] * {
     transition: none !important;
   }
-  html body .workspace[data-skill='grammar'] .grammar-parts button:hover,
-  html body .workspace[data-skill='grammar'] .flashcard .choice-grid button:hover {
+  html body :is(.workspace, .study-focus)[data-skill='grammar'] .grammar-parts button:hover,
+  html
+    body
+    :is(.workspace, .study-focus)[data-skill='grammar']
+    .flashcard
+    .choice-grid
+    button:hover {
     transform: none;
   }
 }

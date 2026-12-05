@@ -42,34 +42,57 @@ test('learners can browse, filter and search the patterns', () => {
   expect(screen.getByRole('status')).toHaveTextContent('Đang hiện 1 / 100 cấu trúc');
 });
 
-test('practice blanks the pattern, marks answers and saves the attempt', async () => {
+test('practice fills the screen, checks each blank at once and saves the attempt', async () => {
   show();
   fireEvent.change(screen.getByRole('combobox', { name: 'Nhóm cấu trúc' }), {
     target: { value: 'degree' },
   });
   fireEvent.click(screen.getByRole('button', { name: 'Luyện tập' }));
   const group = structures.filter((s) => s.group === 'degree');
+  const dialog = screen.getByRole('dialog', { name: 'Luyện mẫu câu' });
+  const rail = within(dialog).getByRole('progressbar', { name: 'Tiến độ bài luyện' });
 
   for (let i = 0; i < group.length; i++) {
-    expect(screen.getByText(`Câu ${i + 1} / ${group.length} · Quá… / đủ…`)).toBeInTheDocument();
-    const hint = screen.getByText(/^Gợi ý nghĩa:/).textContent!;
+    expect(rail).toHaveAttribute('aria-valuetext', `${i}/${group.length} câu`);
+    const hint = within(dialog).getByText(/^Gợi ý nghĩa:/).textContent!;
     const s = group.find((item) => hint.endsWith(item.translation))!;
-    // Answer the first question wrongly, the rest correctly.
-    fireEvent.click(screen.getByRole('button', { name: i === 0 ? s.options[0] : s.key }));
-    if (i === 0) {
-      expect(screen.getByRole('status')).toHaveTextContent(`Chưa đúng. Đáp án: ${s.key}`);
-      expect(screen.getByRole('button', { name: `${s.key} ✓` })).toBeDisabled();
-    } else expect(screen.getByRole('status')).toHaveTextContent('Đúng!');
+    expect(within(dialog).getByRole('heading', { level: 2 })).toHaveFocus();
+    const check = within(dialog).getByRole('button', { name: 'Kiểm tra' });
+    expect(check).toBeDisabled();
+    // The first answer is wrong, the second is skipped, the rest are right.
+    if (i === 1) fireEvent.click(within(dialog).getByRole('button', { name: 'Bỏ qua' }));
+    else {
+      fireEvent.click(within(dialog).getByRole('button', { name: i === 0 ? s.options[0] : s.key }));
+      fireEvent.click(check);
+    }
+    const verdict = i === 0 ? 'Chưa đúng' : i === 1 ? 'Đã bỏ qua' : 'Chính xác!';
+    expect(within(dialog).getByText(verdict, { selector: 'strong' })).toBeInTheDocument();
+    // After checking, the blank holds the right words and the tiles are locked.
+    expect(within(dialog).getByText(s.key, { selector: 'mark' })).toBeInTheDocument();
+    expect(
+      within(dialog).getByRole('group', { name: 'Chọn từ điền vào chỗ trống' }),
+    ).toBeDisabled();
     fireEvent.click(
-      screen.getByRole('button', { name: i + 1 < group.length ? 'Câu tiếp' : 'Xem kết quả' }),
+      within(dialog).getByRole('button', {
+        name: i + 1 < group.length ? 'Tiếp tục' : 'Xem kết quả',
+      }),
     );
   }
 
-  expect(await screen.findByRole('heading', { name: 'Kết quả: 4 / 5' })).toBeInTheDocument();
+  expect(await screen.findByRole('heading', { name: 'Kết quả: 3 / 5' })).toHaveFocus();
   await waitFor(async () => {
     const [attempt] = await db.attempts.where('skill').equals('grammar').toArray();
-    expect(attempt).toMatchObject({ score: 80, label: 'Cấu trúc câu · Quá… / đủ…' });
+    expect(attempt).toMatchObject({ score: 60, label: 'Cấu trúc câu · Quá… / đủ…' });
   });
+});
+
+test('Esc leaves the practice and gives the focus back to the practice button', () => {
+  show();
+  fireEvent.click(screen.getByRole('button', { name: 'Luyện tập' }));
+  expect(screen.getByRole('dialog', { name: 'Luyện mẫu câu' })).toBeInTheDocument();
+  fireEvent.keyDown(document.body, { key: 'Escape' });
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Luyện tập' })).toHaveFocus();
 });
 
 test('the tenses cover the twelve tenses plus be going to, each with a check that has one right answer', () => {

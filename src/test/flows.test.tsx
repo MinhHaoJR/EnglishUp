@@ -18,6 +18,8 @@ import {
 } from '../data/content';
 import { exportCSV, importCSV } from '../services/csv';
 import { byLevel } from '../components/LessonBrowser';
+import { isCorrect, optionsOf } from '../components/Questions';
+import type { Question } from '../data/schema';
 import { useAuth } from '../services/auth';
 beforeEach(async () => {
   await resetData();
@@ -39,6 +41,32 @@ async function startVocabulary() {
 }
 async function verifyAttempt(skill: string) {
   await waitFor(async () => expect(await db.attempts.where('skill').equals(skill).count()).toBe(1));
+}
+/** Answers the question on screen correctly: its tile, or its first answer typed in. */
+function answerRight(q: Question, en = true) {
+  const options = optionsOf(q);
+  if (options.length) {
+    const tiles = screen.getByRole('group', { name: en ? 'Choose an answer' : 'Chọn đáp án' });
+    const right = options.find((option) => isCorrect(q, option));
+    fireEvent.click(within(tiles).getByRole('button', { name: right }));
+  } else
+    fireEvent.change(
+      screen.getByRole('textbox', { name: en ? 'Your answer' : 'Câu trả lời của bạn' }),
+      { target: { value: q.answers[0] } },
+    );
+}
+/** Checks every question of a lesson with its right answer, one verdict at a time. */
+function checkAll(questions: Question[], en = true) {
+  questions.forEach((q, n) => {
+    answerRight(q, en);
+    fireEvent.click(screen.getByRole('button', { name: en ? 'Check answer' : 'Kiểm tra' }));
+    expect(
+      screen.getByText(en ? 'Correct!' : 'Chính xác!', { selector: 'strong' }),
+    ).toBeInTheDocument();
+    const last = n + 1 === questions.length;
+    const go = en ? (last ? 'See result' : 'Continue') : last ? 'Xem kết quả' : 'Tiếp tục';
+    fireEvent.click(screen.getByRole('button', { name: go }));
+  });
 }
 test('vocabulary advances a card, schedules it and persists the attempt', async () => {
   show(<Vocabulary />);
@@ -161,72 +189,87 @@ test('Vietnamese topics and accent-free search include custom imported topics', 
   expect(screen.getAllByRole('article')).toHaveLength(1);
   expect(screen.getByRole('heading', { name: /widget/ })).toBeInTheDocument();
 });
-test('reading answers multiple choice, then marks the answers in the passage, translates it and logs the score', async () => {
+test('reading checks each answer at once, marks its sentence in the passage, then translates and logs the score', async () => {
   show(<Reading />);
   fireEvent.click(screen.getAllByRole('button', { name: /Start practice/ })[0]);
   const lesson = byLevel(readings)[0];
+  const total = lesson.questions.length;
+  const markTitles = () =>
+    screen
+      .queryAllByTitle(/^Question \d/)
+      .map((m) => m.title)
+      .join(', ');
+  // The lesson fills the screen and opens on its passage.
+  expect(screen.getByRole('dialog', { name: `Reading: ${lesson.title}` })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: lesson.title })).toHaveFocus();
   // Nothing is marked or translated before checking.
   expect(screen.queryByRole('heading', { name: 'Vietnamese translation' })).not.toBeInTheDocument();
-  expect(screen.queryAllByTitle(/^Question \d/)).toHaveLength(0);
-  // Questions come one at a time; the pager moves on with "Next question".
-  for (const q of lesson.questions) {
+  expect(markTitles()).toBe('');
+  for (const [n, q] of lesson.questions.entries()) {
+    expect(screen.getByRole('button', { name: 'Check answer' })).toBeDisabled();
+    answerRight(q);
+    fireEvent.click(screen.getByRole('button', { name: 'Check answer' }));
+    expect(screen.getByText('Correct!', { selector: 'strong' })).toBeInTheDocument();
+    // Each verdict marks its answer sentence in the passage straight away.
+    expect(markTitles()).toContain(`Question ${n + 1}`);
     fireEvent.click(
-      within(
-        screen.getByRole('group', { name: `${lesson.questions.indexOf(q) + 1}. ${q.prompt}` }),
-      ).getByRole('radio', { name: q.answers[0] }),
+      screen.getByRole('button', { name: n + 1 < total ? 'Continue' : 'See result' }),
     );
-    const next = screen.getByRole('button', { name: /Next question/ });
-    if (!next.hasAttribute('disabled')) fireEvent.click(next);
   }
-  fireEvent.click(screen.getByRole('button', { name: 'Check answer' }));
   await verifyAttempt('reading');
   expect((await db.attempts.toArray())[0].score).toBe(100);
-  expect(await screen.findByText(/Session complete · 100/)).toBeInTheDocument();
-  // Each question's answer sentence is marked in the passage, and the Vietnamese translation appears below it.
-  const marks = screen.getAllByTitle(/^Question \d/);
-  expect(marks.length).toBeGreaterThan(0);
-  const titles = marks.map((m) => m.title).join(', ');
-  lesson.questions.forEach((_, n) => expect(titles).toContain(`Question ${n + 1}`));
+  expect(await screen.findByRole('heading', { name: `Result: ${total} / ${total}` })).toHaveFocus();
+  // The Vietnamese translation opens with the result.
   expect(screen.getByRole('heading', { name: 'Vietnamese translation' })).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: 'Continue →' }));
-  expect(screen.getByRole('heading', { name: byLevel(readings)[1].title })).toBeInTheDocument();
-  expect(screen.queryByText(/Session complete/)).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Next lesson' }));
+  const next = byLevel(readings)[1];
+  expect(screen.getByRole('dialog', { name: `Reading: ${next.title}` })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: next.title })).toHaveFocus();
+  expect(screen.queryByRole('heading', { name: /^Result/ })).not.toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Check answer' })).toBeDisabled();
   expect(await db.attempts.count()).toBe(1);
 });
-test('listening gates transcript until answers are submitted', async () => {
+test('listening keeps the transcript locked until every answer is checked', async () => {
   show(<Listening />);
   fireEvent.click(screen.getAllByRole('button', { name: /Start practice/ })[0]);
-  expect(screen.getByText('The transcript unlocks after you answer.')).toBeInTheDocument();
   // The list shows the easiest level first.
   const [first, second] = listenings.filter((lesson) => lesson.level === 'A1');
-  for (const q of first.questions) {
-    fireEvent.click(screen.getByRole('radio', { name: q.answers[0] }));
-    const next = screen.getByRole('button', { name: /Next question/ });
-    if (!next.hasAttribute('disabled')) fireEvent.click(next);
-  }
-  fireEvent.click(screen.getByRole('button', { name: 'Check answer' }));
+  expect(screen.getByRole('dialog', { name: `Listening: ${first.title}` })).toBeInTheDocument();
+  const lock = 'The transcript opens once you finish the questions.';
+  expect(screen.getByText(lock)).toBeInTheDocument();
+  checkAll(first.questions);
   await verifyAttempt('listening');
   expect(await screen.findByRole('heading', { name: 'Transcript' })).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: 'Continue →' }));
+  expect(screen.queryByText(lock)).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Next lesson' }));
   expect(screen.getByRole('heading', { name: second.title })).toBeInTheDocument();
   expect(screen.queryByRole('heading', { name: 'Transcript' })).not.toBeInTheDocument();
 });
-test('speaking unsupported-API flow completes with explicit self-assessment', async () => {
+test('speaking without recognition finishes with an explicit self-assessment', async () => {
   show(<Speaking />);
   fireEvent.click(screen.getAllByRole('button', { name: /Start practice/ })[0]);
+  // Step 1, speak: the test browser has no speech recognition.
   expect(screen.getByText(/Recognition is unsupported/)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Assess myself' }));
+  // Step 2, reflect: finishing waits for the confirmation.
   fireEvent.click(screen.getByLabelText('I said all the words.'));
+  const finish = screen.getByRole('button', { name: 'Finish session' });
+  expect(finish).toBeDisabled();
   fireEvent.click(screen.getByLabelText('I practiced aloud and completed my self-assessment.'));
-  fireEvent.click(screen.getByRole('button', { name: 'Finish session' }));
+  fireEvent.click(finish);
   await verifyAttempt('speaking');
-  expect((await db.attempts.toArray())[0].label).toContain('self-assessed');
-  fireEvent.click(await screen.findByRole('button', { name: 'Continue →' }));
+  expect((await db.attempts.toArray())[0]).toMatchObject({
+    score: 33,
+    label: expect.stringContaining('self-assessed'),
+  });
+  expect(await screen.findByRole('heading', { name: 'Result: 33%' })).toHaveFocus();
+  fireEvent.click(screen.getByRole('button', { name: 'Next lesson' }));
   expect(
     screen.getByRole('heading', {
       name: byLevel(speakingPrompts).filter((p) => p.mode === 'read')[1].title,
     }),
   ).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Assess myself' }));
   expect(
     screen.getByLabelText('I practiced aloud and completed my self-assessment.'),
   ).not.toBeChecked();
@@ -336,9 +379,9 @@ test('continue writing opens the next prompt and keeps the saved draft and attem
   const editor = screen.getByRole('textbox', { name: 'Draft' });
   await waitFor(() => expect(editor).toBeEnabled());
   fireEvent.change(editor, { target: { value: 'Dear Mai, let us meet in the park tomorrow.' } });
-  expect(screen.queryByRole('button', { name: 'Continue →' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Next task' })).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Get feedback & save' }));
-  fireEvent.click(await screen.findByRole('button', { name: 'Continue →' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Next task' }));
   expect(
     screen.getByRole('heading', { name: byLevel(writingPrompts)[1].title }),
   ).toBeInTheDocument();
@@ -354,7 +397,8 @@ test('dictation continues with an empty answer and the previous attempt saved', 
   fireEvent.click(screen.getAllByRole('button', { name: /Start practice/ })[0]);
   fireEvent.change(screen.getByRole('textbox'), { target: { value: byLevel(dictations)[0].text } });
   fireEvent.click(screen.getByRole('button', { name: 'Check answer' }));
-  fireEvent.click(await screen.findByRole('button', { name: 'Continue →' }));
+  expect(screen.getByText('Correct!', { selector: 'strong' })).toBeInTheDocument();
+  fireEvent.click(await screen.findByRole('button', { name: 'Next sentence' }));
   expect(screen.getByRole('textbox')).toHaveValue('');
   fireEvent.change(screen.getByRole('textbox'), { target: { value: byLevel(dictations)[1].text } });
   fireEvent.click(screen.getByRole('button', { name: 'Check answer' }));
@@ -379,21 +423,16 @@ test('the last filtered reading returns to lessons without starting an unrelated
   const last = filtered[filtered.length - 1];
   show(<Reading />);
   fireEvent.click(screen.getAllByRole('button', { name: /Bắt đầu luyện tập/ }).at(-1)!);
-  expect(screen.queryByRole('button', { name: 'Tiếp tục →' })).not.toBeInTheDocument();
-  for (const q of last.questions) {
-    const group = screen.getByRole('group', {
-      name: `${last.questions.indexOf(q) + 1}. ${q.prompt}`,
-    });
-    fireEvent.click(within(group).getByRole('radio', { name: q.answers[0] }));
-    const next = screen.getByRole('button', { name: /Câu tiếp/ });
-    if (!next.hasAttribute('disabled')) fireEvent.click(next);
-  }
-  fireEvent.click(screen.getByRole('button', { name: 'Kiểm tra' }));
-  fireEvent.click(await screen.findByRole('button', { name: 'Về danh sách bài học →' }));
-  expect(screen.getAllByRole('button', { name: /Bắt đầu luyện tập/ })).toHaveLength(
+  checkAll(last.questions, false);
+  // The last lesson of the filter ends with "Done" instead of another lesson.
+  expect(await screen.findByRole('heading', { name: /^Kết quả/ })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Bài tiếp theo' })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Hoàn thành' }));
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(screen.getAllByRole('button', { name: /Bắt đầu luyện tập|Làm lại/ })).toHaveLength(
     filtered.length,
   );
-  expect(await db.attempts.count()).toBe(1);
+  await waitFor(async () => expect(await db.attempts.count()).toBe(1));
 });
 
 test('C1 vocabulary filters, exports and persists a review through backup and restore', async () => {

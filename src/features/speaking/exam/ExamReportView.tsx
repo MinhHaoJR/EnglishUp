@@ -18,16 +18,10 @@ export function ExamReportView({
   report,
   mode,
   answers,
-  examsLeft,
-  onRestart,
-  onDownload,
 }: {
   report: ExamReport;
   mode: ExamMode;
   answers: number;
-  examsLeft: number | null;
-  onRestart: () => void;
-  onDownload: () => void;
 }) {
   const bi = useBi();
   const heading = useRef<HTMLHeadingElement>(null);
@@ -187,24 +181,6 @@ export function ExamReportView({
           </div>
         )}
       </dl>
-
-      <div className="exam-actions">
-        <button type="button" className="primary" onClick={onRestart} disabled={examsLeft === 0}>
-          <SkillIcon skill="sync" size={18} />
-          {bi('Thi lần nữa', 'Take another test')}
-        </button>
-        <button type="button" onClick={onDownload}>
-          <SkillIcon skill="download" size={18} />
-          {bi('Tải báo cáo', 'Download report')}
-        </button>
-        {examsLeft !== null && (
-          <small className="muted">
-            {examsLeft === 0
-              ? bi('Bạn đã dùng hết lượt thi hôm nay.', 'You have used today’s tests.')
-              : bi(`Còn ${examsLeft} lượt thi hôm nay.`, `${examsLeft} tests left today.`)}
-          </small>
-        )}
-      </div>
     </section>
   );
 }

@@ -1,14 +1,31 @@
 import { LessonBrowser, byLevel, useLessonParam } from '../../components/LessonBrowser';
-import { LessonContinue } from '../../components/LessonContinue';
 import { nextLesson } from '../../services/lessonNavigation';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { listenings, dictations } from '../../data/content';
 import type { ListeningLesson } from '../../data/schema';
 import { useApp } from '../../app/store';
 import SkillIcon from '../../components/SkillIcon';
 import { useT, useBi } from '../../i18n';
-import { PageTitle, Notice, useFiltered, useTimer } from '../../components/shared';
-import { Questions, isCorrect } from '../../components/Questions';
+import { PageTitle, Notice, useFiltered } from '../../components/shared';
+import {
+  QuestionFoot,
+  QuestionReview,
+  QuestionStep,
+  isCorrect,
+  scoreOf,
+  useQuestionRun,
+} from '../../components/Questions';
+import {
+  FocusFoot,
+  FocusLayer,
+  FocusResultHead,
+  FocusStats,
+  FocusTop,
+  FocusVerdict,
+  inField,
+  onControl,
+  withModifier,
+} from '../../components/StudyFocus';
 import { DictionaryText } from '../../components/DictionaryText';
 import { WordDiff } from '../../components/WordDiff';
 import { alignWords } from '../../services/diff';
@@ -114,6 +131,10 @@ function Waveform() {
     </svg>
   );
 }
+/**
+ * A listening lesson on the full screen: the player stays on the left, the questions come one at a
+ * time on the right. The transcript opens with the result (or at once, if the settings say so).
+ */
 function ListeningSession({
   lesson,
   onBack,
@@ -125,88 +146,152 @@ function ListeningSession({
   onContinue: () => void;
   hasNext: boolean;
 }) {
-  const t = useT();
   const bi = useBi();
   const settings = useApp((s) => s.settings);
-  const [answers, setAnswers] = useState<Record<string, string>>({});
-  const [submitted, setSubmitted] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const { start } = useTimer(!submitted);
-  const score = Math.round(
-    (lesson.questions.filter((q) => isCorrect(q, answers[q.id] ?? '')).length /
-      lesson.questions.length) *
-      100,
-  );
+  const [saveFailed, setSaveFailed] = useState(false);
+  const title = useRef<HTMLHeadingElement>(null);
+  const resultHeading = useRef<HTMLHeadingElement>(null);
+  const run = useQuestionRun(lesson.questions, {
+    onLeave: onBack,
+    onFinish: (answers, started) => {
+      setSaveFailed(false);
+      logAttempt('listening', scoreOf(lesson.questions, answers), started, lesson.title).catch(() =>
+        setSaveFailed(true),
+      );
+    },
+  });
+  // The lesson opens on its player; the board on its result.
+  useLayoutEffect(() => title.current?.focus(), []);
+  useLayoutEffect(() => {
+    if (run.done) resultHeading.current?.focus();
+  }, [run.done]);
+
+  const reveal = run.done || settings.transcript;
+  const total = lesson.questions.length;
+  const correct = lesson.questions.filter((q) => isCorrect(q, run.answers[q.id] ?? '')).length;
   return (
-    <>
-      <PageTitle onBack={onBack} title={lesson.title} meta={`${lesson.level} · ${lesson.topic}`} />
-      <div className="split">
-        <div className="session-stack">
-          {/* One card: the player, then the transcript's lock note until the learner answers. */}
-          <section className="panel listening-card" aria-labelledby="listening-audio">
-            <Waveform />
-            <div className="listening-card-head">
-              <span className="listening-card-icon" aria-hidden="true">
-                <SkillIcon skill="listening" size={22} />
-              </span>
-              <div>
-                <h2 id="listening-audio">{bi('Bài nghe', 'Audio')}</h2>
-                <small>
-                  {lesson.lines.length} {bi('lượt nói', 'speaking turns')} · {settings.accent}
-                </small>
-              </div>
-            </div>
-            <AudioPlayer lines={lesson.lines} reveal={submitted || settings.transcript} />
-            {!(submitted || settings.transcript) && (
-              <p className="listening-lock">
-                <SkillIcon skill="lock" size={18} />
-                {bi(
-                  'Bản chép lời sẽ mở sau khi bạn trả lời.',
-                  'The transcript unlocks after you answer.',
-                )}
-              </p>
-            )}
-          </section>
-          {(submitted || settings.transcript) && (
-            <section className="panel">
-              <h2>{bi('Bản chép lời', 'Transcript')}</h2>
-              {lesson.lines.map((line, i) => (
-                <div className="transcript-line" key={i}>
-                  <strong>{line.speaker}</strong>
-                  <DictionaryText text={line.text} />
+    <FocusLayer
+      label={bi(`Bài nghe: ${lesson.title}`, `Listening: ${lesson.title}`)}
+      skill="listening"
+    >
+      <FocusTop
+        onBack={onBack}
+        label={bi('Tiến độ bài nghe', 'Listening progress')}
+        done={run.answered}
+        total={total}
+        valueText={bi(`${run.answered}/${total} câu`, `${run.answered} of ${total} questions`)}
+        count={`${Math.min(run.index + 1, total)}/${total}`}
+      />
+      <div className="focus-body is-split">
+        <div className="focus-split">
+          <div className="focus-pane">
+            <section className="focus-sheet listening-card" aria-labelledby="listening-title">
+              <Waveform />
+              <div className="listening-card-head">
+                <span className="listening-card-icon" aria-hidden="true">
+                  <SkillIcon skill="listening" size={22} />
+                </span>
+                <div>
+                  <h2 id="listening-title" ref={title} tabIndex={-1} lang="en">
+                    {lesson.title}
+                  </h2>
+                  <small>
+                    {lesson.level} · {lesson.topic} · {lesson.lines.length}{' '}
+                    {bi('lượt nói', 'speaking turns')} · {settings.accent}
+                  </small>
                 </div>
-              ))}
+              </div>
+              <AudioPlayer lines={lesson.lines} reveal={reveal} />
+              {!reveal && (
+                <p className="listening-lock">
+                  <SkillIcon skill="lock" size={18} />
+                  {bi(
+                    'Bản chép lời sẽ mở khi bạn làm xong các câu hỏi.',
+                    'The transcript opens once you finish the questions.',
+                  )}
+                </p>
+              )}
             </section>
-          )}
+            {reveal && (
+              <section className="focus-sheet" aria-labelledby="listening-transcript">
+                <h2 id="listening-transcript">{bi('Bản chép lời', 'Transcript')}</h2>
+                {lesson.lines.map((line, i) => (
+                  <div className="transcript-line" key={i}>
+                    <strong>{line.speaker}</strong>
+                    <DictionaryText text={line.text} />
+                  </div>
+                ))}
+              </section>
+            )}
+          </div>
+          <div className="focus-pane">
+            {run.done ? (
+              <section className="focus-col study-result" aria-labelledby="listening-result">
+                <FocusResultHead
+                  id="listening-result"
+                  headingRef={resultHeading}
+                  title={`${bi('Kết quả', 'Result')}: ${correct} / ${total}`}
+                  meta={`${lesson.level} · ${lesson.topic}`}
+                />
+                <FocusStats
+                  items={[
+                    {
+                      label: bi('Điểm', 'Score'),
+                      value: `${scoreOf(lesson.questions, run.answers)}%`,
+                      tone: 'primary',
+                    },
+                    { label: bi('Đúng', 'Right'), value: correct, tone: 'success' },
+                    {
+                      label: bi('Sai hoặc bỏ qua', 'Wrong or skipped'),
+                      value: total - correct,
+                      tone: total - correct ? 'danger' : undefined,
+                    },
+                  ]}
+                />
+                <QuestionReview questions={lesson.questions} answers={run.answers} />
+                {saveFailed && (
+                  <Notice error>
+                    {bi(
+                      'Không lưu được kết quả. Bài làm vẫn hiện ở đây; hãy thử làm lại.',
+                      'Could not save the result. It stays here; try the lesson again.',
+                    )}
+                  </Notice>
+                )}
+              </section>
+            ) : (
+              <QuestionStep run={run} skill="listening" />
+            )}
+          </div>
         </div>
-        <section className="panel">
-          <Questions
-            questions={lesson.questions}
-            answers={answers}
-            submitted={submitted}
-            onChange={(id, v) => setAnswers({ ...answers, [id]: v })}
-            checking={busy}
-            onCheck={() => {
-              setBusy(true);
-              void logAttempt('listening', score, start, lesson.title)
-                .then(() => setSubmitted(true))
-                .catch(() => setError(t('error')))
-                .finally(() => setBusy(false));
-            }}
-          />
-          {submitted && (
-            <Notice>
-              {t('result')} · {score}%
-            </Notice>
-          )}
-          {submitted && <LessonContinue onContinue={onContinue} hasNext={hasNext} />}
-          {error && <Notice error>{error}</Notice>}
-        </section>
       </div>
-    </>
+      {run.done ? (
+        <FocusFoot>
+          <button
+            type="button"
+            className="focus-alt"
+            onClick={() => {
+              setSaveFailed(false);
+              run.restart();
+            }}
+          >
+            {bi('Làm lại', 'Try again')}
+          </button>
+          <button
+            type="button"
+            className="primary focus-go"
+            onClick={hasNext ? onContinue : onBack}
+          >
+            {hasNext ? bi('Bài tiếp theo', 'Next lesson') : bi('Hoàn thành', 'Done')}
+          </button>
+        </FocusFoot>
+      ) : (
+        <QuestionFoot run={run} />
+      )}
+    </FocusLayer>
   );
 }
+
+/** Dictation: hear one sentence, write it down, then see each word marked against the original. */
 function DictationSession({
   item,
   onBack,
@@ -220,62 +305,182 @@ function DictationSession({
 }) {
   const t = useT();
   const bi = useBi();
-  const show = useApp((s) => s.settings.transcript);
+  const settings = useApp((s) => s.settings);
   const [answer, setAnswer] = useState('');
-  const [done, setDone] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const { start } = useTimer(!done);
+  const [score, setScore] = useState<number>();
+  const [saveFailed, setSaveFailed] = useState(false);
+  const [start] = useState(Date.now);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const reveal = useRef<HTMLDivElement>(null);
+  const checked = score !== undefined;
+  const words = item.text.split(/\s+/).length;
+  const goOn = hasNext ? onContinue : onBack;
+
+  /** Marks the sentence and saves the score once. */
+  function check() {
+    if (checked || !answer.trim()) return;
+    const result = alignWords(item.text, answer).score;
+    setScore(result);
+    logAttempt('listening', result, start, `Dictation ${item.id}`).catch(() => setSaveFailed(true));
+  }
+
+  useLayoutEffect(() => {
+    if (checked) reveal.current?.focus();
+    else heading.current?.focus();
+  }, [checked]);
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      // Keys typed into the sentence stay there, so Esc never throws a written answer away.
+      if (event.isComposing || inField(event.target) || withModifier(event)) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onBack();
+      } else if (event.key === 'Enter' && checked && !onControl(event.target)) {
+        event.preventDefault();
+        goOn();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
+  const tone = !checked ? 'idle' : score >= 80 ? 'right' : 'wrong';
   return (
-    <>
-      <PageTitle
+    <FocusLayer label={bi('Nghe và chép lại', 'Listen and write')} skill="listening">
+      <FocusTop
         onBack={onBack}
-        title={bi('Nghe và chép lại', 'Listen and write')}
-        meta={`${item.level} · ${item.topic}`}
+        label={bi('Tiến độ câu chép', 'Dictation progress')}
+        done={checked ? 1 : 0}
+        total={1}
+        valueText={checked ? bi('Đã chấm', 'Checked') : bi('Chưa chấm', 'Not checked yet')}
+        count={checked ? '1/1' : '0/1'}
       />
-      <section className="panel">
-        <AudioPlayer lines={[{ speaker: 'Narrator', text: item.text }]} reveal={done || show} />
-        {show && !done && <DictionaryText text={item.text} />}
-        <form
-          className="mt-6"
-          onSubmit={(e) => {
-            e.preventDefault();
-            setBusy(true);
-            void logAttempt(
-              'listening',
-              alignWords(item.text, answer).score,
-              start,
-              `Dictation ${item.id}`,
-            )
-              .then(() => setDone(true))
-              .catch(() => setError(t('error')))
-              .finally(() => setBusy(false));
-          }}
-        >
-          <label>
-            {t('answer')}
-            <textarea
-              maxLength={3000}
-              value={answer}
-              disabled={done}
-              onChange={(e) => setAnswer(e.target.value)}
+      <div className="focus-body">
+        <div className="focus-col">
+          <p className="focus-eyebrow">
+            <span className="focus-mode">
+              <SkillIcon skill="listening" size={18} />
+              {bi('Chép chính tả', 'Dictation')}
+            </span>
+            <span className="focus-meta">
+              {item.level} · {item.topic} · {words} {bi('từ', 'words')}
+            </span>
+          </p>
+          <h2 id="dictation-prompt" ref={heading} tabIndex={-1} className="focus-question">
+            {bi('Nghe rồi chép lại đúng câu bạn nghe được', 'Listen, then write the sentence down')}
+          </h2>
+          <section className="focus-sheet listening-card" aria-label={bi('Bài nghe', 'Audio')}>
+            <Waveform />
+            <AudioPlayer
+              lines={[{ speaker: 'Narrator', text: item.text }]}
+              reveal={checked || settings.transcript}
             />
-          </label>
-          <button className="primary mt-4" disabled={done || busy || !answer.trim()}>
-            {t('check')}
-          </button>
-        </form>
-        {done && (
+          </section>
+          {settings.transcript && !checked && <DictionaryText text={item.text} />}
+          <form
+            className="focus-editor"
+            onSubmit={(event) => {
+              event.preventDefault();
+              check();
+            }}
+          >
+            <div className="focus-editor-head">
+              <label htmlFor="dictation-answer">
+                <strong>{t('answer')}</strong>
+              </label>
+              <span className="focus-meta">
+                {bi(
+                  'Enter để kiểm tra · Shift+Enter xuống dòng',
+                  'Enter checks · Shift+Enter adds a line',
+                )}
+              </span>
+            </div>
+            <textarea
+              id="dictation-answer"
+              className="focus-textarea is-short"
+              lang="en"
+              spellCheck={false}
+              autoCapitalize="off"
+              autoCorrect="off"
+              maxLength={3000}
+              aria-describedby="dictation-prompt"
+              value={answer}
+              disabled={checked}
+              onChange={(event) => setAnswer(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+                  event.preventDefault();
+                  check();
+                }
+              }}
+            />
+          </form>
+          {checked && (
+            <div ref={reveal} tabIndex={-1} className="focus-reveal-group">
+              <WordDiff target={item.text} actual={answer} />
+              <div className={`focus-reveal is-${tone}`}>
+                <p className="focus-reveal-label">{bi('Câu gốc', 'The sentence')}</p>
+                <DictionaryText text={item.text} />
+              </div>
+            </div>
+          )}
+          {saveFailed && (
+            <Notice error>
+              {bi(
+                'Không lưu được kết quả. Bài làm vẫn hiện ở đây.',
+                'Could not save the result. It stays here.',
+              )}
+            </Notice>
+          )}
+        </div>
+      </div>
+      <FocusFoot tone={tone}>
+        {!checked ? (
           <>
-            <WordDiff target={item.text} actual={answer} />
-            <DictionaryText text={item.text} />
-            <Notice>{t('result')}</Notice>
-            <LessonContinue onContinue={onContinue} hasNext={hasNext} />
+            <p className="focus-status">
+              {bi(
+                'Nghe bao nhiêu lần cũng được, rồi chép lại.',
+                'Play it as often as you like, then write it down.',
+              )}
+            </p>
+            <button
+              type="button"
+              className="primary focus-go"
+              disabled={!answer.trim()}
+              aria-keyshortcuts="Enter"
+              onClick={check}
+            >
+              {t('check')}
+            </button>
+          </>
+        ) : (
+          <>
+            <FocusVerdict
+              tone={tone}
+              title={
+                score === 100 ? bi('Chính xác!', 'Correct!') : `${bi('Đúng', 'Accuracy')} ${score}%`
+              }
+              detail={
+                score === 100
+                  ? undefined
+                  : bi(
+                      'Xem các từ được đánh dấu rồi nghe lại.',
+                      'Look at the marked words, then listen again.',
+                    )
+              }
+            />
+            <button
+              type="button"
+              className="primary focus-go"
+              aria-keyshortcuts="Enter"
+              onClick={goOn}
+            >
+              {hasNext ? bi('Câu tiếp theo', 'Next sentence') : bi('Hoàn thành', 'Done')}
+            </button>
           </>
         )}
-        {error && <Notice error>{error}</Notice>}
-      </section>
-    </>
+      </FocusFoot>
+    </FocusLayer>
   );
 }
 export default function Listening() {

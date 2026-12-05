@@ -1,15 +1,15 @@
 /* Listening practice: one player card (header, play controls, replay chips, transcript lock). */
-html body .workspace[data-skill='listening'] .listening-card {
+html body :is(.workspace, .study-focus)[data-skill='listening'] .listening-card {
   display: grid;
   gap: 18px;
   padding: 22px 24px;
 }
-html body .workspace[data-skill='listening'] .listening-card-head {
+html body :is(.workspace, .study-focus)[data-skill='listening'] .listening-card-head {
   display: flex;
   align-items: center;
   gap: 12px;
 }
-html body .workspace[data-skill='listening'] .listening-card-icon {
+html body :is(.workspace, .study-focus)[data-skill='listening'] .listening-card-icon {
   display: inline-grid;
   flex: none;
   place-items: center;
@@ -19,23 +19,23 @@ html body .workspace[data-skill='listening'] .listening-card-icon {
   background: linear-gradient(135deg, #1860c2 0%, #0e8581 100%);
   color: #ffffff;
 }
-html body .workspace[data-skill='listening'] .listening-card-head h2 {
+html body :is(.workspace, .study-focus)[data-skill='listening'] .listening-card-head h2 {
   margin: 0;
   font-size: 1.125rem;
 }
-html body .workspace[data-skill='listening'] .listening-card-head small {
+html body :is(.workspace, .study-focus)[data-skill='listening'] .listening-card-head small {
   color: var(--muted);
   font-size: 0.8125rem;
 }
 
 /* Controls: a large play pill, a round stop, and the speed switch on the right. */
-html body .workspace[data-skill='listening'] .audio-main {
+html body :is(.workspace, .study-focus)[data-skill='listening'] .audio-main {
   gap: 10px;
   padding: 14px;
   border-radius: 16px;
   background: color-mix(in srgb, var(--primary) 5%, var(--panel));
 }
-html body .workspace[data-skill='listening'] .audio-play {
+html body :is(.workspace, .study-focus)[data-skill='listening'] .audio-play {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -43,7 +43,7 @@ html body .workspace[data-skill='listening'] .audio-play {
   padding: 0 24px;
   border-radius: 999px;
 }
-html body .workspace[data-skill='listening'] .audio-stop {
+html body :is(.workspace, .study-focus)[data-skill='listening'] .audio-stop {
   display: inline-grid;
   place-items: center;
   width: 48px;
@@ -55,17 +55,17 @@ html body .workspace[data-skill='listening'] .audio-stop {
   background: var(--panel);
   color: var(--ink);
 }
-html body .workspace[data-skill='listening'] .audio-stop:hover {
+html body :is(.workspace, .study-focus)[data-skill='listening'] .audio-stop:hover {
   border-color: var(--primary);
   color: var(--primary);
 }
-html body .workspace[data-skill='listening'] .audio-speed {
+html body :is(.workspace, .study-focus)[data-skill='listening'] .audio-speed {
   padding: 3px;
   gap: 2px;
   border-radius: 999px;
   background: var(--panel);
 }
-html body .workspace[data-skill='listening'] .audio-speed button {
+html body :is(.workspace, .study-focus)[data-skill='listening'] .audio-speed button {
   min-height: 40px;
   padding: 0 14px;
   border: 0;
@@ -73,29 +73,33 @@ html body .workspace[data-skill='listening'] .audio-speed button {
   color: var(--muted);
   font-weight: 600;
 }
-html body .workspace[data-skill='listening'] .audio-speed button + button {
+html body :is(.workspace, .study-focus)[data-skill='listening'] .audio-speed button + button {
   border-left: 0;
 }
-html body .workspace[data-skill='listening'] .audio-speed button[aria-pressed='true'] {
+html
+  body
+  :is(.workspace, .study-focus)[data-skill='listening']
+  .audio-speed
+  button[aria-pressed='true'] {
   background: var(--primary);
   color: #ffffff;
 }
 
 /* Replay chips: small rounded squares under a quiet label. */
-html body .workspace[data-skill='listening'] .audio-lines {
+html body :is(.workspace, .study-focus)[data-skill='listening'] .audio-lines {
   gap: 10px;
   padding-top: 0;
   border-top: 0;
 }
-html body .workspace[data-skill='listening'] .audio-lines p {
+html body :is(.workspace, .study-focus)[data-skill='listening'] .audio-lines p {
   color: var(--muted);
   font-size: 0.8125rem;
   font-weight: 600;
 }
-html body .workspace[data-skill='listening'] .audio-line-buttons {
+html body :is(.workspace, .study-focus)[data-skill='listening'] .audio-line-buttons {
   gap: 6px;
 }
-html body .workspace[data-skill='listening'] .audio-line-buttons button {
+html body :is(.workspace, .study-focus)[data-skill='listening'] .audio-line-buttons button {
   min-width: 40px;
   min-height: 40px;
   padding: 0 10px;
@@ -106,14 +110,14 @@ html body .workspace[data-skill='listening'] .audio-line-buttons button {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-html body .workspace[data-skill='listening'] .audio-line-buttons button:hover {
+html body :is(.workspace, .study-focus)[data-skill='listening'] .audio-line-buttons button:hover {
   border-color: var(--primary);
   background: color-mix(in srgb, var(--primary) 8%, var(--panel));
   color: var(--primary);
 }
 
 /* Transcript lock: a quiet footer inside the same card. */
-html body .workspace[data-skill='listening'] .listening-lock {
+html body :is(.workspace, .study-focus)[data-skill='listening'] .listening-lock {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -124,13 +128,13 @@ html body .workspace[data-skill='listening'] .listening-lock {
   color: var(--muted);
   font-size: 0.875rem;
 }
-html body .workspace[data-skill='listening'] .listening-lock svg {
+html body :is(.workspace, .study-focus)[data-skill='listening'] .listening-lock svg {
   flex: none;
   color: var(--primary);
 }
 
 /* ---------- Audio Studio: the player card is a brand-gradient stage with a faint sound wave ---------- */
-html body .workspace[data-skill='listening'] .listening-card {
+html body :is(.workspace, .study-focus)[data-skill='listening'] .listening-card {
   position: relative;
   overflow: hidden;
   border: 0;
@@ -138,15 +142,19 @@ html body .workspace[data-skill='listening'] .listening-card {
   color: #ffffff;
   box-shadow: 0 14px 30px -14px rgb(11 41 82 / 55%);
 }
-html.dark body .workspace[data-skill='listening'] .listening-card {
+html.dark body :is(.workspace, .study-focus)[data-skill='listening'] .listening-card {
   background: linear-gradient(142deg, #071936 0%, #12468a 50%, #0b515b 100%);
   box-shadow: 0 14px 30px -14px rgb(0 0 0 / 70%);
 }
-html body .workspace[data-skill='listening'] .listening-card > :not(.listening-wave) {
+html
+  body
+  :is(.workspace, .study-focus)[data-skill='listening']
+  .listening-card
+  > :not(.listening-wave) {
   position: relative;
   z-index: 1;
 }
-html body .workspace[data-skill='listening'] .listening-wave {
+html body :is(.workspace, .study-focus)[data-skill='listening'] .listening-wave {
   position: absolute;
   right: -10px;
   bottom: 0;
@@ -156,30 +164,34 @@ html body .workspace[data-skill='listening'] .listening-wave {
   opacity: 0.12;
   pointer-events: none;
 }
-html body .workspace[data-skill='listening'] .listening-card h2,
-html body .workspace[data-skill='listening'] .listening-card-head small {
+html body :is(.workspace, .study-focus)[data-skill='listening'] .listening-card h2,
+html body :is(.workspace, .study-focus)[data-skill='listening'] .listening-card-head small {
   color: #ffffff;
 }
-html body .workspace[data-skill='listening'] .listening-card-head small {
+html body :is(.workspace, .study-focus)[data-skill='listening'] .listening-card-head small {
   opacity: 0.88;
 }
-html body .workspace[data-skill='listening'] .listening-card .listening-card-icon {
+html
+  body
+  :is(.workspace, .study-focus)[data-skill='listening']
+  .listening-card
+  .listening-card-icon {
   background: rgb(255 255 255 / 15%);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 26%);
 }
 /* A deep tint under the keys keeps white labels above 4.5:1 even on the light middle of the gradient. */
-html body .workspace[data-skill='listening'] .listening-card .audio-main,
-html body .workspace[data-skill='listening'] .listening-card .audio-lines {
+html body :is(.workspace, .study-focus)[data-skill='listening'] .listening-card .audio-main,
+html body :is(.workspace, .study-focus)[data-skill='listening'] .listening-card .audio-lines {
   padding: 10px 12px;
   border-radius: 16px;
   background: rgb(6 24 56 / 28%);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 14%);
 }
-html body .workspace[data-skill='listening'] .listening-card .audio-lines {
+html body :is(.workspace, .study-focus)[data-skill='listening'] .listening-card .audio-lines {
   gap: 8px;
 }
 /* Play all: a glowing gold pill. */
-html body .workspace[data-skill='listening'] .listening-card .audio-play {
+html body :is(.workspace, .study-focus)[data-skill='listening'] .listening-card .audio-play {
   border: 0;
   background: #fbbf24;
   color: #0b192c;
@@ -188,26 +200,41 @@ html body .workspace[data-skill='listening'] .listening-card .audio-play {
     0 0 0 4px rgb(251 191 36 / 22%),
     0 8px 22px -4px rgb(251 191 36 / 60%);
 }
-html body .workspace[data-skill='listening'] .listening-card .audio-play:hover {
+html body :is(.workspace, .study-focus)[data-skill='listening'] .listening-card .audio-play:hover {
   background: #fcd34d;
   color: #0b192c;
 }
 /* Frosted keys: stop, speed and the per-sentence replay buttons. */
-html body .workspace[data-skill='listening'] .listening-card .audio-stop,
-html body .workspace[data-skill='listening'] .listening-card .audio-speed button,
-html body .workspace[data-skill='listening'] .listening-card .audio-line-buttons button {
+html body :is(.workspace, .study-focus)[data-skill='listening'] .listening-card .audio-stop,
+html body :is(.workspace, .study-focus)[data-skill='listening'] .listening-card .audio-speed button,
+html
+  body
+  :is(.workspace, .study-focus)[data-skill='listening']
+  .listening-card
+  .audio-line-buttons
+  button {
   border: 1px solid rgb(255 255 255 / 26%);
   background: rgb(255 255 255 / 15%);
   color: #ffffff;
 }
-html body .workspace[data-skill='listening'] .listening-card .audio-stop:hover,
-html body .workspace[data-skill='listening'] .listening-card .audio-speed button:hover,
-html body .workspace[data-skill='listening'] .listening-card .audio-line-buttons button:hover {
+html body :is(.workspace, .study-focus)[data-skill='listening'] .listening-card .audio-stop:hover,
+html
+  body
+  :is(.workspace, .study-focus)[data-skill='listening']
+  .listening-card
+  .audio-speed
+  button:hover,
+html
+  body
+  :is(.workspace, .study-focus)[data-skill='listening']
+  .listening-card
+  .audio-line-buttons
+  button:hover {
   border-color: rgb(255 255 255 / 50%);
   background: rgb(255 255 255 / 26%);
   color: #ffffff;
 }
-html body .workspace[data-skill='listening'] .listening-card .audio-speed {
+html body :is(.workspace, .study-focus)[data-skill='listening'] .listening-card .audio-speed {
   padding: 3px;
   border: 0;
   background: transparent;
@@ -215,7 +242,7 @@ html body .workspace[data-skill='listening'] .listening-card .audio-speed {
 }
 html
   body
-  .workspace[data-skill='listening']
+  :is(.workspace, .study-focus)[data-skill='listening']
   .listening-card
   .audio-speed
   button[aria-pressed='true'] {
@@ -224,11 +251,11 @@ html
   color: #1e3a8a;
   font-weight: 700;
 }
-html body .workspace[data-skill='listening'] .listening-card .audio-lines p {
+html body :is(.workspace, .study-focus)[data-skill='listening'] .listening-card .audio-lines p {
   color: rgb(255 255 255 / 88%);
 }
 /* Transcript lock: a slim frosted bar. */
-html body .workspace[data-skill='listening'] .listening-card .listening-lock {
+html body :is(.workspace, .study-focus)[data-skill='listening'] .listening-card .listening-lock {
   padding: 9px 14px;
   border: 1px solid rgb(255 255 255 / 22%);
   border-radius: 999px;
@@ -236,17 +263,22 @@ html body .workspace[data-skill='listening'] .listening-card .listening-lock {
   color: #ffffff;
   font-size: 0.8125rem;
 }
-html body .workspace[data-skill='listening'] .listening-card .listening-lock svg {
+html
+  body
+  :is(.workspace, .study-focus)[data-skill='listening']
+  .listening-card
+  .listening-lock
+  svg {
   color: #fbbf24;
 }
-html body .workspace[data-skill='listening'] .listening-card :focus-visible {
+html body :is(.workspace, .study-focus)[data-skill='listening'] .listening-card :focus-visible {
   outline: 3px solid #fbbf24;
   outline-offset: 2px;
 }
 
 /* ---------- Transcript: every turn is a conversation card with a speaker pill ---------- */
-html body .workspace[data-skill='listening'] .transcript-line,
-html body .workspace[data-skill='listening'] .transcript-line:first-of-type {
+html body :is(.workspace, .study-focus)[data-skill='listening'] .transcript-line,
+html body :is(.workspace, .study-focus)[data-skill='listening'] .transcript-line:first-of-type {
   display: grid;
   gap: 6px;
   margin-top: 10px;
@@ -256,7 +288,7 @@ html body .workspace[data-skill='listening'] .transcript-line:first-of-type {
   border-radius: 12px;
   background: color-mix(in srgb, #dbeafe 38%, var(--panel));
 }
-html body .workspace[data-skill='listening'] .transcript-line strong {
+html body :is(.workspace, .study-focus)[data-skill='listening'] .transcript-line strong {
   justify-self: start;
   padding: 2px 10px;
   border-radius: 999px;
@@ -266,86 +298,57 @@ html body .workspace[data-skill='listening'] .transcript-line strong {
   font-weight: 700;
   letter-spacing: 0.02em;
 }
-html.dark body .workspace[data-skill='listening'] .transcript-line,
-html.dark body .workspace[data-skill='listening'] .transcript-line:first-of-type {
+html.dark body :is(.workspace, .study-focus)[data-skill='listening'] .transcript-line,
+html.dark
+  body
+  :is(.workspace, .study-focus)[data-skill='listening']
+  .transcript-line:first-of-type {
   border-left-color: #60a5fa;
   background: color-mix(in srgb, #3b82f6 12%, var(--panel));
 }
-html.dark body .workspace[data-skill='listening'] .transcript-line strong {
+html.dark body :is(.workspace, .study-focus)[data-skill='listening'] .transcript-line strong {
   background: rgb(59 130 246 / 26%);
   color: #bfdbfe;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  html body .workspace[data-skill='listening'] .listening-card .audio-play {
+  html body :is(.workspace, .study-focus)[data-skill='listening'] .listening-card .audio-play {
     transition:
       background-color 0.15s ease,
       transform 0.15s ease;
   }
-  html body .workspace[data-skill='listening'] .listening-card .audio-play:hover {
+  html
+    body
+    :is(.workspace, .study-focus)[data-skill='listening']
+    .listening-card
+    .audio-play:hover {
     transform: translateY(-1px);
   }
 }
 
 @media (max-width: 960px) {
-  html body .workspace[data-skill='listening'] .listening-card .audio-speed button,
-  html body .workspace[data-skill='listening'] .listening-card .audio-line-buttons button {
+  html
+    body
+    :is(.workspace, .study-focus)[data-skill='listening']
+    .listening-card
+    .audio-speed
+    button,
+  html
+    body
+    :is(.workspace, .study-focus)[data-skill='listening']
+    .listening-card
+    .audio-line-buttons
+    button {
     min-height: 44px;
   }
 }
 
 @media (max-width: 520px) {
-  html body .workspace[data-skill='listening'] .audio-speed {
+  html body :is(.workspace, .study-focus)[data-skill='listening'] .audio-speed {
     margin-left: 0;
   }
-  html body .workspace[data-skill='listening'] .audio-play {
+  html body :is(.workspace, .study-focus)[data-skill='listening'] .audio-play {
     flex: 1;
     justify-content: center;
-  }
-}
-
-/* ---------- One screen: player and questions fit a laptop window without scrolling ----------
-   Thinner page padding, a shorter heading row, 44 px answer rows, and "Check" beside its status line. */
-@media (min-width: 961px) {
-  html body .workspace[data-skill='listening'] main:has(.listening-card) {
-    padding-top: 14px;
-    padding-bottom: 16px;
-    min-height: 0;
-  }
-  html body .workspace[data-skill='listening'] main:has(.listening-card) .session-head {
-    margin-bottom: 12px;
-  }
-  html body .workspace[data-skill='listening'] main:has(.listening-card) .split > .panel {
-    padding: 18px 20px;
-  }
-  html body .workspace[data-skill='listening'] .listening-card {
-    gap: 14px;
-  }
-  html body .workspace[data-skill='listening'] .question-pager {
-    gap: 10px;
-  }
-  html body .workspace[data-skill='listening'] .question-pager .question-option {
-    min-height: 44px;
-    padding-block: 6px;
-  }
-  html body .workspace[data-skill='listening'] .question-nav button {
-    min-height: 38px;
-  }
-  html body .workspace[data-skill='listening'] .question-check {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px 14px;
-    padding-top: 12px;
-  }
-  html body .workspace[data-skill='listening'] .question-check .primary {
-    flex: 1 1 220px;
-    min-height: 44px;
-  }
-  /* The status reads first, on the left, clear of Tom's corner button. */
-  html body .workspace[data-skill='listening'] .question-check .muted {
-    order: -1;
-    flex: 0 1 auto;
-    margin: 0;
   }
 }

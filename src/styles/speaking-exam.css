@@ -155,19 +155,22 @@ html body .exam-room .exam-part-chip {
   font-size: 0.78rem;
   font-weight: 700;
 }
-html body .exam-room .exam-meter {
+html body :is(.exam-room, .focus-foot) .exam-meter {
   display: block;
   height: 8px;
   overflow: hidden;
   border-radius: 999px;
   background: var(--soft);
 }
-html body .exam-room .exam-meter > span {
+html body :is(.exam-room, .focus-foot) .exam-meter > span {
   display: block;
   height: 100%;
   background: var(--secondary);
   transform-origin: left center;
   transition: transform 80ms linear;
+}
+html body .focus-foot .exam-meter {
+  flex: 0 1 160px;
 }
 html body .exam-room .exam-meter.small {
   display: inline-block;
@@ -662,7 +665,7 @@ html body .exam-room .exam-stats dd {
     transform: none;
     opacity: 1;
   }
-  html body .exam-room .exam-meter > span,
+  html body :is(.exam-room, .focus-foot) .exam-meter > span,
   html body .exam-room .exam-tile.learner {
     transition: none;
   }

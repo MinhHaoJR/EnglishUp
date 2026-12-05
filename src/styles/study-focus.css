@@ -1,13 +1,14 @@
 /*
-THESIS: one word at a time on a quiet full screen. The app shell, pile counters and shortcut hints
-step away; the only control at the top is the way back, top left, beside the group's progress.
+THESIS: one exercise at a time on a quiet full screen, shared by every skill. The app shell and
+shortcut hints step away; the only control at the top is the way back, beside the progress rail.
 OWN-WORLD: EnglishUp tokens and Be Vietnam Pro; a white lesson sheet in light mode, the deep navy
 page in dark; pressable tiles with a thicker bottom edge, a blue-to-teal progress rail, and a
 footer band that turns green or red with the verdict.
-STORY: see the word, answer, read the verdict, rate how well it stuck, move on; Esc or the back
-arrow returns to the group chooser with progress kept.
-FIRST VIEWPORT: back arrow and rail across the top; mode chip and the word at display size in a
-640px column; answer tiles or a typing box under it; footer with "Bỏ qua" left, main action right.
+STORY: see the task, answer, read the verdict, move on; Esc or the back arrow leaves the session.
+Reading, listening and writing keep their text beside the question in two panes.
+FIRST VIEWPORT: back arrow and rail across the top; a chip, the prompt at display size and answer
+tiles or a field in a 640px column (two panes when there is a text to keep in view); footer with
+the secondary action left and the main action right.
 FORM: structure from the learner's reference screen (rail, exercise column, footer actions), look
 from the incumbent app; a refinement, so no roll.
 FINISH: checked in the preview at desktop, 375px and dark mode.
@@ -20,8 +21,8 @@ html.study-focus-open body {
 }
 
 .study-focus {
-  --sf-surface: var(--panel);
-  --sf-tile: var(--panel);
+  --sf-surface: var(--panel-solid);
+  --sf-tile: var(--panel-solid);
   --sf-edge: var(--border);
   position: fixed;
   inset: 0;
@@ -35,10 +36,13 @@ html.study-focus-open body {
 }
 html.dark .study-focus {
   --sf-surface: var(--bg);
+  /* Audio players, fields and scrollbars follow the dark page too. */
+  color-scheme: dark;
 }
 
 /* Pressable parts sit on a coloured bottom edge that sinks when pressed. */
-.study-focus :is(.focus-choice, .focus-skip, .focus-go, .rating, .focus-listen .speak-compact) {
+.study-focus
+  :is(.focus-choice, .focus-skip, .focus-alt, .focus-go, .rating, .focus-listen .speak-compact) {
   --sf-press: 4px;
   box-shadow: 0 var(--sf-press) 0 var(--sf-shadow, var(--sf-edge));
   transition:
@@ -48,9 +52,14 @@ html.dark .study-focus {
     box-shadow 120ms ease-out;
 }
 .study-focus
-  :is(.focus-choice, .focus-skip, .focus-go, .rating, .focus-listen .speak-compact):active:not(
-    :disabled
-  ) {
+  :is(
+    .focus-choice,
+    .focus-skip,
+    .focus-alt,
+    .focus-go,
+    .rating,
+    .focus-listen .speak-compact
+  ):active:not(:disabled) {
   --sf-press: 2px;
   transform: translateY(2px);
 }
@@ -101,6 +110,13 @@ html.dark .study-focus {
   border-radius: inherit;
   background: linear-gradient(90deg, var(--primary), var(--secondary));
   transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* A countdown drains at a steady pace and warms up in its last seconds. */
+.focus-track.is-timer .focus-fill {
+  transition: transform 250ms linear;
+}
+.focus-track.is-low .focus-fill {
+  background: linear-gradient(90deg, var(--warning), var(--danger));
 }
 /* A light streak along the fill so the rail reads as a raised bar. */
 .focus-fill::after {
@@ -440,6 +456,7 @@ html .study-focus .focus-answer input.focus-input:focus {
   padding: 20px 24px max(20px, env(safe-area-inset-bottom));
 }
 .study-focus .focus-skip,
+.study-focus .focus-alt,
 .study-focus .focus-go {
   min-width: 160px;
   min-height: 52px;
@@ -449,13 +466,18 @@ html .study-focus .focus-answer input.focus-input:focus {
   font-size: 1rem;
   font-weight: 800;
 }
-.study-focus .focus-skip {
+.study-focus .focus-skip,
+.study-focus .focus-alt {
   border-color: var(--sf-edge);
   background: var(--sf-tile);
   color: var(--muted);
 }
-.study-focus .focus-skip:hover:not(:disabled),
-.study-focus .focus-skip:active:not(:disabled) {
+/* A secondary action that is not a skip (try again, record again) reads in the brand colour. */
+.study-focus .focus-alt {
+  color: var(--primary);
+}
+.study-focus :is(.focus-skip, .focus-alt):hover:not(:disabled),
+.study-focus :is(.focus-skip, .focus-alt):active:not(:disabled) {
   border-color: var(--sf-edge);
   background: var(--soft);
   color: var(--ink);
@@ -475,6 +497,29 @@ html .study-focus .focus-answer input.focus-input:focus {
   color: var(--muted);
   cursor: not-allowed;
   opacity: 1;
+}
+/* A main action that ends something for good. */
+.study-focus .focus-go.is-danger {
+  --sf-shadow: color-mix(in srgb, var(--danger) 62%, #000);
+  border-color: var(--danger);
+  background: var(--danger);
+  color: #ffffff;
+}
+.study-focus .focus-go.is-danger:hover:not(:disabled),
+.study-focus .focus-go.is-danger:active:not(:disabled) {
+  border-color: color-mix(in srgb, var(--danger) 85%, #000);
+  background: color-mix(in srgb, var(--danger) 85%, #000);
+}
+/* A question asked in the footer itself, such as "end the test now?". */
+.focus-confirm {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 24px;
+}
+.focus-foot.is-wrong .focus-confirm .focus-status {
+  color: var(--danger);
 }
 .focus-verdict {
   display: flex;
@@ -612,7 +657,7 @@ html .study-focus .focus-answer input.focus-input:focus {
 }
 .study-result-stats {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
   gap: 12px;
   margin: 0;
 }
@@ -650,6 +695,21 @@ html .study-focus .focus-answer input.focus-input:focus {
 .study-result-stats [data-tone='weak'] dd {
   color: var(--warning);
 }
+.study-result-stats [data-tone='primary'] dd {
+  color: var(--primary);
+}
+.study-result-stats [data-tone='success'] {
+  background: var(--success-soft);
+}
+.study-result-stats [data-tone='success'] dd {
+  color: var(--success);
+}
+.study-result-stats [data-tone='danger'] {
+  background: var(--danger-soft);
+}
+.study-result-stats [data-tone='danger'] dd {
+  color: var(--danger);
+}
 .study-result-words {
   display: flex;
   flex-wrap: wrap;
@@ -681,6 +741,280 @@ html .study-focus .focus-answer input.focus-input:focus {
   color: var(--warning);
 }
 
+/* ---------- Questions in a sentence (reading, listening, grammar) ---------- */
+.study-focus .focus-question {
+  margin: 0;
+  font-size: clamp(1.375rem, 2.6vw, 1.75rem);
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+.focus-question:focus,
+.focus-sheet h2:focus,
+.focus-reveal-group:focus {
+  /* craft-ignore: outline-none */
+  outline: none;
+}
+/* A blank in a sentence: an empty slot before checking, the right words in place after it. */
+.focus-gap {
+  display: inline-block;
+  margin: 0 0.1em;
+  padding: 0 0.3em;
+  border: 2px dashed color-mix(in srgb, var(--primary) 55%, var(--sf-edge));
+  border-radius: 10px;
+  background: var(--primary-soft);
+  line-height: 1.15;
+}
+.focus-gap > [aria-hidden='true'] {
+  visibility: hidden;
+}
+mark.focus-gap.is-filled {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--success) 50%, var(--sf-edge));
+  background: var(--success-soft);
+  color: var(--success);
+}
+/* The explanation under a checked question. */
+.focus-reveal .focus-reveal-label {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.focus-status {
+  flex: 1 1 220px;
+  min-width: 0;
+  margin: 0;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* ---------- Two panes: the text stays in view beside the question ---------- */
+.focus-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 24px 40px;
+  width: min(100%, 1180px);
+  margin: 0 auto;
+}
+.focus-split > .focus-col {
+  width: 100%;
+  margin: 0;
+}
+.focus-col.is-wide {
+  width: min(100%, 1040px);
+}
+/* The text, the audio or the task: one sheet with a raised edge, like the answer tiles. */
+.focus-sheet {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  min-width: 0;
+  padding: 22px 26px 26px;
+  border: 2px solid var(--sf-edge);
+  border-radius: 20px;
+  background: var(--sf-tile);
+  animation: sf-rise 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.focus-sheet > * {
+  margin: 0;
+}
+.study-focus .focus-sheet h2 {
+  font-size: clamp(1.375rem, 2.4vw, 1.625rem);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+.focus-sheet .prose {
+  max-width: 70ch;
+  font-size: 1.0625rem;
+  line-height: 1.75;
+}
+.focus-sheet-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+.focus-sheet-tools p {
+  margin: 0;
+}
+.study-focus .focus-sheet-tools button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 2px solid var(--sf-edge);
+  border-radius: 12px;
+  background: var(--sf-tile);
+  color: var(--primary);
+  font-weight: 700;
+}
+.study-focus .focus-sheet-tools button:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--sf-edge));
+  background: var(--primary-soft);
+}
+.study-focus .focus-sheet-tools button:disabled {
+  color: var(--muted);
+  opacity: 1;
+}
+
+/* Each pane stacks its sheets; on wide screens it also scrolls on its own (below). */
+.focus-pane {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  min-width: 0;
+}
+/* The dictionary card stays at the foot of the text while the passage scrolls. */
+.study-focus .dictionary-box {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin: 0;
+  padding: 14px 18px;
+  border: 2px solid var(--sf-edge);
+  border-radius: 16px;
+  background: var(--sf-tile);
+  box-shadow: 0 -12px 24px -20px rgb(15 23 42 / 45%);
+}
+.study-focus .dictionary-box h3 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+.study-focus .dictionary-box p,
+.study-focus .dictionary-box .actions {
+  margin: 6px 0 0;
+}
+/* A checked answer with its marks and the original under it. */
+.focus-reveal-group {
+  display: grid;
+  gap: 14px;
+}
+.focus-reveal-group > .notice {
+  margin: 0;
+}
+
+/* A long answer: the editor fills its pane. */
+.focus-editor {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 10px;
+  min-height: 0;
+}
+.focus-editor-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 14px;
+}
+.study-focus .focus-editor-head h2 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+html .study-focus textarea.focus-textarea {
+  width: 100%;
+  min-height: 300px;
+  height: 100%;
+  padding: 18px 20px;
+  border: 2px solid var(--sf-edge);
+  border-radius: 18px;
+  background: var(--sf-tile);
+  color: var(--ink);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  resize: none;
+}
+/* One sentence to write down: a short box. */
+html .study-focus textarea.focus-textarea.is-short {
+  min-height: 128px;
+  height: auto;
+  font-size: 1.1875rem;
+}
+html .study-focus textarea.focus-textarea:focus {
+  border-color: var(--primary);
+}
+
+/* Each question of a checked lesson, right or wrong, with the answer that was expected. */
+.focus-review {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.focus-review li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 12px;
+  padding: 12px 16px;
+  border: 2px solid var(--sf-edge);
+  border-radius: 16px;
+  background: var(--sf-tile);
+}
+.focus-review li > svg {
+  grid-row: span 2;
+  margin-top: 2px;
+}
+.focus-review li.is-right > svg {
+  color: var(--success);
+}
+.focus-review li.is-wrong > svg {
+  color: var(--danger);
+}
+.focus-review p {
+  margin: 0;
+  line-height: 1.5;
+}
+.focus-review .focus-review-answer {
+  color: var(--muted);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.focus-review li.is-wrong .focus-review-answer strong {
+  color: var(--danger);
+}
+.focus-review li.is-right .focus-review-answer strong {
+  color: var(--success);
+}
+
+@media (min-width: 901px) {
+  /* The two panes scroll on their own, so the question never leaves the screen. */
+  .focus-body.is-split {
+    overflow: hidden;
+    padding-bottom: 0;
+  }
+  .focus-body.is-split .focus-split {
+    align-items: stretch;
+    height: 100%;
+  }
+  .focus-body.is-split .focus-pane {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 6px 32px;
+  }
+  /* The draft fills its whole pane. */
+  .focus-body.is-split .focus-pane.is-editor {
+    grid-template-rows: minmax(0, 1fr);
+    align-content: stretch;
+  }
+  .focus-pane.is-editor > .focus-editor {
+    height: 100%;
+  }
+}
+@media (max-width: 900px) {
+  .focus-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* On a phone a long text gets its own scroll so the question stays close below it. */
+  .focus-sheet.is-capped {
+    max-height: 46dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
 /* ---------- Narrower screens ---------- */
 @media (max-width: 900px) {
   .focus-ratings {
@@ -710,7 +1044,8 @@ html .study-focus .focus-answer input.focus-input:focus {
     gap: 12px;
     padding: 14px 16px max(14px, env(safe-area-inset-bottom));
   }
-  .study-focus .focus-skip {
+  .study-focus .focus-skip,
+  .study-focus .focus-alt {
     flex: 1 1 0;
     min-width: 0;
     padding: 0 12px;
@@ -750,8 +1085,9 @@ html .study-focus .focus-answer input.focus-input:focus {
     height: 84px;
     min-height: 84px;
   }
-  .study-result-stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .focus-sheet {
+    padding: 16px 18px 20px;
+    border-radius: 16px;
   }
 }
 /* Touch screens have no number keys to hint at. */
@@ -784,13 +1120,15 @@ html .study-focus .focus-answer input.focus-input:focus {
 }
 @media (prefers-reduced-motion: reduce) {
   .study-focus,
-  .focus-col {
+  .focus-col,
+  .focus-sheet {
     animation: none;
   }
   .focus-fill,
   .focus-foot,
   .study-focus button,
-  .study-focus :is(.focus-choice, .focus-skip, .focus-go, .rating, .focus-listen .speak-compact) {
+  .study-focus
+    :is(.focus-choice, .focus-skip, .focus-alt, .focus-go, .rating, .focus-listen .speak-compact) {
     transition: none;
   }
 }

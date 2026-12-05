@@ -1,4 +1,4 @@
-import { memo, useMemo, useState } from 'react';
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useApp } from '../../app/store';
 import SkillIcon from '../../components/SkillIcon';
@@ -6,6 +6,18 @@ import Tenses from './Tenses';
 import { useBi, useT } from '../../i18n';
 import { Notice, PageTitle } from '../../components/shared';
 import { SpeakButton } from '../../components/SpeakButton';
+import {
+  FocusChoices,
+  FocusFoot,
+  FocusLayer,
+  FocusResultHead,
+  FocusStats,
+  FocusTop,
+  FocusVerdict,
+  inField,
+  onControl,
+  withModifier,
+} from '../../components/StudyFocus';
 import { structures, tenses } from '../../data/content';
 import { structureGroups, type Structure, type StructureGroup } from '../../data/schema';
 import { logAttempt } from '../../services/storage';
@@ -55,6 +67,28 @@ function Example({ structure, blank = false }: { structure: Structure; blank?: b
   );
 }
 
+/** The example as a gap-fill: a blank before checking, then the right words in place. */
+function Gap({ structure, filled }: { structure: Structure; filled?: string }) {
+  const bi = useBi();
+  const [before, after] = structure.example.split(structure.key);
+  return (
+    <>
+      <span lang="en">{before}</span>
+      {filled ? (
+        <mark className="focus-gap is-filled" lang="en">
+          {filled}
+        </mark>
+      ) : (
+        <span className="focus-gap">
+          <span aria-hidden="true">_____</span>
+          <span className="sr-only">{bi('(chỗ trống)', '(blank)')}</span>
+        </span>
+      )}
+      <span lang="en">{after}</span>
+    </>
+  );
+}
+
 const StructureCard = memo(function StructureCard({
   structure: s,
   groupLabel,
@@ -84,6 +118,7 @@ const StructureCard = memo(function StructureCard({
 /** The 100 sentence patterns: browse and search them, then fill the gaps. */
 function Patterns() {
   const bi = useBi();
+  const t = useT();
   const refresh = useApp((s) => s.refresh);
   const [mode, setMode] = useState<'learn' | 'practice'>('learn');
   const [group, setGroup] = useState<StructureGroup | 'all'>('all');
@@ -107,14 +142,20 @@ function Patterns() {
       : inGroup;
   }, [inGroup, query]);
 
-  // Practice state
+  // Practice state: the question shown, the tile picked and whether it has been checked.
   const [quiz, setQuiz] = useState<Question[]>([]);
   const [index, setIndex] = useState(0);
-  const [picked, setPicked] = useState<string | null>(null);
+  const [picked, setPicked] = useState('');
+  const [checked, setChecked] = useState(false);
   const [wrong, setWrong] = useState<Structure[]>([]);
   const [started, setStarted] = useState(0);
   const [done, setDone] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const reveal = useRef<HTMLDivElement>(null);
+  const resultHeading = useRef<HTMLHeadingElement>(null);
+  const practiceTab = useRef<HTMLButtonElement>(null);
+  const returning = useRef(false);
 
   function startPractice() {
     setQuiz(
@@ -126,7 +167,8 @@ function Patterns() {
         })),
     );
     setIndex(0);
-    setPicked(null);
+    setPicked('');
+    setChecked(false);
     setWrong([]);
     setStarted(Date.now());
     setDone(false);
@@ -134,17 +176,21 @@ function Patterns() {
     setMode('practice');
   }
 
-  function choose(choice: string) {
-    if (picked) return;
-    setPicked(choice);
-    const { structure } = quiz[index];
-    if (choice !== structure.key) setWrong((list) => [...list, structure]);
+  /** Checks the picked words; skipping reveals the answer and counts the question as wrong. */
+  function check(skip = false) {
+    const question = quiz[index];
+    if (!question || checked || (!skip && !picked)) return;
+    if (skip) setPicked('');
+    if (skip || picked !== question.structure.key)
+      setWrong((list) => [...list, question.structure]);
+    setChecked(true);
   }
 
   async function next() {
     if (index + 1 < quiz.length) {
       setIndex(index + 1);
-      setPicked(null);
+      setPicked('');
+      setChecked(false);
       return;
     }
     setDone(true);
@@ -160,6 +206,56 @@ function Patterns() {
       setSaveFailed(true);
     }
   }
+
+  /** Leaves the full screen for the pattern list; the button that started it gets focus back. */
+  function leave() {
+    returning.current = true;
+    setMode('learn');
+  }
+
+  useLayoutEffect(() => {
+    if (mode === 'learn') {
+      if (returning.current) practiceTab.current?.focus();
+      returning.current = false;
+      return;
+    }
+    // Each question is read out from its sentence; the board from its result.
+    if (done) resultHeading.current?.focus();
+    else heading.current?.focus();
+  }, [mode, index, done]);
+  useLayoutEffect(() => {
+    if (checked) reveal.current?.focus();
+  }, [checked]);
+
+  useEffect(() => {
+    if (mode !== 'practice') return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        leave();
+        return;
+      }
+      const question = quiz[index];
+      if (done || !question || inField(event.target) || withModifier(event)) return;
+      if (event.key === 'Enter') {
+        // Enter on a tile checks it rather than picking it again.
+        const target = event.target instanceof HTMLElement ? event.target : null;
+        if (onControl(target) && !target?.closest('.focus-choice')) return;
+        if (checked) {
+          event.preventDefault();
+          void next();
+        } else if (picked) {
+          event.preventDefault();
+          check();
+        }
+      } else if (!checked && /^[1-9]$/.test(event.key)) {
+        const choice = question.choices[Number(event.key) - 1];
+        if (choice) setPicked(choice);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
 
   const controls = (
     <div className="filters grammar-filters">
@@ -186,22 +282,16 @@ function Patterns() {
     </div>
   );
 
-  const tabs = (
-    <div className="tabs grammar-modes">
-      <button aria-pressed={mode === 'learn'} onClick={() => setMode('learn')}>
-        {bi('Học', 'Learn')}
-      </button>
-      <button aria-pressed={mode === 'practice'} onClick={startPractice}>
-        {bi('Luyện tập', 'Practice')}
-      </button>
-    </div>
-  );
-
   if (mode === 'learn')
     return (
       <>
         <div className="grammar-bar">
-          {tabs}
+          <div className="tabs grammar-modes">
+            <button aria-pressed="true">{bi('Học', 'Learn')}</button>
+            <button ref={practiceTab} aria-pressed="false" onClick={startPractice}>
+              {bi('Luyện tập', 'Practice')}
+            </button>
+          </div>
           {controls}
           <p className="grammar-count" role="status">
             {bi(
@@ -220,102 +310,171 @@ function Patterns() {
 
   const question = quiz[index];
   const correct = quiz.length - wrong.length;
+  const top = (count: number) => (
+    <FocusTop
+      onBack={leave}
+      label={bi('Tiến độ bài luyện', 'Practice progress')}
+      done={count}
+      total={quiz.length}
+      valueText={bi(`${count}/${quiz.length} câu`, `${count} of ${quiz.length} questions`)}
+      count={`${Math.min(index + 1, quiz.length)}/${quiz.length}`}
+    />
+  );
+
+  if (done || !question) {
+    const score = quiz.length ? Math.round((correct / quiz.length) * 100) : 0;
+    return (
+      <FocusLayer label={bi('Kết quả luyện mẫu câu', 'Pattern practice result')} skill="grammar">
+        {top(quiz.length)}
+        <div className="focus-body">
+          <section className="focus-col study-result" aria-labelledby="grammar-result">
+            <FocusResultHead
+              id="grammar-result"
+              headingRef={resultHeading}
+              title={`${bi('Kết quả', 'Result')}: ${correct} / ${quiz.length}`}
+              meta={`${bi('Cấu trúc câu', 'Sentence patterns')} · ${label(group)}`}
+            />
+            <FocusStats
+              items={[
+                { label: bi('Điểm', 'Score'), value: `${score}%`, tone: 'primary' },
+                { label: bi('Đúng', 'Right'), value: correct, tone: 'success' },
+                {
+                  label: bi('Sai hoặc bỏ qua', 'Wrong or skipped'),
+                  value: wrong.length,
+                  tone: wrong.length ? 'danger' : undefined,
+                },
+              ]}
+            />
+            {wrong.length > 0 ? (
+              <>
+                <p>
+                  {bi('Ôn lại các cấu trúc bạn trả lời sai:', 'Review the patterns you missed:')}
+                </p>
+                <ul className="structure-review">
+                  {wrong.map((s) => (
+                    <li key={s.id}>
+                      <strong lang="en">{s.formula}</strong> · {s.meaning}
+                      <Example structure={s} />
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : (
+              <p>{bi('Tuyệt vời, bạn trả lời đúng hết!', 'Great, all correct!')}</p>
+            )}
+            {saveFailed && (
+              <Notice error>
+                {bi(
+                  'Không lưu được kết quả. Bài luyện vẫn hiện ở đây; hãy thử làm lại.',
+                  'Could not save the result. It stays here; try the practice again.',
+                )}
+              </Notice>
+            )}
+          </section>
+        </div>
+        <FocusFoot>
+          <button type="button" className="focus-alt" onClick={startPractice}>
+            {bi('Làm lại', 'Try again')}
+          </button>
+          <button type="button" className="primary focus-go" onClick={leave}>
+            {bi('Hoàn thành', 'Done')}
+          </button>
+        </FocusFoot>
+      </FocusLayer>
+    );
+  }
+
+  const { structure } = question;
+  const right = checked && picked === structure.key;
+  const tone = !checked ? 'idle' : right ? 'right' : 'wrong';
   return (
-    <>
-      <div className="grammar-bar">{tabs}</div>
-      {done ? (
-        <section className="panel space-y-4" aria-labelledby="grammar-result">
-          <h2 id="grammar-result">
-            {bi('Kết quả', 'Result')}: {correct} / {quiz.length}
+    <FocusLayer label={bi('Luyện mẫu câu', 'Pattern practice')} skill="grammar">
+      {top(index + (checked ? 1 : 0))}
+      <div className="focus-body">
+        <div className="focus-col" key={structure.id}>
+          <p className="focus-eyebrow">
+            <span className="focus-mode">
+              <SkillIcon skill="grammar" size={18} />
+              {bi('Điền vào chỗ trống', 'Fill the blank')}
+            </span>
+            <span className="focus-meta">{label(structure.group)}</span>
+          </p>
+          <h2 id="grammar-prompt" ref={heading} tabIndex={-1} className="focus-question">
+            <Gap structure={structure} filled={checked ? structure.key : undefined} />
           </h2>
-          {wrong.length > 0 ? (
-            <>
-              <p>{bi('Ôn lại các cấu trúc bạn trả lời sai:', 'Review the patterns you missed:')}</p>
-              <ul className="structure-review">
-                {wrong.map((s) => (
-                  <li key={s.id}>
-                    <strong lang="en">{s.formula}</strong> · {s.meaning}
-                    <Example structure={s} />
-                  </li>
-                ))}
-              </ul>
-            </>
-          ) : (
-            <p>{bi('Tuyệt vời, bạn trả lời đúng hết!', 'Great, all correct!')}</p>
-          )}
-          {saveFailed && (
-            <Notice error>{bi('Không lưu được kết quả.', 'Could not save the result.')}</Notice>
-          )}
-          <div className="actions">
-            <button className="primary" onClick={startPractice}>
-              {bi('Làm lại', 'Try again')}
-            </button>
-            <button onClick={() => setMode('learn')}>
-              {bi('Quay lại học', 'Back to learning')}
-            </button>
-          </div>
-        </section>
-      ) : question ? (
-        <section
-          className="panel flashcard"
-          data-group={question.structure.group}
-          aria-labelledby="grammar-question"
-        >
-          <p className="muted grammar-quiz-head" id="grammar-question">
-            {bi('Câu', 'Question')} {index + 1} / {quiz.length} · {label(question.structure.group)}
+          <p className="focus-sub">
+            {bi('Gợi ý nghĩa', 'Meaning')}: {structure.translation}
           </p>
-          <p className="structure-meaning">
-            {bi('Gợi ý nghĩa', 'Meaning')}: {question.structure.translation}
-          </p>
-          <Example structure={question.structure} blank />
-          <div className="choice-grid">
-            {question.choices.map((choice) => {
-              const mark = !picked
-                ? ''
-                : choice === question.structure.key
-                  ? 'right'
-                  : choice === picked
-                    ? 'wrong'
-                    : '';
-              return (
-                <button
-                  key={choice}
-                  lang="en"
-                  className={mark}
-                  disabled={picked !== null}
-                  onClick={() => choose(choice)}
-                >
-                  {choice}
-                  {mark === 'right' && ' ✓'}
-                  {mark === 'wrong' && ' ✗'}
-                </button>
-              );
-            })}
-          </div>
-          <p role="status" aria-live="polite">
-            {picked &&
-              (picked === question.structure.key
-                ? bi('Đúng!', 'Correct!')
-                : `${bi('Chưa đúng. Đáp án', 'Not quite. Answer')}: ${question.structure.key}`)}
-          </p>
-          {picked && (
-            <>
-              <p>
-                <strong lang="en">{question.structure.formula}</strong> ·{' '}
-                {question.structure.meaning}
+          <FocusChoices
+            legend={bi('Chọn từ điền vào chỗ trống', 'Choose the words for the blank')}
+            options={question.choices.map((choice) => ({ id: choice, label: choice, lang: 'en' }))}
+            picked={picked}
+            answer={structure.key}
+            checked={checked}
+            onPick={setPicked}
+          />
+          {checked && (
+            <div ref={reveal} tabIndex={-1} className={`focus-reveal is-${tone}`}>
+              <p className="sr-only">
+                {right
+                  ? bi('Chính xác!', 'Correct!')
+                  : `${bi('Chưa đúng. Đáp án đúng', 'Not quite. Correct answer')}: ${structure.key}`}
               </p>
-              <div className="actions">
-                <button className="primary" onClick={() => void next()}>
-                  {index + 1 < quiz.length
-                    ? bi('Câu tiếp', 'Next')
-                    : bi('Xem kết quả', 'See result')}
-                </button>
-              </div>
-            </>
+              <h3 lang="en">{structure.formula}</h3>
+              <p>{structure.meaning}</p>
+            </div>
           )}
-        </section>
-      ) : null}
-    </>
+        </div>
+      </div>
+      <FocusFoot tone={tone}>
+        {!checked ? (
+          <>
+            <button type="button" className="focus-skip" onClick={() => check(true)}>
+              {bi('Bỏ qua', 'Skip')}
+            </button>
+            <button
+              type="button"
+              className="primary focus-go"
+              disabled={!picked}
+              aria-keyshortcuts="Enter"
+              onClick={() => check()}
+            >
+              {t('check')}
+            </button>
+          </>
+        ) : (
+          <>
+            <FocusVerdict
+              tone={tone}
+              title={
+                right
+                  ? bi('Chính xác!', 'Correct!')
+                  : picked
+                    ? bi('Chưa đúng', 'Not quite')
+                    : bi('Đã bỏ qua', 'Skipped')
+              }
+              detail={
+                right ? undefined : (
+                  <>
+                    {bi('Đáp án đúng', 'Correct answer')}: <span lang="en">{structure.key}</span>
+                  </>
+                )
+              }
+            />
+            <button
+              type="button"
+              className="primary focus-go"
+              aria-keyshortcuts="Enter"
+              onClick={() => void next()}
+            >
+              {index + 1 < quiz.length
+                ? bi('Tiếp tục', 'Continue')
+                : bi('Xem kết quả', 'See result')}
+            </button>
+          </>
+        )}
+      </FocusFoot>
+    </FocusLayer>
   );
 }
 

@@ -21,6 +21,7 @@ export function useExamDevices(counting: () => boolean) {
   const stream = useRef<MediaStream | null>(null);
   const video = useRef<HTMLVideoElement | null>(null);
   const watch = useRef<FaceWatch | null>(null);
+  const watched = useRef<HTMLVideoElement | null>(null);
   const tally = useRef(new PresenceTally());
   const meter = useRef<(() => void) | null>(null);
   const alive = useRef(true);
@@ -40,8 +41,10 @@ export function useExamDevices(counting: () => boolean) {
       },
     )
       .then((started) => {
-        if (!alive.current || !stream.current) return started.stop();
+        // The preview may have been replaced while the check was loading.
+        if (!alive.current || !stream.current || video.current !== element) return started.stop();
         watch.current = started;
+        watched.current = element;
       })
       .catch(() => {
         if (alive.current) setFace('unavailable');
@@ -53,6 +56,11 @@ export function useExamDevices(counting: () => boolean) {
     (element: HTMLVideoElement | null) => {
       video.current = element;
       if (!element || !stream.current) return;
+      // The test moves the preview to the full screen: the face check follows the new element.
+      if (watch.current && watched.current !== element) {
+        watch.current.stop();
+        watch.current = null;
+      }
       if (element.srcObject !== stream.current) element.srcObject = stream.current;
       try {
         // Some environments (and older browsers) return no promise from play().

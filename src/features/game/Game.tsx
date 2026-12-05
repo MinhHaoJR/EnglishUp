@@ -1,8 +1,19 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Ref } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useBi, useT } from '../../i18n';
 import { Notice, PageTitle } from '../../components/shared';
 import SkillIcon from '../../components/SkillIcon';
+import {
+  FocusChoices,
+  FocusFoot,
+  FocusLayer,
+  FocusResultHead,
+  FocusStats,
+  FocusTop,
+  FocusVerdict,
+  inField,
+  withModifier,
+} from '../../components/StudyFocus';
 import { quizCategories, type QuizCategory } from '../../data/schema';
 import { ApiError, useAuth } from '../../services/auth';
 import { syncNow } from '../../services/sync';
@@ -47,15 +58,28 @@ const modes: {
   { id: 'grammar', skill: 'grammar', icon: 'grammar', vi: 'Ngữ pháp', en: 'Grammar' },
 ];
 
-/** The sentence with its blank drawn as a box; after an answer the box holds the right option. */
-function Sentence({ text, filled }: { text: string; filled?: string }) {
+/** The sentence with its blank drawn as a slot; after an answer the slot holds the right option. */
+function Sentence({
+  text,
+  filled,
+  headingRef,
+}: {
+  text: string;
+  filled?: string;
+  headingRef?: Ref<HTMLHeadingElement>;
+}) {
   const [before, after] = text.split('___');
   return (
-    <h2 lang="en" className="game-sentence">
+    <h2 lang="en" className="focus-question" ref={headingRef} tabIndex={-1}>
       {before}
-      <span className={filled ? 'game-blank filled' : 'game-blank'}>
-        {filled ?? <span className="sr-only">___</span>}
-      </span>
+      {filled ? (
+        <mark className="focus-gap is-filled">{filled}</mark>
+      ) : (
+        <span className="focus-gap">
+          <span aria-hidden="true">_____</span>
+          <span className="sr-only">___</span>
+        </span>
+      )}
       {after}
     </h2>
   );
@@ -82,7 +106,14 @@ export default function Game() {
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState<'network' | 'empty' | null>(null);
   const [now, setNow] = useState(() => Date.now());
+  /** The results board fills the screen after a race that ran its course. */
+  const [board, setBoard] = useState(false);
   const finishing = useRef(false);
+  /** The learner left the race with the back arrow: the score is kept, the board skipped. */
+  const stopped = useRef(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const resultHeading = useRef<HTMLHeadingElement>(null);
+  const startButton = useRef<HTMLButtonElement>(null);
   const playing = play !== null;
 
   useEffect(() => {
@@ -101,6 +132,7 @@ export default function Game() {
     finishing.current = true;
     try {
       setResult(await finishGame(id));
+      setBoard(!stopped.current);
       // Refreshes points and badges shown elsewhere.
       void syncNow();
     } catch {
@@ -108,6 +140,7 @@ export default function Game() {
     } finally {
       setPlay(null);
       finishing.current = false;
+      stopped.current = false;
     }
   }, []);
 
@@ -124,7 +157,6 @@ export default function Game() {
   async function begin() {
     setBusy(true);
     setFailed(null);
-    setResult(null);
     try {
       const game = await startGame(
         level === 'all' ? null : level,
@@ -133,6 +165,9 @@ export default function Game() {
       );
       const start = Date.now();
       setNow(start);
+      // The last result and its board give way only once the new race is ready.
+      setResult(null);
+      setBoard(false);
       setPlay({
         game,
         mode,
@@ -180,6 +215,46 @@ export default function Game() {
     }
   }
 
+  /** Ends the race now; what was answered still counts. */
+  function stop() {
+    if (!play) return;
+    stopped.current = true;
+    const id = play.game.id;
+    setPlay(null);
+    void finish(id);
+    requestAnimationFrame(() => startButton.current?.focus());
+  }
+  function closeBoard() {
+    setBoard(false);
+    requestAnimationFrame(() => startButton.current?.focus());
+  }
+
+  // Each question is read out from its word or sentence; the board from its title.
+  const questionKey = play ? `${play.game.id}:${play.index}` : '';
+  useLayoutEffect(() => {
+    if (questionKey) heading.current?.focus();
+  }, [questionKey]);
+  useLayoutEffect(() => {
+    if (board) resultHeading.current?.focus();
+  }, [board]);
+
+  useEffect(() => {
+    if (!play) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        stop();
+        return;
+      }
+      if (inField(event.target) || withModifier(event) || busy || play.feedback) return;
+      const slot = Number(event.key) - 1;
+      if (/^[1-9]$/.test(event.key) && play.game.questions[play.index]?.options[slot] !== undefined)
+        void choose(slot);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
   const title = (
     <PageTitle
       title={bi('Trò chơi', 'Games')}
@@ -223,85 +298,167 @@ export default function Game() {
 
   if (play) {
     const question = play.game.questions[play.index];
-    const secondsLeft = Math.max(0, Math.ceil((play.endsAt - now) / 1000));
+    const left = Math.max(0, (play.endsAt - now) / 1000);
+    const secondsLeft = Math.ceil(left);
     const feedback = play.feedback;
+    const race = modes.find((m) => m.id === play.mode)!;
+    const grammarRace = play.mode === 'grammar';
+    const tone = !feedback ? 'idle' : feedback.choice === feedback.answer ? 'right' : 'wrong';
     return (
-      <div data-skill={play.mode}>
-        {title}
-        <div className="stats">
-          <div className="stat">
-            <span>{bi('Thời gian', 'Time left')}</span>
-            <strong>{secondsLeft}s</strong>
-            <progress
-              value={secondsLeft}
-              max={play.game.durationSeconds}
-              aria-label={bi('Thời gian còn lại', 'Time left')}
+      <FocusLayer label={bi(`Đua ${race.vi.toLowerCase()}`, `${race.en} race`)} skill="game">
+        <FocusTop
+          onBack={stop}
+          backLabel={bi('Dừng ván, giữ điểm', 'Stop the race, keep the score')}
+          label={bi('Thời gian còn lại', 'Time left')}
+          done={left}
+          total={play.game.durationSeconds}
+          valueText={bi(`Còn ${secondsLeft} giây`, `${secondsLeft} seconds left`)}
+          count={`${secondsLeft}s`}
+          timer
+          low={secondsLeft <= 10}
+        />
+        <div className="focus-body">
+          <div className="focus-col" key={play.index}>
+            {error}
+            <p className="focus-eyebrow">
+              <span className="focus-mode">
+                <SkillIcon skill={race.icon} size={18} />
+                {bi('Câu', 'Question')} {play.index + 1}
+              </span>
+              <span className="focus-meta">
+                {bi('Điểm ván', 'Score')} {play.score} · Combo ×{play.combo}
+              </span>
+            </p>
+            {grammarRace ? (
+              <>
+                <Sentence
+                  text={question.word}
+                  filled={feedback ? question.options[feedback.answer] : undefined}
+                  headingRef={heading}
+                />
+                <p className="focus-sub">
+                  {bi(
+                    'Chọn từ thích hợp điền vào chỗ trống',
+                    'Choose the word that fills the blank',
+                  )}
+                </p>
+              </>
+            ) : (
+              <h2 ref={heading} tabIndex={-1} className="focus-prompt" lang="en">
+                {question.word}
+              </h2>
+            )}
+            <FocusChoices
+              legend={
+                grammarRace
+                  ? bi('Chọn từ điền vào chỗ trống', 'Choose the word for the blank')
+                  : bi('Chọn nghĩa đúng của từ', 'Choose the meaning of the word')
+              }
+              options={question.options.map((option, i) => ({
+                id: String(i),
+                label: option,
+                lang: grammarRace ? 'en' : undefined,
+              }))}
+              picked={feedback ? String(feedback.choice) : ''}
+              answer={feedback ? String(feedback.answer) : undefined}
+              checked={feedback !== null}
+              disabled={busy}
+              onPick={(id) => void choose(Number(id))}
             />
-          </div>
-          <div className="stat">
-            <span>{bi('Điểm ván', 'Score')}</span>
-            <strong>{play.score}</strong>
-          </div>
-          <div className="stat">
-            <span>Combo</span>
-            <strong>×{play.combo}</strong>
+            {feedback && feedback.choice !== feedback.answer && feedback.explanation && (
+              <div className="focus-reveal is-wrong">
+                <p>{feedback.explanation}</p>
+              </div>
+            )}
           </div>
         </div>
-        <section className="panel flashcard">
-          <p className="muted">
-            {bi('Câu', 'Question')} {play.index + 1}
-            {play.mode === 'grammar' &&
-              ` · ${bi('Chọn từ thích hợp điền vào chỗ trống', 'Choose the word that fills the blank')}`}
-          </p>
-          {play.mode === 'grammar' ? (
-            <Sentence
-              text={question.word}
-              filled={feedback ? question.options[feedback.answer] : undefined}
+        <FocusFoot tone={tone}>
+          {feedback ? (
+            <FocusVerdict
+              tone={tone}
+              title={tone === 'right' ? bi('Đúng!', 'Correct!') : bi('Chưa đúng', 'Not quite')}
+              detail={
+                tone === 'right' ? (
+                  play.combo > 1 && `Combo ×${play.combo}`
+                ) : (
+                  <>
+                    {bi('Đáp án', 'Answer')}:{' '}
+                    <span lang={grammarRace ? 'en' : undefined}>
+                      {question.options[feedback.answer]}
+                    </span>
+                  </>
+                )
+              }
             />
           ) : (
-            <h2 lang="en">{question.word}</h2>
+            <p className="focus-status">
+              {bi(
+                'Chọn đáp án đúng càng nhanh càng tốt.',
+                'Pick the right answer as fast as you can.',
+              )}
+            </p>
           )}
-          <div className="choice-grid">
-            {question.options.map((option, i) => {
-              const mark = !feedback
-                ? ''
-                : i === feedback.answer
-                  ? 'right'
-                  : i === feedback.choice
-                    ? 'wrong'
-                    : '';
-              return (
-                <button
-                  key={`${play.index}-${i}`}
-                  className={mark}
-                  lang={play.mode === 'grammar' ? 'en' : undefined}
-                  disabled={busy || feedback !== null}
-                  onClick={() => void choose(i)}
-                >
-                  {option}
-                  {mark === 'right' && ' ✓'}
-                  {mark === 'wrong' && ' ✗'}
-                </button>
-              );
-            })}
-          </div>
-          <div role="status" aria-live="polite" className="game-feedback">
-            {feedback &&
-              (feedback.choice === feedback.answer ? (
-                <p>{bi('Đúng!', 'Correct!')}</p>
-              ) : (
-                <>
-                  <p>
-                    {bi('Chưa đúng. Đáp án', 'Not quite. Answer')}:{' '}
-                    <strong lang="en">{question.options[feedback.answer]}</strong>
-                  </p>
-                  {feedback.explanation && <p className="muted">{feedback.explanation}</p>}
-                </>
-              ))}
-          </div>
-        </section>
-        {error}
-      </div>
+        </FocusFoot>
+      </FocusLayer>
+    );
+  }
+
+  if (board && result) {
+    const race = modes.find((m) => m.id === mode)!;
+    return (
+      <FocusLayer label={bi('Kết quả ván chơi', 'Race result')} skill="game">
+        <FocusTop
+          onBack={closeBoard}
+          label={bi('Thời gian còn lại', 'Time left')}
+          done={0}
+          total={1}
+          valueText={bi('Hết giờ', "Time's up")}
+          count="0s"
+          timer
+        />
+        <div className="focus-body">
+          <section className="focus-col study-result" aria-labelledby="game-result">
+            {error}
+            <FocusResultHead
+              id="game-result"
+              headingRef={resultHeading}
+              title={
+                result.isRecord ? bi('Kỷ lục mới!', 'New record!') : bi('Hết giờ!', "Time's up!")
+              }
+              meta={`${bi(`Đua ${race.vi.toLowerCase()}`, `${race.en} race`)} · ${bi('Kỷ lục của bạn', 'Your best')}: ${result.best}`}
+            />
+            <FocusStats
+              items={[
+                { label: bi('Điểm ván', 'Score'), value: result.score, tone: 'primary' },
+                {
+                  label: bi('Trả lời đúng', 'Correct'),
+                  value: `${result.correct} / ${result.answered}`,
+                  tone: 'success',
+                },
+                { label: bi('Combo cao nhất', 'Best combo'), value: `×${result.maxCombo}` },
+                {
+                  label: bi('Điểm tích luỹ nhận được', 'Points earned'),
+                  value: `+${result.pointsEarned}`,
+                },
+              ]}
+            />
+            <p className="muted">
+              {bi(
+                'Điểm ván = 10 × câu đúng + 5 × combo cao nhất. Điểm tích luỹ = điểm ván / 10.',
+                'Score = 10 × correct + 5 × best combo. Points earned = score / 10.',
+              )}
+            </p>
+          </section>
+        </div>
+        <FocusFoot>
+          <button type="button" className="focus-alt" disabled={busy} onClick={() => void begin()}>
+            {bi('Chơi lại', 'Play again')}
+          </button>
+          <button type="button" className="primary focus-go" onClick={closeBoard}>
+            {bi('Hoàn thành', 'Done')}
+          </button>
+        </FocusFoot>
+      </FocusLayer>
     );
   }
 
@@ -417,7 +574,12 @@ export default function Game() {
           )}
         </p>
         <div className="actions">
-          <button className="primary" disabled={busy} onClick={() => void begin()}>
+          <button
+            ref={startButton}
+            className="primary"
+            disabled={busy}
+            onClick={() => void begin()}
+          >
             {result ? bi('Chơi lại', 'Play again') : bi('Bắt đầu', 'Start')}
           </button>
         </div>

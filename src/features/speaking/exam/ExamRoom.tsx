@@ -10,10 +10,11 @@ FIRST VIEWPORT: the two tiles side by side (examiner left, learner right); under
 FORM: video-call room, as the brief specifies it (no concept roll for a precisely specified surface).
 FINISH: one review pass at desktop and phone widths.
 */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import SkillIcon from '../../../components/SkillIcon';
 import { Notice } from '../../../components/shared';
+import { FocusFoot, FocusLayer, FocusTop, inField } from '../../../components/StudyFocus';
 import { useApp } from '../../../app/store';
 import { useBi } from '../../../i18n';
 import { useAuth } from '../../../services/auth';
@@ -97,6 +98,7 @@ export default function ExamRoom() {
   const [deadline, setDeadline] = useState(0);
   const [notes, setNotes] = useState('');
   const [confirmEnd, setConfirmEnd] = useState(false);
+  const question = useRef<HTMLParagraphElement>(null);
   const exam = useRef<{ id: string; mode: ExamMode; started: number } | null>(null);
   /** Bumped when a test ends or restarts, so the callbacks of the old one stop. */
   const run = useRef(0);
@@ -425,15 +427,39 @@ export default function ExamRoom() {
 
   const inTest = IN_TEST.includes(phase) || phase === 'starting' || phase === 'marking';
   const remaining = deadline - now;
+  /** Ending is offered while the learner could still be asked or be answering. */
+  const canEnd = phase !== 'closing' && phase !== 'marking' && phase !== 'hearing';
 
-  return (
-    <div className={`exam-room phase-${phase}`}>
-      <div className={report ? 'exam-stage compact' : 'exam-stage'}>
-        <ExaminerTile phase={phase} />
-        <LearnerTile devices={devices} phase={phase} />
-      </div>
+  // Each new question takes the focus, so keys and screen readers follow the test. Closing the
+  // end-test confirmation gives the focus back to the question as well.
+  const confirmOpen = useRef(false);
+  useLayoutEffect(() => {
+    if (prompt) question.current?.focus();
+  }, [prompt]);
+  useLayoutEffect(() => {
+    if (confirmOpen.current && !confirmEnd) question.current?.focus();
+    confirmOpen.current = confirmEnd;
+  }, [confirmEnd]);
+  useEffect(() => {
+    if (phase === 'setup' || phase === 'starting' || report) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.isComposing || inField(event.target)) return;
+      event.preventDefault();
+      if (confirmEnd) setConfirmEnd(false);
+      else if (canEnd) setConfirmEnd(true);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
 
-      {(phase === 'setup' || phase === 'starting') && (
+  // The waiting room stays in the page; the test and its result fill the screen.
+  if (phase === 'setup' || phase === 'starting')
+    return (
+      <div className={`exam-room phase-${phase}`}>
+        <div className="exam-stage">
+          <ExaminerTile phase={phase} />
+          <LearnerTile devices={devices} phase={phase} />
+        </div>
         <ExamSetup
           signedIn={signedIn}
           devices={devices}
@@ -449,183 +475,201 @@ export default function ExamRoom() {
           starting={phase === 'starting'}
           onStart={() => void begin()}
         />
-      )}
+      </div>
+    );
 
-      {inTest && phase !== 'starting' && (
-        <section
-          className="panel exam-console"
-          aria-label={bi('Câu hỏi và điều khiển', 'Question and controls')}
-        >
-          <div className="exam-console-head">
-            {prompt && (
-              <span className="exam-part-chip">
-                {bi(`Phần ${prompt.part}`, `Part ${prompt.part}`)}
-              </span>
-            )}
-            {progress.questions > 0 && (
-              <span className="exam-progress">
-                {bi(
-                  `Đã xong ${Math.min(progress.answered, progress.questions)}/${progress.questions} câu`,
-                  `${Math.min(progress.answered, progress.questions)}/${progress.questions} questions done`,
-                )}
-              </span>
-            )}
-          </div>
-
-          {prompt?.card ? (
-            <div className="exam-cue">
-              <p className="exam-cue-topic" lang="en">
-                {prompt.card.topic}
-              </p>
-              <p className="exam-cue-say" lang="en">
-                You should say:
-              </p>
-              <ul lang="en">
-                {prompt.card.points.map((point) => (
-                  <li key={point}>{point}</li>
-                ))}
-              </ul>
-              {phase === 'prepare' && (
-                <label className="exam-notes">
-                  {bi(
-                    'Ghi chú nhanh (chỉ bạn thấy, không gửi đi)',
-                    'Quick notes (only you see them; not sent)',
-                  )}
-                  <textarea
-                    value={notes}
-                    onChange={(e) => setNotes(e.target.value)}
-                    rows={3}
-                    maxLength={600}
-                  />
-                </label>
-              )}
+  const answered = report ? progress.questions : Math.min(progress.answered, progress.questions);
+  return (
+    <FocusLayer label={bi('Thi nói IELTS với AI', 'IELTS speaking test with AI')} skill="speaking">
+      <FocusTop
+        onBack={report ? restart : () => setConfirmEnd(true)}
+        backLabel={
+          report
+            ? bi('Đóng kết quả, về phòng chờ', 'Close the result and go back to the waiting room')
+            : bi('Kết thúc bài thi', 'End the test')
+        }
+        disabled={!report && !canEnd}
+        label={bi('Tiến độ bài thi', 'Test progress')}
+        done={answered}
+        total={progress.questions}
+        valueText={bi(
+          `Đã xong ${answered}/${progress.questions} câu`,
+          `${answered} of ${progress.questions} questions done`,
+        )}
+        count={`${answered}/${progress.questions}`}
+      />
+      <div className="focus-body">
+        <div className="focus-col is-wide">
+          <div className={`exam-room phase-${phase}`}>
+            <div className={report ? 'exam-stage compact' : 'exam-stage'}>
+              <ExaminerTile phase={phase} />
+              <LearnerTile devices={devices} phase={phase} />
             </div>
-          ) : (
-            prompt && (
-              <p className="exam-question" lang="en">
-                {prompt.question}
-              </p>
-            )
-          )}
 
-          <div className="exam-controls">
-            <p className="exam-status" role="status">
-              {phase === 'examiner' && bi('Giám khảo đang hỏi…', 'The examiner is asking…')}
-              {phase === 'prepare' &&
-                bi(
-                  `Thời gian chuẩn bị: ${clock(remaining)}`,
-                  `Preparation time: ${clock(remaining)}`,
-                )}
-              {phase === 'answer' &&
-                (listen.state === 'paused' && autoEnd && !prompt?.card
-                  ? bi(
-                      `Tự gửi sau ${clock(QUIET_MS - listen.quiet)} nếu bạn không nói tiếp`,
-                      `Sending in ${clock(QUIET_MS - listen.quiet)} unless you go on`,
-                    )
-                  : bi(
-                      `Đang nghe bạn trả lời · còn ${clock(remaining)}`,
-                      `Listening · ${clock(remaining)} left`,
-                    ))}
-              {phase === 'hearing' && bi('Đang nghe lại câu trả lời…', 'Listening to your answer…')}
-              {phase === 'closing' && bi('Bài thi đã kết thúc.', 'The test is over.')}
-              {phase === 'marking' &&
-                bi('Đang chấm bài, khoảng vài giây…', 'Marking your test, a few seconds…')}
-              {phase === 'failed' && error && <ErrorText kind={error} />}
-            </p>
-
-            {phase === 'answer' && (
-              <span className="exam-meter" aria-hidden="true">
-                <span style={{ transform: `scaleX(${Math.min(1, level * 6)})` }} />
-              </span>
-            )}
-
-            <div className="exam-buttons">
-              {phase === 'examiner' && (
-                <button type="button" onClick={skipVoice}>
-                  <SkillIcon skill="arrow" size={18} />
-                  {bi('Trả lời ngay', 'Answer now')}
-                </button>
-              )}
-              {phase === 'prepare' && current.current && (
-                <button
-                  type="button"
-                  className="primary"
-                  onClick={() => current.current && beginTalk(current.current)}
-                >
-                  <SkillIcon skill="speaking" size={18} />
-                  {bi('Tôi sẵn sàng nói', "I'm ready to speak")}
-                </button>
-              )}
-              {phase === 'answer' && (
-                <>
-                  <button type="button" className="primary" onClick={() => void submit()}>
-                    <SkillIcon skill="check" size={18} />
-                    {bi('Trả lời xong', "I've finished")}
-                  </button>
-                  {listen.state === 'waiting' && (
-                    <button type="button" onClick={repeatQuestion}>
-                      <SkillIcon skill="speaker" size={18} />
-                      {bi('Nghe lại câu hỏi', 'Hear the question again')}
-                    </button>
-                  )}
-                </>
-              )}
-              {phase === 'failed' && retry.current && (
-                <button type="button" className="primary" onClick={() => retry.current?.()}>
-                  <SkillIcon skill="sync" size={18} />
-                  {bi('Thử lại', 'Try again')}
-                </button>
-              )}
-              {phase !== 'closing' && phase !== 'marking' && phase !== 'hearing' && (
-                <button type="button" className="danger" onClick={() => setConfirmEnd(true)}>
-                  <SkillIcon skill="stop" size={18} />
-                  {bi('Kết thúc bài thi', 'End the test')}
-                </button>
-              )}
-            </div>
-          </div>
-
-          {confirmEnd && (
-            <div className="exam-confirm" role="alertdialog" aria-labelledby="exam-confirm-text">
-              <p id="exam-confirm-text">
-                {heardAnswers >= 2
-                  ? bi(
-                      `Kết thúc bây giờ và chấm ${heardAnswers} câu đã trả lời?`,
-                      `End now and mark the ${heardAnswers} answers you gave?`,
-                    )
-                  : bi(
-                      'Kết thúc bây giờ? Cần ít nhất 2 câu trả lời để được chấm, lượt thi này vẫn được tính.',
-                      'End now? At least 2 answers are needed for a result, and this test still counts.',
+            {inTest && prompt && (
+              <section className="panel exam-console" aria-label={bi('Câu hỏi', 'Question')}>
+                <div className="exam-console-head">
+                  <span className="exam-part-chip">
+                    {bi(`Phần ${prompt.part}`, `Part ${prompt.part}`)}
+                  </span>
+                </div>
+                {prompt.card ? (
+                  <div className="exam-cue">
+                    <p ref={question} tabIndex={-1} className="exam-cue-topic" lang="en">
+                      {prompt.card.topic}
+                    </p>
+                    <p className="exam-cue-say" lang="en">
+                      You should say:
+                    </p>
+                    <ul lang="en">
+                      {prompt.card.points.map((point) => (
+                        <li key={point}>{point}</li>
+                      ))}
+                    </ul>
+                    {phase === 'prepare' && (
+                      <label className="exam-notes">
+                        {bi(
+                          'Ghi chú nhanh (chỉ bạn thấy, không gửi đi)',
+                          'Quick notes (only you see them; not sent)',
+                        )}
+                        <textarea
+                          value={notes}
+                          onChange={(e) => setNotes(e.target.value)}
+                          rows={3}
+                          maxLength={600}
+                        />
+                      </label>
                     )}
-              </p>
-              <div className="exam-buttons">
-                <button type="button" className="danger" onClick={endEarly}>
-                  {bi('Kết thúc', 'End')}
-                </button>
-                <button type="button" onClick={() => setConfirmEnd(false)} autoFocus>
-                  {bi('Thi tiếp', 'Keep going')}
-                </button>
-              </div>
-            </div>
+                  </div>
+                ) : (
+                  <p ref={question} tabIndex={-1} className="exam-question" lang="en">
+                    {prompt.question}
+                  </p>
+                )}
+              </section>
+            )}
+
+            {report && exam.current && (
+              <ExamReportView report={report} mode={exam.current.mode} answers={heardAnswers} />
+            )}
+
+            <ExamTranscript lines={lines} report={report ?? undefined} live={!report} />
+          </div>
+        </div>
+      </div>
+
+      {report ? (
+        <FocusFoot>
+          <button type="button" className="focus-alt" onClick={saveReport}>
+            {bi('Tải báo cáo', 'Download report')}
+          </button>
+          {left !== null && (
+            <p className="focus-status">
+              {left === 0
+                ? bi('Bạn đã dùng hết lượt thi hôm nay.', 'You have used today’s tests.')
+                : bi(`Còn ${left} lượt thi hôm nay.`, `${left} tests left today.`)}
+            </p>
           )}
-        </section>
+          <button
+            type="button"
+            className="primary focus-go"
+            disabled={left === 0}
+            onClick={restart}
+          >
+            {bi('Thi lần nữa', 'Take another test')}
+          </button>
+        </FocusFoot>
+      ) : confirmEnd ? (
+        <FocusFoot tone="wrong">
+          <div className="focus-confirm" role="alertdialog" aria-labelledby="exam-confirm-text">
+            <p id="exam-confirm-text" className="focus-status">
+              {heardAnswers >= 2
+                ? bi(
+                    `Kết thúc bây giờ và chấm ${heardAnswers} câu đã trả lời?`,
+                    `End now and mark the ${heardAnswers} answers you gave?`,
+                  )
+                : bi(
+                    'Kết thúc bây giờ? Cần ít nhất 2 câu trả lời để được chấm, lượt thi này vẫn được tính.',
+                    'End now? At least 2 answers are needed for a result, and this test still counts.',
+                  )}
+            </p>
+            <button
+              type="button"
+              className="focus-alt"
+              onClick={() => setConfirmEnd(false)}
+              autoFocus
+            >
+              {bi('Thi tiếp', 'Keep going')}
+            </button>
+            <button type="button" className="primary focus-go is-danger" onClick={endEarly}>
+              {bi('Kết thúc', 'End')}
+            </button>
+          </div>
+        </FocusFoot>
+      ) : (
+        <FocusFoot tone={phase === 'failed' ? 'wrong' : 'idle'}>
+          <p className="focus-status exam-status" role="status">
+            {phase === 'examiner' && bi('Giám khảo đang hỏi…', 'The examiner is asking…')}
+            {phase === 'prepare' &&
+              bi(
+                `Thời gian chuẩn bị: ${clock(remaining)}`,
+                `Preparation time: ${clock(remaining)}`,
+              )}
+            {phase === 'answer' &&
+              (listen.state === 'paused' && autoEnd && !prompt?.card
+                ? bi(
+                    `Tự gửi sau ${clock(QUIET_MS - listen.quiet)} nếu bạn không nói tiếp`,
+                    `Sending in ${clock(QUIET_MS - listen.quiet)} unless you go on`,
+                  )
+                : bi(
+                    `Đang nghe bạn trả lời · còn ${clock(remaining)}`,
+                    `Listening · ${clock(remaining)} left`,
+                  ))}
+            {phase === 'hearing' && bi('Đang nghe lại câu trả lời…', 'Listening to your answer…')}
+            {phase === 'closing' && bi('Bài thi đã kết thúc.', 'The test is over.')}
+            {phase === 'marking' &&
+              bi('Đang chấm bài, khoảng vài giây…', 'Marking your test, a few seconds…')}
+            {phase === 'failed' && error && <ErrorText kind={error} />}
+          </p>
+          {phase === 'answer' && (
+            <span className="exam-meter" aria-hidden="true">
+              <span style={{ transform: `scaleX(${Math.min(1, level * 6)})` }} />
+            </span>
+          )}
+          {phase === 'examiner' && (
+            <button type="button" className="focus-alt" onClick={skipVoice}>
+              {bi('Trả lời ngay', 'Answer now')}
+            </button>
+          )}
+          {phase === 'prepare' && current.current && (
+            <button
+              type="button"
+              className="primary focus-go"
+              onClick={() => current.current && beginTalk(current.current)}
+            >
+              {bi('Tôi sẵn sàng nói', "I'm ready to speak")}
+            </button>
+          )}
+          {phase === 'answer' && (
+            <>
+              {listen.state === 'waiting' && (
+                <button type="button" className="focus-alt" onClick={repeatQuestion}>
+                  {bi('Nghe lại câu hỏi', 'Hear the question again')}
+                </button>
+              )}
+              <button type="button" className="primary focus-go" onClick={() => void submit()}>
+                {bi('Trả lời xong', "I've finished")}
+              </button>
+            </>
+          )}
+          {phase === 'failed' && retry.current && (
+            <button type="button" className="primary focus-go" onClick={() => retry.current?.()}>
+              {bi('Thử lại', 'Try again')}
+            </button>
+          )}
+        </FocusFoot>
       )}
-
-      {report && exam.current && (
-        <ExamReportView
-          report={report}
-          mode={exam.current.mode}
-          answers={heardAnswers}
-          examsLeft={left}
-          onRestart={restart}
-          onDownload={saveReport}
-        />
-      )}
-
-      {phase !== 'setup' && phase !== 'starting' && (
-        <ExamTranscript lines={lines} report={report ?? undefined} live={!report} />
-      )}
-    </div>
+    </FocusLayer>
   );
 }
 
