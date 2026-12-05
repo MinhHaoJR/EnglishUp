@@ -23,12 +23,13 @@ type Label = [string, string];
 
 /**
  * One form field. `key` is a path into the item ("synonyms.0.word"). A list is one string per line;
- * rows repeat a group of fields (dialogue lines, questions) with add and remove buttons.
+ * rows repeat a group of fields (dialogue lines, questions) with add and remove buttons; voices give each
+ * person who speaks in the item's lines a female or male voice.
  */
 export type Field = {
   key: string;
   label: Label;
-  type: 'text' | 'long' | 'number' | 'select' | 'list' | 'rows';
+  type: 'text' | 'long' | 'number' | 'select' | 'list' | 'rows' | 'voices';
   options?: readonly string[];
   optionLabel?: (option: string) => Label;
   /** Shown only when this returns true for the value the field belongs to. */
@@ -117,6 +118,21 @@ const questions = (min: number): Field => ({
     },
   ],
 });
+/** Who speaks in a listening item's lines, once each, in the order they first speak. */
+const spokenNames = (item: Value) => [
+  ...new Set(
+    (Array.isArray(item.lines) ? (item.lines as Value[]) : [])
+      .map((line) => String(line.speaker ?? '').trim())
+      .filter(Boolean),
+  ),
+];
+const genders = ['female', 'male'];
+/** The voice already picked for a speaker, or '' when there is none yet. */
+const genderIn = (speakers: unknown, name: string) => {
+  const list = Array.isArray(speakers) ? (speakers as Value[]) : [];
+  const gender = String(list.find((s) => String(s.name ?? '').trim() === name)?.gender ?? '');
+  return genders.includes(gender) ? gender : '';
+};
 const related = (key: 'synonyms' | 'antonyms', vi: string, en: string): Field[] => [
   { key: `${key}.0.word`, label: [`${vi}: từ`, `${en}: word`], type: 'text' },
   { key: `${key}.0.meaning`, label: [`${vi}: nghĩa`, `${en}: meaning`], type: 'text' },
@@ -214,6 +230,11 @@ export const specs: Record<ContentKind, Field[]> = {
         { key: 'speaker', label: ['Người nói', 'Speaker'], type: 'text' },
         { key: 'text', label: ['Câu nói', 'Line'], type: 'long', wide: true },
       ],
+    },
+    {
+      key: 'speakers',
+      label: ['Giọng đọc của từng người nói', 'Voice of each speaker'],
+      type: 'voices',
     },
     questions(4),
   ],
@@ -635,6 +656,8 @@ function setAt(value: unknown, path: (string | number)[], next: unknown): unknow
 export function blankItem(kind: ContentKind, id: string): Item {
   const fill = (fields: Field[], into: Value, item: Value): Value =>
     fields.reduce<Value>((value, f) => {
+      // Voices follow the lines, which start empty.
+      if (f.type === 'voices') return value;
       const path = pathOf(f.key);
       const empty =
         f.type === 'rows'
@@ -708,6 +731,20 @@ function missing(fields: Field[], value: Value, prefix: Path = []): { path: Path
             ]
           : [];
       }
+      if (f.type === 'voices') {
+        const unset = spokenNames(value).filter((name) => !genderIn(current, name));
+        return unset.length
+          ? [
+              {
+                path,
+                text: [
+                  `chưa chọn giọng cho ${unset.join(', ')}`,
+                  `no voice picked for ${unset.join(', ')}`,
+                ] as Label,
+              },
+            ]
+          : [];
+      }
       if (f.type === 'number')
         return typeof current === 'number' ? [] : [{ path, text: notFilled }];
       return blank(current) ? [{ path, text: notFilled }] : [];
@@ -757,6 +794,15 @@ const ruleText: Record<string, Label> = {
   'Relation ID level does not match the lesson': [
     'Mã mục không khớp với trình độ',
     'The id does not match the level',
+  ],
+  'Each speaker is listed once': ['mỗi người nói chỉ có một giọng', 'each speaker has one voice'],
+  'The speakers must be exactly the people in the lines': [
+    'danh sách giọng phải đúng những người có lời thoại',
+    'the voices must be exactly the people who speak in the lines',
+  ],
+  'The evidence must be copied exactly from one line of the transcript': [
+    'phải chép nguyên văn từ một dòng thoại',
+    'must be copied exactly from one dialogue line',
   ],
 };
 
@@ -878,6 +924,47 @@ function Fields({
           const set = (next: unknown) => onChange(setAt(value, path, next) as Value);
           const name = bi(...f.label);
           const wide = f.wide || f.type === 'rows' ? 'wide' : undefined;
+          if (f.type === 'voices') {
+            const names = spokenNames(value);
+            return (
+              <fieldset key={f.key} className="content-rows wide">
+                <legend>{name}</legend>
+                {names.length ? (
+                  <div className="content-fields">
+                    {names.map((speaker) => (
+                      <label key={speaker}>
+                        <span lang="en">{speaker}</span>
+                        <select
+                          value={genderIn(current, speaker)}
+                          onChange={(e) =>
+                            set(
+                              names.map((n) => ({
+                                name: n,
+                                gender: n === speaker ? e.target.value : genderIn(current, n),
+                              })),
+                            )
+                          }
+                        >
+                          {!genderIn(current, speaker) && (
+                            <option value="">{bi('— Chọn giọng —', '— Pick a voice —')}</option>
+                          )}
+                          <option value="female">{bi('Giọng nữ', 'Female voice')}</option>
+                          <option value="male">{bi('Giọng nam', 'Male voice')}</option>
+                        </select>
+                      </label>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="muted">
+                    {bi(
+                      'Điền người nói ở phần lời thoại trước, rồi chọn giọng cho từng người.',
+                      'Fill in who speaks each line first, then pick a voice for each person.',
+                    )}
+                  </p>
+                )}
+              </fieldset>
+            );
+          }
           if (f.type === 'rows') {
             const rows = Array.isArray(current) ? (current as Value[]) : [];
             return (
@@ -991,8 +1078,23 @@ export default function ContentForm({
               id: `rm-${String(item.from).toLowerCase()}-${String(item.to).toLowerCase()}`,
             }
           : item;
+  // A listening lesson's voices follow its lines once any is picked: a new speaker waits for a voice, a
+  // renamed one starts again, and someone who no longer speaks drops out.
+  const voiced = (item: Value): Value => {
+    if (kind !== 'listening' || !Array.isArray(item.speakers)) return item;
+    const names = spokenNames(item);
+    if (!names.length) {
+      const rest = { ...item };
+      delete rest.speakers;
+      return rest;
+    }
+    return {
+      ...item,
+      speakers: names.map((name) => ({ name, gender: genderIn(item.speakers, name) })),
+    };
+  };
   const [draft, setDraft] = useState<Value>(() => named(initial));
-  const update = (next: Value) => setDraft(named(next));
+  const update = (next: Value) => setDraft(named(voiced(next)));
   const check = contentKinds[kind].schema.safeParse(draft);
   const issues = problems(kind, draft, check.success ? [] : check.error.issues).map(
     ({ name, text }) =>

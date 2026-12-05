@@ -68,14 +68,64 @@ export const readingSchema = z.object({
   translation: z.string().optional(),
 });
 export type ReadingLesson = z.infer<typeof readingSchema>;
-export const listeningSchema = z.object({
-  id: z.string(),
-  title: z.string(),
-  level: levelSchema,
-  topic: z.string(),
-  lines: z.array(z.object({ speaker: z.string(), text: z.string() })).min(1),
-  questions: z.array(questionSchema).min(4).max(5),
+/** Whether a speaker is read with a female or a male voice. */
+export const genderSchema = z.enum(['female', 'male']);
+export type Gender = z.infer<typeof genderSchema>;
+export const listeningSpeakerSchema = z.object({
+  name: z.string().trim().min(1),
+  gender: genderSchema,
 });
+export type ListeningSpeaker = z.infer<typeof listeningSpeakerSchema>;
+/** The line of the transcript that holds a question's evidence, or -1. */
+export const evidenceLine = (lines: { text: string }[], evidence: string) => {
+  const quote = evidence.trim();
+  return quote ? lines.findIndex((line) => line.text.includes(quote)) : -1;
+};
+export const listeningSchema = z
+  .object({
+    id: z.string(),
+    title: z.string(),
+    level: levelSchema,
+    topic: z.string(),
+    /**
+     * Everyone who speaks, once each, with the voice they need. Library rows saved before the field existed lack
+     * it until the server's `seed --fill`; the player then gives the speakers different voices of any gender.
+     */
+    speakers: z.array(listeningSpeakerSchema).min(1).optional(),
+    lines: z.array(z.object({ speaker: z.string(), text: z.string() })).min(1),
+    questions: z.array(questionSchema).min(4).max(5),
+  })
+  .superRefine((lesson, ctx) => {
+    if (lesson.speakers) {
+      const listed = lesson.speakers.map((s) => s.name.trim());
+      const spoken = new Set(lesson.lines.map((line) => line.speaker.trim()));
+      if (new Set(listed).size !== listed.length)
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['speakers'],
+          message: 'Each speaker is listed once',
+        });
+      const missing = [...spoken].filter((name) => !listed.includes(name));
+      const unused = listed.filter((name) => !spoken.has(name));
+      // One fixed message, so the admin form can say it in Vietnamese; the names ride along for a closer look.
+      if (missing.length || unused.length)
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['speakers'],
+          message: 'The speakers must be exactly the people in the lines',
+          params: { missing, unused },
+        });
+    }
+    // The transcript marks each answer on its line after the check, so the quote must be found there, not guessed.
+    lesson.questions.forEach((q, i) => {
+      if (evidenceLine(lesson.lines, q.evidence) < 0)
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['questions', i, 'evidence'],
+          message: 'The evidence must be copied exactly from one line of the transcript',
+        });
+    });
+  });
 export type ListeningLesson = z.infer<typeof listeningSchema>;
 export const dictationSchema = z.object({
   id: z.string(),

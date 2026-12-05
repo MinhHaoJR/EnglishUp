@@ -170,15 +170,16 @@ if (app.Environment.IsDevelopment())
     if (!db.ContentItems.Any()) await Content.SeedAsync(db, Content.SeedFolder, DateTimeOffset.UtcNow);
 }
 
-// `dotnet run --project EnglishUp.Api -- seed [--overwrite] [--kind <kind>]` copies the src/data seed lessons into
-// ContentItems, then exits. Items already there (an admin's edits) are kept unless --overwrite puts the seed's version
-// back; --kind limits the run to one kind, such as guide.
+// `dotnet run --project EnglishUp.Api -- seed [--overwrite | --fill] [--kind <kind>]` copies the src/data seed lessons
+// into ContentItems, then exits. Items already there (an admin's edits) are kept unless --overwrite puts the seed's
+// version back; --fill only adds the fields a row lacks (a new field such as the listening speakers), keeping its edits;
+// --kind limits the run to one kind, such as guide. Restart a running API afterwards: it keeps the library in memory.
 if (args.Contains("seed"))
 {
     var kind = args.SkipWhile(a => a != "--kind").Skip(1).FirstOrDefault();
     using var scope = app.Services.CreateScope();
     var report = await Content.SeedAsync(scope.ServiceProvider.GetRequiredService<AppDbContext>(), Content.SeedFolder,
-        DateTimeOffset.UtcNow, args.Contains("--overwrite"), kind);
+        DateTimeOffset.UtcNow, args.Contains("--overwrite"), kind, args.Contains("--fill"));
     Console.WriteLine($"Seed done: {report}");
     return;
 }

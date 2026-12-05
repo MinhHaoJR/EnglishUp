@@ -19,6 +19,8 @@ const paths = {
   arrow: 'M5 12h14 M13 6l6 6-6 6',
   speaker: 'M4 9h4l5-4v14l-5-4H4z M16.5 9a4 4 0 0 1 0 6 M19 6.5a7.5 7.5 0 0 1 0 11',
   play: 'M7 5v14l11-7z',
+  pause: 'M8.5 5v14 M15.5 5v14',
+  restart: 'M4.5 12a7.5 7.5 0 1 0 2.2-5.3 M4 3.5V8h4.5',
   stop: 'M6 6h12v12H6z',
   download: 'M12 4v11 M7 10l5 5 5-5 M5 20h14',
   upload: 'M12 20V9 M7 14l5-5 5 5 M5 4h14',

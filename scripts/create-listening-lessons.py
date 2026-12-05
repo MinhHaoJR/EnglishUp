@@ -7,13 +7,74 @@ Format, one lesson after another:
     ? c | question | *right option | wrong option | wrong option | wrong option | explanation | evidence
 Every question is multiple choice with exactly four options (since 2026-11-25: True/False/Not Given items and, later
 that day, the fill-in-the-blank items were rewritten as four-option questions). The written order puts the right option first; the saved order is shuffled by a hash of the
-question id, so the right answer is not always A. Every evidence must be an exact part of the script; the script
-refuses a lesson otherwise.
+question id, so the right answer is not always A. Every evidence must be an exact part of one line of the script
+(the transcript marks it on that line after the check); the script refuses a lesson otherwise.
+
+Since 2026-12-05 every lesson also lists its `speakers` with a gender, so the player reads a woman with a female voice
+and a man with a male one: see cast().
 Run: python scripts/create-listening-lessons.py
 """
 import hashlib
 import json
 import pathlib
+
+# Speakers whose name or family role gives their gender. Kim, Anh, Ha and Hien are women in these scripts; Minh, Sam,
+# Alex, Ali, An, Jun and Thanh are men (the questions never contradict this: "Sam asks Kim if she...").
+FEMALE = {
+    "Woman", "Girl", "Mother", "Mum", "Grandma", "Daughter", "Granddaughter",
+    "Mai", "Lan", "Linh", "Hoa", "Sara", "Anna", "Mia", "Lily", "Hana", "Thu", "Ana", "Quynh", "Joanna", "Amy",
+    "Jane", "Rosa", "Jenny", "Nga", "Huong", "Vy", "Hien", "Ha", "Lena", "Clara", "Lisa", "Kate", "Ella", "Lucy",
+    "Bich", "Kim", "Anh", "Ms. Reed", "Ms. Tran", "Dr. Ha", "Dr. Lewis", "Councillor Vo", "Professor Lam",
+}
+MALE = {
+    "Man", "Boy", "Young man", "Son", "Dad", "Father", "Grandpa", "Grandfather", "Grandson", "Waiter",
+    "Tom", "Ben", "Duc", "Nam", "Minh", "Huy", "Peter", "Kevin", "Ken", "Long", "Viktor", "Tuan", "Jack", "Phong",
+    "Mark", "Carlos", "Thanh", "Jon", "Alex", "Daniel", "Leo", "Ali", "Max", "Paul", "Kenji", "Bao", "An", "Jun", "Sam",
+    "Mr. Lam", "Mr. Grant", "Mr. Binh", "Mr. Lindqvist", "Dr. Okafor", "Professor Ilic",
+}
+# Roles whose gender the lesson itself settles: Mrs. Nguyen is the teacher, the customer gives her name as Vy, the
+# tenant greets Mr. Long, the guest gave away "her" possessions.
+CAST = {
+    "l75": {"Teacher": "female"},
+    "l83": {"Customer": "female"},
+    "l119": {"Landlord": "male"},
+    "l164": {"Guest": "female"},
+}
+
+
+def cast(lesson):
+    """The lesson's speakers in the order they first speak, each with a gender. A name or family role (FEMALE, MALE)
+    or the lesson's own wording (CAST) decides it. Any other role (Interviewer, Doctor, Presenter...) takes the gender
+    the lesson has fewer of so far, so a dialogue is read by two different voices; a tie goes by the lesson number,
+    so the same role is a woman in one lesson and a man in another."""
+    names = list(dict.fromkeys(line["speaker"] for line in lesson["lines"]))
+    fixed = CAST.get(lesson["id"], {})
+    genders = {}
+    for name in names:
+        if name in fixed:
+            genders[name] = fixed[name]
+        elif name in FEMALE or name in MALE:
+            genders[name] = "female" if name in FEMALE else "male"
+    turn = int(lesson["id"][1:]) % 2
+    for name in names:
+        if name in genders:
+            continue
+        women = sum(1 for g in genders.values() if g == "female")
+        men = len(genders) - women
+        if women == men:
+            genders[name] = "female" if turn else "male"
+            turn ^= 1
+        else:
+            genders[name] = "female" if women < men else "male"
+    return [{"name": name, "gender": genders[name]} for name in names]
+
+
+def checked(lesson):
+    """The lesson with its speakers, in the saved key order, after checking that each evidence is in one line."""
+    for q in lesson["questions"]:
+        assert any(q["evidence"].strip() in line["text"] for line in lesson["lines"]), (lesson["id"], q["evidence"])
+    return {"id": lesson["id"], "title": lesson["title"], "level": lesson["level"], "topic": lesson["topic"],
+            "speakers": cast(lesson), "lines": lesson["lines"], "questions": lesson["questions"]}
 
 TOPICS = {
     "DL": "Daily life", "TR": "Travel", "WK": "Work", "FD": "Food", "HE": "Health", "TE": "Technology",
@@ -3198,7 +3259,7 @@ def main():
     out = [l for l in json.loads(path.read_text(encoding="utf-8")) if int(l["id"][1:]) <= 24]
     for level, block in LESSONS.items():
         out += parse(level, block, len(out) + 1)
-    out = [shuffled(l) for l in out]
+    out = [checked(shuffled(l)) for l in out]
     titles = [l["title"].lower() for l in out]
     assert len(set(titles)) == len(titles), sorted({t for t in titles if titles.count(t) > 1})
     counts = {lv: sum(1 for l in out if l["level"] == lv) for lv in LEVELS}

@@ -19,7 +19,7 @@ import {
 import { exportCSV, importCSV } from '../services/csv';
 import { byLevel } from '../components/LessonBrowser';
 import { isCorrect, optionsOf } from '../components/Questions';
-import type { Question } from '../data/schema';
+import { evidenceLine, type Question } from '../data/schema';
 import { useAuth } from '../services/auth';
 beforeEach(async () => {
   await resetData();
@@ -239,6 +239,55 @@ test('listening keeps the transcript locked until every answer is checked', asyn
   fireEvent.click(screen.getByRole('button', { name: 'Next lesson' }));
   expect(screen.getByRole('heading', { name: second.title })).toBeInTheDocument();
   expect(screen.queryByRole('heading', { name: 'Transcript' })).not.toBeInTheDocument();
+});
+test('after the check, the transcript bolds each answer on its own line with its question number', async () => {
+  useApp.setState({ settings: { ...defaults, language: 'en', newCards: 1, transcript: true } });
+  show(<Listening />);
+  fireEvent.click(screen.getAllByRole('button', { name: /Start practice/ })[0]);
+  const lesson = listenings.filter((l) => l.level === 'A1')[0];
+  const transcript = () =>
+    screen.getByRole('heading', { name: 'Transcript' }).closest('section') as HTMLElement;
+  // The transcript is open from the start in this setting, but nothing is marked before the check.
+  expect(transcript().querySelectorAll('mark')).toHaveLength(0);
+  // Question 1 wrong, the rest right.
+  lesson.questions.forEach((q, n) => {
+    if (n === 0) {
+      const tiles = screen.getByRole('group', { name: 'Choose an answer' });
+      const wrong = q.options!.find((option) => !isCorrect(q, option))!;
+      fireEvent.click(within(tiles).getByRole('button', { name: wrong }));
+    } else answerRight(q);
+    if (n + 1 < lesson.questions.length)
+      fireEvent.click(screen.getByRole('button', { name: 'Next question' }));
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Check answers' }));
+  await verifyAttempt('listening');
+
+  const lines = [...transcript().querySelectorAll('.transcript-line')];
+  expect(lines).toHaveLength(lesson.lines.length);
+  lesson.questions.forEach((q, i) => {
+    const n = i + 1;
+    const at = evidenceLine(lesson.lines, q.evidence);
+    const tags = [...transcript().querySelectorAll('.evidence-tag')].filter(
+      (tag) => tag.textContent === `Answer to question ${n}`,
+    );
+    // One number per question, on the line that says the answer, green when right and amber when not.
+    expect(tags, q.id).toHaveLength(1);
+    expect(tags[0].closest('.transcript-line'), q.id).toBe(lines[at]);
+    expect(tags[0], q.id).toHaveClass(n === 1 ? 'wrong' : 'right');
+    // The marked words are the stored quote itself, nothing guessed around it.
+    const marked = [...lines[at].querySelectorAll('mark')]
+      .filter((mark) => mark.getAttribute('title')!.split(', ').includes(`Question ${n}`))
+      .map((mark) => {
+        const copy = mark.cloneNode(true) as HTMLElement;
+        copy.querySelectorAll('.evidence-tag').forEach((tag) => tag.remove());
+        return copy.textContent;
+      })
+      .join('');
+    expect(marked, q.id).toBe(q.evidence.trim());
+  });
+  expect(
+    screen.getByText(/Bold text is where the recording gives the right answer/),
+  ).toBeInTheDocument();
 });
 test('speaking without recognition finishes with an explicit self-assessment', async () => {
   show(<Speaking />);

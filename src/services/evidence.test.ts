@@ -34,6 +34,23 @@ test('a title like "Mrs." does not end the sentence, and one sentence can answer
   ]);
 });
 
+test('a transcript line can mark each quote exactly, two questions apart in one sentence', () => {
+  const line = 'I have a dental appointment at nine, but I can meet you at eleven.';
+  const segments = evidenceSegments(
+    line,
+    [
+      { text: 'a dental appointment at nine', mark: { n: 2, right: false } },
+      { text: 'I can meet you at eleven', mark: { n: 3, right: true } },
+    ],
+    { whole: false },
+  );
+  expect(segments.map((s) => s.text).join('')).toBe(line);
+  expect(segments.filter((s) => s.marks.length)).toEqual([
+    { text: 'a dental appointment at nine', marks: [{ n: 2, right: false }] },
+    { text: 'I can meet you at eleven', marks: [{ n: 3, right: true }] },
+  ]);
+});
+
 test('evidence missing from the passage marks nothing', () => {
   const segments = evidenceSegments(text, [{ text: 'a giraffe', mark: { n: 1, right: true } }]);
   expect(segments).toEqual([{ text, marks: [] }]);

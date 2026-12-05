@@ -2,6 +2,7 @@ using System.IO.Compression;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using EnglishUp.Api.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -223,6 +224,101 @@ public class ContentTests
         Assert.Equal(new SeedReport(0, 1, guides - 1),
             await Content.SeedAsync(db, Content.SeedFolder, DateTimeOffset.UtcNow, overwrite: true, kind: "guide"));
         Assert.Contains("edited", (await db.ContentItems.AsNoTracking().SingleAsync(c => c.Id == seed[0].Id && c.Kind == "word")).Json);
+    }
+
+    /// <summary>A seed listening lesson as JSON, changed by <paramref name="change"/>.</summary>
+    private static string Lesson(string id, Action<JsonObject>? change = null)
+    {
+        var lesson = (JsonObject)JsonNode.Parse(Content.ReadSeed(Content.SeedFolder)
+            .Single(r => r.Kind == "listening" && r.Id == id).Json)!;
+        change?.Invoke(lesson);
+        return lesson.ToJsonString();
+    }
+
+    private static List<string> ListeningFields(string json)
+    {
+        using var document = JsonDocument.Parse(json);
+        return Content.ListeningProblems(document.RootElement).Select(p => p.Field).ToList();
+    }
+
+    [Fact]
+    public void ListeningRules_HoldForTheSeed_AndCatchBrokenLessons()
+    {
+        var lessons = Content.ReadSeed(Content.SeedFolder).Where(r => r.Kind == "listening").ToList();
+        Assert.Equal(300, lessons.Count);
+        foreach (var row in lessons)
+        {
+            using var document = JsonDocument.Parse(row.Json);
+            Assert.Empty(Content.Validate("listening", row.Id, document.RootElement));
+            Assert.True(document.RootElement.GetProperty("speakers").GetArrayLength() > 0, row.Id);
+        }
+        // l1 is Mai and Ben; a row saved before the field existed is still valid.
+        Assert.Empty(ListeningFields(Lesson("l1", l => l.Remove("speakers"))));
+        Assert.Equal(["questions.1.evidence"],
+            ListeningFields(Lesson("l1", l => l["questions"]![1]!["evidence"] = "a phrase nobody says")));
+        Assert.Equal(["speakers"], ListeningFields(Lesson("l1", l => l["speakers"]!.AsArray().RemoveAt(1))));
+        Assert.Equal(["speakers"], ListeningFields(Lesson("l1",
+            l => l["speakers"]!.AsArray().Add(new JsonObject { ["name"] = "Ghost", ["gender"] = "female" }))));
+        Assert.Equal(["speakers"], ListeningFields(Lesson("l1",
+            l => l["speakers"]!.AsArray().Add(new JsonObject { ["name"] = "Mai", ["gender"] = "female" }))));
+        Assert.Equal(["speakers"], ListeningFields(Lesson("l1", l => l["speakers"]![0]!["gender"] = "robot")));
+    }
+
+    [Fact]
+    public async Task Save_RefusesAListeningLessonTheAppWouldSkip()
+    {
+        using var factory = new ApiFactory();
+        var admin = await AdminTests.Learner(factory, admin: true);
+        Task<HttpResponseMessage> Save(string json) => admin.PutAsync("/api/admin/content/listening/l1",
+            new StringContent($"{{\"data\":{json}}}", System.Text.Encoding.UTF8, "application/json"));
+
+        var bad = await Save(Lesson("l1", l => l["questions"]![1]!["evidence"] = "a phrase nobody says"));
+        Assert.Equal(HttpStatusCode.BadRequest, bad.StatusCode);
+        Assert.Contains("data.questions.1.evidence", await bad.Content.ReadAsStringAsync());
+        Assert.Equal(HttpStatusCode.OK, (await Save(Lesson("l1", l => l["speakers"]![1]!["gender"] = "female"))).StatusCode);
+    }
+
+    [Fact]
+    public async Task SeedFill_AddsTheNewField_AndKeepsAdminEdits()
+    {
+        using var factory = new ApiFactory();
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var before = DateTimeOffset.UtcNow.AddDays(-30);
+        var rows = await db.ContentItems.Where(c => c.Kind == "listening").ToListAsync();
+        // Rows from before the speakers existed: l1 as seeded, l2 retitled by an admin, l3 with a speaker renamed.
+        void Old(string id, string json, string by)
+        {
+            var row = rows.Single(r => r.Id == id);
+            (row.Json, row.UpdatedBy, row.UpdatedAt) = (json, by, before);
+        }
+        Old("l1", Lesson("l1", l => l.Remove("speakers")), "seed");
+        Old("l2", Lesson("l2", l => { l.Remove("speakers"); l["title"] = "Platform change"; }), "admin@example.test");
+        Old("l3", Lesson("l3", l =>
+        {
+            l.Remove("speakers");
+            foreach (var line in l["lines"]!.AsArray())
+                if (line!["speaker"]!.GetValue<string>() == "Customer") line["speaker"] = "Diner";
+        }), "admin@example.test");
+        await db.SaveChangesAsync();
+
+        var now = DateTimeOffset.UtcNow;
+        Assert.Equal(new SeedReport(0, 2, rows.Count - 3, 1),
+            await Content.SeedAsync(db, Content.SeedFolder, now, kind: "listening", fill: true));
+        var saved = await db.ContentItems.AsNoTracking().Where(c => c.Kind == "listening").ToDictionaryAsync(c => c.Id);
+        Assert.Equal(["Mai", "Ben"], JsonNode.Parse(saved["l1"].Json)!["speakers"]!.AsArray()
+            .Select(s => s!["name"]!.GetValue<string>()));
+        Assert.Equal(now, saved["l1"].UpdatedAt);
+        var edited = JsonNode.Parse(saved["l2"].Json)!;
+        Assert.Equal("Platform change", edited["title"]!.GetValue<string>());
+        Assert.NotNull(edited["speakers"]);
+        Assert.Equal("admin@example.test", saved["l2"].UpdatedBy);
+        // Seed speakers would not match the renamed one, so that row stays as it was.
+        Assert.Null(JsonNode.Parse(saved["l3"].Json)!["speakers"]);
+        Assert.Equal(before, saved["l3"].UpdatedAt);
+        // Nothing is left to add the second time.
+        Assert.Equal(new SeedReport(0, 0, rows.Count - 1, 1),
+            await Content.SeedAsync(db, Content.SeedFolder, now, kind: "listening", fill: true));
     }
 
     [Fact]

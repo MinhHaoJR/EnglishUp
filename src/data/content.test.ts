@@ -6,7 +6,7 @@ import {
   speakingPrompts,
   writingPrompts,
 } from './content';
-import { wordSchema, questionSchema } from './schema';
+import { evidenceLine, listeningSchema, wordSchema, questionSchema } from './schema';
 import { topics, topicVi } from '../i18n';
 import { topicSectionFor, topicSections } from './topicSections';
 test('expanded catalog has translated topics, complete IT entries and stable original IDs', () => {
@@ -140,6 +140,50 @@ test('all original content meets counts and has unique IDs and valid answer choi
   expect(positions).toEqual(new Set([0, 1, 2, 3]));
   expect(wordSchema.safeParse({ ...vocabulary[0], level: 'D2' }).success).toBe(false);
   expect(questionSchema.safeParse({ id: 'bad' }).success).toBe(false);
+});
+test('every listening lesson casts its speakers by gender and keeps each answer on one line', () => {
+  let female = 0;
+  let mixed = 0;
+  for (const lesson of listenings) {
+    const spoken = [...new Set(lesson.lines.map((l) => l.speaker))];
+    // Everyone who speaks, once each, in the order they first speak.
+    expect(
+      lesson.speakers?.map((s) => s.name),
+      lesson.id,
+    ).toEqual(spoken);
+    female += lesson.speakers!.filter((s) => s.gender === 'female').length;
+    if (new Set(lesson.speakers!.map((s) => s.gender)).size > 1) mixed++;
+    // The transcript bolds each answer on its own line after the check, from the stored quote.
+    for (const q of lesson.questions)
+      expect(evidenceLine(lesson.lines, q.evidence), `${lesson.id} ${q.id}`).toBeGreaterThanOrEqual(
+        0,
+      );
+  }
+  const voices = listenings.reduce((n, l) => n + l.speakers!.length, 0);
+  expect(female / voices).toBeGreaterThan(0.4);
+  expect(female / voices).toBeLessThan(0.6);
+  expect(mixed).toBeGreaterThan(listenings.length / 2);
+
+  // The schema refuses a cast that does not match the lines, and a quote that spans two lines.
+  const lesson = listenings.find((l) => l.speakers!.length === 2)!;
+  const [a, b] = lesson.speakers!;
+  const issues = (change: Partial<typeof lesson>) =>
+    (listeningSchema.safeParse({ ...lesson, ...change }).error?.issues ?? []).map((i) => i.message);
+  expect(issues({})).toEqual([]);
+  expect(issues({ speakers: undefined })).toEqual([]);
+  expect(issues({ speakers: [a] })).toEqual([
+    'The speakers must be exactly the people in the lines',
+  ]);
+  expect(issues({ speakers: [a, b, a] })).toContain('Each speaker is listed once');
+  expect(
+    listeningSchema.safeParse({ ...lesson, speakers: [{ ...a, gender: 'child' }, b] }).success,
+  ).toBe(false);
+  const spanning = `${lesson.lines[0].text} ${lesson.lines[1].text}`;
+  expect(
+    issues({
+      questions: lesson.questions.map((q, i) => (i === 1 ? { ...q, evidence: spanning } : q)),
+    }),
+  ).toEqual(['The evidence must be copied exactly from one line of the transcript']);
 });
 test('reading passages have 150–350 words, five multiple-choice questions, exact evidence and a translation', () => {
   expect(readings.length).toBeGreaterThanOrEqual(6);

@@ -32,16 +32,22 @@ function sentenceAround(text: string, from: number, to: number): [number, number
 
 /**
  * Splits a passage into plain and marked parts: each question's evidence is found in the text and widened to its
- * whole sentence; a sentence that answers several questions carries all their numbers. Evidence that is not in the
- * text is skipped.
+ * whole sentence (or, with `whole: false`, marked exactly as quoted); a part that answers several questions carries
+ * all their numbers. Evidence that is not in the text is skipped.
  */
 export function evidenceSegments(
   text: string,
   evidence: { text: string; mark: EvidenceMark }[],
+  { whole = true }: { whole?: boolean } = {},
 ): EvidenceSegment[] {
   const ranges = evidence.flatMap(({ text: quote, mark }) => {
-    const at = quote.trim() ? text.indexOf(quote.trim()) : -1;
-    return at < 0 ? [] : [{ range: sentenceAround(text, at, at + quote.trim().length), mark }];
+    const exact = quote.trim();
+    const at = exact ? text.indexOf(exact) : -1;
+    if (at < 0) return [];
+    const range: [number, number] = whole
+      ? sentenceAround(text, at, at + exact.length)
+      : [at, at + exact.length];
+    return [{ range, mark }];
   });
   const cuts = [...new Set([0, text.length, ...ranges.flatMap((r) => r.range)])].sort(
     (a, b) => a - b,

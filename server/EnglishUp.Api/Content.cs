@@ -1,6 +1,7 @@
 using System.IO.Compression;
 using System.Security.Claims;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using EnglishUp.Api.Data;
 using Microsoft.EntityFrameworkCore;
@@ -12,7 +13,8 @@ namespace EnglishUp.Api;
 public record ContentItemDto(string Kind, string Id, JsonElement Data, bool Hidden, DateTimeOffset UpdatedAt);
 public record ContentSaveRequest(JsonElement Data);
 public record ContentHideRequest(bool Hidden);
-public record SeedReport(int Added, int Updated, int Unchanged);
+/// <summary>What a seed run did; <c>Skipped</c> counts rows <c>--fill</c> left alone because the result would be invalid.</summary>
+public record SeedReport(int Added, int Updated, int Unchanged, int Skipped = 0);
 
 /// <summary>
 /// Every English learning item lives in the ContentItems table: the app, the 60-second race and the RAG assistant
@@ -78,13 +80,16 @@ public static partial class Content
 
     /// <summary>
     /// Adds seed items the database lacks. Existing rows (an admin's edits) stay unless <paramref name="overwrite"/>,
-    /// which puts the seed's text and order back on the items that are in the seed.
+    /// which puts the seed's text and order back on the items that are in the seed. <paramref name="fill"/> instead
+    /// adds to each existing row only the top-level fields the seed has and the row lacks (a new field such as the
+    /// listening lessons' speakers), keeping every field already there; a row the addition would make invalid (an
+    /// admin renamed a speaker, say) is skipped.
     /// </summary>
     public static async Task<SeedReport> SeedAsync(AppDbContext db, string folder, DateTimeOffset now, bool overwrite = false,
-        string? kind = null)
+        string? kind = null, bool fill = false)
     {
         var existing = await db.ContentItems.ToDictionaryAsync(c => (c.Kind, c.Id));
-        int added = 0, updated = 0, unchanged = 0;
+        int added = 0, updated = 0, unchanged = 0, skipped = 0;
         // A kind limits the run (and an overwrite) to that one kind, so admin edits elsewhere stay.
         foreach (var seed in ReadSeed(folder).Where(s => kind is null || s.Kind == kind))
         {
@@ -99,10 +104,31 @@ public static partial class Content
                 (row.Json, row.Position, row.UpdatedAt, row.UpdatedBy) = (seed.Json, seed.Position, now, "seed");
                 updated++;
             }
+            else if (fill && !overwrite && WithNewFields(row.Json, seed.Json) is { } merged)
+            {
+                using var document = JsonDocument.Parse(merged);
+                if (Validate(row.Kind, row.Id, document.RootElement).Count > 0) skipped++;
+                else
+                {
+                    // The row keeps its author: the seed only added what the admin's version did not have yet.
+                    (row.Json, row.UpdatedAt) = (merged, now);
+                    updated++;
+                }
+            }
             else unchanged++;
         }
         await db.SaveChangesAsync();
-        return new SeedReport(added, updated, unchanged);
+        return new SeedReport(added, updated, unchanged, skipped);
+    }
+
+    /// <summary>The row's JSON with the seed's top-level fields it lacks added at the end, or null when it lacks none.</summary>
+    private static string? WithNewFields(string rowJson, string seedJson)
+    {
+        if (JsonNode.Parse(rowJson) is not JsonObject row || JsonNode.Parse(seedJson) is not JsonObject seed) return null;
+        var missing = seed.Where(field => !row.ContainsKey(field.Key)).ToList();
+        if (missing.Count == 0) return null;
+        foreach (var (key, value) in missing) row[key] = value?.DeepClone();
+        return row.ToJsonString();
     }
 
     public static void MapContent(this IEndpointRouteBuilder api)
@@ -218,7 +244,67 @@ public static partial class Content
         if (kind == "writing")
             foreach (var (field, problem) in Writing.TaskProblems(data))
                 errors.TryAdd($"data.{field}", [problem]);
+        // The app would skip a lesson that breaks these rules, so a save that breaks them is refused here.
+        if (kind == "listening")
+            foreach (var (field, problem) in ListeningProblems(data))
+                errors.TryAdd($"data.{field}", [problem]);
         return errors;
+    }
+
+    /// <summary>
+    /// A listening lesson's own rules, the same as the app's schema: each question quotes its evidence exactly from one
+    /// line of the transcript (the app marks it there after the check), and the speakers, when listed, are exactly the
+    /// people in the lines, each once, with a female or a male voice. Missing lines or questions are left to Required.
+    /// </summary>
+    public static List<(string Field, string Problem)> ListeningProblems(JsonElement data)
+    {
+        static string? Text(JsonElement item, string name) =>
+            item.ValueKind == JsonValueKind.Object && item.TryGetProperty(name, out var value)
+            && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+        var problems = new List<(string, string)>();
+        if (!data.TryGetProperty("lines", out var lines) || lines.ValueKind != JsonValueKind.Array) return problems;
+        var texts = new List<string>();
+        var spoken = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var line in lines.EnumerateArray())
+        {
+            if (Text(line, "speaker") is not { } speaker || Text(line, "text") is not { } text)
+            {
+                problems.Add(("lines", "Each line needs a speaker and a text."));
+                return problems;
+            }
+            spoken.Add(speaker.Trim());
+            texts.Add(text);
+        }
+        if (data.TryGetProperty("questions", out var questions) && questions.ValueKind == JsonValueKind.Array)
+        {
+            var n = 0;
+            foreach (var question in questions.EnumerateArray())
+            {
+                var quote = Text(question, "evidence")?.Trim();
+                if (string.IsNullOrEmpty(quote) || !texts.Any(t => t.Contains(quote, StringComparison.Ordinal)))
+                    problems.Add(($"questions.{n}.evidence", "The evidence must be copied exactly from one line of the transcript."));
+                n++;
+            }
+        }
+        if (!data.TryGetProperty("speakers", out var speakers) || speakers.ValueKind == JsonValueKind.Null) return problems;
+        const string exactly = "The speakers must be exactly the people in the lines, each listed once.";
+        if (speakers.ValueKind != JsonValueKind.Array)
+        {
+            problems.Add(("speakers", exactly));
+            return problems;
+        }
+        var listed = new List<string>();
+        foreach (var speaker in speakers.EnumerateArray())
+        {
+            if (Text(speaker, "name")?.Trim() is not { Length: > 0 } name || Text(speaker, "gender") is not ("female" or "male"))
+            {
+                problems.Add(("speakers", "Each speaker needs a name and a female or male voice."));
+                return problems;
+            }
+            listed.Add(name);
+        }
+        if (listed.Distinct().Count() != listed.Count || !spoken.SetEquals(listed)) problems.Add(("speakers", exactly));
+        return problems;
     }
 
     /// <summary>

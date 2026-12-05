@@ -5,7 +5,7 @@ import { useApp } from '../app/store';
 import ContentManager from '../features/admin/ContentManager';
 import Grammar from '../features/grammar/Grammar';
 import WordRelations from '../features/vocabulary/WordRelations';
-import { readings, structures, vocabulary } from '../data/content';
+import { listenings, readings, structures, vocabulary } from '../data/content';
 import { wordRelations } from '../data/wordRelations';
 import { seedRows } from '../data/seed';
 import { applyContent, loadContent, useContent, type ContentRow } from '../services/content';
@@ -325,6 +325,50 @@ describe('content manager', () => {
     expect(put![0]).toBe(`/api/admin/content/reading/${first.id}`);
     const body = JSON.parse((put![1] as RequestInit).body as string);
     expect(body.data).toEqual({ ...first, title: 'A calmer morning' });
+  });
+
+  it('gives each speaker of a listening lesson a voice that follows the dialogue lines', async () => {
+    show();
+    await userEvent.click(await screen.findByRole('tab', { name: /Bài nghe/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Mở tất cả' }));
+    const lesson = listenings.find((l) => l.speakers!.length === 2)!;
+    const [a, b] = lesson.speakers!;
+    const row = screen.getByText(lesson.id).closest('li')!;
+    await userEvent.click(within(row).getByRole('button', { name: 'Sửa' }));
+    const form = screen.getByRole('heading', { name: /Sửa mục/ }).closest('form')!;
+    const voices = within(form).getByRole('group', { name: 'Giọng đọc của từng người nói' });
+    const label = (gender: string) => (gender === 'female' ? 'Giọng nữ' : 'Giọng nam');
+    expect(within(voices).getByLabelText(a.name)).toHaveDisplayValue(label(a.gender));
+    expect(within(voices).getByLabelText(b.name)).toHaveDisplayValue(label(b.gender));
+    expect(within(form).getByText(/Hợp lệ với cấu trúc/)).toBeInTheDocument();
+
+    // Renaming the first speaker everywhere asks for a voice for the new name; the old one drops out.
+    const speakerBoxes = within(form).getAllByLabelText('Người nói');
+    for (const [i, line] of lesson.lines.entries())
+      if (line.speaker === a.name) {
+        await userEvent.clear(speakerBoxes[i]);
+        await userEvent.type(speakerBoxes[i], 'Ngoc');
+      }
+    expect(within(voices).queryByLabelText(a.name)).not.toBeInTheDocument();
+    expect(within(voices).getByLabelText('Ngoc')).toHaveDisplayValue('— Chọn giọng —');
+    expect(
+      within(form).getByText('Giọng đọc của từng người nói: chưa chọn giọng cho Ngoc'),
+    ).toBeInTheDocument();
+    const save = within(form).getByRole('button', { name: 'Lưu vào cơ sở dữ liệu' });
+    expect(save).toBeDisabled();
+    await userEvent.selectOptions(within(voices).getByLabelText('Ngoc'), 'female');
+    expect(within(form).getByText(/Hợp lệ với cấu trúc/)).toBeInTheDocument();
+    await userEvent.click(save);
+
+    const put = fetchMock.mock.calls.find(([, init]) => (init as RequestInit)?.method === 'PUT');
+    expect(put![0]).toBe(`/api/admin/content/listening/${lesson.id}`);
+    const body = JSON.parse((put![1] as RequestInit).body as string);
+    const order = [...new Set(body.data.lines.map((l: { speaker: string }) => l.speaker))];
+    expect(body.data.speakers).toEqual(
+      order.map((name) =>
+        name === 'Ngoc' ? { name, gender: 'female' } : { name, gender: b.gender },
+      ),
+    );
   });
 
   it('groups words by topic into the 20-word learning clusters and lists every word', async () => {

@@ -4,6 +4,16 @@
     "title": "Plans for Saturday",
     "level": "A2",
     "topic": "Daily life",
+    "speakers": [
+      {
+        "name": "Mai",
+        "gender": "female"
+      },
+      {
+        "name": "Ben",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Mai",
@@ -94,6 +104,12 @@
     "title": "A change of platform",
     "level": "A2",
     "topic": "Travel",
+    "speakers": [
+      {
+        "name": "Announcer",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Announcer",
@@ -184,6 +200,16 @@
     "title": "The lunch order",
     "level": "B1",
     "topic": "Food",
+    "speakers": [
+      {
+        "name": "Customer",
+        "gender": "female"
+      },
+      {
+        "name": "Server",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Customer",
@@ -278,6 +304,16 @@
     "title": "Moving the project deadline",
     "level": "B1",
     "topic": "Work",
+    "speakers": [
+      {
+        "name": "Lan",
+        "gender": "female"
+      },
+      {
+        "name": "Alex",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Lan",
@@ -368,6 +404,12 @@
     "title": "What the sensor cannot tell us",
     "level": "B2",
     "topic": "Environment",
+    "speakers": [
+      {
+        "name": "Presenter",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Presenter",
@@ -458,6 +500,16 @@
     "title": "Learning without a perfect plan",
     "level": "B2",
     "topic": "Education",
+    "speakers": [
+      {
+        "name": "Host",
+        "gender": "male"
+      },
+      {
+        "name": "Guest",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Host",
@@ -556,6 +608,16 @@
     "title": "A new classmate",
     "level": "A1",
     "topic": "Communication",
+    "speakers": [
+      {
+        "name": "Anna",
+        "gender": "female"
+      },
+      {
+        "name": "Tom",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Anna",
@@ -650,6 +712,16 @@
     "title": "At the fruit stall",
     "level": "A1",
     "topic": "Shopping",
+    "speakers": [
+      {
+        "name": "Customer",
+        "gender": "male"
+      },
+      {
+        "name": "Seller",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Customer",
@@ -748,6 +820,16 @@
     "title": "Where is the post office?",
     "level": "A1",
     "topic": "Travel",
+    "speakers": [
+      {
+        "name": "Visitor",
+        "gender": "female"
+      },
+      {
+        "name": "Local",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Visitor",
@@ -850,6 +932,12 @@
     "title": "My family's weekend",
     "level": "A1",
     "topic": "Daily life",
+    "speakers": [
+      {
+        "name": "Linh",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Linh",
@@ -940,6 +1028,16 @@
     "title": "Booking a doctor's appointment",
     "level": "A2",
     "topic": "Health",
+    "speakers": [
+      {
+        "name": "Receptionist",
+        "gender": "female"
+      },
+      {
+        "name": "Caller",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Receptionist",
@@ -1058,6 +1156,16 @@
     "title": "Returning a jacket",
     "level": "A2",
     "topic": "Shopping",
+    "speakers": [
+      {
+        "name": "Customer",
+        "gender": "male"
+      },
+      {
+        "name": "Assistant",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Customer",
@@ -1164,6 +1272,20 @@
     "title": "Planning a class trip",
     "level": "B1",
     "topic": "Travel",
+    "speakers": [
+      {
+        "name": "Hoa",
+        "gender": "female"
+      },
+      {
+        "name": "Daniel",
+        "gender": "male"
+      },
+      {
+        "name": "Mia",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Hoa",
@@ -1282,6 +1404,16 @@
     "title": "A new recycling rule",
     "level": "B1",
     "topic": "Environment",
+    "speakers": [
+      {
+        "name": "Reporter",
+        "gender": "male"
+      },
+      {
+        "name": "Ms. Tran",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Reporter",
@@ -1380,6 +1512,16 @@
     "title": "Reviewing the hybrid schedule",
     "level": "B2",
     "topic": "Work",
+    "speakers": [
+      {
+        "name": "Sara",
+        "gender": "female"
+      },
+      {
+        "name": "Duc",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Sara",
@@ -1498,6 +1640,16 @@
     "title": "Screens and sleep",
     "level": "B2",
     "topic": "Health",
+    "speakers": [
+      {
+        "name": "Host",
+        "gender": "male"
+      },
+      {
+        "name": "Dr. Lewis",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Host",
@@ -1620,6 +1772,20 @@
     "title": "Cars in the old town",
     "level": "C1",
     "topic": "Environment",
+    "speakers": [
+      {
+        "name": "Moderator",
+        "gender": "female"
+      },
+      {
+        "name": "Councillor Vo",
+        "gender": "female"
+      },
+      {
+        "name": "Mr. Grant",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Moderator",
@@ -1742,6 +1908,16 @@
     "title": "Feedback on a research proposal",
     "level": "C1",
     "topic": "Education",
+    "speakers": [
+      {
+        "name": "Supervisor",
+        "gender": "male"
+      },
+      {
+        "name": "Quynh",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Supervisor",
@@ -1864,6 +2040,12 @@
     "title": "How habits really change",
     "level": "C1",
     "topic": "Education",
+    "speakers": [
+      {
+        "name": "Lecturer",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Lecturer",
@@ -1958,6 +2140,16 @@
     "title": "A billing complaint",
     "level": "C1",
     "topic": "Communication",
+    "speakers": [
+      {
+        "name": "Agent",
+        "gender": "male"
+      },
+      {
+        "name": "Ms. Reed",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Agent",
@@ -2080,6 +2272,20 @@
     "title": "AI tutors in the classroom",
     "level": "C2",
     "topic": "Technology",
+    "speakers": [
+      {
+        "name": "Chair",
+        "gender": "female"
+      },
+      {
+        "name": "Dr. Okafor",
+        "gender": "male"
+      },
+      {
+        "name": "Mr. Lindqvist",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Chair",
@@ -2198,6 +2404,20 @@
     "title": "Is a kind lie still a lie?",
     "level": "C2",
     "topic": "Education",
+    "speakers": [
+      {
+        "name": "Tutor",
+        "gender": "male"
+      },
+      {
+        "name": "Minh",
+        "gender": "male"
+      },
+      {
+        "name": "Clara",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Tutor",
@@ -2316,6 +2536,16 @@
     "title": "When studies fail to repeat",
     "level": "C2",
     "topic": "Education",
+    "speakers": [
+      {
+        "name": "Host",
+        "gender": "female"
+      },
+      {
+        "name": "Professor Ilic",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Host",
@@ -2438,6 +2668,16 @@
     "title": "After the interview",
     "level": "C2",
     "topic": "Work",
+    "speakers": [
+      {
+        "name": "Viktor",
+        "gender": "male"
+      },
+      {
+        "name": "Joanna",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Viktor",
@@ -2556,6 +2796,16 @@
     "title": "Ordering a drink",
     "level": "A1",
     "topic": "Food",
+    "speakers": [
+      {
+        "name": "Waiter",
+        "gender": "male"
+      },
+      {
+        "name": "Mai",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Waiter",
@@ -2650,6 +2900,16 @@
     "title": "What's your phone number?",
     "level": "A1",
     "topic": "Communication",
+    "speakers": [
+      {
+        "name": "Tom",
+        "gender": "male"
+      },
+      {
+        "name": "Lisa",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Tom",
@@ -2744,6 +3004,16 @@
     "title": "At the bus stop",
     "level": "A1",
     "topic": "Transport",
+    "speakers": [
+      {
+        "name": "Woman",
+        "gender": "female"
+      },
+      {
+        "name": "Man",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Woman",
@@ -2838,6 +3108,16 @@
     "title": "Our new teacher",
     "level": "A1",
     "topic": "Education",
+    "speakers": [
+      {
+        "name": "Lan",
+        "gender": "female"
+      },
+      {
+        "name": "Dad",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Lan",
@@ -2932,6 +3212,16 @@
     "title": "Buying a T-shirt",
     "level": "A1",
     "topic": "Shopping",
+    "speakers": [
+      {
+        "name": "Customer",
+        "gender": "female"
+      },
+      {
+        "name": "Assistant",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Customer",
@@ -3026,6 +3316,12 @@
     "title": "The weather tomorrow",
     "level": "A1",
     "topic": "Nature and weather",
+    "speakers": [
+      {
+        "name": "Presenter",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Presenter",
@@ -3116,6 +3412,16 @@
     "title": "Where are my glasses?",
     "level": "A1",
     "topic": "Home and furniture",
+    "speakers": [
+      {
+        "name": "Grandma",
+        "gender": "female"
+      },
+      {
+        "name": "Ben",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Grandma",
@@ -3210,6 +3516,16 @@
     "title": "Sandwiches for lunch",
     "level": "A1",
     "topic": "Food",
+    "speakers": [
+      {
+        "name": "Anna",
+        "gender": "female"
+      },
+      {
+        "name": "Leo",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Anna",
@@ -3304,6 +3620,16 @@
     "title": "A film tonight",
     "level": "A1",
     "topic": "Hobbies and sport",
+    "speakers": [
+      {
+        "name": "Sam",
+        "gender": "male"
+      },
+      {
+        "name": "Kim",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Sam",
@@ -3398,6 +3724,12 @@
     "title": "A trip to the museum",
     "level": "A1",
     "topic": "Education",
+    "speakers": [
+      {
+        "name": "Teacher",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Teacher",
@@ -3488,6 +3820,16 @@
     "title": "Is this seat free?",
     "level": "A1",
     "topic": "Transport",
+    "speakers": [
+      {
+        "name": "Man",
+        "gender": "male"
+      },
+      {
+        "name": "Woman",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Man",
@@ -3578,6 +3920,12 @@
     "title": "My dog Lucky",
     "level": "A1",
     "topic": "Animals",
+    "speakers": [
+      {
+        "name": "Nam",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Nam",
@@ -3668,6 +4016,16 @@
     "title": "A call from Mum",
     "level": "A1",
     "topic": "People and family",
+    "speakers": [
+      {
+        "name": "Mum",
+        "gender": "female"
+      },
+      {
+        "name": "Linh",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Mum",
@@ -3758,6 +4116,16 @@
     "title": "A sore throat",
     "level": "A1",
     "topic": "Health",
+    "speakers": [
+      {
+        "name": "Doctor",
+        "gender": "female"
+      },
+      {
+        "name": "Boy",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Doctor",
@@ -3852,6 +4220,16 @@
     "title": "Saturday at the beach",
     "level": "A1",
     "topic": "Daily life",
+    "speakers": [
+      {
+        "name": "Ali",
+        "gender": "male"
+      },
+      {
+        "name": "Mia",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Ali",
@@ -3942,6 +4320,12 @@
     "title": "The lost cat",
     "level": "A1",
     "topic": "Animals",
+    "speakers": [
+      {
+        "name": "Woman",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Woman",
@@ -4032,6 +4416,16 @@
     "title": "Two coffees, please",
     "level": "A1",
     "topic": "Food",
+    "speakers": [
+      {
+        "name": "Customer",
+        "gender": "female"
+      },
+      {
+        "name": "Server",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Customer",
@@ -4126,6 +4520,16 @@
     "title": "Where do you live?",
     "level": "A1",
     "topic": "Places in town",
+    "speakers": [
+      {
+        "name": "Jack",
+        "gender": "male"
+      },
+      {
+        "name": "Hana",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Jack",
@@ -4224,6 +4628,16 @@
     "title": "Happy birthday, Tom",
     "level": "A1",
     "topic": "People and family",
+    "speakers": [
+      {
+        "name": "Amy",
+        "gender": "female"
+      },
+      {
+        "name": "Tom",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Amy",
@@ -4322,6 +4736,16 @@
     "title": "At the library desk",
     "level": "A1",
     "topic": "Education",
+    "speakers": [
+      {
+        "name": "Student",
+        "gender": "male"
+      },
+      {
+        "name": "Librarian",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Student",
@@ -4420,6 +4844,16 @@
     "title": "No milk today",
     "level": "A1",
     "topic": "Food",
+    "speakers": [
+      {
+        "name": "Dad",
+        "gender": "male"
+      },
+      {
+        "name": "Kate",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Dad",
@@ -4510,6 +4944,12 @@
     "title": "Sports day",
     "level": "A1",
     "topic": "Hobbies and sport",
+    "speakers": [
+      {
+        "name": "Coach",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Coach",
@@ -4600,6 +5040,16 @@
     "title": "A taxi to the airport",
     "level": "A1",
     "topic": "Transport",
+    "speakers": [
+      {
+        "name": "Driver",
+        "gender": "male"
+      },
+      {
+        "name": "Woman",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Driver",
@@ -4694,6 +5144,12 @@
     "title": "Lily's bedroom",
     "level": "A1",
     "topic": "Home and furniture",
+    "speakers": [
+      {
+        "name": "Lily",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Lily",
@@ -4784,6 +5240,16 @@
     "title": "A heavy box",
     "level": "A1",
     "topic": "Communication",
+    "speakers": [
+      {
+        "name": "Girl",
+        "gender": "female"
+      },
+      {
+        "name": "Boy",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Girl",
@@ -4878,6 +5344,16 @@
     "title": "An old phone",
     "level": "A1",
     "topic": "Technology",
+    "speakers": [
+      {
+        "name": "Son",
+        "gender": "male"
+      },
+      {
+        "name": "Dad",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Son",
@@ -4968,6 +5444,16 @@
     "title": "Fresh fish",
     "level": "A1",
     "topic": "Shopping",
+    "speakers": [
+      {
+        "name": "Seller",
+        "gender": "male"
+      },
+      {
+        "name": "Woman",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Seller",
@@ -5062,6 +5548,12 @@
     "title": "My grandfather",
     "level": "A1",
     "topic": "People and family",
+    "speakers": [
+      {
+        "name": "Huy",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Huy",
@@ -5152,6 +5644,16 @@
     "title": "Swimming lessons",
     "level": "A1",
     "topic": "Hobbies and sport",
+    "speakers": [
+      {
+        "name": "Mother",
+        "gender": "female"
+      },
+      {
+        "name": "Receptionist",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Mother",
@@ -5250,6 +5752,16 @@
     "title": "A rainy afternoon at home",
     "level": "A1",
     "topic": "Nature and weather",
+    "speakers": [
+      {
+        "name": "Ella",
+        "gender": "female"
+      },
+      {
+        "name": "Max",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Ella",
@@ -5340,6 +5852,16 @@
     "title": "A key that doesn't work",
     "level": "A1",
     "topic": "Travel",
+    "speakers": [
+      {
+        "name": "Guest",
+        "gender": "female"
+      },
+      {
+        "name": "Receptionist",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Guest",
@@ -5430,6 +5952,12 @@
     "title": "My friend Yen",
     "level": "A1",
     "topic": "People and family",
+    "speakers": [
+      {
+        "name": "Sara",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Sara",
@@ -5520,6 +6048,16 @@
     "title": "Cleaning day",
     "level": "A1",
     "topic": "Home and furniture",
+    "speakers": [
+      {
+        "name": "Mum",
+        "gender": "female"
+      },
+      {
+        "name": "Kid",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Mum",
@@ -5614,6 +6152,16 @@
     "title": "Which flavour?",
     "level": "A1",
     "topic": "Food",
+    "speakers": [
+      {
+        "name": "Boy",
+        "gender": "male"
+      },
+      {
+        "name": "Seller",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Boy",
@@ -5704,6 +6252,12 @@
     "title": "Mr. Lam goes to work",
     "level": "A1",
     "topic": "Work",
+    "speakers": [
+      {
+        "name": "Mr. Lam",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Mr. Lam",
@@ -5794,6 +6348,16 @@
     "title": "A picnic by the lake",
     "level": "A1",
     "topic": "Nature and weather",
+    "speakers": [
+      {
+        "name": "Jane",
+        "gender": "female"
+      },
+      {
+        "name": "Paul",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Jane",
@@ -5888,6 +6452,16 @@
     "title": "Page twenty",
     "level": "A1",
     "topic": "Education",
+    "speakers": [
+      {
+        "name": "Teacher",
+        "gender": "female"
+      },
+      {
+        "name": "Student",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Teacher",
@@ -5982,6 +6556,12 @@
     "title": "A message for Peter",
     "level": "A1",
     "topic": "Communication",
+    "speakers": [
+      {
+        "name": "Anna",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Anna",
@@ -6072,6 +6652,16 @@
     "title": "The new café",
     "level": "A1",
     "topic": "Places in town",
+    "speakers": [
+      {
+        "name": "Mai",
+        "gender": "female"
+      },
+      {
+        "name": "Tuan",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Mai",
@@ -6166,6 +6756,16 @@
     "title": "Lost at the station",
     "level": "A1",
     "topic": "Transport",
+    "speakers": [
+      {
+        "name": "Boy",
+        "gender": "male"
+      },
+      {
+        "name": "Officer",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Boy",
@@ -6256,6 +6856,12 @@
     "title": "Vegetable soup",
     "level": "A1",
     "topic": "Food",
+    "speakers": [
+      {
+        "name": "Chef",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Chef",
@@ -6346,6 +6952,16 @@
     "title": "Piano and guitar",
     "level": "A1",
     "topic": "Hobbies and sport",
+    "speakers": [
+      {
+        "name": "Ken",
+        "gender": "male"
+      },
+      {
+        "name": "Lucy",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Ken",
@@ -6440,6 +7056,16 @@
     "title": "A big grey animal",
     "level": "A1",
     "topic": "Animals",
+    "speakers": [
+      {
+        "name": "Child",
+        "gender": "female"
+      },
+      {
+        "name": "Father",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Child",
@@ -6538,6 +7164,12 @@
     "title": "A busy morning",
     "level": "A1",
     "topic": "Daily life",
+    "speakers": [
+      {
+        "name": "Mother",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Mother",
@@ -6628,6 +7260,16 @@
     "title": "Can I borrow your pen?",
     "level": "A1",
     "topic": "Education",
+    "speakers": [
+      {
+        "name": "Lan",
+        "gender": "female"
+      },
+      {
+        "name": "Minh",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Lan",
@@ -6722,6 +7364,12 @@
     "title": "Cleaning the beach",
     "level": "A1",
     "topic": "Environment",
+    "speakers": [
+      {
+        "name": "Leader",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Leader",
@@ -6812,6 +7460,16 @@
     "title": "A table for four",
     "level": "A2",
     "topic": "Food",
+    "speakers": [
+      {
+        "name": "Waiter",
+        "gender": "male"
+      },
+      {
+        "name": "Man",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Waiter",
@@ -6906,6 +7564,16 @@
     "title": "Two return tickets",
     "level": "A2",
     "topic": "Transport",
+    "speakers": [
+      {
+        "name": "Clerk",
+        "gender": "male"
+      },
+      {
+        "name": "Woman",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Clerk",
@@ -7008,6 +7676,16 @@
     "title": "The gym on Lake Road",
     "level": "A2",
     "topic": "Hobbies and sport",
+    "speakers": [
+      {
+        "name": "Kevin",
+        "gender": "male"
+      },
+      {
+        "name": "Rosa",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Kevin",
@@ -7106,6 +7784,16 @@
     "title": "Moving house",
     "level": "A2",
     "topic": "Home and furniture",
+    "speakers": [
+      {
+        "name": "Phong",
+        "gender": "male"
+      },
+      {
+        "name": "Lily",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Phong",
@@ -7204,6 +7892,12 @@
     "title": "Tonight's class is cancelled",
     "level": "A2",
     "topic": "Education",
+    "speakers": [
+      {
+        "name": "Teacher",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Teacher",
@@ -7294,6 +7988,16 @@
     "title": "The lost umbrella",
     "level": "A2",
     "topic": "Transport",
+    "speakers": [
+      {
+        "name": "Man",
+        "gender": "male"
+      },
+      {
+        "name": "Clerk",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Man",
@@ -7392,6 +8096,16 @@
     "title": "Grandma's soup",
     "level": "A2",
     "topic": "Food",
+    "speakers": [
+      {
+        "name": "Jenny",
+        "gender": "female"
+      },
+      {
+        "name": "Grandma",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Jenny",
@@ -7490,6 +8204,16 @@
     "title": "A day off for a wedding",
     "level": "A2",
     "topic": "Work",
+    "speakers": [
+      {
+        "name": "Manager",
+        "gender": "female"
+      },
+      {
+        "name": "Duc",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Manager",
@@ -7584,6 +8308,12 @@
     "title": "The weekend forecast",
     "level": "A2",
     "topic": "Nature and weather",
+    "speakers": [
+      {
+        "name": "Presenter",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Presenter",
@@ -7674,6 +8404,16 @@
     "title": "A present for my brother",
     "level": "A2",
     "topic": "Shopping",
+    "speakers": [
+      {
+        "name": "Assistant",
+        "gender": "male"
+      },
+      {
+        "name": "Girl",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Assistant",
@@ -7772,6 +8512,16 @@
     "title": "Music after midnight",
     "level": "A2",
     "topic": "Home and furniture",
+    "speakers": [
+      {
+        "name": "Woman",
+        "gender": "female"
+      },
+      {
+        "name": "Young man",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Woman",
@@ -7870,6 +8620,16 @@
     "title": "Directions to the museum",
     "level": "A2",
     "topic": "Places in town",
+    "speakers": [
+      {
+        "name": "Tourist",
+        "gender": "male"
+      },
+      {
+        "name": "Local",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Tourist",
@@ -7968,6 +8728,16 @@
     "title": "Booking a haircut",
     "level": "A2",
     "topic": "Daily life",
+    "speakers": [
+      {
+        "name": "Receptionist",
+        "gender": "male"
+      },
+      {
+        "name": "Customer",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Receptionist",
@@ -8066,6 +8836,12 @@
     "title": "The school concert",
     "level": "A2",
     "topic": "Education",
+    "speakers": [
+      {
+        "name": "Principal",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Principal",
@@ -8156,6 +8932,16 @@
     "title": "Feeling ill at work",
     "level": "A2",
     "topic": "Health",
+    "speakers": [
+      {
+        "name": "Hoa",
+        "gender": "female"
+      },
+      {
+        "name": "Nam",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Hoa",
@@ -8254,6 +9040,16 @@
     "title": "Mum's birthday dinner",
     "level": "A2",
     "topic": "People and family",
+    "speakers": [
+      {
+        "name": "Linh",
+        "gender": "female"
+      },
+      {
+        "name": "Tuan",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Linh",
@@ -8348,6 +9144,16 @@
     "title": "The best way to the airport",
     "level": "A2",
     "topic": "Transport",
+    "speakers": [
+      {
+        "name": "Woman",
+        "gender": "female"
+      },
+      {
+        "name": "Man",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Woman",
@@ -8446,6 +9252,16 @@
     "title": "A phone that keeps freezing",
     "level": "A2",
     "topic": "Technology",
+    "speakers": [
+      {
+        "name": "Customer",
+        "gender": "male"
+      },
+      {
+        "name": "Technician",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Customer",
@@ -8544,6 +9360,16 @@
     "title": "Volunteering with animals",
     "level": "A2",
     "topic": "Animals",
+    "speakers": [
+      {
+        "name": "Interviewer",
+        "gender": "male"
+      },
+      {
+        "name": "Mai",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Interviewer",
@@ -8642,6 +9468,16 @@
     "title": "Getting ready for a party",
     "level": "A2",
     "topic": "Daily life",
+    "speakers": [
+      {
+        "name": "Ben",
+        "gender": "male"
+      },
+      {
+        "name": "Sara",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Ben",
@@ -8740,6 +9576,20 @@
     "title": "Kenji's first day",
     "level": "A2",
     "topic": "Education",
+    "speakers": [
+      {
+        "name": "Teacher",
+        "gender": "female"
+      },
+      {
+        "name": "Kenji",
+        "gender": "male"
+      },
+      {
+        "name": "Minh",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Teacher",
@@ -8838,6 +9688,16 @@
     "title": "Saving for a holiday",
     "level": "A2",
     "topic": "Money and shopping",
+    "speakers": [
+      {
+        "name": "Anh",
+        "gender": "female"
+      },
+      {
+        "name": "Bao",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Anh",
@@ -8932,6 +9792,12 @@
     "title": "City bikes",
     "level": "A2",
     "topic": "Transport",
+    "speakers": [
+      {
+        "name": "Speaker",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Speaker",
@@ -9022,6 +9888,16 @@
     "title": "Lunch with a colleague",
     "level": "A2",
     "topic": "Work",
+    "speakers": [
+      {
+        "name": "Lan",
+        "gender": "female"
+      },
+      {
+        "name": "Peter",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Lan",
@@ -9116,6 +9992,16 @@
     "title": "A dog or a cat?",
     "level": "A2",
     "topic": "Animals",
+    "speakers": [
+      {
+        "name": "Daughter",
+        "gender": "female"
+      },
+      {
+        "name": "Dad",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Daughter",
@@ -9214,6 +10100,16 @@
     "title": "A book three days late",
     "level": "A2",
     "topic": "Education",
+    "speakers": [
+      {
+        "name": "Student",
+        "gender": "male"
+      },
+      {
+        "name": "Librarian",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Student",
@@ -9312,6 +10208,12 @@
     "title": "Why breakfast matters",
     "level": "A2",
     "topic": "Health",
+    "speakers": [
+      {
+        "name": "Nurse",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Nurse",
@@ -9402,6 +10304,16 @@
     "title": "A cooking class for beginners",
     "level": "A2",
     "topic": "Food",
+    "speakers": [
+      {
+        "name": "Receptionist",
+        "gender": "female"
+      },
+      {
+        "name": "Man",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Receptionist",
@@ -9500,6 +10412,16 @@
     "title": "The broken shower",
     "level": "A2",
     "topic": "Home and furniture",
+    "speakers": [
+      {
+        "name": "Guest",
+        "gender": "female"
+      },
+      {
+        "name": "Receptionist",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Guest",
@@ -9594,6 +10516,16 @@
     "title": "Action or comedy?",
     "level": "A2",
     "topic": "Hobbies and sport",
+    "speakers": [
+      {
+        "name": "Nga",
+        "gender": "female"
+      },
+      {
+        "name": "Tom",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Nga",
@@ -9688,6 +10620,12 @@
     "title": "A new day for recycling",
     "level": "A2",
     "topic": "Environment",
+    "speakers": [
+      {
+        "name": "Speaker",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Speaker",
@@ -9778,6 +10716,16 @@
     "title": "A photo from Sa Pa",
     "level": "A2",
     "topic": "Travel",
+    "speakers": [
+      {
+        "name": "Kim",
+        "gender": "female"
+      },
+      {
+        "name": "Lan",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Kim",
@@ -9876,6 +10824,16 @@
     "title": "Where is my parcel?",
     "level": "A2",
     "topic": "Shopping",
+    "speakers": [
+      {
+        "name": "Ben",
+        "gender": "male"
+      },
+      {
+        "name": "Mia",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Ben",
@@ -9974,6 +10932,16 @@
     "title": "A nurse and a teacher",
     "level": "A2",
     "topic": "Work",
+    "speakers": [
+      {
+        "name": "Huong",
+        "gender": "female"
+      },
+      {
+        "name": "Mark",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Huong",
@@ -10072,6 +11040,16 @@
     "title": "Feeding the ducks",
     "level": "A2",
     "topic": "Nature and weather",
+    "speakers": [
+      {
+        "name": "Grandpa",
+        "gender": "male"
+      },
+      {
+        "name": "Linh",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Grandpa",
@@ -10166,6 +11144,16 @@
     "title": "At the pharmacy",
     "level": "A2",
     "topic": "Health",
+    "speakers": [
+      {
+        "name": "Pharmacist",
+        "gender": "male"
+      },
+      {
+        "name": "Woman",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Pharmacist",
@@ -10260,6 +11248,16 @@
     "title": "The photography club",
     "level": "A2",
     "topic": "Hobbies and sport",
+    "speakers": [
+      {
+        "name": "Student",
+        "gender": "female"
+      },
+      {
+        "name": "Leader",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Student",
@@ -10358,6 +11356,16 @@
     "title": "An accident on the bridge",
     "level": "A2",
     "topic": "Transport",
+    "speakers": [
+      {
+        "name": "Woman",
+        "gender": "female"
+      },
+      {
+        "name": "Man",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Woman",
@@ -10452,6 +11460,12 @@
     "title": "A leaking pipe",
     "level": "A2",
     "topic": "Home and furniture",
+    "speakers": [
+      {
+        "name": "Woman",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Woman",
@@ -10542,6 +11556,12 @@
     "title": "A conversation course",
     "level": "A2",
     "topic": "Education",
+    "speakers": [
+      {
+        "name": "Teacher",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Teacher",
@@ -10632,6 +11652,16 @@
     "title": "A friend moving to Canada",
     "level": "A2",
     "topic": "People and family",
+    "speakers": [
+      {
+        "name": "Nam",
+        "gender": "male"
+      },
+      {
+        "name": "Hoa",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Nam",
@@ -10726,6 +11756,20 @@
     "title": "Saving water at home",
     "level": "A2",
     "topic": "Environment",
+    "speakers": [
+      {
+        "name": "Teacher",
+        "gender": "male"
+      },
+      {
+        "name": "An",
+        "gender": "male"
+      },
+      {
+        "name": "Bich",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Teacher",
@@ -10824,6 +11868,16 @@
     "title": "A new neighbour",
     "level": "A2",
     "topic": "Places in town",
+    "speakers": [
+      {
+        "name": "Carlos",
+        "gender": "male"
+      },
+      {
+        "name": "Thu",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Carlos",
@@ -10922,6 +11976,16 @@
     "title": "Homework left at home",
     "level": "A2",
     "topic": "Education",
+    "speakers": [
+      {
+        "name": "Teacher",
+        "gender": "female"
+      },
+      {
+        "name": "Long",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Teacher",
@@ -11016,6 +12080,16 @@
     "title": "Opening a bank account",
     "level": "A2",
     "topic": "Money and shopping",
+    "speakers": [
+      {
+        "name": "Clerk",
+        "gender": "female"
+      },
+      {
+        "name": "Student",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Clerk",
@@ -11114,6 +12188,16 @@
     "title": "Ordering a taxi with an app",
     "level": "A2",
     "topic": "Technology",
+    "speakers": [
+      {
+        "name": "Dad",
+        "gender": "male"
+      },
+      {
+        "name": "Daughter",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Dad",
@@ -11212,6 +12296,16 @@
     "title": "Choosing a laptop",
     "level": "B1",
     "topic": "Technology",
+    "speakers": [
+      {
+        "name": "Assistant",
+        "gender": "female"
+      },
+      {
+        "name": "Customer",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Assistant",
@@ -11314,6 +12408,16 @@
     "title": "An interview at a café",
     "level": "B1",
     "topic": "Work",
+    "speakers": [
+      {
+        "name": "Manager",
+        "gender": "male"
+      },
+      {
+        "name": "Lan",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Manager",
@@ -11412,6 +12516,16 @@
     "title": "No heating in the flat",
     "level": "B1",
     "topic": "Home and furniture",
+    "speakers": [
+      {
+        "name": "Tenant",
+        "gender": "female"
+      },
+      {
+        "name": "Landlord",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Tenant",
@@ -11510,6 +12624,12 @@
     "title": "The train to Da Nang",
     "level": "B1",
     "topic": "Transport",
+    "speakers": [
+      {
+        "name": "Announcer",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Announcer",
@@ -11600,6 +12720,16 @@
     "title": "Learning to cook",
     "level": "B1",
     "topic": "Food",
+    "speakers": [
+      {
+        "name": "Minh",
+        "gender": "male"
+      },
+      {
+        "name": "Sara",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Minh",
@@ -11698,6 +12828,12 @@
     "title": "A tour of the history museum",
     "level": "B1",
     "topic": "Education",
+    "speakers": [
+      {
+        "name": "Guide",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Guide",
@@ -11788,6 +12924,16 @@
     "title": "Tired all the time",
     "level": "B1",
     "topic": "Health",
+    "speakers": [
+      {
+        "name": "Doctor",
+        "gender": "female"
+      },
+      {
+        "name": "Patient",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Doctor",
@@ -11890,6 +13036,16 @@
     "title": "A camping weekend",
     "level": "B1",
     "topic": "Nature and weather",
+    "speakers": [
+      {
+        "name": "Huy",
+        "gender": "male"
+      },
+      {
+        "name": "Anna",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Huy",
@@ -11988,6 +13144,12 @@
     "title": "The Sunrise Running Group",
     "level": "B1",
     "topic": "Hobbies and sport",
+    "speakers": [
+      {
+        "name": "Leader",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Leader",
@@ -12078,6 +13240,16 @@
     "title": "The wrong sofa",
     "level": "B1",
     "topic": "Shopping",
+    "speakers": [
+      {
+        "name": "Customer",
+        "gender": "male"
+      },
+      {
+        "name": "Agent",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Customer",
@@ -12180,6 +13352,16 @@
     "title": "Medicine or design?",
     "level": "B1",
     "topic": "Education",
+    "speakers": [
+      {
+        "name": "Teacher",
+        "gender": "male"
+      },
+      {
+        "name": "Vy",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Teacher",
@@ -12278,6 +13460,12 @@
     "title": "The new shopping centre",
     "level": "B1",
     "topic": "Places in town",
+    "speakers": [
+      {
+        "name": "Reporter",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Reporter",
@@ -12368,6 +13556,16 @@
     "title": "A tour of the Mekong Delta",
     "level": "B1",
     "topic": "Travel",
+    "speakers": [
+      {
+        "name": "Agent",
+        "gender": "female"
+      },
+      {
+        "name": "Tourist",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Agent",
@@ -12466,6 +13664,16 @@
     "title": "A car in front of the garage",
     "level": "B1",
     "topic": "Home and furniture",
+    "speakers": [
+      {
+        "name": "Man",
+        "gender": "male"
+      },
+      {
+        "name": "Woman",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Man",
@@ -12564,6 +13772,12 @@
     "title": "Animals in the city",
     "level": "B1",
     "topic": "Animals",
+    "speakers": [
+      {
+        "name": "Speaker",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Speaker",
@@ -12654,6 +13868,12 @@
     "title": "Small changes, real savings",
     "level": "B1",
     "topic": "Money and shopping",
+    "speakers": [
+      {
+        "name": "Speaker",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Speaker",
@@ -12744,6 +13964,16 @@
     "title": "English for work on Saturdays",
     "level": "B1",
     "topic": "Education",
+    "speakers": [
+      {
+        "name": "Advisor",
+        "gender": "female"
+      },
+      {
+        "name": "Learner",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Advisor",
@@ -12846,6 +14076,16 @@
     "title": "The flat share",
     "level": "B1",
     "topic": "Home and furniture",
+    "speakers": [
+      {
+        "name": "Linh",
+        "gender": "female"
+      },
+      {
+        "name": "Duc",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Linh",
@@ -12944,6 +14184,12 @@
     "title": "When to water the garden",
     "level": "B1",
     "topic": "Environment",
+    "speakers": [
+      {
+        "name": "Gardener",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Gardener",
@@ -13034,6 +14280,16 @@
     "title": "Hoa's wedding",
     "level": "B1",
     "topic": "People and family",
+    "speakers": [
+      {
+        "name": "Mai",
+        "gender": "female"
+      },
+      {
+        "name": "Tom",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Mai",
@@ -13136,6 +14392,16 @@
     "title": "A watch for runners",
     "level": "B1",
     "topic": "Technology",
+    "speakers": [
+      {
+        "name": "Assistant",
+        "gender": "female"
+      },
+      {
+        "name": "Customer",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Assistant",
@@ -13238,6 +14504,16 @@
     "title": "A hole in a tooth",
     "level": "B1",
     "topic": "Health",
+    "speakers": [
+      {
+        "name": "Dentist",
+        "gender": "male"
+      },
+      {
+        "name": "Patient",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Dentist",
@@ -13340,6 +14616,16 @@
     "title": "A suitcase that didn't arrive",
     "level": "B1",
     "topic": "Travel",
+    "speakers": [
+      {
+        "name": "Officer",
+        "gender": "female"
+      },
+      {
+        "name": "Passenger",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Officer",
@@ -13442,6 +14728,16 @@
     "title": "Too many emails",
     "level": "B1",
     "topic": "Work",
+    "speakers": [
+      {
+        "name": "Manager",
+        "gender": "male"
+      },
+      {
+        "name": "Hien",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Manager",
@@ -13540,6 +14836,16 @@
     "title": "Tomatoes from the farm",
     "level": "B1",
     "topic": "Food",
+    "speakers": [
+      {
+        "name": "Seller",
+        "gender": "female"
+      },
+      {
+        "name": "Customer",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Seller",
@@ -13638,6 +14944,16 @@
     "title": "Life without a car",
     "level": "B1",
     "topic": "Transport",
+    "speakers": [
+      {
+        "name": "Interviewer",
+        "gender": "male"
+      },
+      {
+        "name": "Woman",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Interviewer",
@@ -13736,6 +15052,16 @@
     "title": "An ankle before the final",
     "level": "B1",
     "topic": "Hobbies and sport",
+    "speakers": [
+      {
+        "name": "Coach",
+        "gender": "female"
+      },
+      {
+        "name": "Player",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Coach",
@@ -13834,6 +15160,16 @@
     "title": "A cheaper phone plan",
     "level": "B1",
     "topic": "Technology",
+    "speakers": [
+      {
+        "name": "Agent",
+        "gender": "male"
+      },
+      {
+        "name": "Customer",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Agent",
@@ -13936,6 +15272,12 @@
     "title": "Raising money for the library",
     "level": "B1",
     "topic": "Education",
+    "speakers": [
+      {
+        "name": "Principal",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Principal",
@@ -14026,6 +15368,16 @@
     "title": "Dinner on Friday instead",
     "level": "B1",
     "topic": "Communication",
+    "speakers": [
+      {
+        "name": "Lan",
+        "gender": "female"
+      },
+      {
+        "name": "Peter",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Lan",
@@ -14124,6 +15476,16 @@
     "title": "Ideas for Central Park",
     "level": "B1",
     "topic": "Places in town",
+    "speakers": [
+      {
+        "name": "Councillor",
+        "gender": "female"
+      },
+      {
+        "name": "Resident",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Councillor",
@@ -14218,6 +15580,16 @@
     "title": "Five exams in two weeks",
     "level": "B1",
     "topic": "Health",
+    "speakers": [
+      {
+        "name": "Counsellor",
+        "gender": "female"
+      },
+      {
+        "name": "Nam",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Counsellor",
@@ -14316,6 +15688,16 @@
     "title": "A second-hand bike",
     "level": "B1",
     "topic": "Shopping",
+    "speakers": [
+      {
+        "name": "Seller",
+        "gender": "female"
+      },
+      {
+        "name": "Buyer",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Seller",
@@ -14422,6 +15804,12 @@
     "title": "Weather for the lantern festival",
     "level": "B1",
     "topic": "Nature and weather",
+    "speakers": [
+      {
+        "name": "Presenter",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Presenter",
@@ -14512,6 +15900,16 @@
     "title": "Adopting Milo",
     "level": "B1",
     "topic": "Animals",
+    "speakers": [
+      {
+        "name": "Volunteer",
+        "gender": "male"
+      },
+      {
+        "name": "Woman",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Volunteer",
@@ -14606,6 +16004,16 @@
     "title": "A late electricity bill",
     "level": "B1",
     "topic": "Money and shopping",
+    "speakers": [
+      {
+        "name": "Caller",
+        "gender": "male"
+      },
+      {
+        "name": "Agent",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Caller",
@@ -14704,6 +16112,16 @@
     "title": "Grandma's first video call",
     "level": "B1",
     "topic": "Technology",
+    "speakers": [
+      {
+        "name": "Grandson",
+        "gender": "male"
+      },
+      {
+        "name": "Grandma",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Grandson",
@@ -14802,6 +16220,16 @@
     "title": "A noisy open office",
     "level": "B1",
     "topic": "Work",
+    "speakers": [
+      {
+        "name": "Thu",
+        "gender": "female"
+      },
+      {
+        "name": "Kevin",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Thu",
@@ -14900,6 +16328,16 @@
     "title": "Three months in Nepal",
     "level": "B1",
     "topic": "Travel",
+    "speakers": [
+      {
+        "name": "Interviewer",
+        "gender": "male"
+      },
+      {
+        "name": "Hoa",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Interviewer",
@@ -14998,6 +16436,12 @@
     "title": "The Young Chef final",
     "level": "B1",
     "topic": "Food",
+    "speakers": [
+      {
+        "name": "Host",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Host",
@@ -15088,6 +16532,16 @@
     "title": "The washing machine door",
     "level": "B1",
     "topic": "Home and furniture",
+    "speakers": [
+      {
+        "name": "Customer",
+        "gender": "female"
+      },
+      {
+        "name": "Technician",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Customer",
@@ -15186,6 +16640,12 @@
     "title": "New library hours",
     "level": "B1",
     "topic": "Education",
+    "speakers": [
+      {
+        "name": "Librarian",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Librarian",
@@ -15272,6 +16732,16 @@
     "title": "Train or car to the coast?",
     "level": "B1",
     "topic": "Transport",
+    "speakers": [
+      {
+        "name": "Anh",
+        "gender": "female"
+      },
+      {
+        "name": "Ben",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Anh",
@@ -15370,6 +16840,16 @@
     "title": "A book club at work",
     "level": "B1",
     "topic": "Hobbies and sport",
+    "speakers": [
+      {
+        "name": "Mai",
+        "gender": "female"
+      },
+      {
+        "name": "Long",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Mai",
@@ -15468,6 +16948,12 @@
     "title": "Less food in the bin",
     "level": "B1",
     "topic": "Environment",
+    "speakers": [
+      {
+        "name": "Speaker",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Speaker",
@@ -15558,6 +17044,16 @@
     "title": "Sorry I missed it",
     "level": "B1",
     "topic": "Communication",
+    "speakers": [
+      {
+        "name": "Ha",
+        "gender": "female"
+      },
+      {
+        "name": "Jun",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Ha",
@@ -15652,6 +17148,16 @@
     "title": "Should we move the office?",
     "level": "B2",
     "topic": "Work",
+    "speakers": [
+      {
+        "name": "Hana",
+        "gender": "female"
+      },
+      {
+        "name": "Ken",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Hana",
@@ -15746,6 +17252,16 @@
     "title": "Giving away half of everything",
     "level": "B2",
     "topic": "Daily life",
+    "speakers": [
+      {
+        "name": "Host",
+        "gender": "male"
+      },
+      {
+        "name": "Guest",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Host",
@@ -15844,6 +17360,20 @@
     "title": "The bike lane debate",
     "level": "B2",
     "topic": "Transport",
+    "speakers": [
+      {
+        "name": "Reporter",
+        "gender": "female"
+      },
+      {
+        "name": "Shop owner",
+        "gender": "male"
+      },
+      {
+        "name": "Cyclist",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Reporter",
@@ -15934,6 +17464,16 @@
     "title": "Back to study at forty-two",
     "level": "B2",
     "topic": "Education",
+    "speakers": [
+      {
+        "name": "Interviewer",
+        "gender": "male"
+      },
+      {
+        "name": "Mai",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Interviewer",
@@ -16032,6 +17572,16 @@
     "title": "Working at night",
     "level": "B2",
     "topic": "Health",
+    "speakers": [
+      {
+        "name": "Presenter",
+        "gender": "male"
+      },
+      {
+        "name": "Dr. Ha",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Presenter",
@@ -16130,6 +17680,12 @@
     "title": "A reef in trouble",
     "level": "B2",
     "topic": "Environment",
+    "speakers": [
+      {
+        "name": "Guide",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Guide",
@@ -16220,6 +17776,16 @@
     "title": "Five minutes from the beach?",
     "level": "B2",
     "topic": "Travel",
+    "speakers": [
+      {
+        "name": "Customer",
+        "gender": "female"
+      },
+      {
+        "name": "Agent",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Customer",
@@ -16314,6 +17880,16 @@
     "title": "Two job offers",
     "level": "B2",
     "topic": "Work",
+    "speakers": [
+      {
+        "name": "Linh",
+        "gender": "female"
+      },
+      {
+        "name": "Tom",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Linh",
@@ -16412,6 +17988,16 @@
     "title": "Can you trust online reviews?",
     "level": "B2",
     "topic": "Technology",
+    "speakers": [
+      {
+        "name": "Presenter",
+        "gender": "female"
+      },
+      {
+        "name": "Expert",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Presenter",
@@ -16510,6 +18096,16 @@
     "title": "A manager who asks everyone",
     "level": "B2",
     "topic": "Work",
+    "speakers": [
+      {
+        "name": "Ana",
+        "gender": "female"
+      },
+      {
+        "name": "Ben",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Ana",
@@ -16608,6 +18204,12 @@
     "title": "Food from a balcony",
     "level": "B2",
     "topic": "Environment",
+    "speakers": [
+      {
+        "name": "Speaker",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Speaker",
@@ -16698,6 +18300,16 @@
     "title": "Renting or buying a home",
     "level": "B2",
     "topic": "Money and shopping",
+    "speakers": [
+      {
+        "name": "Son",
+        "gender": "male"
+      },
+      {
+        "name": "Father",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Son",
@@ -16796,6 +18408,16 @@
     "title": "The noise of the city",
     "level": "B2",
     "topic": "Places in town",
+    "speakers": [
+      {
+        "name": "Researcher",
+        "gender": "female"
+      },
+      {
+        "name": "Interviewer",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Researcher",
@@ -16890,6 +18512,12 @@
     "title": "Learning by teaching",
     "level": "B2",
     "topic": "Education",
+    "speakers": [
+      {
+        "name": "Teacher",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Teacher",
@@ -16980,6 +18608,16 @@
     "title": "Delivery riders",
     "level": "B2",
     "topic": "Work",
+    "speakers": [
+      {
+        "name": "Reporter",
+        "gender": "female"
+      },
+      {
+        "name": "Minh",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Reporter",
@@ -17070,6 +18708,16 @@
     "title": "A hospital volunteer",
     "level": "B2",
     "topic": "Health",
+    "speakers": [
+      {
+        "name": "Interviewer",
+        "gender": "male"
+      },
+      {
+        "name": "Volunteer",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Interviewer",
@@ -17168,6 +18816,12 @@
     "title": "The four-day festival",
     "level": "B2",
     "topic": "Hobbies and sport",
+    "speakers": [
+      {
+        "name": "Organiser",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Organiser",
@@ -17258,6 +18912,16 @@
     "title": "Second-hand clothes online",
     "level": "B2",
     "topic": "Shopping",
+    "speakers": [
+      {
+        "name": "Lan",
+        "gender": "female"
+      },
+      {
+        "name": "Kim",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Lan",
@@ -17356,6 +19020,16 @@
     "title": "A plan to reduce screen time",
     "level": "B2",
     "topic": "Technology",
+    "speakers": [
+      {
+        "name": "Mother",
+        "gender": "female"
+      },
+      {
+        "name": "Son",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Mother",
@@ -17454,6 +19128,12 @@
     "title": "A lecture on bees",
     "level": "B2",
     "topic": "Animals",
+    "speakers": [
+      {
+        "name": "Lecturer",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Lecturer",
@@ -17544,6 +19224,16 @@
     "title": "A difficult customer",
     "level": "B2",
     "topic": "Communication",
+    "speakers": [
+      {
+        "name": "Trainer",
+        "gender": "female"
+      },
+      {
+        "name": "Trainee",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Trainer",
@@ -17646,6 +19336,12 @@
     "title": "A smart city sensor project",
     "level": "B2",
     "topic": "Technology",
+    "speakers": [
+      {
+        "name": "Engineer",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Engineer",
@@ -17736,6 +19432,16 @@
     "title": "Saying no at work",
     "level": "B2",
     "topic": "Work",
+    "speakers": [
+      {
+        "name": "Coach",
+        "gender": "female"
+      },
+      {
+        "name": "Client",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Coach",
@@ -17830,6 +19536,16 @@
     "title": "Plastic in the ocean",
     "level": "B2",
     "topic": "Environment",
+    "speakers": [
+      {
+        "name": "Presenter",
+        "gender": "male"
+      },
+      {
+        "name": "Scientist",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Presenter",
@@ -17928,6 +19644,16 @@
     "title": "The language exchange",
     "level": "B2",
     "topic": "Education",
+    "speakers": [
+      {
+        "name": "Mai",
+        "gender": "female"
+      },
+      {
+        "name": "Tom",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Mai",
@@ -18030,6 +19756,16 @@
     "title": "The food truck business",
     "level": "B2",
     "topic": "Food",
+    "speakers": [
+      {
+        "name": "Interviewer",
+        "gender": "male"
+      },
+      {
+        "name": "Owner",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Interviewer",
@@ -18128,6 +19864,16 @@
     "title": "Commuting by ferry",
     "level": "B2",
     "topic": "Transport",
+    "speakers": [
+      {
+        "name": "Reporter",
+        "gender": "female"
+      },
+      {
+        "name": "Commuter",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Reporter",
@@ -18218,6 +19964,16 @@
     "title": "A grandparent's story",
     "level": "B2",
     "topic": "People and family",
+    "speakers": [
+      {
+        "name": "Granddaughter",
+        "gender": "female"
+      },
+      {
+        "name": "Grandfather",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Granddaughter",
@@ -18316,6 +20072,12 @@
     "title": "A talk about time management",
     "level": "B2",
     "topic": "Work",
+    "speakers": [
+      {
+        "name": "Speaker",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Speaker",
@@ -18406,6 +20168,16 @@
     "title": "Booking accommodation for a conference",
     "level": "B2",
     "topic": "Travel",
+    "speakers": [
+      {
+        "name": "Organiser",
+        "gender": "male"
+      },
+      {
+        "name": "Assistant",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Organiser",
@@ -18504,6 +20276,12 @@
     "title": "Why we procrastinate",
     "level": "B2",
     "topic": "Health",
+    "speakers": [
+      {
+        "name": "Psychologist",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Psychologist",
@@ -18594,6 +20372,16 @@
     "title": "Moving to a new country",
     "level": "B2",
     "topic": "People and family",
+    "speakers": [
+      {
+        "name": "Interviewer",
+        "gender": "female"
+      },
+      {
+        "name": "Thanh",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Interviewer",
@@ -18692,6 +20480,16 @@
     "title": "The library of things",
     "level": "B2",
     "topic": "Places in town",
+    "speakers": [
+      {
+        "name": "Presenter",
+        "gender": "female"
+      },
+      {
+        "name": "Manager",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Presenter",
@@ -18782,6 +20580,16 @@
     "title": "A cancelled concert",
     "level": "B2",
     "topic": "Hobbies and sport",
+    "speakers": [
+      {
+        "name": "Fan",
+        "gender": "male"
+      },
+      {
+        "name": "Agent",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Fan",
@@ -18880,6 +20688,16 @@
     "title": "Electric scooters in the city",
     "level": "B2",
     "topic": "Transport",
+    "speakers": [
+      {
+        "name": "Reporter",
+        "gender": "female"
+      },
+      {
+        "name": "Resident",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Reporter",
@@ -18970,6 +20788,16 @@
     "title": "A science fair project",
     "level": "B2",
     "topic": "Education",
+    "speakers": [
+      {
+        "name": "Judge",
+        "gender": "male"
+      },
+      {
+        "name": "Student",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Judge",
@@ -19068,6 +20896,16 @@
     "title": "Pets and wellbeing",
     "level": "B2",
     "topic": "Animals",
+    "speakers": [
+      {
+        "name": "Presenter",
+        "gender": "female"
+      },
+      {
+        "name": "Researcher",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Presenter",
@@ -19166,6 +21004,16 @@
     "title": "The open-plan kitchen",
     "level": "B2",
     "topic": "Home and furniture",
+    "speakers": [
+      {
+        "name": "Designer",
+        "gender": "male"
+      },
+      {
+        "name": "Client",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Designer",
@@ -19260,6 +21108,16 @@
     "title": "Volunteering after retirement",
     "level": "B2",
     "topic": "People and family",
+    "speakers": [
+      {
+        "name": "Interviewer",
+        "gender": "female"
+      },
+      {
+        "name": "Mr. Binh",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Interviewer",
@@ -19358,6 +21216,12 @@
     "title": "The cost of convenience",
     "level": "B2",
     "topic": "Money and shopping",
+    "speakers": [
+      {
+        "name": "Speaker",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Speaker",
@@ -19448,6 +21312,16 @@
     "title": "An accessible website",
     "level": "B2",
     "topic": "Technology",
+    "speakers": [
+      {
+        "name": "Manager",
+        "gender": "female"
+      },
+      {
+        "name": "Developer",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Manager",
@@ -19542,6 +21416,12 @@
     "title": "A rainy-season warning",
     "level": "B2",
     "topic": "Nature and weather",
+    "speakers": [
+      {
+        "name": "Officer",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Officer",
@@ -19632,6 +21512,16 @@
     "title": "A team-building day",
     "level": "B2",
     "topic": "Work",
+    "speakers": [
+      {
+        "name": "Hoa",
+        "gender": "female"
+      },
+      {
+        "name": "Peter",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Hoa",
@@ -19726,6 +21616,16 @@
     "title": "Teaching children about money",
     "level": "B2",
     "topic": "Money and shopping",
+    "speakers": [
+      {
+        "name": "Parent",
+        "gender": "male"
+      },
+      {
+        "name": "Advisor",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Parent",
@@ -19824,6 +21724,12 @@
     "title": "The value of a walk",
     "level": "B2",
     "topic": "Health",
+    "speakers": [
+      {
+        "name": "Speaker",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Speaker",
@@ -19914,6 +21820,16 @@
     "title": "A complaint about a course",
     "level": "B2",
     "topic": "Education",
+    "speakers": [
+      {
+        "name": "Student",
+        "gender": "male"
+      },
+      {
+        "name": "Support",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Student",
@@ -20012,6 +21928,16 @@
     "title": "A basic income trial",
     "level": "C1",
     "topic": "Money and shopping",
+    "speakers": [
+      {
+        "name": "Host",
+        "gender": "male"
+      },
+      {
+        "name": "Professor Lam",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Host",
@@ -20110,6 +22036,16 @@
     "title": "Negotiating a salary",
     "level": "C1",
     "topic": "Work",
+    "speakers": [
+      {
+        "name": "Coach",
+        "gender": "male"
+      },
+      {
+        "name": "Client",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Coach",
@@ -20204,6 +22140,12 @@
     "title": "Losing the night sky",
     "level": "C1",
     "topic": "Environment",
+    "speakers": [
+      {
+        "name": "Lecturer",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Lecturer",
@@ -20290,6 +22232,16 @@
     "title": "Rating your colleagues",
     "level": "C1",
     "topic": "Work",
+    "speakers": [
+      {
+        "name": "Mai",
+        "gender": "female"
+      },
+      {
+        "name": "Jon",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Mai",
@@ -20392,6 +22344,16 @@
     "title": "The trouble with tipping",
     "level": "C1",
     "topic": "Food",
+    "speakers": [
+      {
+        "name": "Lena",
+        "gender": "female"
+      },
+      {
+        "name": "Duc",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Lena",
@@ -20490,6 +22452,16 @@
     "title": "The fifteen-minute city",
     "level": "C1",
     "topic": "Places in town",
+    "speakers": [
+      {
+        "name": "Planner",
+        "gender": "male"
+      },
+      {
+        "name": "Interviewer",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Planner",
@@ -20584,6 +22556,16 @@
     "title": "Learning a language from films",
     "level": "C1",
     "topic": "Education",
+    "speakers": [
+      {
+        "name": "Host",
+        "gender": "female"
+      },
+      {
+        "name": "Guest",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Host",
@@ -20682,6 +22664,16 @@
     "title": "Antibiotics and colds",
     "level": "C1",
     "topic": "Health",
+    "speakers": [
+      {
+        "name": "Doctor",
+        "gender": "male"
+      },
+      {
+        "name": "Patient",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Doctor",
@@ -20776,6 +22768,16 @@
     "title": "Translating a poem",
     "level": "C1",
     "topic": "Communication",
+    "speakers": [
+      {
+        "name": "Interviewer",
+        "gender": "female"
+      },
+      {
+        "name": "Translator",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Interviewer",
@@ -20866,6 +22868,20 @@
     "title": "Cars without drivers",
     "level": "C1",
     "topic": "Technology",
+    "speakers": [
+      {
+        "name": "Moderator",
+        "gender": "male"
+      },
+      {
+        "name": "Speaker A",
+        "gender": "female"
+      },
+      {
+        "name": "Speaker B",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Moderator",
@@ -20960,6 +22976,12 @@
     "title": "The merger",
     "level": "C1",
     "topic": "Work",
+    "speakers": [
+      {
+        "name": "CEO",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "CEO",
@@ -21050,6 +23072,16 @@
     "title": "Letting the river curve",
     "level": "C1",
     "topic": "Environment",
+    "speakers": [
+      {
+        "name": "Reporter",
+        "gender": "male"
+      },
+      {
+        "name": "Ecologist",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Reporter",
@@ -21140,6 +23172,16 @@
     "title": "A gap in the CV",
     "level": "C1",
     "topic": "Work",
+    "speakers": [
+      {
+        "name": "Client",
+        "gender": "female"
+      },
+      {
+        "name": "Advisor",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Client",
@@ -21238,6 +23280,16 @@
     "title": "A four-day school week",
     "level": "C1",
     "topic": "Education",
+    "speakers": [
+      {
+        "name": "Presenter",
+        "gender": "male"
+      },
+      {
+        "name": "Researcher",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Presenter",
@@ -21336,6 +23388,16 @@
     "title": "The repair café",
     "level": "C1",
     "topic": "Shopping",
+    "speakers": [
+      {
+        "name": "Organiser",
+        "gender": "female"
+      },
+      {
+        "name": "Visitor",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Organiser",
@@ -21430,6 +23492,16 @@
     "title": "Ten years in a second language",
     "level": "C1",
     "topic": "Communication",
+    "speakers": [
+      {
+        "name": "Interviewer",
+        "gender": "male"
+      },
+      {
+        "name": "Lan",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Interviewer",
@@ -21528,6 +23600,16 @@
     "title": "Who pays for the stadium?",
     "level": "C1",
     "topic": "Hobbies and sport",
+    "speakers": [
+      {
+        "name": "Reporter",
+        "gender": "female"
+      },
+      {
+        "name": "Economist",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Reporter",
@@ -21626,6 +23708,16 @@
     "title": "A doctor four hours away",
     "level": "C1",
     "topic": "Health",
+    "speakers": [
+      {
+        "name": "Doctor",
+        "gender": "male"
+      },
+      {
+        "name": "Interviewer",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Doctor",
@@ -21720,6 +23812,16 @@
     "title": "Reading a headline carefully",
     "level": "C1",
     "topic": "Technology",
+    "speakers": [
+      {
+        "name": "Teacher",
+        "gender": "female"
+      },
+      {
+        "name": "Student",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Teacher",
@@ -21818,6 +23920,20 @@
     "title": "Buying a home together",
     "level": "C1",
     "topic": "Money and shopping",
+    "speakers": [
+      {
+        "name": "Advisor",
+        "gender": "male"
+      },
+      {
+        "name": "Woman",
+        "gender": "female"
+      },
+      {
+        "name": "Man",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Advisor",
@@ -21912,6 +24028,12 @@
     "title": "Students as lodgers",
     "level": "C1",
     "topic": "People and family",
+    "speakers": [
+      {
+        "name": "Speaker",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Speaker",
@@ -22002,6 +24124,16 @@
     "title": "Too many visitors",
     "level": "C1",
     "topic": "Travel",
+    "speakers": [
+      {
+        "name": "Mayor",
+        "gender": "male"
+      },
+      {
+        "name": "Interviewer",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Mayor",
@@ -22096,6 +24228,12 @@
     "title": "Meetings that work",
     "level": "C1",
     "topic": "Work",
+    "speakers": [
+      {
+        "name": "Consultant",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Consultant",
@@ -22186,6 +24324,16 @@
     "title": "Plastic we cannot see",
     "level": "C1",
     "topic": "Health",
+    "speakers": [
+      {
+        "name": "Presenter",
+        "gender": "male"
+      },
+      {
+        "name": "Scientist",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Presenter",
@@ -22284,6 +24432,16 @@
     "title": "A team across time zones",
     "level": "C1",
     "topic": "Work",
+    "speakers": [
+      {
+        "name": "Manager",
+        "gender": "female"
+      },
+      {
+        "name": "Developer",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Manager",
@@ -22378,6 +24536,16 @@
     "title": "Returning museum objects",
     "level": "C1",
     "topic": "Education",
+    "speakers": [
+      {
+        "name": "Interviewer",
+        "gender": "male"
+      },
+      {
+        "name": "Curator",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Interviewer",
@@ -22476,6 +24644,16 @@
     "title": "Watering with less",
     "level": "C1",
     "topic": "Environment",
+    "speakers": [
+      {
+        "name": "Farmer",
+        "gender": "female"
+      },
+      {
+        "name": "Interviewer",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Farmer",
@@ -22578,6 +24756,16 @@
     "title": "Why online courses are left unfinished",
     "level": "C1",
     "topic": "Education",
+    "speakers": [
+      {
+        "name": "Researcher",
+        "gender": "male"
+      },
+      {
+        "name": "Presenter",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Researcher",
@@ -22672,6 +24860,16 @@
     "title": "Photographing wildlife responsibly",
     "level": "C1",
     "topic": "Animals",
+    "speakers": [
+      {
+        "name": "Photographer",
+        "gender": "female"
+      },
+      {
+        "name": "Interviewer",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Photographer",
@@ -22766,6 +24964,16 @@
     "title": "A world without cash?",
     "level": "C1",
     "topic": "Money and shopping",
+    "speakers": [
+      {
+        "name": "Presenter",
+        "gender": "male"
+      },
+      {
+        "name": "Economist",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Presenter",
@@ -22864,6 +25072,16 @@
     "title": "Later school start times",
     "level": "C1",
     "topic": "Health",
+    "speakers": [
+      {
+        "name": "Doctor",
+        "gender": "female"
+      },
+      {
+        "name": "Interviewer",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Doctor",
@@ -22958,6 +25176,16 @@
     "title": "Video replays in football",
     "level": "C1",
     "topic": "Hobbies and sport",
+    "speakers": [
+      {
+        "name": "Commentator",
+        "gender": "male"
+      },
+      {
+        "name": "Former referee",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Commentator",
@@ -23048,6 +25276,16 @@
     "title": "A second life for batteries",
     "level": "C1",
     "topic": "Technology",
+    "speakers": [
+      {
+        "name": "Engineer",
+        "gender": "female"
+      },
+      {
+        "name": "Interviewer",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Engineer",
@@ -23142,6 +25380,16 @@
     "title": "A garden for everyone",
     "level": "C1",
     "topic": "Places in town",
+    "speakers": [
+      {
+        "name": "Organiser",
+        "gender": "male"
+      },
+      {
+        "name": "Visitor",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Organiser",
@@ -23236,6 +25484,16 @@
     "title": "The problem with voluntourism",
     "level": "C1",
     "topic": "Travel",
+    "speakers": [
+      {
+        "name": "Interviewer",
+        "gender": "female"
+      },
+      {
+        "name": "Researcher",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Interviewer",
@@ -23334,6 +25592,16 @@
     "title": "Raising money from the crowd",
     "level": "C1",
     "topic": "Money and shopping",
+    "speakers": [
+      {
+        "name": "Founder",
+        "gender": "male"
+      },
+      {
+        "name": "Interviewer",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Founder",
@@ -23436,6 +25704,16 @@
     "title": "Notes by hand or on a laptop?",
     "level": "C1",
     "topic": "Education",
+    "speakers": [
+      {
+        "name": "Lecturer",
+        "gender": "female"
+      },
+      {
+        "name": "Student",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Lecturer",
@@ -23530,6 +25808,12 @@
     "title": "An airline apologises",
     "level": "C1",
     "topic": "Communication",
+    "speakers": [
+      {
+        "name": "Spokesperson",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Spokesperson",
@@ -23620,6 +25904,16 @@
     "title": "Heat and older people",
     "level": "C1",
     "topic": "Nature and weather",
+    "speakers": [
+      {
+        "name": "Doctor",
+        "gender": "female"
+      },
+      {
+        "name": "Presenter",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Doctor",
@@ -23714,6 +26008,16 @@
     "title": "Tall towers or low streets?",
     "level": "C1",
     "topic": "Home and furniture",
+    "speakers": [
+      {
+        "name": "Architect",
+        "gender": "male"
+      },
+      {
+        "name": "Interviewer",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Architect",
@@ -23808,6 +26112,16 @@
     "title": "Colours on food labels",
     "level": "C1",
     "topic": "Food",
+    "speakers": [
+      {
+        "name": "Presenter",
+        "gender": "female"
+      },
+      {
+        "name": "Nutritionist",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Presenter",
@@ -23906,6 +26220,16 @@
     "title": "The product that failed",
     "level": "C1",
     "topic": "Work",
+    "speakers": [
+      {
+        "name": "Manager",
+        "gender": "male"
+      },
+      {
+        "name": "Designer",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Manager",
@@ -24000,6 +26324,16 @@
     "title": "Phones out of school",
     "level": "C1",
     "topic": "Technology",
+    "speakers": [
+      {
+        "name": "Headteacher",
+        "gender": "female"
+      },
+      {
+        "name": "Interviewer",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Headteacher",
@@ -24094,6 +26428,16 @@
     "title": "Raising bilingual children",
     "level": "C1",
     "topic": "People and family",
+    "speakers": [
+      {
+        "name": "Interviewer",
+        "gender": "male"
+      },
+      {
+        "name": "Parent",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Interviewer",
@@ -24192,6 +26536,20 @@
     "title": "A dispute over noise at work",
     "level": "C1",
     "topic": "Work",
+    "speakers": [
+      {
+        "name": "Mediator",
+        "gender": "female"
+      },
+      {
+        "name": "Hoa",
+        "gender": "female"
+      },
+      {
+        "name": "Duc",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Mediator",
@@ -24294,6 +26652,16 @@
     "title": "Learning to disagree well",
     "level": "C1",
     "topic": "Communication",
+    "speakers": [
+      {
+        "name": "Trainer",
+        "gender": "male"
+      },
+      {
+        "name": "Participant",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Trainer",
@@ -24388,6 +26756,16 @@
     "title": "A very brave presentation",
     "level": "C2",
     "topic": "Communication",
+    "speakers": [
+      {
+        "name": "Mia",
+        "gender": "female"
+      },
+      {
+        "name": "Tom",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Mia",
@@ -24486,6 +26864,12 @@
     "title": "Do we choose freely?",
     "level": "C2",
     "topic": "Education",
+    "speakers": [
+      {
+        "name": "Lecturer",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Lecturer",
@@ -24572,6 +26956,16 @@
     "title": "Declining a commission",
     "level": "C2",
     "topic": "Work",
+    "speakers": [
+      {
+        "name": "Client",
+        "gender": "female"
+      },
+      {
+        "name": "Architect",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Client",
@@ -24670,6 +27064,16 @@
     "title": "Paying with attention",
     "level": "C2",
     "topic": "Technology",
+    "speakers": [
+      {
+        "name": "Moderator",
+        "gender": "male"
+      },
+      {
+        "name": "Panellist",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Moderator",
@@ -24768,6 +27172,20 @@
     "title": "An ambitious novel",
     "level": "C2",
     "topic": "Education",
+    "speakers": [
+      {
+        "name": "Host",
+        "gender": "female"
+      },
+      {
+        "name": "Critic A",
+        "gender": "male"
+      },
+      {
+        "name": "Critic B",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Host",
@@ -24870,6 +27288,20 @@
     "title": "Who is the neighbourhood for?",
     "level": "C2",
     "topic": "Places in town",
+    "speakers": [
+      {
+        "name": "Reporter",
+        "gender": "male"
+      },
+      {
+        "name": "Resident",
+        "gender": "female"
+      },
+      {
+        "name": "Café owner",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Reporter",
@@ -24960,6 +27392,16 @@
     "title": "The placebo puzzle",
     "level": "C2",
     "topic": "Health",
+    "speakers": [
+      {
+        "name": "Presenter",
+        "gender": "female"
+      },
+      {
+        "name": "Researcher",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Presenter",
@@ -25058,6 +27500,16 @@
     "title": "An answer without an answer",
     "level": "C2",
     "topic": "Communication",
+    "speakers": [
+      {
+        "name": "Interviewer",
+        "gender": "male"
+      },
+      {
+        "name": "Minister",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Interviewer",
@@ -25156,6 +27608,16 @@
     "title": "Green on the label",
     "level": "C2",
     "topic": "Environment",
+    "speakers": [
+      {
+        "name": "Presenter",
+        "gender": "female"
+      },
+      {
+        "name": "Analyst",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Presenter",
@@ -25254,6 +27716,20 @@
     "title": "Zoos as arks?",
     "level": "C2",
     "topic": "Animals",
+    "speakers": [
+      {
+        "name": "Moderator",
+        "gender": "male"
+      },
+      {
+        "name": "Conservationist",
+        "gender": "female"
+      },
+      {
+        "name": "Critic",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Moderator",
@@ -25348,6 +27824,16 @@
     "title": "The trouble with merit",
     "level": "C2",
     "topic": "Work",
+    "speakers": [
+      {
+        "name": "Author",
+        "gender": "female"
+      },
+      {
+        "name": "Interviewer",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Author",
@@ -25442,6 +27928,16 @@
     "title": "Selling the past",
     "level": "C2",
     "topic": "Shopping",
+    "speakers": [
+      {
+        "name": "Presenter",
+        "gender": "male"
+      },
+      {
+        "name": "Marketer",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Presenter",
@@ -25540,6 +28036,16 @@
     "title": "The power of silence",
     "level": "C2",
     "topic": "Work",
+    "speakers": [
+      {
+        "name": "Negotiator",
+        "gender": "female"
+      },
+      {
+        "name": "Interviewer",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Negotiator",
@@ -25634,6 +28140,16 @@
     "title": "The expert witness",
     "level": "C2",
     "topic": "Communication",
+    "speakers": [
+      {
+        "name": "Lawyer",
+        "gender": "male"
+      },
+      {
+        "name": "Expert",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Lawyer",
@@ -25732,6 +28248,16 @@
     "title": "Slow news",
     "level": "C2",
     "topic": "Technology",
+    "speakers": [
+      {
+        "name": "Editor",
+        "gender": "female"
+      },
+      {
+        "name": "Interviewer",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Editor",
@@ -25826,6 +28352,20 @@
     "title": "Should inheritance be taxed more?",
     "level": "C2",
     "topic": "Money and shopping",
+    "speakers": [
+      {
+        "name": "Moderator",
+        "gender": "male"
+      },
+      {
+        "name": "Economist",
+        "gender": "female"
+      },
+      {
+        "name": "Opponent",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Moderator",
@@ -25924,6 +28464,12 @@
     "title": "Measured to death",
     "level": "C2",
     "topic": "Work",
+    "speakers": [
+      {
+        "name": "Speaker",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Speaker",
@@ -26014,6 +28560,16 @@
     "title": "The authentic dish",
     "level": "C2",
     "topic": "Food",
+    "speakers": [
+      {
+        "name": "Chef",
+        "gender": "male"
+      },
+      {
+        "name": "Interviewer",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Chef",
@@ -26108,6 +28664,16 @@
     "title": "The final concert",
     "level": "C2",
     "topic": "Hobbies and sport",
+    "speakers": [
+      {
+        "name": "Interviewer",
+        "gender": "female"
+      },
+      {
+        "name": "Conductor",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Interviewer",
@@ -26206,6 +28772,20 @@
     "title": "The wolves return",
     "level": "C2",
     "topic": "Animals",
+    "speakers": [
+      {
+        "name": "Reporter",
+        "gender": "male"
+      },
+      {
+        "name": "Farmer",
+        "gender": "female"
+      },
+      {
+        "name": "Ecologist",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Reporter",
@@ -26300,6 +28880,12 @@
     "title": "What a city remembers",
     "level": "C2",
     "topic": "Places in town",
+    "speakers": [
+      {
+        "name": "Historian",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Historian",
@@ -26386,6 +28972,16 @@
     "title": "Learning from a near miss",
     "level": "C2",
     "topic": "Travel",
+    "speakers": [
+      {
+        "name": "Pilot",
+        "gender": "male"
+      },
+      {
+        "name": "Interviewer",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Pilot",
@@ -26480,6 +29076,16 @@
     "title": "The confidence of forecasts",
     "level": "C2",
     "topic": "Money and shopping",
+    "speakers": [
+      {
+        "name": "Presenter",
+        "gender": "female"
+      },
+      {
+        "name": "Economist",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Presenter",
@@ -26578,6 +29184,16 @@
     "title": "Busy as a badge",
     "level": "C2",
     "topic": "Daily life",
+    "speakers": [
+      {
+        "name": "Sociologist",
+        "gender": "male"
+      },
+      {
+        "name": "Interviewer",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Sociologist",
@@ -26672,6 +29288,16 @@
     "title": "A gentle push",
     "level": "C2",
     "topic": "Health",
+    "speakers": [
+      {
+        "name": "Presenter",
+        "gender": "female"
+      },
+      {
+        "name": "Philosopher",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Presenter",
@@ -26762,6 +29388,16 @@
     "title": "Jokes that don't travel",
     "level": "C2",
     "topic": "Communication",
+    "speakers": [
+      {
+        "name": "Interviewer",
+        "gender": "male"
+      },
+      {
+        "name": "Subtitler",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Interviewer",
@@ -26860,6 +29496,16 @@
     "title": "The last bookshop on the street",
     "level": "C2",
     "topic": "Shopping",
+    "speakers": [
+      {
+        "name": "Owner",
+        "gender": "female"
+      },
+      {
+        "name": "Interviewer",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Owner",
@@ -26962,6 +29608,16 @@
     "title": "The return to the office",
     "level": "C2",
     "topic": "Work",
+    "speakers": [
+      {
+        "name": "Executive",
+        "gender": "male"
+      },
+      {
+        "name": "Employee",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Executive",
@@ -27056,6 +29712,16 @@
     "title": "Science by volunteers",
     "level": "C2",
     "topic": "Environment",
+    "speakers": [
+      {
+        "name": "Scientist",
+        "gender": "female"
+      },
+      {
+        "name": "Interviewer",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Scientist",
@@ -27150,6 +29816,16 @@
     "title": "What the eulogy left out",
     "level": "C2",
     "topic": "People and family",
+    "speakers": [
+      {
+        "name": "Ana",
+        "gender": "female"
+      },
+      {
+        "name": "Ben",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Ana",
@@ -27244,6 +29920,16 @@
     "title": "Mining the deep sea",
     "level": "C2",
     "topic": "Environment",
+    "speakers": [
+      {
+        "name": "Presenter",
+        "gender": "female"
+      },
+      {
+        "name": "Marine biologist",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Presenter",
@@ -27334,6 +30020,16 @@
     "title": "Against productivity",
     "level": "C2",
     "topic": "Work",
+    "speakers": [
+      {
+        "name": "Writer",
+        "gender": "male"
+      },
+      {
+        "name": "Interviewer",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Writer",
@@ -27428,6 +30124,16 @@
     "title": "The charm of leaders",
     "level": "C2",
     "topic": "Work",
+    "speakers": [
+      {
+        "name": "Interviewer",
+        "gender": "female"
+      },
+      {
+        "name": "Researcher",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Interviewer",
@@ -27526,6 +30232,16 @@
     "title": "Bringing a language back",
     "level": "C2",
     "topic": "Education",
+    "speakers": [
+      {
+        "name": "Linguist",
+        "gender": "male"
+      },
+      {
+        "name": "Interviewer",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Linguist",
@@ -27620,6 +30336,16 @@
     "title": "Meat from a laboratory",
     "level": "C2",
     "topic": "Food",
+    "speakers": [
+      {
+        "name": "Presenter",
+        "gender": "female"
+      },
+      {
+        "name": "Food scientist",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Presenter",
@@ -27718,6 +30444,16 @@
     "title": "Leaving home for good",
     "level": "C2",
     "topic": "People and family",
+    "speakers": [
+      {
+        "name": "Interviewer",
+        "gender": "male"
+      },
+      {
+        "name": "Writer",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Interviewer",
@@ -27816,6 +30552,16 @@
     "title": "The doping question",
     "level": "C2",
     "topic": "Hobbies and sport",
+    "speakers": [
+      {
+        "name": "Presenter",
+        "gender": "female"
+      },
+      {
+        "name": "Ethicist",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Presenter",
@@ -27906,6 +30652,16 @@
     "title": "A machine that hires",
     "level": "C2",
     "topic": "Technology",
+    "speakers": [
+      {
+        "name": "Reporter",
+        "gender": "male"
+      },
+      {
+        "name": "Data scientist",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Reporter",
@@ -28004,6 +30760,16 @@
     "title": "The unfinished painting",
     "level": "C2",
     "topic": "Education",
+    "speakers": [
+      {
+        "name": "Curator",
+        "gender": "female"
+      },
+      {
+        "name": "Visitor",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Curator",
@@ -28098,6 +30864,16 @@
     "title": "The selfie at the waterfall",
     "level": "C2",
     "topic": "Travel",
+    "speakers": [
+      {
+        "name": "Guide",
+        "gender": "male"
+      },
+      {
+        "name": "Tourist",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Guide",
@@ -28192,6 +30968,16 @@
     "title": "Anxious about the climate",
     "level": "C2",
     "topic": "Health",
+    "speakers": [
+      {
+        "name": "Psychologist",
+        "gender": "female"
+      },
+      {
+        "name": "Interviewer",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Psychologist",
@@ -28286,6 +31072,16 @@
     "title": "Regretfully, we cannot attend",
     "level": "C2",
     "topic": "People and family",
+    "speakers": [
+      {
+        "name": "Lan",
+        "gender": "female"
+      },
+      {
+        "name": "Huy",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Lan",
@@ -28380,6 +31176,16 @@
     "title": "Where satire stops",
     "level": "C2",
     "topic": "Communication",
+    "speakers": [
+      {
+        "name": "Host",
+        "gender": "female"
+      },
+      {
+        "name": "Comedian",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Host",
@@ -28478,6 +31284,16 @@
     "title": "Housing and the generations",
     "level": "C2",
     "topic": "Home and furniture",
+    "speakers": [
+      {
+        "name": "Economist",
+        "gender": "male"
+      },
+      {
+        "name": "Interviewer",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Economist",
@@ -28572,6 +31388,16 @@
     "title": "When experts disagree",
     "level": "C2",
     "topic": "Education",
+    "speakers": [
+      {
+        "name": "Student",
+        "gender": "female"
+      },
+      {
+        "name": "Professor",
+        "gender": "male"
+      }
+    ],
     "lines": [
       {
         "speaker": "Student",
@@ -28670,6 +31496,16 @@
     "title": "Can happiness be measured?",
     "level": "C2",
     "topic": "Money and shopping",
+    "speakers": [
+      {
+        "name": "Presenter",
+        "gender": "male"
+      },
+      {
+        "name": "Statistician",
+        "gender": "female"
+      }
+    ],
     "lines": [
       {
         "speaker": "Presenter",
