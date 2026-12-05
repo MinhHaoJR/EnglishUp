@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Navigate, useSearchParams } from 'react-router-dom';
 import { useBi, topicVi } from '../../i18n';
 import { Notice, PageTitle } from '../../components/shared';
 import SkillIcon, { type IconName } from '../../components/SkillIcon';
@@ -9,7 +9,6 @@ import {
   structureGroups,
   type QuizCategory,
   type StructureGroup,
-  guideCategories,
 } from '../../data/schema';
 import { groupLabels } from '../grammar/Grammar';
 import ContentForm, { blankItem } from './ContentForm';
@@ -58,13 +57,6 @@ const kinds: { id: ContentKind; icon: IconName; skill: string; vi: string; en: s
   { id: 'quiz', icon: 'choice', skill: 'grammar', vi: 'Câu hỏi ngữ pháp', en: 'Grammar questions' },
   { id: 'roadmap', icon: 'roadmap', skill: 'reading', vi: 'Lộ trình học', en: 'Learning paths' },
   { id: 'tense', icon: 'grammar', skill: 'grammar', vi: 'Các thì', en: 'Tenses' },
-  {
-    id: 'guide',
-    icon: 'assistant',
-    skill: 'service',
-    vi: 'Hướng dẫn trợ giảng',
-    en: 'Tutor guide',
-  },
 ];
 
 /** One line that names an item in the list, whatever its kind. */
@@ -76,7 +68,6 @@ function label(kind: ContentKind, item: Item) {
   if (kind === 'quiz') return `${String(item.sentence)} → ${String(item.answer)}`;
   if (kind === 'roadmap') return String((item.title as { vi?: string } | undefined)?.vi);
   if (kind === 'tense') return String((item.name as { vi?: string } | undefined)?.vi);
-  if (kind === 'guide') return String((item.question as { vi?: string } | undefined)?.vi);
   if (kind === 'dictation') return String(item.text);
   return String(item.title);
 }
@@ -85,7 +76,6 @@ function label(kind: ContentKind, item: Item) {
 function newId(kind: ContentKind, taken: Set<string>) {
   // New tenses need an id the schema accepts: t- and letters only.
   if (kind === 'tense') return `t-new-${Date.now().toString(36).replace(/[0-9]/g, '')}`;
-  if (kind === 'guide') return `g-new-${Date.now().toString(36)}`;
   if (kind === 'structure') {
     for (let n = 101; n < 1000; n++) if (!taken.has(`s${n}`)) return `s${n}`;
   }
@@ -132,16 +122,6 @@ function grouping(kind: ContentKind) {
       order: Object.keys(quizCategories),
       name: (key: string): [string, string] =>
         [...(quizCategories[key as QuizCategory] ?? [key, key])] as [string, string],
-    };
-  if (kind === 'guide')
-    return {
-      key: (item: Item) => String(item.category),
-      order: Object.keys(guideCategories),
-      name: (key: string): [string, string] =>
-        [...(guideCategories[key as keyof typeof guideCategories] ?? [key, key])] as [
-          string,
-          string,
-        ],
     };
   if (kind === 'tense')
     return {
@@ -245,6 +225,7 @@ export default function ContentManager() {
     }
   }
   useEffect(() => {
+    if (requestedKind === 'guide') return;
     void reload();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -267,13 +248,17 @@ export default function ContentManager() {
   // Clusters come from the whole group, so a search keeps each word's real cluster number.
   const groups = useMemo(() => groupsOf(kind, all), [kind, all]);
   const groupWord =
-    kind === 'structure' || kind === 'quiz' || kind === 'guide'
+    kind === 'structure' || kind === 'quiz'
       ? bi('nhóm', 'groups')
       : kind === 'relation' || kind === 'roadmap' || kind === 'tense'
         ? bi('trình độ', 'levels')
         : bi('chủ đề', 'topics');
   const counts = Object.fromEntries(kinds.map((k) => [k.id, entries(k.id, rows).length]));
   const current = kinds.find((k) => k.id === kind)!;
+
+  if (requestedKind === 'guide') {
+    return <Navigate to="/admin?tab=rag" replace />;
+  }
 
   async function run(action: () => Promise<void>, done: string) {
     setError('');
@@ -364,13 +349,18 @@ export default function ContentManager() {
           </button>
         )}
         {confirming === e.id ? (
-          <button
-            type="button"
-            className="danger"
-            onClick={() => void run(() => deleteContent(kind, e.id), bi('Đã xoá.', 'Deleted.'))}
-          >
-            {bi('Xác nhận xoá vĩnh viễn', 'Confirm permanent delete')}
-          </button>
+          <>
+            <button
+              type="button"
+              className="danger"
+              onClick={() => void run(() => deleteContent(kind, e.id), bi('Đã xoá.', 'Deleted.'))}
+            >
+              {bi('Xác nhận xoá vĩnh viễn', 'Confirm permanent delete')}
+            </button>
+            <button type="button" onClick={() => setConfirming(null)}>
+              {bi('Huỷ', 'Cancel')}
+            </button>
+          </>
         ) : (
           <button type="button" className="danger-outline" onClick={() => setConfirming(e.id)}>
             {bi('Xoá', 'Delete')}
@@ -380,15 +370,36 @@ export default function ContentManager() {
     </li>
   );
 
+  const totalLibraryItems = kinds.reduce((sum, k) => sum + (counts[k.id] ?? 0), 0);
+
   return (
     <>
-      <PageTitle title={bi('Học liệu', 'Content')} />
+      <PageTitle
+        title={bi('Học liệu', 'Content')}
+        meta={bi(
+          `Tổng cộng ${totalLibraryItems.toLocaleString('vi-VN')} mục trên ${kinds.length} danh mục kỹ năng`,
+          `${totalLibraryItems.toLocaleString('en-US')} total items across ${kinds.length} skill categories`,
+        )}
+      >
+        <div className="admin-head-actions">
+          <button type="button" className="admin-refresh-btn" onClick={() => void reload()}>
+            <SkillIcon skill="sync" size={16} />
+            {bi('Làm mới', 'Refresh')}
+          </button>
+        </div>
+      </PageTitle>
       <section
         className="content-admin"
         data-skill={current.skill}
         aria-label={bi('Tài liệu', 'Content')}
       >
         <div className="content-admin-top">
+          <div className="content-admin-head">
+            <div className="admin-zone-label">
+              <span className="admin-zone-pill">01</span>
+              <span>{bi('Chọn danh mục học liệu', 'Select content category')}</span>
+            </div>
+          </div>
           <div
             className="content-kinds"
             role="tablist"
@@ -415,182 +426,204 @@ export default function ContentManager() {
                   }
                 }}
               >
-                <SkillIcon skill={k.icon} size={15} />
-                {bi(k.vi, k.en)}
+                <span className="content-kind-icon" aria-hidden="true">
+                  <SkillIcon skill={k.icon} size={15} />
+                </span>
+                <span className="content-kind-label">{bi(k.vi, k.en)}</span>
                 <small>{counts[k.id]}</small>
               </button>
             ))}
           </div>
         </div>
 
-        {message && (
-          <p role="status" className="content-message">
-            {message}
-          </p>
-        )}
-        {error && <Notice error>{error}</Notice>}
-
-        {editing ? (
-          <ContentForm
-            kind={kind}
-            initial={editing.item}
-            isNew={editing.isNew}
-            taken={new Set(all.map((e) => e.id))}
-            onCancel={() => setEditing(null)}
-            onSave={(item) =>
-              void run(
-                async () => {
-                  await saveContent(kind, item);
-                  setEditing(null);
-                },
-                bi('Đã lưu.', 'Saved.'),
-              )
-            }
-          />
-        ) : importing ? (
-          <BulkImport
-            key={kind}
-            kind={kind}
-            kindName={bi(current.vi, current.en)}
-            rows={rows}
-            onDone={reload}
-            onClose={() => {
-              setImporting(false);
-              setTimeout(() => importButton.current?.focus(), 0);
-            }}
-          />
-        ) : (
-          <>
-            <div className="content-toolbar">
-              <label>
-                <span className="sr-only">{bi('Tìm tài liệu', 'Search content')}</span>
-                <input
-                  type="search"
-                  placeholder={bi('Tìm mã, tiêu đề hoặc từ', 'Search id, title or word')}
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                />
-              </label>
-              <button
-                type="button"
-                className="content-filter-pill"
-                aria-pressed={onlyIssues}
-                onClick={() => setOnlyIssues((v) => !v)}
-              >
-                {bi(`Ẩn / Lỗi (${issueCount})`, `Hidden / Invalid (${issueCount})`)}
-              </button>
-              <button
-                ref={importButton}
-                type="button"
-                className="bulk-open"
-                onClick={() => {
-                  setImporting(true);
-                  setMessage('');
-                }}
-              >
-                <SkillIcon skill="upload" size={16} />
-                {bi('Nhập nhiều mục', 'Import many')}
-              </button>
-              <button type="button" className="primary" onClick={startNew}>
-                + {bi(`Thêm ${current.vi.toLowerCase()}`, `Add ${current.en.toLowerCase()}`)}
-              </button>
-            </div>
-            <p className="muted content-count">
-              {term
-                ? bi(
-                    `${matches.length}/${all.length} mục khớp`,
-                    `${matches.length} of ${all.length} match`,
-                  )
-                : bi(`${all.length} mục`, `${all.length} items`)}
-              {` · ${groups.length} ${groupWord}`}
+        <div className="content-workspace">
+          {message && (
+            <p role="status" className="content-message">
+              {message}
             </p>
-            {!term && !onlyIssues && (
-              <div className="content-topic-tools">
+          )}
+          {error && <Notice error>{error}</Notice>}
+
+          {editing ? (
+            <ContentForm
+              kind={kind}
+              initial={editing.item}
+              isNew={editing.isNew}
+              taken={new Set(all.map((e) => e.id))}
+              onCancel={() => setEditing(null)}
+              onSave={(item) =>
+                void run(
+                  async () => {
+                    await saveContent(kind, item);
+                    setEditing(null);
+                  },
+                  bi('Đã lưu.', 'Saved.'),
+                )
+              }
+            />
+          ) : importing ? (
+            <BulkImport
+              key={kind}
+              kind={kind}
+              kindName={bi(current.vi, current.en)}
+              rows={rows}
+              onDone={reload}
+              onClose={() => {
+                setImporting(false);
+                setTimeout(() => importButton.current?.focus(), 0);
+              }}
+            />
+          ) : (
+            <>
+              <div className="content-workspace-head">
+                <div>
+                  <div className="admin-zone-label">
+                    <span className="admin-zone-pill">02</span>
+                    <span>{bi('Danh sách & Biên tập nội dung', 'Browse & edit items')}</span>
+                  </div>
+                  <div className="content-workspace-title">
+                    <span className="content-workspace-badge" aria-hidden="true">
+                      <SkillIcon skill={current.icon} size={18} />
+                    </span>
+                    <h2>{bi(current.vi, current.en)}</h2>
+                    <p className="muted content-count">
+                      {term
+                        ? bi(
+                            `${matches.length}/${all.length} mục khớp`,
+                            `${matches.length} of ${all.length} match`,
+                          )
+                        : bi(`${all.length} mục`, `${all.length} items`)}
+                      {` · ${groups.length} ${groupWord}`}
+                    </p>
+                  </div>
+                </div>
+                {!term && !onlyIssues && (
+                  <div className="content-topic-tools">
+                    <button
+                      type="button"
+                      onClick={() => setOpenTopics(new Set(groups.map((g) => `${kind}:${g.key}`)))}
+                    >
+                      {bi('Mở tất cả', 'Expand all')}
+                    </button>
+                    <button type="button" onClick={() => setOpenTopics(new Set())}>
+                      {bi('Thu gọn tất cả', 'Collapse all')}
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              <div className="content-toolbar">
+                <label className="content-search-field">
+                  <span className="sr-only">{bi('Tìm tài liệu', 'Search content')}</span>
+                  <SkillIcon skill="search" size={16} />
+                  <input
+                    type="search"
+                    placeholder={bi('Tìm mã, tiêu đề hoặc từ', 'Search id, title or word')}
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                  />
+                </label>
                 <button
                   type="button"
-                  onClick={() => setOpenTopics(new Set(groups.map((g) => `${kind}:${g.key}`)))}
+                  className="content-filter-pill"
+                  aria-pressed={onlyIssues}
+                  onClick={() => setOnlyIssues((v) => !v)}
                 >
-                  {bi('Mở tất cả', 'Expand all')}
+                  {bi(`Ẩn / Lỗi (${issueCount})`, `Hidden / Invalid (${issueCount})`)}
                 </button>
-                <button type="button" onClick={() => setOpenTopics(new Set())}>
-                  {bi('Thu gọn tất cả', 'Collapse all')}
-                </button>
+                <div className="content-toolbar-actions">
+                  <button
+                    ref={importButton}
+                    type="button"
+                    className="bulk-open"
+                    onClick={() => {
+                      setImporting(true);
+                      setMessage('');
+                    }}
+                  >
+                    <SkillIcon skill="upload" size={16} />
+                    {bi('Nhập nhiều mục', 'Import many')}
+                  </button>
+                  <button type="button" className="primary" onClick={startNew}>
+                    + {bi(`Thêm ${current.vi.toLowerCase()}`, `Add ${current.en.toLowerCase()}`)}
+                  </button>
+                </div>
               </div>
-            )}
-            <div className="content-topics">
-              {groups.map((group) => {
-                const id = `${kind}:${group.key}`;
-                const clusters = group.clusters
-                  .map((c) => ({ ...c, words: c.words.filter(isMatch) }))
-                  .filter((c) => c.words.length);
-                const other = group.other.filter(isMatch);
-                if ((term || onlyIssues) && !clusters.length && !other.length) return null;
-                // A search or issue filter opens every group with a match.
-                const open = Boolean(term) || onlyIssues || openTopics.has(id);
-                const unit = (n: number) =>
-                  kind === 'word' ? bi(`${n} từ`, `${n} words`) : bi(`${n} mục`, `${n} items`);
-                return (
-                  <section key={id} className="content-topic">
-                    <h3>
-                      <button
-                        type="button"
-                        aria-expanded={open}
-                        disabled={Boolean(term)}
-                        onClick={() =>
-                          setOpenTopics((current) => {
-                            const next = new Set(current);
-                            if (next.has(id)) next.delete(id);
-                            else next.add(id);
-                            return next;
-                          })
-                        }
-                      >
-                        <SkillIcon skill="chevron" size={16} />
-                        <span className="content-topic-name">{bi(...group.name)}</span>
-                        <small>
-                          {unit(group.total)}
-                          {kind === 'word' &&
-                            bi(
-                              ` · ${group.clusters.length} cụm`,
-                              ` · ${group.clusters.length} clusters`,
-                            )}
-                        </small>
-                      </button>
-                    </h3>
-                    {open && (
-                      <div className="content-clusters">
-                        {clusters.map((cluster) =>
-                          cluster.number ? (
-                            <section key={cluster.number} className="content-cluster">
+              <div className="content-topics">
+                {groups.map((group) => {
+                  const id = `${kind}:${group.key}`;
+                  const clusters = group.clusters
+                    .map((c) => ({ ...c, words: c.words.filter(isMatch) }))
+                    .filter((c) => c.words.length);
+                  const other = group.other.filter(isMatch);
+                  if ((term || onlyIssues) && !clusters.length && !other.length) return null;
+                  // A search or issue filter opens every group with a match.
+                  const open = Boolean(term) || onlyIssues || openTopics.has(id);
+                  const unit = (n: number) =>
+                    kind === 'word' ? bi(`${n} từ`, `${n} words`) : bi(`${n} mục`, `${n} items`);
+                  return (
+                    <section key={id} className="content-topic">
+                      <h3>
+                        <button
+                          type="button"
+                          aria-expanded={open}
+                          disabled={Boolean(term)}
+                          onClick={() =>
+                            setOpenTopics((current) => {
+                              const next = new Set(current);
+                              if (next.has(id)) next.delete(id);
+                              else next.add(id);
+                              return next;
+                            })
+                          }
+                        >
+                          <SkillIcon skill="chevron" size={16} />
+                          <span className="content-topic-name">{bi(...group.name)}</span>
+                          <small>
+                            {unit(group.total)}
+                            {kind === 'word' &&
+                              bi(
+                                ` · ${group.clusters.length} cụm`,
+                                ` · ${group.clusters.length} clusters`,
+                              )}
+                          </small>
+                        </button>
+                      </h3>
+                      {open && (
+                        <div className="content-clusters">
+                          {clusters.map((cluster) =>
+                            cluster.number ? (
+                              <section key={cluster.number} className="content-cluster">
+                                <h4>
+                                  {bi(`Cụm ${cluster.number}`, `Cluster ${cluster.number}`)}{' '}
+                                  <small>{unit(cluster.words.length)}</small>
+                                </h4>
+                                <ul className="content-list">{cluster.words.map(row)}</ul>
+                              </section>
+                            ) : (
+                              <ul key="all" className="content-list">
+                                {cluster.words.map(row)}
+                              </ul>
+                            ),
+                          )}
+                          {other.length > 0 && (
+                            <section className="content-cluster">
                               <h4>
-                                {bi(`Cụm ${cluster.number}`, `Cluster ${cluster.number}`)}{' '}
-                                <small>{unit(cluster.words.length)}</small>
+                                {bi('Ẩn / Lỗi', 'Hidden / Invalid')}{' '}
+                                <small>{unit(other.length)}</small>
                               </h4>
-                              <ul className="content-list">{cluster.words.map(row)}</ul>
+                              <ul className="content-list">{other.map(row)}</ul>
                             </section>
-                          ) : (
-                            <ul key="all" className="content-list">
-                              {cluster.words.map(row)}
-                            </ul>
-                          ),
-                        )}
-                        {other.length > 0 && (
-                          <section className="content-cluster">
-                            <h4>
-                              {bi('Ẩn / Lỗi', 'Hidden / Invalid')}{' '}
-                              <small>{unit(other.length)}</small>
-                            </h4>
-                            <ul className="content-list">{other.map(row)}</ul>
-                          </section>
-                        )}
-                      </div>
-                    )}
-                  </section>
-                );
-              })}
-            </div>
-          </>
-        )}
+                          )}
+                        </div>
+                      )}
+                    </section>
+                  );
+                })}
+              </div>
+            </>
+          )}
+        </div>
       </section>
     </>
   );

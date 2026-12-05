@@ -193,6 +193,84 @@ public static class Admin
             await users.UpdateSecurityStampAsync(account);
             return Results.NoContent();
         });
+
+        admin.MapDelete("/users/{id}", DeleteAccountAsync);
+        // The same delete as a POST, for proxies and clients that cannot send DELETE.
+        admin.MapPost("/users/{id}/delete", DeleteAccountAsync);
+    }
+
+    /// <summary>
+    /// Deletes an account and every row it owns in one transaction. Rows go by SQL, never loaded or tracked, so a
+    /// learner's heartbeat or sync arriving meanwhile cannot fail the delete on the user's concurrency stamp.
+    /// </summary>
+    private static async Task<IResult> DeleteAccountAsync(string id, ClaimsPrincipal user, AppDbContext db)
+    {
+        id = Uri.UnescapeDataString(id);
+        if (id == UserId(user))
+            return Results.ValidationProblem(new Dictionary<string, string[]>
+            {
+                ["id"] = ["Admins cannot delete their own account."],
+            });
+        if (!await db.Users.AnyAsync(u => u.Id == id)) return AccountNotFound();
+
+        var removed = 0;
+        if (db.Database.IsRelational())
+        {
+            await db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
+            {
+                await using var transaction = await db.Database.BeginTransactionAsync();
+                removed = await DeleteAccountRowsAsync(db, id);
+                await transaction.CommitAsync();
+            });
+        }
+        else
+        {
+            // The in-memory test database has neither bulk deletes nor transactions: the same rows, one save.
+            removed = await DeleteAccountRowsAsync(db, id);
+            await db.SaveChangesAsync();
+        }
+        // Zero means another admin deleted the account a moment earlier.
+        return removed == 0 ? AccountNotFound() : Results.NoContent();
+    }
+
+    /// <summary>
+    /// A 404 that names the missing account, so the admin page can tell "already deleted" from a server without
+    /// this route (an older build answers a bare 404).
+    /// </summary>
+    private static IResult AccountNotFound() => Results.NotFound(new { error = "account_not_found" });
+
+    /// <summary>
+    /// Everything that points at the account, children before parents, then the account itself; returns how many
+    /// accounts went (0 or 1). Every table with a foreign key to AspNetUsers is listed here.
+    /// </summary>
+    private static async Task<int> DeleteAccountRowsAsync(AppDbContext db, string id)
+    {
+        var bySql = db.Database.IsRelational();
+        async Task<int> Remove<T>(IQueryable<T> rows) where T : class
+        {
+            if (bySql) return await rows.ExecuteDeleteAsync();
+            var found = await rows.ToListAsync();
+            db.RemoveRange(found);
+            return found.Count;
+        }
+
+        var conversations = db.Conversations.Where(c => c.UserId == id).Select(c => c.Id);
+        var messages = db.ChatMessages.Where(m => conversations.Contains(m.ConversationId)).Select(m => m.Id);
+        await Remove(db.MessageCitations.Where(c => messages.Contains(c.MessageId)));
+        await Remove(db.ChatMessages.Where(m => conversations.Contains(m.ConversationId)));
+        await Remove(db.Conversations.Where(c => c.UserId == id));
+        await Remove(db.Attempts.Where(a => a.UserId == id));
+        await Remove(db.SyncRecords.Where(r => r.UserId == id));
+        await Remove(db.PointLedger.Where(p => p.UserId == id));
+        await Remove(db.UserAchievements.Where(a => a.UserId == id));
+        await Remove(db.GameSessions.Where(g => g.UserId == id));
+        await Remove(db.LearnerProfiles.Where(p => p.UserId == id));
+        await Remove(db.Presence.Where(p => p.UserId == id));
+        await Remove(db.UserClaims.Where(c => c.UserId == id));
+        await Remove(db.UserLogins.Where(l => l.UserId == id));
+        await Remove(db.UserRoles.Where(r => r.UserId == id));
+        await Remove(db.UserTokens.Where(t => t.UserId == id));
+        return await Remove(db.Users.Where(u => u.Id == id));
     }
 
     private static string UserId(ClaimsPrincipal user) => user.FindFirstValue(ClaimTypes.NameIdentifier)!;

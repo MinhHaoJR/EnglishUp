@@ -1,38 +1,26 @@
 /*
- * THESIS: Nothing reaches Tom unread. Text or files are scanned, each document sits beside the passages
- * Tom will search, every warning is ticked, and only then can it be added; the page refuses the old wall
- * of figure cards.
- * OWN-WORLD: The admin shell's tokens (blue #1860c2, teal, white or slate panels, 12px panels, 8px
- * buttons); ledger rows with tabular figures; amber marks what must be read, red what is blocked.
- * STORY: Read the health line, add text or files, compare, tick, confirm, see what was embedded, then
- * manage documents, test retrieval and inspect passages.
- * FIRST VIEWPORT: Title with model and refresh; the health ledger; the composer full width with
- * "Dò xét và xem trước" as the one filled button.
- * FORM: Composer-first single column with a diptych review (#4 of the shortlist, roll a442c94c), fused
- * with checklist gating and ledger tables.
- * FINISH: slop scan, then one browser pass at desktop, phone and dark.
+ * THESIS: Tom's knowledge base lives in one calm operational workspace: read the health ledger, manage
+ * Tutor Tom's Q&A guides directly alongside embedding controls, test retrieval, and inspect stored passages.
+ * OWN-WORLD: The admin shell's tokens (blue #1860c2, teal, white or slate panels, 16px panels, 8px
+ * buttons); ledger rows with tabular figures; amber marks what is pending, red what is stale.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useBi } from '../../i18n';
 import { Notice, PageTitle } from '../../components/shared';
 import SkillIcon from '../../components/SkillIcon';
 import {
   cleanupRag,
   deleteRagChunk,
-  deleteRagDocument,
   fetchRagChunks,
-  fetchRagDocuments,
   fetchRagStatus,
   ingestRag,
   testRagSearch,
   type IngestReport,
-  type KnowledgeDocument,
   type RagChunkPage,
   type RagSearchHit,
   type RagStatus,
 } from '../../services/admin';
-import RagIntake from './RagIntake';
+import TutorGuideManager from './TutorGuideManager';
 import { requestError, sourceMeta, sourceName, useFormat } from './ragText';
 import '../../styles/rag.css';
 
@@ -43,22 +31,18 @@ type Note =
   | { kind: 'cleanup'; removed: number }
   | { kind: 'error'; error: unknown; failed: [string, string] };
 
-/** Tom's knowledge base: its health, adding documents, the documents added, retrieval and passages. */
+/** Tom's knowledge base: its health, Tutor Tom Q&A guides, retrieval test and stored passages. */
 export default function RagManager() {
   const bi = useBi();
-  const { num, date } = useFormat();
+  const { num } = useFormat();
   const [status, setStatus] = useState<RagStatus | null>(null);
   const [statusError, setStatusError] = useState<unknown>(null);
-  const [documents, setDocuments] = useState<KnowledgeDocument[] | null>(null);
-  const [documentsError, setDocumentsError] = useState<unknown>(null);
   const [chunks, setChunks] = useState<RagChunkPage | null>(null);
   const [chunksError, setChunksError] = useState<unknown>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [batchMax, setBatchMax] = useState(100);
   const [healthNote, setHealthNote] = useState<Note | null>(null);
-  const [documentsNote, setDocumentsNote] = useState<Note | null>(null);
   const [chunksNote, setChunksNote] = useState<Note | null>(null);
-  const [confirmDocument, setConfirmDocument] = useState<number | null>(null);
   const [confirmChunk, setConfirmChunk] = useState<number | null>(null);
   const [typeFilter, setTypeFilter] = useState('');
   const [search, setSearch] = useState('');
@@ -68,6 +52,7 @@ export default function RagManager() {
   const [hits, setHits] = useState<RagSearchHit[] | null>(null);
   const [testError, setTestError] = useState<unknown>(null);
   const chunkRequest = useRef(0);
+  const guidesHeading = useRef<HTMLHeadingElement>(null);
   const chunksHeading = useRef<HTMLHeadingElement>(null);
 
   const loadStatus = useCallback(async () => {
@@ -76,15 +61,6 @@ export default function RagManager() {
       setStatusError(null);
     } catch (e) {
       setStatusError(e);
-    }
-  }, []);
-
-  const loadDocuments = useCallback(async () => {
-    try {
-      setDocuments(await fetchRagDocuments());
-      setDocumentsError(null);
-    } catch (e) {
-      setDocumentsError(e);
     }
   }, []);
 
@@ -106,15 +82,11 @@ export default function RagManager() {
     }
   }, [typeFilter, search, page]);
 
-  const loadFigures = useCallback(
-    () => Promise.all([loadStatus(), loadDocuments()]),
-    [loadStatus, loadDocuments],
-  );
-  const refreshAll = () => Promise.all([loadFigures(), loadChunks()]);
+  const refreshAll = () => Promise.all([loadStatus(), loadChunks()]);
 
   useEffect(() => {
-    void loadFigures();
-  }, [loadFigures]);
+    void loadStatus();
+  }, [loadStatus]);
 
   useEffect(() => {
     const pause = setTimeout(() => void loadChunks(), 250);
@@ -175,19 +147,6 @@ export default function RagManager() {
       ['Không dọn được đoạn dư thừa', 'Could not remove stale passages'],
     );
 
-  const removeDocument = (id: number) =>
-    act(
-      `document:${id}`,
-      async () => {
-        await deleteRagDocument(id);
-        setConfirmDocument(null);
-        await refreshAll();
-        return null;
-      },
-      setDocumentsNote,
-      ['Không xoá được tài liệu', 'Could not delete the document'],
-    );
-
   const removeChunk = (id: number) =>
     act(
       `chunk:${id}`,
@@ -200,6 +159,12 @@ export default function RagManager() {
       setChunksNote,
       ['Không xoá được đoạn', 'Could not delete the passage'],
     );
+
+  function scrollToGuides() {
+    const heading = guidesHeading.current;
+    heading?.scrollIntoView?.({ block: 'start' });
+    heading?.focus({ preventScroll: true });
+  }
 
   function showChunks(sourceType: string, q = '') {
     setTypeFilter(sourceType);
@@ -242,10 +207,10 @@ export default function RagManager() {
         }
       >
         <div className="rag-head-actions">
-          <Link className="button" to="/admin?tab=content&kind=guide">
+          <button type="button" onClick={scrollToGuides}>
             <SkillIcon skill="assistant" size={16} />
             {bi('Hướng dẫn Tom', 'Tom guides')}
-          </Link>
+          </button>
           <button type="button" onClick={() => void refreshAll()} disabled={busy !== null}>
             <SkillIcon skill="sync" size={16} />
             {bi('Làm mới', 'Refresh')}
@@ -254,26 +219,36 @@ export default function RagManager() {
       </PageTitle>
 
       <section className="rag-health" aria-labelledby="rag-health-title">
-        <h2 id="rag-health-title" className="sr-only">
-          {bi('Tình trạng kho', 'Knowledge status')}
-        </h2>
+        <header className="rag-section-head">
+          <div className="admin-zone-label">
+            <span className="admin-zone-pill">01</span>
+            <span>{bi('Đồng bộ dữ liệu vector', 'Vector index health')}</span>
+          </div>
+          <h2 id="rag-health-title">{bi('Tình trạng kho tri thức', 'Knowledge status')}</h2>
+          <p>
+            {bi(
+              'Theo dõi tỷ lệ học liệu và hướng dẫn đã được nhúng vector để gia sư Tom tìm kiếm chính xác.',
+              'Track how many lessons and tutor guides are embedded in the vector index for Tom.',
+            )}
+          </p>
+        </header>
         {status ? (
           <>
             <div className="rag-health-row">
               <dl className="rag-ledger">
-                <div>
+                <div data-tone="neutral">
                   <dt>{bi('Nguồn', 'Sources')}</dt>
                   <dd>{num(status.totalSources)}</dd>
                 </div>
-                <div>
+                <div data-tone="ok">
                   <dt>{bi('Đã nhúng', 'Embedded')}</dt>
                   <dd>{num(status.embedded)}</dd>
                 </div>
-                <div data-tone={status.pending > 0 ? 'warning' : undefined}>
+                <div data-tone={status.pending > 0 ? 'warning' : 'neutral'}>
                   <dt>{bi('Chờ nhúng', 'Pending')}</dt>
                   <dd>{num(status.pending)}</dd>
                 </div>
-                <div data-tone={status.stale > 0 ? 'danger' : undefined}>
+                <div data-tone={status.stale > 0 ? 'danger' : 'neutral'}>
                   <dt>{bi('Dư thừa', 'Stale')}</dt>
                   <dd>{num(status.stale)}</dd>
                 </div>
@@ -295,6 +270,7 @@ export default function RagManager() {
                 </label>
                 <button
                   type="button"
+                  className={status.pending > 0 ? 'primary' : undefined}
                   disabled={busy !== null || status.pending === 0}
                   aria-busy={busy === 'ingest'}
                   onClick={() => void runIngest()}
@@ -304,6 +280,7 @@ export default function RagManager() {
                 </button>
                 <button
                   type="button"
+                  className={status.stale > 0 ? 'danger-outline' : undefined}
                   disabled={busy !== null || status.stale === 0}
                   aria-busy={busy === 'cleanup'}
                   onClick={() => void runCleanup()}
@@ -417,125 +394,14 @@ export default function RagManager() {
         {healthNote && <Notice error={healthNote.kind === 'error'}>{noteText(healthNote)}</Notice>}
       </section>
 
-      <RagIntake knowledgeChunks={status?.totalChunks ?? null} onSaved={() => void refreshAll()} />
-
-      <section className="rag-section" aria-labelledby="rag-documents-title">
-        <header className="rag-section-head">
-          <h2 id="rag-documents-title">
-            {bi('Tài liệu đã nạp', 'Added documents')}
-            {documents && <span className="rag-count">{num(documents.length)}</span>}
-          </h2>
-        </header>
-        {documentsNote && (
-          <Notice error={documentsNote.kind === 'error'}>{noteText(documentsNote)}</Notice>
-        )}
-        {documents === null ? (
-          documentsError ? (
-            <Notice error>
-              {requestError(documentsError, bi, [
-                'Không tải được danh sách tài liệu',
-                'Could not load the documents',
-              ])}
-            </Notice>
-          ) : (
-            <p className="rag-loading" role="status">
-              {bi('Đang tải tài liệu…', 'Loading documents…')}
-            </p>
-          )
-        ) : documents.length === 0 ? (
-          <p className="rag-empty">
-            {bi(
-              'Chưa có tài liệu nào. Tài liệu bạn xác nhận ở trên sẽ hiện ở đây.',
-              'No documents yet. Documents you confirm above appear here.',
-            )}
-          </p>
-        ) : (
-          <table className="rag-table rag-documents">
-            <thead>
-              <tr>
-                <th scope="col">{bi('Tài liệu', 'Document')}</th>
-                <th scope="col" className="num">
-                  {bi('Số từ', 'Words')}
-                </th>
-                <th scope="col" className="num">
-                  {bi('Đoạn đã nhúng', 'Embedded')}
-                </th>
-                <th scope="col">{bi('Ngày nạp', 'Added')}</th>
-                <th scope="col">
-                  <span className="sr-only">{bi('Thao tác', 'Actions')}</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {documents.map((d) => (
-                <tr key={d.id}>
-                  <th scope="row">
-                    <span className="rag-stack">
-                      <strong>{d.title}</strong>
-                      {d.fileName && <small>{d.fileName}</small>}
-                    </span>
-                  </th>
-                  <td className="num" data-label={bi('Số từ', 'Words')}>
-                    {num(d.words)}
-                  </td>
-                  <td
-                    className="num"
-                    data-label={bi('Đoạn đã nhúng', 'Embedded')}
-                    data-tone={d.embedded < d.chunks ? 'warning' : undefined}
-                  >
-                    {num(d.embedded)}/{num(d.chunks)}
-                  </td>
-                  <td data-label={bi('Ngày nạp', 'Added')}>
-                    <span className="rag-stack">
-                      <span>{date(d.createdAt)}</span>
-                      {d.createdBy && <small>{d.createdBy}</small>}
-                    </span>
-                  </td>
-                  <td className="rag-row-actions">
-                    <button type="button" onClick={() => showChunks('document', `doc-${d.id}-`)}>
-                      {bi('Xem đoạn', 'Passages')}
-                    </button>
-                    {confirmDocument === d.id ? (
-                      <>
-                        <button
-                          type="button"
-                          className="danger"
-                          disabled={busy !== null}
-                          aria-busy={busy === `document:${d.id}`}
-                          onClick={() => void removeDocument(d.id)}
-                        >
-                          {bi('Xác nhận xoá', 'Confirm delete')}
-                        </button>
-                        <button
-                          type="button"
-                          disabled={busy !== null}
-                          onClick={() => setConfirmDocument(null)}
-                        >
-                          {bi('Huỷ', 'Cancel')}
-                        </button>
-                      </>
-                    ) : (
-                      <button
-                        type="button"
-                        className="danger-outline"
-                        disabled={busy !== null}
-                        aria-label={bi(`Xoá “${d.title}”`, `Delete “${d.title}”`)}
-                        onClick={() => setConfirmDocument(d.id)}
-                      >
-                        <SkillIcon skill="trash" size={14} />
-                        {bi('Xoá', 'Delete')}
-                      </button>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </section>
+      <TutorGuideManager headingRef={guidesHeading} onChanged={() => void refreshAll()} />
 
       <section className="rag-section" aria-labelledby="rag-test-title">
         <header className="rag-section-head">
+          <div className="admin-zone-label">
+            <span className="admin-zone-pill">03</span>
+            <span>{bi('Kiểm thử truy xuất', 'Retrieval check')}</span>
+          </div>
           <h2 id="rag-test-title">{bi('Thử tìm kiếm', 'Test retrieval')}</h2>
           <p>
             {bi(
@@ -569,6 +435,7 @@ export default function RagManager() {
           </label>
           <button
             type="submit"
+            className="primary"
             disabled={busy !== null || !testQuery.trim()}
             aria-busy={busy === 'search'}
           >
@@ -614,10 +481,20 @@ export default function RagManager() {
 
       <section className="rag-section" aria-labelledby="rag-chunks-title">
         <header className="rag-section-head">
+          <div className="admin-zone-label">
+            <span className="admin-zone-pill">04</span>
+            <span>{bi('Kho đoạn văn bản đã nhúng', 'Embedded passage explorer')}</span>
+          </div>
           <h2 id="rag-chunks-title" ref={chunksHeading} tabIndex={-1}>
             {bi('Các đoạn trong kho', 'Stored passages')}
             {chunks && <span className="rag-count">{num(chunks.total)}</span>}
           </h2>
+          <p>
+            {bi(
+              'Lọc theo loại nguồn hoặc từ khoá để kiểm tra nội dung thực tế Tom đang đọc và xoá các đoạn lỗi thời.',
+              'Filter by source type or keyword to inspect exact passages Tom reads and remove stale chunks.',
+            )}
+          </p>
         </header>
         <div className="rag-filters">
           <label className="rag-field">

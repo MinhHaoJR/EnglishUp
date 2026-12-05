@@ -112,6 +112,34 @@ export const setAdminRole = (id: string, isAdmin: boolean) =>
 export const hideFromLeaderboard = (id: string) =>
   post(`/api/admin/users/${encodeURIComponent(id)}/hide`);
 
+/** How a delete ended: removed now, or already gone (another admin or another tab got there first). */
+export type DeleteResult = 'deleted' | 'already-deleted';
+
+/**
+ * Deletes an account and everything it owns. Rejects with ApiError on any other answer; a bare 404 means
+ * the server has no delete route (an older build), which is not the same as an account that is gone.
+ */
+export async function deleteUser(id: string): Promise<DeleteResult> {
+  const path = `/api/admin/users/${encodeURIComponent(id)}`;
+  let response = await authFetch(path, { method: 'DELETE' });
+  // A proxy that refuses DELETE: the server takes the same request as a POST.
+  if (response.status === 405) response = await authFetch(`${path}/delete`, { method: 'POST' });
+  if (response.ok) return 'deleted';
+  if (response.status === 404 && (await errorCode(response)) === 'account_not_found')
+    return 'already-deleted';
+  throw new ApiError(response.status);
+}
+
+/** The `error` field of a JSON error reply, if there is one. */
+async function errorCode(response: Response) {
+  try {
+    const body: unknown = await response.json();
+    return typeof body === 'object' && body !== null && 'error' in body ? String(body.error) : null;
+  } catch {
+    return null;
+  }
+}
+
 const ragSourceStatsSchema = z.object({
   sourceType: z.string(),
   totalSources: z.number().int(),

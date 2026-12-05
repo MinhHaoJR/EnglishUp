@@ -149,8 +149,9 @@ test('shows the online split and puts users on the time spine', async () => {
   expect(
     within(screen.getByRole('region', { name: 'Chưa mở app' })).getByText('new@example.test'),
   ).toBeInTheDocument();
-  // Admins cannot lock themselves.
+  // Admins cannot lock or delete themselves.
   expect(within(online).queryByRole('button', { name: 'Khoá' })).not.toBeInTheDocument();
+  expect(within(online).queryByRole('button', { name: /Xoá tài khoản/ })).not.toBeInTheDocument();
 });
 
 test('locking asks for confirmation, then calls the API', async () => {
@@ -212,6 +213,154 @@ test('overview renders hero online card, 2x2 metric cards without summary line, 
   for (const label of ['Mở app hôm nay', 'Lượt luyện tập', 'Câu hỏi cho Tom', 'Ván đua 60 giây']) {
     expect(within(kpisGrid as HTMLElement).getByText(label)).toBeInTheDocument();
   }
+  const govBar = container.querySelector('.admin-gov-bar');
+  expect(govBar).not.toBeNull();
+  for (const label of ['Quản trị viên', 'Tài khoản khoá', 'Kho RAG Tom']) {
+    expect(within(govBar as HTMLElement).getByText(label)).toBeInTheDocument();
+  }
   expect(container.querySelector('.admin-summary')).toBeNull();
   expect(screen.getByRole('button', { name: 'Làm mới' })).toBeInTheDocument();
+});
+
+/** Users and overview follow `remaining`; DELETE answers from `answers` in turn (the last one repeats). */
+function serveDeletes(answers: (() => Response | Promise<Response>)[]) {
+  let remaining = [...users];
+  let turn = 0;
+  fetchMock.mockImplementation((path: string, init?: RequestInit) => {
+    if (path === '/api/admin/overview')
+      return Promise.resolve(json({ ...overview, users: remaining.length }));
+    if (path.startsWith('/api/admin/users?') || path === '/api/admin/users')
+      return Promise.resolve(json(remaining));
+    if (path === '/api/admin/users/b' && init?.method === 'DELETE') {
+      const answer = answers[Math.min(turn++, answers.length - 1)];
+      return Promise.resolve(answer());
+    }
+    if (path === '/api/admin/users/b/delete' && init?.method === 'POST') {
+      remaining = remaining.filter((u) => u.id !== 'b');
+      return Promise.resolve(new Response(null, { status: 204 }));
+    }
+    return Promise.resolve(new Response(null, { status: 204 }));
+  });
+  return { gone: () => (remaining = remaining.filter((u) => u.id !== 'b')) };
+}
+
+const openDelete = async () => {
+  const row = (await screen.findByText('lan@example.test')).closest('li')!;
+  await userEvent.click(
+    within(row).getByRole('button', { name: 'Xoá tài khoản lan@example.test' }),
+  );
+  return { row, dialog: screen.getByRole('dialog', { name: 'Xoá tài khoản vĩnh viễn?' }) };
+};
+
+test('the delete dialog names the account, starts on Cancel and closes without a request', async () => {
+  serveDeletes([() => new Response(null, { status: 204 })]);
+  show();
+  const { dialog } = await openDelete();
+  expect(dialog).toHaveAttribute('aria-modal', 'true');
+  for (const text of ['lan@example.test', 'Lan', 'Học viên', /Mọi dữ liệu của tài khoản sẽ bị xoá vĩnh viễn/])
+    expect(within(dialog).getByText(text)).toBeInTheDocument();
+  expect(within(dialog).getByText('40')).toBeInTheDocument();
+  expect(within(dialog).getByRole('button', { name: 'Huỷ' })).toHaveFocus();
+
+  // Tab stays inside the dialog.
+  await userEvent.tab();
+  expect(within(dialog).getByRole('button', { name: 'Xác nhận xoá' })).toHaveFocus();
+  await userEvent.tab();
+  expect(within(dialog).getByRole('button', { name: 'Huỷ' })).toHaveFocus();
+
+  await userEvent.keyboard('{Escape}');
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  await openDelete();
+  await userEvent.click(screen.getByRole('button', { name: 'Huỷ' }));
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(fetchMock.mock.calls.some(([, init]) => init?.method === 'DELETE')).toBe(false);
+});
+
+test('a failed delete is explained inside the dialog; a retry deletes and the row disappears', async () => {
+  serveDeletes([
+    () => new Response(null, { status: 500 }),
+    // A proxy that refuses DELETE: the page retries as POST /delete.
+    () => new Response(null, { status: 405 }),
+  ]);
+  show();
+  const { row, dialog } = await openDelete();
+
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Xác nhận xoá' }));
+  const alert = await within(dialog).findByRole('alert');
+  expect(alert).toHaveTextContent('Máy chủ báo lỗi khi xoá (HTTP 500)');
+  expect(alert).toHaveFocus();
+  expect(row).toBeInTheDocument();
+
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Xác nhận xoá' }));
+  expect(
+    await screen.findByText('Đã xoá tài khoản lan@example.test khỏi hệ thống.'),
+  ).toBeInTheDocument();
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(
+    fetchMock.mock.calls.some(
+      ([path, init]) => path === '/api/admin/users/b/delete' && init?.method === 'POST',
+    ),
+  ).toBe(true);
+  expect(row).not.toBeInTheDocument();
+  // The reload brings the overview in line with the server.
+  expect(await screen.findByText('1/2 tài khoản')).toBeInTheDocument();
+  expect(screen.queryByText('lan@example.test')).not.toBeInTheDocument();
+});
+
+test('an API without the delete route keeps the dialog open and says to restart the server', async () => {
+  serveDeletes([() => new Response(null, { status: 404 })]);
+  show();
+  const { dialog } = await openDelete();
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Xác nhận xoá' }));
+  expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+    'Máy chủ API đang chạy bản cũ, chưa có chức năng xoá tài khoản.',
+  );
+  expect(screen.getByRole('dialog')).toBeInTheDocument();
+  expect(screen.queryByText(/đã được xoá trước đó/)).not.toBeInTheDocument();
+});
+
+test('an account deleted elsewhere closes the dialog and leaves the list', async () => {
+  const server = serveDeletes([
+    () => {
+      server.gone();
+      return json({ error: 'account_not_found' }, 404);
+    },
+  ]);
+  show();
+  const { dialog } = await openDelete();
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Xác nhận xoá' }));
+  expect(
+    await screen.findByText('Tài khoản lan@example.test đã được xoá trước đó.'),
+  ).toBeInTheDocument();
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(screen.queryByText('lan@example.test')).not.toBeInTheDocument();
+});
+
+test('a lost connection and a revoked admin role are explained in the dialog', async () => {
+  serveDeletes([
+    () => Promise.reject(new TypeError('Failed to fetch')),
+    () => new Response(null, { status: 403 }),
+  ]);
+  show();
+  const { dialog } = await openDelete();
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Xác nhận xoá' }));
+  expect(await within(dialog).findByRole('alert')).toHaveTextContent('Mất kết nối tới máy chủ');
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Xác nhận xoá' }));
+  await vi.waitFor(() =>
+    expect(within(dialog).getByRole('alert')).toHaveTextContent('không còn quyền quản trị'),
+  );
+});
+
+test('role filter isolates admins or locked accounts and shows reset when empty', async () => {
+  show();
+  await screen.findByText('lan@example.test');
+  const roleGroup = screen.getByRole('group', { name: 'Lọc theo vai trò' });
+  await userEvent.click(within(roleGroup).getByRole('button', { name: /Quản trị/ }));
+  expect(screen.getByText('admin@example.test')).toBeInTheDocument();
+  expect(screen.queryByText('lan@example.test')).not.toBeInTheDocument();
+
+  await userEvent.click(within(roleGroup).getByRole('button', { name: /Bị khoá/ }));
+  expect(screen.getByText('Không có người dùng phù hợp với bộ lọc.')).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Xoá bộ lọc' }));
+  expect(screen.getByText('lan@example.test')).toBeInTheDocument();
 });

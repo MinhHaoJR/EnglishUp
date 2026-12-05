@@ -351,8 +351,12 @@ describe('content manager', () => {
 
   it('lists every kind from the library and deletes only after a confirmation', async () => {
     show();
+    // Tutor guides were moved to RAG Management and do not appear as a ContentManager tab.
+    await screen.findByRole('tab', { name: /Từ vựng/ });
+    expect(screen.queryByRole('tab', { name: /Hướng dẫn trợ giảng/ })).not.toBeInTheDocument();
+
     // Sentence patterns are grouped like the grammar page, every pattern in its group.
-    await userEvent.click(await screen.findByRole('tab', { name: /Cấu trúc câu/ }));
+    await userEvent.click(screen.getByRole('tab', { name: /Cấu trúc câu/ }));
     expect(screen.getAllByRole('button', { expanded: false })).toHaveLength(12);
     await userEvent.click(screen.getByRole('button', { name: 'Mở tất cả' }));
     expect(document.querySelectorAll('.content-topics li')).toHaveLength(100);

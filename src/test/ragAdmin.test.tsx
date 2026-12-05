@@ -1,10 +1,11 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { useApp } from '../app/store';
 import Admin from '../features/admin/Admin';
 import { useAdmin } from '../services/admin';
 import { useAuth } from '../services/auth';
+import { type ContentRow } from '../services/content';
 import { db, defaults, resetData } from '../services/storage';
 
 const json = (body: unknown, status = 200) =>
@@ -95,85 +96,27 @@ const ragChunks = {
   ],
 };
 
-const lesson =
-  'Linking words join ideas. Use however to show contrast, and therefore to show a result. Write ng.van.a@gmail.com for help.';
-
-/** One typed document: an email to read before adding, two hidden characters already removed. */
-const typedPreview = {
-  files: [],
-  documents: [
-    {
-      title: 'Linking words',
-      fileName: null,
-      text: lesson,
-      words: 21,
-      hash: 'h1',
-      ready: true,
-      issues: [
-        { code: 'hidden-chars', severity: 'info', detail: null, count: 2 },
-        { code: 'personal-email', severity: 'warning', detail: 'ng•••@gmail.com', count: 1 },
-      ],
-      chunks: [{ title: 'Linking words', text: lesson, words: 21 }],
+const sampleGuideRows: ContentRow[] = [
+  {
+    kind: 'guide',
+    id: 'g-greeting-hello',
+    data: {
+      id: 'g-greeting-hello',
+      category: 'greeting',
+      question: { vi: 'Tom là ai và giúp gì?', en: 'Who is Tom and how does he help?' },
+      answer: {
+        vi: 'Tom là trợ giảng tiếng Anh hỗ trợ giải thích từ vựng và ngữ pháp.',
+        en: 'Tom is the English tutor who explains vocabulary and grammar.',
+      },
+      keywords: ['xin chào tom'],
     },
-  ],
-  readyDocuments: 1,
-  readyChunks: 1,
-};
-
-/** A Markdown file: one document to add, one already saved, and characters the file lost. */
-const filePreview = {
-  files: [
-    {
-      fileName: 'tips.md',
-      format: 'markdown',
-      documents: 2,
-      issues: [{ code: 'file-encoding', severity: 'warning', detail: null, count: 2 }],
-    },
-  ],
-  documents: [
-    {
-      title: 'Study tips',
-      fileName: 'tips.md',
-      text: 'Read a little every day.\n\nWrite one sentence about it.',
-      words: 10,
-      hash: 'h2',
-      ready: true,
-      issues: [],
-      chunks: [
-        { title: 'Study tips', text: 'Read a little every day.', words: 5 },
-        { title: 'Study tips › Writing', text: 'Write one sentence about it.', words: 5 },
-      ],
-    },
-    {
-      title: 'Old tips',
-      fileName: 'tips.md',
-      text: 'Already saved text.',
-      words: 3,
-      hash: 'h3',
-      ready: false,
-      issues: [{ code: 'duplicate-saved', severity: 'error', detail: 'Old tips', count: null }],
-      chunks: [{ title: 'Old tips', text: 'Already saved text.', words: 3 }],
-    },
-  ],
-  readyDocuments: 1,
-  readyChunks: 2,
-};
-
-const savedDocument = {
-  id: 7,
-  title: 'Linking words',
-  fileName: null,
-  words: 21,
-  chunks: 1,
-  embedded: 1,
-  createdAt: '2026-12-03T08:00:00Z',
-  createdBy: 'admin@example.test',
-};
+    hidden: false,
+    updatedAt: now,
+  },
+];
 
 let fetchMock: ReturnType<typeof vi.fn>;
-let documents: unknown[];
-let preview: unknown;
-let created: unknown;
+let contentRows: ContentRow[];
 
 const bodyOf = (path: string, method = 'POST') =>
   JSON.parse(
@@ -200,26 +143,35 @@ beforeEach(async () => {
   );
   useAuth.setState({ email: 'admin@example.test' });
   useAdmin.setState({ isAdmin: true, checkedFor: 'admin@example.test' });
-  documents = [];
-  preview = typedPreview;
-  created = { saved: [{ id: 7, title: 'Linking words', chunks: 1 }], embedded: 1, remaining: 0 };
+  contentRows = [...sampleGuideRows];
 
   fetchMock = vi.fn((path: string, init?: RequestInit) => {
     const method = init?.method ?? 'GET';
     if (path === '/api/admin/overview') return Promise.resolve(json(overview));
     if (path === '/api/admin/users' || path.startsWith('/api/admin/users?'))
       return Promise.resolve(json(users));
+    if (path === '/api/content' && method === 'GET') return Promise.resolve(json(contentRows));
+    if (path.startsWith('/api/admin/content/guide/') && method === 'PUT') {
+      const id = path.split('/').pop()!;
+      const parsed = JSON.parse(init?.body as string) as { data: unknown };
+      const saved: ContentRow = {
+        kind: 'guide',
+        id,
+        data: parsed.data,
+        hidden: false,
+        updatedAt: now,
+      };
+      contentRows = [...contentRows.filter((r) => r.id !== id), saved];
+      return Promise.resolve(json(saved));
+    }
+    if (path.startsWith('/api/admin/content/guide/') && method === 'DELETE') {
+      const id = path.split('/').pop()!;
+      contentRows = contentRows.filter((r) => r.id !== id);
+      return Promise.resolve(new Response(null, { status: 204 }));
+    }
     if (path === '/api/admin/rag/status') return Promise.resolve(json(ragStatus));
     if (path.startsWith('/api/admin/rag/chunks') && method === 'GET')
       return Promise.resolve(json(ragChunks));
-    if (path === '/api/admin/rag/documents' && method === 'GET')
-      return Promise.resolve(json(documents));
-    if (path === '/api/admin/rag/documents/preview' && method === 'POST')
-      return Promise.resolve(json(preview));
-    if (path === '/api/admin/rag/documents' && method === 'POST') {
-      documents = [savedDocument];
-      return Promise.resolve(json(created));
-    }
     if (path === '/api/admin/rag/ingest' && method === 'POST') {
       return Promise.resolve(
         json({ added: 20, updated: 0, unchanged: 180, removed: 0, remaining: 0 }),
@@ -247,7 +199,8 @@ beforeEach(async () => {
   vi.stubGlobal('fetch', fetchMock);
 });
 
-afterEach(() => {
+afterEach(async () => {
+  await db.lessons.clear();
   vi.unstubAllGlobals();
   localStorage.clear();
   useAuth.setState({ email: null });
@@ -286,7 +239,7 @@ test('admin overview navigates to RAG & content and filters user activity bands'
   expect(screen.queryByText('hoa@example.test')).not.toBeInTheDocument();
 });
 
-test('RAG tab shows the health ledger, embeds pending passages, removes stale ones, tests retrieval and deletes a passage', async () => {
+test('RAG tab shows the health ledger, omits document management, embeds pending passages, removes stale ones, tests retrieval and deletes a passage', async () => {
   showAdmin('/admin?tab=rag');
 
   expect(await screen.findByRole('heading', { name: 'Quản lý RAG' })).toBeInTheDocument();
@@ -294,9 +247,11 @@ test('RAG tab shows the health ledger, embeds pending passages, removes stale on
   expect(screen.getByText('gemini-embedding-001 · 183 đoạn trong kho')).toBeInTheDocument();
   expect(await screen.findByText('Morning habits')).toBeInTheDocument();
   expect(screen.getByText('Archived tip')).toBeInTheDocument();
-  expect(
-    screen.getByText('Chưa có tài liệu nào. Tài liệu bạn xác nhận ở trên sẽ hiện ở đây.'),
-  ).toBeInTheDocument();
+
+  // Document intake and added documents table have been removed from Admin RAG.
+  expect(screen.queryByRole('heading', { name: /Tài liệu đã nạp/ })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Dò xét và xem trước' })).not.toBeInTheDocument();
+  expect(fetchMock.mock.calls.some(([p]) => p === '/api/admin/rag/documents')).toBe(false);
 
   // Embed the pending passages 250 at a time.
   await userEvent.selectOptions(screen.getByLabelText('Mỗi lần'), '250');
@@ -329,141 +284,82 @@ test('RAG tab shows the health ledger, embeds pending passages, removes stale on
   });
 });
 
-test('a typed document is previewed beside its passages and is added only after its warning is read', async () => {
+test('RAG tab integrates Tutor Tom guides directly (add, expand, and two-step delete) and refreshes RAG status', async () => {
   showAdmin('/admin?tab=rag');
-  const scan = await screen.findByRole('button', { name: 'Dò xét và xem trước' });
-  expect(scan).toBeDisabled();
 
-  // A title is needed for Tom to cite the document.
-  await userEvent.type(screen.getByLabelText('Nội dung'), lesson);
-  await userEvent.click(scan);
-  expect(screen.getByText('Nhập tiêu đề để Tom trích dẫn được nguồn.')).toBeInTheDocument();
-  expect(fetchMock.mock.calls.some(([p]) => p === '/api/admin/rag/documents/preview')).toBe(false);
+  const guidesSection = await screen.findByRole('region', { name: /Hướng dẫn trợ giảng Tom/ });
+  expect(within(guidesSection).getByText('1 mục · 1 nhóm')).toBeInTheDocument();
 
-  await userEvent.type(screen.getByLabelText('Tiêu đề'), 'Linking words');
-  await userEvent.click(scan);
-  expect(await screen.findByRole('heading', { name: 'Xem trước' })).toHaveFocus();
-  expect(bodyOf('/api/admin/rag/documents/preview')).toEqual({
-    files: [],
-    documents: [{ title: 'Linking words', text: lesson }],
-  });
+  // Header shortcut focuses the integrated Tutor Tom guides heading.
+  await userEvent.click(screen.getByRole('button', { name: 'Hướng dẫn Tom' }));
+  expect(screen.getByRole('heading', { name: /Hướng dẫn trợ giảng Tom/ })).toHaveFocus();
 
-  // The document opens with what changed, what to read, and the two sides of the diptych.
-  expect(screen.getByText('Cần xem 1')).toBeInTheDocument();
-  expect(screen.getByText(/Đã bỏ 2 ký tự ẩn/)).toBeInTheDocument();
-  expect(screen.getByRole('region', { name: /Văn bản sẽ lưu/ })).toHaveTextContent(lesson);
-  expect(screen.getByRole('heading', { name: /Tom sẽ đọc/ })).toBeInTheDocument();
-  expect(
-    screen.getByText('Dùng 1 trong 1.000 lượt nhúng miễn phí mỗi ngày · Kho: 183 → 184 đoạn'),
-  ).toBeInTheDocument();
-
-  const confirm = screen.getByRole('button', { name: 'Xác nhận nạp' });
-  expect(confirm).toBeDisabled();
-  expect(screen.getByText('Còn 1 cảnh báo chưa đánh dấu đã xem.')).toBeInTheDocument();
+  // Add a new Tutor Tom guide right inside RAG management.
+  const statusCallsBefore = fetchMock.mock.calls.filter(
+    ([p]) => p === '/api/admin/rag/status',
+  ).length;
   await userEvent.click(
-    screen.getByRole('checkbox', { name: /Có 1 địa chỉ email \(ví dụ ng•••@gmail\.com\)/ }),
+    within(guidesSection).getByRole('button', { name: '+ Thêm hướng dẫn trợ giảng' }),
   );
-  expect(confirm).toBeEnabled();
-
-  await userEvent.click(confirm);
-  expect(bodyOf('/api/admin/rag/documents')).toEqual({
-    documents: [{ title: 'Linking words', text: lesson, fileName: null }],
+  const form = within(guidesSection)
+    .getByRole('heading', { name: /Thêm mục mới/ })
+    .closest('form')!;
+  fireEvent.change(within(form).getByLabelText('Câu hỏi (tiếng Việt)'), {
+    target: { value: 'Cách ôn từ vựng?' },
   });
-  expect(
-    await screen.findByText('Đã nạp 1 tài liệu, 1 đoạn. Tom đã có thể dùng ngay.'),
-  ).toBeInTheDocument();
-  expect(screen.queryByRole('heading', { name: 'Xem trước' })).not.toBeInTheDocument();
-  expect(screen.getByLabelText('Tiêu đề')).toHaveValue('');
-
-  // The page reloads its figures and lists the new document.
-  expect(await screen.findByRole('rowheader', { name: 'Linking words' })).toBeInTheDocument();
-});
-
-test('files are read in the browser, a blocked document stays out, and a quota stop offers to embed the rest', async () => {
-  const user = userEvent.setup({ applyAccept: false });
-  preview = filePreview;
-  created = {
-    saved: [{ id: 8, title: 'Study tips', chunks: 2 }],
-    embedded: 0,
-    remaining: 2,
-    embedError: 'quota',
-  };
-  showAdmin('/admin?tab=rag');
-
-  await user.click(await screen.findByRole('tab', { name: 'Tải tệp' }));
-  const markdown =
-    '# Study tips\n\nRead a little every day.\n\n## Writing\n\nWrite one sentence about it.';
-  await user.upload(screen.getByLabelText('Chọn tệp tài liệu'), [
-    new File([markdown], 'tips.md', { type: 'text/markdown' }),
-    new File(['%PDF-1.7'], 'slides.pdf', { type: 'application/pdf' }),
-  ]);
-  const chosen = screen.getByRole('list', { name: 'Tệp đã chọn' });
-  expect(within(chosen).getByText('tips.md')).toBeInTheDocument();
-  expect(within(chosen).getByText('Không nhận loại tệp này')).toBeInTheDocument();
-
-  // Only the readable file is sent, with its text.
-  await user.click(screen.getByRole('button', { name: 'Dò xét và xem trước' }));
-  await screen.findByRole('heading', { name: 'Xem trước' });
-  expect(bodyOf('/api/admin/rag/documents/preview')).toEqual({
-    files: [{ fileName: 'tips.md', content: markdown }],
-    documents: [],
+  fireEvent.change(within(form).getByLabelText('Câu hỏi (tiếng Anh)'), {
+    target: { value: 'How do I review words?' },
   });
-  expect(screen.getByText('2 ký tự không đọc được; hãy lưu tệp ở dạng UTF-8.')).toBeInTheDocument();
-
-  // The saved duplicate is blocked and opened to show why; the other one is ready.
-  expect(screen.getByRole('checkbox', { name: 'Nạp “Old tips”' })).toBeDisabled();
-  expect(screen.getByRole('checkbox', { name: 'Nạp “Study tips”' })).toBeChecked();
-  expect(screen.getByText('Trùng nội dung với tài liệu đã nạp “Old tips”.')).toBeInTheDocument();
-  expect(screen.getByText('Bị chặn')).toBeInTheDocument();
-  expect(screen.getByText('Nạp 1 tài liệu, 2 đoạn')).toBeInTheDocument();
-
-  await user.click(screen.getByRole('button', { name: 'Xác nhận nạp' }));
-  expect(bodyOf('/api/admin/rag/documents')).toEqual({
-    documents: [
-      {
-        title: 'Study tips',
-        text: 'Read a little every day.\n\nWrite one sentence about it.',
-        fileName: 'tips.md',
-      },
-    ],
+  fireEvent.change(within(form).getByLabelText('Câu trả lời (tiếng Việt)'), {
+    target: { value: 'Vào mục Từ vựng mỗi ngày để ôn thẻ đến hạn.' },
   });
+  fireEvent.change(within(form).getByLabelText('Câu trả lời (tiếng Anh)'), {
+    target: { value: 'Open Vocabulary daily to review due cards.' },
+  });
+  fireEvent.change(within(form).getByLabelText(/^Cách hỏi khác/), {
+    target: { value: 'ôn thẻ từ vựng' },
+  });
+  await userEvent.click(within(form).getByRole('button', { name: 'Lưu vào cơ sở dữ liệu' }));
+
+  expect(await within(guidesSection).findByText('Đã lưu hướng dẫn trợ giảng.')).toBeInTheDocument();
+  expect(within(guidesSection).getByText('2 mục · 1 nhóm')).toBeInTheDocument();
+  await waitFor(() => {
+    const statusCallsAfter = fetchMock.mock.calls.filter(
+      ([p]) => p === '/api/admin/rag/status',
+    ).length;
+    expect(statusCallsAfter).toBeGreaterThan(statusCallsBefore);
+  });
+
+  // Expand the Greetings group and delete the original guide in two steps.
+  await userEvent.click(within(guidesSection).getByRole('button', { name: /^Chào hỏi/ }));
+  const guideRow = within(guidesSection).getByText('Tom là ai và giúp gì?').closest('li')!;
+  await userEvent.click(within(guideRow).getByRole('button', { name: 'Xoá' }));
   expect(
-    await screen.findByText('Đã nạp 1 tài liệu, 2 đoạn. Đã nhúng 0/2 đoạn; 2 đoạn đang chờ.'),
-  ).toBeInTheDocument();
-  expect(
-    screen.getByText(/Gemini đã dùng hết 1\.000 lượt nhúng miễn phí của hôm nay/),
-  ).toBeInTheDocument();
-
-  await user.click(screen.getByRole('button', { name: 'Nhúng tiếp' }));
-  expect(bodyOf('/api/admin/rag/ingest')).toEqual({ max: 100, sourceType: 'document' });
-});
-
-test('an added document shows its passages and is deleted in two steps', async () => {
-  documents = [savedDocument];
-  showAdmin('/admin?tab=rag');
-
-  const row = (await screen.findByRole('rowheader', { name: 'Linking words' })).closest('tr')!;
-  await userEvent.click(within(row).getByRole('button', { name: 'Xem đoạn' }));
-  await waitFor(() =>
-    expect(fetchMock.mock.calls.map(([p]) => p)).toContain(
-      '/api/admin/rag/chunks?sourceType=document&q=doc-7-&page=0&pageSize=20',
+    fetchMock.mock.calls.some(
+      ([p, i]) => p === '/api/admin/content/guide/g-greeting-hello' && i?.method === 'DELETE',
     ),
-  );
-
-  await userEvent.click(within(row).getByRole('button', { name: 'Xoá “Linking words”' }));
-  expect(fetchMock.mock.calls.some(([, i]) => i?.method === 'DELETE')).toBe(false);
-  await userEvent.click(within(row).getByRole('button', { name: 'Xác nhận xoá' }));
-  await waitFor(() =>
+  ).toBe(false);
+  await userEvent.click(within(guideRow).getByRole('button', { name: 'Xác nhận xoá vĩnh viễn' }));
+  await waitFor(() => {
     expect(
       fetchMock.mock.calls.some(
-        ([p, i]) => p === '/api/admin/rag/documents/7' && i?.method === 'DELETE',
+        ([p, i]) => p === '/api/admin/content/guide/g-greeting-hello' && i?.method === 'DELETE',
       ),
-    ).toBe(true),
-  );
+    ).toBe(true);
+  });
+});
+
+test('legacy /admin?tab=content&kind=guide URL redirects straight to /admin?tab=rag', async () => {
+  showAdmin('/admin?tab=content&kind=guide');
+  expect(await screen.findByRole('heading', { name: 'Quản lý RAG' })).toBeInTheDocument();
+  expect(
+    await screen.findByRole('heading', { name: /Hướng dẫn trợ giảng Tom/ }),
+  ).toBeInTheDocument();
 });
 
 test('RAG tab says what to do when the server has no RAG routes', async () => {
   fetchMock.mockImplementation((path: string) => {
+    if (path === '/api/content') return Promise.resolve(json(contentRows));
     if (path.startsWith('/api/admin/rag/'))
       return Promise.resolve(new Response(null, { status: 404 }));
     return Promise.resolve(new Response(null, { status: 204 }));

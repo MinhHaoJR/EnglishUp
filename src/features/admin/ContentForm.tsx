@@ -1023,8 +1023,8 @@ export default function ContentForm({
         {issues.length ? (
           <ul className="content-issues">
             {/* A blank lesson has dozens of empty fields; the first few say what to do next. */}
-            {issues.slice(0, 8).map((issue) => (
-              <li key={issue}>{issue}</li>
+            {issues.slice(0, 8).map((issue, idx) => (
+              <li key={`${idx}:${issue}`}>{issue}</li>
             ))}
             {issues.length > 8 && (
               <li>{bi(`… và ${issues.length - 8} mục khác`, `… and ${issues.length - 8} more`)}</li>
