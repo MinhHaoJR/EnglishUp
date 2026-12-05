@@ -37,20 +37,20 @@ test('focus follows the learner into a lesson and back to the same card', () => 
   expect(screen.getAllByRole('button', { name: /Start practice/ })[0]).toHaveFocus();
 });
 
-test('the lesson goes from speaking to reflecting and back, and Esc leaves it', () => {
+test('the model, the recorder and the reflection share one screen, and Esc leaves the lesson', () => {
   openFirstLesson();
+  // All three panels are there at once, as on the old three-card page.
+  expect(screen.getByRole('region', { name: first.title })).toBeInTheDocument();
+  expect(screen.getByRole('region', { name: 'Record' })).toBeInTheDocument();
+  expect(screen.getByRole('region', { name: 'Reflect on your speaking' })).toBeInTheDocument();
   const rail = screen.getByRole('progressbar', { name: 'Speaking progress' });
-  expect(rail).toHaveAttribute('aria-valuetext', 'Step 1 of 2');
-  fireEvent.click(screen.getByRole('button', { name: 'Assess myself' }));
-  expect(
-    screen.getByRole('heading', { name: 'Listen back and assess your speaking' }),
-  ).toHaveFocus();
-  expect(rail).toHaveAttribute('aria-valuetext', 'Step 2 of 2');
-  expect(screen.getByRole('button', { name: 'Finish session' })).toBeDisabled();
-  fireEvent.click(screen.getByRole('button', { name: 'Back to recording' }));
-  expect(
-    screen.getByRole('heading', { name: 'Listen to the model, then read it aloud' }),
-  ).toHaveFocus();
+  expect(rail).toHaveAttribute('aria-valuetext', 'Not recorded yet');
+  // Finishing waits for the confirmation, which also moves the rail on.
+  const finish = screen.getByRole('button', { name: 'Finish session' });
+  expect(finish).toBeDisabled();
+  fireEvent.click(screen.getByLabelText('I practiced aloud and completed my self-assessment.'));
+  expect(rail).toHaveAttribute('aria-valuetext', 'Self-assessed');
+  expect(finish).toBeEnabled();
   fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   expect(screen.getAllByRole('button', { name: /Start practice/ })[0]).toHaveFocus();
@@ -58,7 +58,6 @@ test('the lesson goes from speaking to reflecting and back, and Esc leaves it', 
 
 test('a failed save can be retried: the error clears and focus moves to the result', async () => {
   openFirstLesson();
-  fireEvent.click(screen.getByRole('button', { name: 'Assess myself' }));
   fireEvent.click(screen.getByLabelText('I practiced aloud and completed my self-assessment.'));
   const add = vi.spyOn(db.attempts, 'add').mockRejectedValueOnce(new Error('disk full'));
   fireEvent.click(screen.getByRole('button', { name: 'Finish session' }));

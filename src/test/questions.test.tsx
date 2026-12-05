@@ -39,7 +39,7 @@ const questions: Question[] = [
   },
 ];
 
-/** A lesson's question column and footer, then the review once the run is over. */
+/** A lesson's question column and footer, then the corrected list once the set is checked. */
 function Run({
   onLeave = () => {},
   onFinish = () => {},
@@ -57,75 +57,104 @@ function Run({
   );
 }
 
-const verdict = (text: string) => screen.getByText(text, { selector: 'strong' });
-const detail = (text: string) =>
-  screen.getByText((_, el) => el?.tagName === 'SPAN' && el.textContent === text);
 const press = (key: string) => fireEvent.keyDown(document.activeElement ?? document.body, { key });
+const heading = (name: string) => screen.getByRole('heading', { name });
+const reviewItems = () =>
+  within(screen.getByRole('list', { name: 'Each question' })).getAllByRole('listitem');
 
 beforeEach(() => useApp.setState({ settings: { ...defaults, language: 'en' } }));
 
-test('each question is checked on its own: pick a tile, check, then read why', () => {
-  render(<Run />);
-  expect(screen.getByRole('heading', { name: 'Who is the gift for?' })).toHaveFocus();
-  const check = screen.getByRole('button', { name: 'Check answer' });
+test('every question is answered first, in any order, then the set is checked once', () => {
+  const onFinish = vi.fn();
+  render(<Run onFinish={onFinish} />);
+  expect(heading('Who is the gift for?')).toHaveFocus();
+  const check = screen.getByRole('button', { name: 'Check answers' });
   expect(check).toBeDisabled();
   fireEvent.click(screen.getByRole('button', { name: 'Her brother' }));
   expect(screen.getByRole('button', { name: 'Her brother' })).toHaveAttribute(
     'aria-pressed',
     'true',
   );
+  // Nothing is marked or explained before the whole set is checked.
+  expect(screen.queryByText('She says so.')).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Question 1, answered' })).toHaveAttribute(
+    'aria-current',
+    'step',
+  );
+
+  // Jump straight to the last question, answer it, then step back to the second.
+  fireEvent.click(screen.getByRole('button', { name: 'Question 3, not answered' }));
+  expect(heading('The shop opens at nine.')).toHaveFocus();
+  fireEvent.click(screen.getByRole('button', { name: 'False' }));
+  expect(screen.getByRole('status')).toHaveTextContent('2 of 3 answered');
+  expect(check).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Next question' })).toBeDisabled();
+  fireEvent.click(screen.getByRole('button', { name: 'Previous question' }));
+  expect(heading('Where do they meet?')).toHaveFocus();
+  fireEvent.change(screen.getByRole('textbox', { name: 'Your answer' }), {
+    target: { value: 'the bookshop' },
+  });
+
+  // An answer can still be changed before checking.
+  fireEvent.click(screen.getByRole('button', { name: 'Question 1, answered' }));
+  expect(screen.getByRole('button', { name: 'Her brother' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Her sister' }));
+  expect(screen.getByRole('status')).toHaveTextContent('All answered');
+  expect(check).toBeEnabled();
   fireEvent.click(check);
 
-  expect(verdict('Correct!')).toBeInTheDocument();
-  expect(screen.getByRole('group', { name: 'Choose an answer' })).toBeDisabled();
-  const reveal = screen.getByText('She says so.').closest('.focus-reveal');
-  expect(reveal).toHaveClass('is-right');
-  expect(reveal).toHaveFocus();
-  expect(screen.getByText('a gift for my brother').tagName).toBe('Q');
-
-  fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
-  expect(screen.getByRole('heading', { name: 'Where do they meet?' })).toHaveFocus();
+  expect(onFinish).toHaveBeenCalledTimes(1);
+  expect(onFinish.mock.calls[0][0]).toEqual({ q1: 'Her sister', q2: 'the bookshop', q3: 'False' });
+  // Every answer is corrected at once, each with its explanation and evidence.
+  const items = reviewItems();
+  expect(items.map((li) => li.className)).toEqual(['is-wrong', 'is-right', 'is-right']);
+  expect(items[0]).toHaveTextContent('Your answer: Her sister · Answer: Her brother');
+  expect(within(items[0]).getByText('She says so.')).toBeInTheDocument();
+  expect(within(items[0]).getByText('a gift for my brother').tagName).toBe('Q');
 });
 
-test('keys pick and check, typed answers are normalised and a skip counts as wrong', () => {
+test('keys pick a tile, Enter moves on and checks after the last; typed answers are normalised', () => {
   const onFinish = vi.fn();
   render(<Run onFinish={onFinish} />);
 
-  // 1 picks the first tile; Enter checks it, then Enter again moves on.
+  // 1 picks the first tile, Enter goes to the next question.
   press('1');
   expect(screen.getByRole('button', { name: 'Her sister' })).toHaveAttribute(
     'aria-pressed',
     'true',
   );
   press('Enter');
-  expect(verdict('Not quite')).toBeInTheDocument();
-  expect(detail('Correct answer: Her brother')).toBeInTheDocument();
-  press('Enter');
+  expect(heading('Where do they meet?')).toHaveFocus();
 
-  // A typed answer ignores case, extra spaces and a final full stop.
+  // Enter in the field moves on too; a typed answer ignores case, spaces and a final stop.
   const field = screen.getByRole('textbox', { name: 'Your answer' });
   fireEvent.change(field, { target: { value: '  The Bookshop. ' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Check answer' }));
-  expect(verdict('Correct!')).toBeInTheDocument();
-  expect(field).toBeDisabled();
-  fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+  fireEvent.submit(field.closest('form')!);
+  expect(heading('The shop opens at nine.')).toHaveFocus();
 
-  fireEvent.click(screen.getByRole('button', { name: 'Skip' }));
-  expect(verdict('Skipped')).toBeInTheDocument();
-  expect(detail('Correct answer: False')).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: 'See result' }));
-
+  // Enter after the last question checks the set once every question has an answer.
+  press('2');
+  press('Enter');
   expect(onFinish).toHaveBeenCalledTimes(1);
   const [answers, started] = onFinish.mock.calls[0] as [Record<string, string>, number];
-  expect(answers).toEqual({ q1: 'Her sister', q2: 'The Bookshop.', q3: '' });
+  expect(answers).toEqual({ q1: 'Her sister', q2: 'The Bookshop.', q3: 'False' });
   expect(typeof started).toBe('number');
-  expect(scoreOf(questions, answers)).toBe(33);
+  expect(scoreOf(questions, answers)).toBe(67);
+  expect(reviewItems().map((li) => li.className)).toEqual(['is-wrong', 'is-right', 'is-right']);
+});
 
-  const items = within(screen.getByRole('list', { name: 'Each question' })).getAllByRole(
-    'listitem',
-  );
-  expect(items.map((li) => li.className)).toEqual(['is-wrong', 'is-right', 'is-wrong']);
-  expect(items[2]).toHaveTextContent('Your answer: skipped · Answer: False');
+test('Enter after the last question goes back to the first one still unanswered', () => {
+  const onFinish = vi.fn();
+  render(<Run onFinish={onFinish} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Question 3, not answered' }));
+  press('1');
+  press('Enter');
+  expect(onFinish).not.toHaveBeenCalled();
+  expect(heading('Who is the gift for?')).toHaveFocus();
+  expect(screen.getByRole('status')).toHaveTextContent('1 of 3 answered');
 });
 
 test('Esc leaves the run', () => {

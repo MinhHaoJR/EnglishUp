@@ -453,6 +453,180 @@ html.dark body :is(.workspace, .study-focus)[data-skill='speaking'] .word-diff >
   color: #bcd8ff;
 }
 
+/* ---------- A lesson on the full screen: model, recorder and reflection side by side ---------- */
+html body .study-focus[data-skill='speaking'] :is(.focus-top, .focus-foot-inner) {
+  width: min(100%, 1280px);
+}
+html body .study-focus[data-skill='speaking'] .speaking-board {
+  display: grid;
+  gap: 16px;
+  width: min(100%, 1232px);
+  margin: 0 auto;
+}
+html body .study-focus[data-skill='speaking'] .speaking-stack {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  min-width: 0;
+}
+html body .study-focus[data-skill='speaking'] .speaking-card .notice {
+  margin: 0;
+}
+html body .study-focus[data-skill='speaking'] :is(.speaking-review-body, .speaking-review-foot) {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+}
+html body .study-focus[data-skill='speaking'] .speaking-review label:not(.checkbox) {
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+html body .study-focus[data-skill='speaking'] .speaking-review textarea {
+  min-height: 72px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 2px solid var(--sf-edge);
+  background: var(--soft);
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+}
+html body .study-focus[data-skill='speaking'] .speaking-review textarea:focus {
+  border-color: var(--primary);
+  background: var(--sf-tile);
+}
+/* Self-assessment rows: the page shell styles them only inside the app, so the lesson layer does. */
+html body .study-focus[data-skill='speaking'] .check-list {
+  gap: 8px;
+  margin: 0;
+}
+html body .study-focus[data-skill='speaking'] :is(.check-list .checkbox, .check-confirm) {
+  align-items: flex-start;
+  margin: 0;
+  padding: 10px 12px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.4;
+  cursor: pointer;
+}
+html body .study-focus[data-skill='speaking'] .check-confirm input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+}
+/* The confirmation that unlocks Finish: amber until ticked, green after. */
+html body .study-focus[data-skill='speaking'] .check-confirm {
+  border: 1.5px solid #f59e0b;
+  border-radius: 12px;
+  background: #fffbeb;
+  color: var(--ink);
+  font-weight: 600;
+}
+html body .study-focus[data-skill='speaking'] .check-confirm:has(input:checked) {
+  border-color: #10b981;
+  background: #ecfdf5;
+  color: #064e3b;
+}
+html.dark body .study-focus[data-skill='speaking'] .check-confirm {
+  border-color: #7a5a14;
+  background: #2a210b;
+}
+html.dark body .study-focus[data-skill='speaking'] .check-confirm:has(input:checked) {
+  border-color: #34d399;
+  background: #0f2e25;
+  color: #d1fae5;
+}
+
+/* Tablets: the model and the recorder stack on the left, the reflection on the right. */
+@media (min-width: 901px) {
+  html body .study-focus[data-skill='speaking'] .speaking-board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+/* Laptops and up: three equal panels, as compact as the old three-card page. */
+@media (min-width: 1100px) {
+  html body .study-focus[data-skill='speaking'] .speaking-board {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  html body .study-focus[data-skill='speaking'] .speaking-stack {
+    display: contents;
+  }
+  html body .study-focus[data-skill='speaking'] .speaking-card {
+    gap: 12px;
+    padding: 18px 20px;
+  }
+  html body .study-focus[data-skill='speaking'] .speaking-target {
+    padding: 12px 56px 12px 16px;
+  }
+  html body .study-focus[data-skill='speaking'] .speaking-target p {
+    font-size: clamp(1.125rem, 1.35vw, 1.375rem);
+  }
+  html body .study-focus[data-skill='speaking'] .recorder-stage {
+    gap: 10px;
+    padding: 18px 12px;
+  }
+  html body .study-focus[data-skill='speaking'] .speaking-limit button {
+    padding: 0 10px;
+  }
+}
+/* Tall enough for one screen: the panels share the height between the rail and the footer and
+   each scrolls on its own; the reflection keeps its confirmation in view at the foot. */
+@media (min-width: 1100px) and (min-height: 600px) {
+  html body .study-focus[data-skill='speaking'] .speaking-body {
+    overflow: hidden;
+    padding: 12px 24px 16px;
+  }
+  html body .study-focus[data-skill='speaking'] .speaking-board {
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+    height: 100%;
+  }
+  html body .study-focus[data-skill='speaking'] .speaking-card {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  html body .study-focus[data-skill='speaking'] .speaking-review {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    overflow: hidden;
+  }
+  html body .study-focus[data-skill='speaking'] .speaking-review-body {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: 4px;
+  }
+  html body .study-focus[data-skill='speaking'] .speaking-review textarea {
+    height: clamp(64px, calc(100dvh - 600px), 128px);
+    min-height: 64px;
+  }
+  html body .study-focus[data-skill='speaking'] .speaking-review .metrics-grid > div {
+    padding: 8px 4px;
+  }
+  html body .study-focus[data-skill='speaking'] .speaking-review .metrics-grid strong {
+    font-size: 1.15rem;
+  }
+  html body .study-focus[data-skill='speaking'] .focus-top {
+    padding-top: 14px;
+  }
+  html body .study-focus[data-skill='speaking'] .focus-foot-inner {
+    min-height: 0;
+    padding-top: 14px;
+    padding-bottom: max(14px, env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 640px) {
+  html body .study-focus[data-skill='speaking'] .speaking-card {
+    padding: 16px 18px;
+  }
+}
+
 /* Lesson list: the topic label needs more contrast on its tint. */
 html body :is(.workspace, .study-focus)[data-skill='speaking'] .lesson-card .topic-chip {
   color: color-mix(in srgb, var(--line-text) 70%, var(--ink));

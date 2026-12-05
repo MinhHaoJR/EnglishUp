@@ -55,18 +55,14 @@ function answerRight(q: Question, en = true) {
       { target: { value: q.answers[0] } },
     );
 }
-/** Checks every question of a lesson with its right answer, one verdict at a time. */
+/** Answers every question of a lesson right, one after another, then checks the set once. */
 function checkAll(questions: Question[], en = true) {
   questions.forEach((q, n) => {
     answerRight(q, en);
-    fireEvent.click(screen.getByRole('button', { name: en ? 'Check answer' : 'Kiểm tra' }));
-    expect(
-      screen.getByText(en ? 'Correct!' : 'Chính xác!', { selector: 'strong' }),
-    ).toBeInTheDocument();
-    const last = n + 1 === questions.length;
-    const go = en ? (last ? 'See result' : 'Continue') : last ? 'Xem kết quả' : 'Tiếp tục';
-    fireEvent.click(screen.getByRole('button', { name: go }));
+    if (n + 1 < questions.length)
+      fireEvent.click(screen.getByRole('button', { name: en ? 'Next question' : 'Câu tiếp' }));
   });
+  fireEvent.click(screen.getByRole('button', { name: en ? 'Check answers' : 'Kiểm tra' }));
 }
 test('vocabulary advances a card, schedules it and persists the attempt', async () => {
   show(<Vocabulary />);
@@ -189,7 +185,7 @@ test('Vietnamese topics and accent-free search include custom imported topics', 
   expect(screen.getAllByRole('article')).toHaveLength(1);
   expect(screen.getByRole('heading', { name: /widget/ })).toBeInTheDocument();
 });
-test('reading checks each answer at once, marks its sentence in the passage, then translates and logs the score', async () => {
+test('reading checks every answer together, marks the passage, then translates and logs the score', async () => {
   show(<Reading />);
   fireEvent.click(screen.getAllByRole('button', { name: /Start practice/ })[0]);
   const lesson = byLevel(readings)[0];
@@ -206,19 +202,18 @@ test('reading checks each answer at once, marks its sentence in the passage, the
   expect(screen.queryByRole('heading', { name: 'Vietnamese translation' })).not.toBeInTheDocument();
   expect(markTitles()).toBe('');
   for (const [n, q] of lesson.questions.entries()) {
-    expect(screen.getByRole('button', { name: 'Check answer' })).toBeDisabled();
+    // The check stays shut until every question has an answer, and nothing is marked meanwhile.
+    expect(screen.getByRole('button', { name: 'Check answers' })).toBeDisabled();
     answerRight(q);
-    fireEvent.click(screen.getByRole('button', { name: 'Check answer' }));
-    expect(screen.getByText('Correct!', { selector: 'strong' })).toBeInTheDocument();
-    // Each verdict marks its answer sentence in the passage straight away.
-    expect(markTitles()).toContain(`Question ${n + 1}`);
-    fireEvent.click(
-      screen.getByRole('button', { name: n + 1 < total ? 'Continue' : 'See result' }),
-    );
+    expect(markTitles()).toBe('');
+    if (n + 1 < total) fireEvent.click(screen.getByRole('button', { name: 'Next question' }));
   }
+  fireEvent.click(screen.getByRole('button', { name: 'Check answers' }));
   await verifyAttempt('reading');
   expect((await db.attempts.toArray())[0].score).toBe(100);
   expect(await screen.findByRole('heading', { name: `Result: ${total} / ${total}` })).toHaveFocus();
+  // One check marks every answer sentence in the passage at once.
+  for (let n = 1; n <= total; n++) expect(markTitles()).toContain(`Question ${n}`);
   // The Vietnamese translation opens with the result.
   expect(screen.getByRole('heading', { name: 'Vietnamese translation' })).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Next lesson' }));
@@ -226,7 +221,7 @@ test('reading checks each answer at once, marks its sentence in the passage, the
   expect(screen.getByRole('dialog', { name: `Reading: ${next.title}` })).toBeInTheDocument();
   expect(screen.getByRole('heading', { name: next.title })).toHaveFocus();
   expect(screen.queryByRole('heading', { name: /^Result/ })).not.toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Check answer' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Check answers' })).toBeDisabled();
   expect(await db.attempts.count()).toBe(1);
 });
 test('listening keeps the transcript locked until every answer is checked', async () => {
@@ -248,10 +243,9 @@ test('listening keeps the transcript locked until every answer is checked', asyn
 test('speaking without recognition finishes with an explicit self-assessment', async () => {
   show(<Speaking />);
   fireEvent.click(screen.getAllByRole('button', { name: /Start practice/ })[0]);
-  // Step 1, speak: the test browser has no speech recognition.
+  // The recorder and the reflection are on screen together; the test browser has no recognition.
   expect(screen.getByText(/Recognition is unsupported/)).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: 'Assess myself' }));
-  // Step 2, reflect: finishing waits for the confirmation.
+  // Finishing waits for the confirmation.
   fireEvent.click(screen.getByLabelText('I said all the words.'));
   const finish = screen.getByRole('button', { name: 'Finish session' });
   expect(finish).toBeDisabled();
@@ -269,7 +263,6 @@ test('speaking without recognition finishes with an explicit self-assessment', a
       name: byLevel(speakingPrompts).filter((p) => p.mode === 'read')[1].title,
     }),
   ).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: 'Assess myself' }));
   expect(
     screen.getByLabelText('I practiced aloud and completed my self-assessment.'),
   ).not.toBeChecked();

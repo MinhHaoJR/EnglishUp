@@ -953,7 +953,6 @@ html .study-focus textarea.focus-textarea:focus {
   background: var(--sf-tile);
 }
 .focus-review li > svg {
-  grid-row: span 2;
   margin-top: 2px;
 }
 .focus-review li.is-right > svg {
@@ -961,6 +960,14 @@ html .study-focus textarea.focus-textarea:focus {
 }
 .focus-review li.is-wrong > svg {
   color: var(--danger);
+}
+.focus-review li.is-wrong {
+  border-color: color-mix(in srgb, var(--danger) 35%, var(--sf-edge));
+}
+.focus-review-body {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
 }
 .focus-review p {
   margin: 0;
@@ -974,8 +981,82 @@ html .study-focus textarea.focus-textarea:focus {
 .focus-review li.is-wrong .focus-review-answer strong {
   color: var(--danger);
 }
-.focus-review li.is-right .focus-review-answer strong {
+.focus-review li.is-right .focus-review-answer strong,
+.focus-review .focus-review-key {
   color: var(--success);
+  font-weight: 800;
+}
+.focus-review .focus-review-note {
+  font-size: 0.9375rem;
+}
+.focus-review .focus-reveal-label {
+  color: var(--muted);
+  font-weight: 700;
+}
+
+/* ---------- Answering a set: a numbered row to jump between questions ---------- */
+.focus-stations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.study-focus .focus-station {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 2px solid var(--sf-edge);
+  border-radius: 12px;
+  background: var(--sf-tile);
+  color: var(--muted);
+  font-size: 0.9375rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.study-focus .focus-station:hover {
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--sf-edge));
+}
+/* Answered: filled in the brand tint; the one on screen: a full brand ring. */
+.study-focus .focus-station.is-filled {
+  border-color: color-mix(in srgb, var(--primary) 40%, var(--sf-edge));
+  background: var(--primary-soft);
+  color: var(--primary-strong);
+}
+.study-focus .focus-station[aria-current='step'] {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 2px var(--primary);
+  color: var(--primary-strong);
+}
+.focus-pager {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+}
+.study-focus .focus-pager button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 2px solid var(--sf-edge);
+  border-radius: 12px;
+  background: var(--sf-tile);
+  color: var(--primary);
+  font-weight: 700;
+}
+.study-focus .focus-pager button:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--sf-edge));
+  background: var(--primary-soft);
+}
+.study-focus .focus-pager button:disabled {
+  color: var(--muted);
+  opacity: 0.55;
+}
+.focus-pager button:first-child svg {
+  transform: rotate(180deg);
 }
 
 @media (min-width: 901px) {
@@ -1043,6 +1124,11 @@ html .study-focus textarea.focus-textarea:focus {
     min-height: 0;
     gap: 12px;
     padding: 14px 16px max(14px, env(safe-area-inset-bottom));
+  }
+  /* A status line takes its own row, so the action below it keeps a full-width button. */
+  .focus-foot-inner > .focus-status {
+    flex-basis: 100%;
+    font-size: 0.9375rem;
   }
   .study-focus .focus-skip,
   .study-focus .focus-alt {

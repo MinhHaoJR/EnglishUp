@@ -132,8 +132,9 @@ function Waveform() {
   );
 }
 /**
- * A listening lesson on the full screen: the player stays on the left, the questions come one at a
- * time on the right. The transcript opens with the result (or at once, if the settings say so).
+ * A listening lesson on the full screen: the player stays on the left, the questions on the right.
+ * The learner answers them all, then checks the whole set at once; the transcript opens with the
+ * result (or at once, if the settings say so).
  */
 function ListeningSession({
   lesson,
@@ -179,7 +180,10 @@ function ListeningSession({
         label={bi('Tiến độ bài nghe', 'Listening progress')}
         done={run.answered}
         total={total}
-        valueText={bi(`${run.answered}/${total} câu`, `${run.answered} of ${total} questions`)}
+        valueText={bi(
+          `Đã trả lời ${run.answered}/${total} câu`,
+          `${run.answered} of ${total} answered`,
+        )}
         count={`${Math.min(run.index + 1, total)}/${total}`}
       />
       <div className="focus-body is-split">
@@ -242,7 +246,7 @@ function ListeningSession({
                     },
                     { label: bi('Đúng', 'Right'), value: correct, tone: 'success' },
                     {
-                      label: bi('Sai hoặc bỏ qua', 'Wrong or skipped'),
+                      label: bi('Sai', 'Wrong'),
                       value: total - correct,
                       tone: total - correct ? 'danger' : undefined,
                     },

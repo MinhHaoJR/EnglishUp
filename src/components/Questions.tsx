@@ -2,14 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useBi, useT } from '../i18n';
 import type { Question } from '../data/schema';
 import SkillIcon from './SkillIcon';
-import {
-  FocusChoices,
-  FocusFoot,
-  FocusVerdict,
-  inField,
-  onControl,
-  withModifier,
-} from './StudyFocus';
+import { FocusChoices, FocusFoot, inField, onControl, withModifier } from './StudyFocus';
 
 export function normalizeAnswer(text: string) {
   return text
@@ -28,7 +21,7 @@ export function optionsOf(q: Question) {
   return q.type === 'choice' ? (q.options ?? []) : [];
 }
 
-/** The share of questions answered right, in percent; a skipped question counts as wrong. */
+/** The share of questions answered right, in percent; an unanswered question counts as wrong. */
 export function scoreOf(questions: Question[], answers: Record<string, string>) {
   if (!questions.length) return 0;
   const right = questions.filter((q) => isCorrect(q, answers[q.id] ?? '')).length;
@@ -36,9 +29,9 @@ export function scoreOf(questions: Question[], answers: Record<string, string>) 
 }
 
 /**
- * A lesson's questions one at a time: pick or type an answer, check it, read the verdict and the
- * evidence, go on. Skipping reveals the answer and counts the question as wrong. After the last
- * verdict `onFinish` gets every answer and the time the run started, once.
+ * A lesson's questions, answered in any order and checked together: pick or type each answer,
+ * move between the questions, and once every one has an answer, check the whole set in one go.
+ * Nothing is marked before that. `onFinish` gets every answer and the time the run started, once.
  */
 export function useQuestionRun(
   questions: Question[],
@@ -51,49 +44,51 @@ export function useQuestionRun(
   },
 ) {
   const [index, setIndex] = useState(0);
-  const [draft, setDraft] = useState('');
   const [answers, setAnswers] = useState<Record<string, string>>({});
-  const [checked, setChecked] = useState(false);
   const [done, setDone] = useState(false);
   const [started, setStarted] = useState(Date.now);
   const heading = useRef<HTMLHeadingElement>(null);
-  const reveal = useRef<HTMLDivElement>(null);
   const question = questions[index] as Question | undefined;
+  const draft = question ? (answers[question.id] ?? '') : '';
+  const filled = (q: Question) => !!answers[q.id]?.trim();
+  const answered = questions.filter(filled).length;
+  const complete = questions.length > 0 && answered === questions.length;
 
-  function check(skip = false) {
-    if (!question || checked || (!skip && !draft.trim())) return;
-    const answer = skip ? '' : draft.trim();
-    if (skip) setDraft('');
-    setAnswers((all) => ({ ...all, [question.id]: answer }));
-    setChecked(true);
+  function setDraft(value: string) {
+    if (!question || done) return;
+    const id = question.id;
+    setAnswers((all) => ({ ...all, [id]: value }));
   }
-  function next() {
-    if (!checked || done) return;
-    if (index + 1 < questions.length) {
-      setIndex(index + 1);
-      setDraft('');
-      setChecked(false);
-      return;
-    }
+  function go(n: number) {
+    if (!done && n >= 0 && n < questions.length) setIndex(n);
+  }
+  /** Marks every answer at once and reports them, a single time. */
+  function check() {
+    if (done || !complete) return;
+    const final = Object.fromEntries(questions.map((q) => [q.id, (answers[q.id] ?? '').trim()]));
+    setAnswers(final);
     setDone(true);
-    onFinish(answers, started);
+    onFinish(final, started);
+  }
+  /** Enter: the next question; after the last, the check, or the first question still open. */
+  function advance() {
+    if (done) return;
+    if (index + 1 < questions.length) return go(index + 1);
+    if (complete) return check();
+    const open = questions.findIndex((q) => !filled(q));
+    if (open >= 0) go(open);
   }
   function restart() {
     setIndex(0);
-    setDraft('');
     setAnswers({});
-    setChecked(false);
     setDone(false);
     setStarted(Date.now());
   }
 
-  // Each new question is read out from its prompt; a verdict from the explanation under it.
+  // Each question is read out from its prompt as it comes up.
   useLayoutEffect(() => {
     if (!done) heading.current?.focus();
   }, [index, done]);
-  useLayoutEffect(() => {
-    if (checked) reveal.current?.focus();
-  }, [checked]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -105,17 +100,13 @@ export function useQuestionRun(
       }
       if (done || !question || inField(event.target) || withModifier(event)) return;
       if (event.key === 'Enter') {
-        // Enter on a tile checks it rather than picking it again.
+        // Enter presses a focused control; on the tile already picked it moves on instead.
         const target = event.target instanceof HTMLElement ? event.target : null;
-        if (onControl(target) && !target?.closest('.focus-choice')) return;
-        if (checked) {
-          event.preventDefault();
-          next();
-        } else if (draft.trim()) {
-          event.preventDefault();
-          check();
-        }
-      } else if (!checked && /^[1-9]$/.test(event.key)) {
+        const picked = target?.closest('.focus-choice')?.getAttribute('aria-pressed') === 'true';
+        if (onControl(target) && !picked) return;
+        event.preventDefault();
+        advance();
+      } else if (/^[1-9]$/.test(event.key)) {
         const option = optionsOf(question)[Number(event.key) - 1];
         if (option) setDraft(option);
       }
@@ -131,29 +122,32 @@ export function useQuestionRun(
     draft,
     setDraft,
     answers,
-    /** Questions checked so far, the current one included once its verdict shows. */
-    answered: Object.keys(answers).length,
-    checked,
+    /** Questions with an answer so far. */
+    answered,
+    /** Every question has an answer, so the set can be checked. */
+    complete,
     done,
     started,
     heading,
-    reveal,
+    go,
+    advance,
     check,
-    next,
     restart,
   };
 }
 export type QuestionRun = ReturnType<typeof useQuestionRun>;
 
-/** The question column: a chip, the prompt, the answer tiles or field, then the explanation and evidence. */
+/**
+ * The question column: a chip, a numbered row to jump between the questions, the prompt, the
+ * answer tiles or field, and the way to the previous and next question.
+ */
 export function QuestionStep({ run, skill }: { run: QuestionRun; skill: 'reading' | 'listening' }) {
   const bi = useBi();
   const t = useT();
   const q = run.question;
   if (!q) return null;
   const options = optionsOf(q);
-  const answer = run.answers[q.id] ?? '';
-  const right = run.checked && isCorrect(q, answer);
+  const total = run.questions.length;
   const kind = {
     choice: bi('Chọn đáp án đúng', 'Choose the right answer'),
     tfng: bi('Đúng, Sai hay Không có thông tin', 'True, False or Not Given'),
@@ -165,10 +159,27 @@ export function QuestionStep({ run, skill }: { run: QuestionRun; skill: 'reading
       <p className="focus-eyebrow">
         <span className="focus-mode">
           <SkillIcon skill={skill} size={18} />
-          {bi('Câu', 'Question')} {run.index + 1}/{run.questions.length}
+          {bi('Câu', 'Question')} {run.index + 1}/{total}
         </span>
         <span className="focus-meta">{kind}</span>
       </p>
+      <nav className="focus-stations" aria-label={bi('Các câu hỏi', 'Questions')}>
+        {run.questions.map((item, n) => {
+          const has = !!run.answers[item.id]?.trim();
+          return (
+            <button
+              key={item.id}
+              type="button"
+              className={`focus-station${has ? ' is-filled' : ''}`}
+              aria-current={n === run.index ? 'step' : undefined}
+              aria-label={`${bi('Câu', 'Question')} ${n + 1}, ${has ? bi('đã trả lời', 'answered') : bi('chưa trả lời', 'not answered')}`}
+              onClick={() => run.go(n)}
+            >
+              {n + 1}
+            </button>
+          );
+        })}
+      </nav>
       <h2 id="question-prompt" ref={run.heading} tabIndex={-1} className="focus-question" lang="en">
         {q.prompt}
       </h2>
@@ -177,8 +188,7 @@ export function QuestionStep({ run, skill }: { run: QuestionRun; skill: 'reading
           legend={bi('Chọn đáp án', 'Choose an answer')}
           options={options.map((option) => ({ id: option, label: option, lang: 'en' }))}
           picked={run.draft}
-          answer={options.find((option) => isCorrect(q, option))}
-          checked={run.checked}
+          checked={false}
           onPick={run.setDraft}
         />
       ) : (
@@ -186,7 +196,7 @@ export function QuestionStep({ run, skill }: { run: QuestionRun; skill: 'reading
           className="focus-answer"
           onSubmit={(event) => {
             event.preventDefault();
-            run.check();
+            run.advance();
           }}
         >
           <label htmlFor="question-answer">{t('answer')}</label>
@@ -200,98 +210,64 @@ export function QuestionStep({ run, skill }: { run: QuestionRun; skill: 'reading
             lang="en"
             placeholder={bi('Gõ bằng tiếng Anh', 'Type in English')}
             aria-describedby="question-prompt"
-            disabled={run.checked}
-            value={run.checked ? answer : run.draft}
+            value={run.draft}
             onChange={(event) => run.setDraft(event.target.value)}
           />
         </form>
       )}
-      {run.checked && (
-        <div
-          ref={run.reveal}
-          tabIndex={-1}
-          className={`focus-reveal ${right ? 'is-right' : 'is-wrong'}`}
+      <div className="focus-pager">
+        <button type="button" disabled={run.index === 0} onClick={() => run.go(run.index - 1)}>
+          <SkillIcon skill="arrow" size={18} />
+          {bi('Câu trước', 'Previous question')}
+        </button>
+        <button
+          type="button"
+          disabled={run.index + 1 >= total}
+          onClick={() => run.go(run.index + 1)}
         >
-          <p className="sr-only">
-            {right
-              ? bi('Chính xác!', 'Correct!')
-              : `${answer ? bi('Chưa đúng', 'Not quite') : bi('Đã bỏ qua', 'Skipped')}. ${bi('Đáp án đúng', 'Correct answer')}: ${q.answers[0]}`}
-          </p>
-          <p>
-            <span className="focus-reveal-label">{t('explanation')}</span>
-            <br />
-            <span lang="en">{q.explanation}</span>
-          </p>
-          <p>
-            <span className="focus-reveal-label">{t('evidence')}</span>
-            <br />
-            <q lang="en">{q.evidence}</q>
-          </p>
-        </div>
-      )}
+          {bi('Câu tiếp', 'Next question')}
+          <SkillIcon skill="arrow" size={18} />
+        </button>
+      </div>
     </div>
   );
 }
 
-/** The footer of a question: skip and check, then the verdict and the way on. */
+/** The footer while answering: how many are answered, and one check for the whole set. */
 export function QuestionFoot({ run }: { run: QuestionRun }) {
   const bi = useBi();
-  const t = useT();
-  const q = run.question;
-  if (!q) return null;
-  if (!run.checked)
-    return (
-      <FocusFoot>
-        <button type="button" className="focus-skip" onClick={() => run.check(true)}>
-          {bi('Bỏ qua', 'Skip')}
-        </button>
-        <button
-          type="button"
-          className="primary focus-go"
-          disabled={!run.draft.trim()}
-          aria-keyshortcuts="Enter"
-          onClick={() => run.check()}
-        >
-          {t('check')}
-        </button>
-      </FocusFoot>
-    );
-  const answer = run.answers[q.id] ?? '';
-  const tone = isCorrect(q, answer) ? 'right' : 'wrong';
+  const total = run.questions.length;
+  if (!run.question) return null;
   return (
-    <FocusFoot tone={tone}>
-      <FocusVerdict
-        tone={tone}
-        title={
-          tone === 'right'
-            ? bi('Chính xác!', 'Correct!')
-            : answer
-              ? bi('Chưa đúng', 'Not quite')
-              : bi('Đã bỏ qua', 'Skipped')
-        }
-        detail={
-          tone === 'wrong' && (
-            <>
-              {bi('Đáp án đúng', 'Correct answer')}: <span lang="en">{q.answers[0]}</span>
-            </>
-          )
-        }
-      />
+    <FocusFoot>
+      <p className="focus-status" id="question-status" role="status">
+        {run.complete
+          ? bi(
+              'Đã trả lời hết. Bấm Kiểm tra để chấm cả bài.',
+              'All answered: check them all at once.',
+            )
+          : bi(
+              `Đã trả lời ${run.answered}/${total} câu. Trả lời hết rồi bấm Kiểm tra.`,
+              `${run.answered} of ${total} answered. Answer them all, then check.`,
+            )}
+      </p>
       <button
         type="button"
         className="primary focus-go"
-        aria-keyshortcuts="Enter"
-        onClick={run.next}
+        disabled={!run.complete}
+        aria-describedby={run.complete ? undefined : 'question-status'}
+        onClick={run.check}
       >
-        {run.index + 1 < run.questions.length
-          ? bi('Tiếp tục', 'Continue')
-          : bi('Xem kết quả', 'See result')}
+        {bi('Kiểm tra', 'Check answers')}
       </button>
     </FocusFoot>
   );
 }
 
-/** Every question of a finished run, right or wrong, with the learner's answer and the expected one. */
+/**
+ * Every question of a checked run, corrected in one list: the learner's answer, the expected one,
+ * the explanation and the sentence that proves it.
+ */
 export function QuestionReview({
   questions,
   answers,
@@ -300,6 +276,7 @@ export function QuestionReview({
   answers: Record<string, string>;
 }) {
   const bi = useBi();
+  const t = useT();
   return (
     <ol className="focus-review" aria-label={bi('Từng câu hỏi', 'Each question')}>
       {questions.map((q, n) => {
@@ -308,24 +285,39 @@ export function QuestionReview({
         return (
           <li key={q.id} className={right ? 'is-right' : 'is-wrong'}>
             <SkillIcon skill={right ? 'check' : 'close'} size={20} />
-            <p>
-              <span className="sr-only">{right ? bi('Đúng', 'Right') : bi('Sai', 'Wrong')}. </span>
-              {n + 1}. <span lang="en">{q.prompt}</span>
-            </p>
-            <p className="focus-review-answer">
-              {bi('Bạn trả lời', 'Your answer')}:{' '}
-              {answer ? (
-                <strong lang="en">{answer}</strong>
-              ) : (
-                <strong>{bi('bỏ qua', 'skipped')}</strong>
-              )}
-              {!right && (
-                <>
-                  {' · '}
-                  {bi('Đáp án', 'Answer')}: <span lang="en">{q.answers[0]}</span>
-                </>
-              )}
-            </p>
+            <div className="focus-review-body">
+              <p>
+                <span className="sr-only">
+                  {right ? bi('Đúng', 'Right') : bi('Sai', 'Wrong')}.{' '}
+                </span>
+                {n + 1}. <span lang="en">{q.prompt}</span>
+              </p>
+              <p className="focus-review-answer">
+                {bi('Bạn trả lời', 'Your answer')}:{' '}
+                {answer ? (
+                  <strong lang="en">{answer}</strong>
+                ) : (
+                  <strong>{bi('chưa trả lời', 'no answer')}</strong>
+                )}
+                {!right && (
+                  <>
+                    {' · '}
+                    {bi('Đáp án', 'Answer')}:{' '}
+                    <span className="focus-review-key" lang="en">
+                      {q.answers[0]}
+                    </span>
+                  </>
+                )}
+              </p>
+              <p className="focus-review-note">
+                <span className="focus-reveal-label">{t('explanation')}:</span>{' '}
+                <span lang="en">{q.explanation}</span>
+              </p>
+              <p className="focus-review-note">
+                <span className="focus-reveal-label">{t('evidence')}:</span>{' '}
+                <q lang="en">{q.evidence}</q>
+              </p>
+            </div>
           </li>
         );
       })}

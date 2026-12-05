@@ -27,9 +27,9 @@ import { evidenceSegments } from '../../services/evidence';
 import '../../styles/reading.css';
 
 /**
- * A reading lesson on the full screen: the passage stays on the left, the questions come one at a
- * time on the right, and each verdict marks its evidence in the passage. The score is saved once,
- * when the last question has been checked.
+ * A reading lesson on the full screen: the passage stays on the left, the questions on the right.
+ * The learner answers them all, in any order, then checks the whole set at once; only then are
+ * the answers corrected, their evidence marked in the passage and the score saved, once.
  */
 function ReadingSession({
   lesson,
@@ -67,11 +67,13 @@ function ReadingSession({
   }, [run.done]);
 
   const total = lesson.questions.length;
-  const marks = lesson.questions.flatMap((q, n) =>
-    q.id in run.answers
-      ? [{ text: q.evidence, mark: { n: n + 1, right: isCorrect(q, run.answers[q.id]) } }]
-      : [],
-  );
+  // Answers stay unmarked until the whole set is checked.
+  const marks = run.done
+    ? lesson.questions.map((q, n) => ({
+        text: q.evidence,
+        mark: { n: n + 1, right: isCorrect(q, run.answers[q.id] ?? '') },
+      }))
+    : [];
   const correct = lesson.questions.filter((q) => isCorrect(q, run.answers[q.id] ?? '')).length;
   const wpm = readingSeconds ? Math.round(count / (readingSeconds / 60)) : 0;
 
@@ -136,7 +138,10 @@ function ReadingSession({
         label={bi('Tiến độ bài đọc', 'Reading progress')}
         done={run.answered}
         total={total}
-        valueText={bi(`${run.answered}/${total} câu`, `${run.answered} of ${total} questions`)}
+        valueText={bi(
+          `Đã trả lời ${run.answered}/${total} câu`,
+          `${run.answered} of ${total} answered`,
+        )}
         count={`${Math.min(run.index + 1, total)}/${total}`}
       />
       <div className="focus-body is-split">
@@ -160,7 +165,7 @@ function ReadingSession({
                     },
                     { label: bi('Đúng', 'Right'), value: correct, tone: 'success' },
                     {
-                      label: bi('Sai hoặc bỏ qua', 'Wrong or skipped'),
+                      label: bi('Sai', 'Wrong'),
                       value: total - correct,
                       tone: total - correct ? 'danger' : undefined,
                     },
