@@ -1,8 +1,11 @@
+using System.IO.Compression;
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using EnglishUp.Api.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 namespace EnglishUp.Api.Tests;
 
@@ -103,6 +106,11 @@ public class ContentTests
         again.Headers.IfNoneMatch.Add(etag);
         Assert.Equal(HttpStatusCode.NotModified, (await anonymous.SendAsync(again)).StatusCode);
 
+        // A proxy that compresses the body may hand the browser a weak copy of the tag; the copy is still current.
+        var weak = new HttpRequestMessage(HttpMethod.Get, "/api/content");
+        weak.Headers.IfNoneMatch.Add(new System.Net.Http.Headers.EntityTagHeaderValue(etag.Tag, isWeak: true));
+        Assert.Equal(HttpStatusCode.NotModified, (await anonymous.SendAsync(weak)).StatusCode);
+
         // A change gives a new version, so browsers download it.
         await admin.PutAsJsonAsync("/api/admin/content/word/a-1", new { data = Word("a-1") });
         var changed = new HttpRequestMessage(HttpMethod.Get, "/api/content");
@@ -129,6 +137,58 @@ public class ContentTests
         var leaderboard = await learner.SendAsync(Gzip("/api/leaderboard"));
         Assert.Equal(HttpStatusCode.OK, leaderboard.StatusCode);
         Assert.Empty(leaderboard.Content.Headers.ContentEncoding);
+    }
+
+    [Fact]
+    public async Task TheLibraryIsMadeOncePerVersion_AndSentInTheEncodingAsked()
+    {
+        using var factory = new ApiFactory();
+        var admin = await AdminTests.Learner(factory, admin: true);
+        var client = factory.CreateClient();
+        async Task<(HttpResponseMessage Response, string Json)> Get(string? acceptEncoding)
+        {
+            var request = new HttpRequestMessage(HttpMethod.Get, "/api/content");
+            if (acceptEncoding is not null) request.Headers.TryAddWithoutValidation("Accept-Encoding", acceptEncoding);
+            var response = await client.SendAsync(request);
+            Stream body = new MemoryStream(await response.Content.ReadAsByteArrayAsync());
+            body = response.Content.Headers.ContentEncoding.SingleOrDefault() switch
+            {
+                "br" => new BrotliStream(body, CompressionMode.Decompress),
+                "gzip" => new GZipStream(body, CompressionMode.Decompress),
+                _ => body,
+            };
+            using var reader = new StreamReader(body);
+            return (response, await reader.ReadToEndAsync());
+        }
+
+        var (plain, json) = await Get(null);
+        Assert.Empty(plain.Content.Headers.ContentEncoding);
+        Assert.Contains("Accept-Encoding", plain.Headers.Vary);
+        Assert.Equal(Content.ReadSeed(Content.SeedFolder).Count, JsonSerializer.Deserialize<List<JsonElement>>(json)!.Count);
+        // Every encoding carries the same JSON; Brotli is preferred unless the browser rates it lower.
+        foreach (var (asked, expected) in new (string, string?)[]
+                 {
+                     ("gzip, deflate, br", "br"), ("gzip", "gzip"), ("br;q=0.5, gzip", "gzip"), ("br;q=0, gzip;q=0", null),
+                 })
+        {
+            var (response, text) = await Get(asked);
+            Assert.Equal(expected, response.Content.Headers.ContentEncoding.SingleOrDefault());
+            Assert.Equal(json, text);
+        }
+
+        // The same body serves every request until an admin change makes a new one.
+        var store = factory.Services.GetRequiredService<ContentStore>();
+        var options = factory.Services.GetRequiredService<IOptions<Microsoft.AspNetCore.Http.Json.JsonOptions>>()
+            .Value.SerializerOptions;
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var made = await store.GetBodyAsync(db, options);
+        Assert.Same(made, await store.GetBodyAsync(db, options));
+        Assert.Equal(HttpStatusCode.OK,
+            (await admin.PutAsJsonAsync("/api/admin/content/word/a-1", new { data = Word("a-1") })).StatusCode);
+        var (_, changed) = await Get("br");
+        Assert.Contains("\"id\":\"a-1\"", changed);
+        Assert.NotSame(made, await store.GetBodyAsync(db, options));
     }
 
     [Fact]

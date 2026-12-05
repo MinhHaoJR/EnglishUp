@@ -1,8 +1,11 @@
+using System.IO.Compression;
 using System.Security.Claims;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using EnglishUp.Api.Data;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using Microsoft.Net.Http.Headers;
 
 namespace EnglishUp.Api;
 
@@ -104,22 +107,29 @@ public static partial class Content
 
     public static void MapContent(this IEndpointRouteBuilder api)
     {
-        // Public: signed-out learners practise with the same lessons. The ETag lets browsers revalidate
-        // the whole library (about 1 MB) with a 304 instead of downloading it on every start.
-        api.MapGet("/content", async (HttpContext http, AppDbContext db, ContentStore store) =>
+        // Public: signed-out learners practise with the same lessons. The ETag lets browsers revalidate the whole
+        // library (5.4 MB of JSON, 1.1 MB with Brotli) with a 304 instead of downloading it on every start.
+        api.MapGet("/content", async (HttpContext http, AppDbContext db, ContentStore store,
+            IOptions<Microsoft.AspNetCore.Http.Json.JsonOptions> json) =>
         {
-            http.Response.Headers.CacheControl = "no-cache";
+            var headers = http.Response.Headers;
+            headers.CacheControl = "no-cache";
+            headers.Vary = HeaderNames.AcceptEncoding;
             // A returning learner's copy is usually current: that is answered from the version alone, so an API that
             // just woke up does not pull the whole library from Supabase for a 304.
             var version = await store.VersionAsync(db);
-            if (http.Request.Headers.IfNoneMatch == version)
+            if (IsCurrent(http.Request, version))
             {
-                http.Response.Headers.ETag = version;
+                headers.ETag = version;
                 return Results.StatusCode(StatusCodes.Status304NotModified);
             }
-            var (rows, current) = await store.GetAsync(db);
-            http.Response.Headers.ETag = current;
-            return Results.Ok(rows.Select(ToDto));
+            // Made once per version, not per request: serializing and compressing the library on every download took
+            // 1 to 5 seconds even on a laptop, and longer on the free plan's small server.
+            var body = await store.GetBodyAsync(db, json.Value.SerializerOptions);
+            headers.ETag = body.Version;
+            var (bytes, encoding) = body.For(http.Request.GetTypedHeaders().AcceptEncoding);
+            if (encoding is not null) headers.ContentEncoding = encoding;
+            return Results.Bytes(bytes, "application/json; charset=utf-8");
         });
 
         var admin = api.MapGroup("/admin/content").RequireAuthorization(Admin.Policy);
@@ -211,8 +221,77 @@ public static partial class Content
         return errors;
     }
 
-    private static ContentItemDto ToDto(ContentItem row) =>
-        new(row.Kind, row.Id, JsonDocument.Parse(row.Json).RootElement.Clone(), row.Hidden, row.UpdatedAt);
+    /// <summary>
+    /// True when If-None-Match names this version. The comparison is weak, because a proxy that compresses the body
+    /// may give the browser a weak (W/) copy of the tag.
+    /// </summary>
+    private static bool IsCurrent(HttpRequest request, string version)
+    {
+        var current = new EntityTagHeaderValue(version);
+        return request.GetTypedHeaders().IfNoneMatch.Any(tag => tag.Compare(current, useStrongComparison: false));
+    }
+
+    internal static ContentItemDto ToDto(ContentItem row)
+    {
+        using var document = JsonDocument.Parse(row.Json);
+        return new(row.Kind, row.Id, document.RootElement.Clone(), row.Hidden, row.UpdatedAt);
+    }
+}
+
+/// <summary>
+/// The library as the /api/content response: the JSON, serialized once per version, and its Brotli and gzip forms, each
+/// made the first time a client asks for it. Compressing the whole body at once also packs it far tighter than
+/// compressing the response as it streams out (1.1 MB of Brotli instead of 2.2 MB for the 5.4 MB library).
+/// </summary>
+public sealed class ContentBody
+{
+    // Quality 5 of 11 packs the library to 1.13 MB in about 0.2 s; 11 would save another 0.15 MB but takes 9 s.
+    private const int BrotliQuality = 5;
+    private const int BrotliWindow = 22;
+    private readonly Lazy<byte[]> brotli;
+    private readonly Lazy<byte[]> gzip;
+
+    public ContentBody(IReadOnlyList<ContentItem> rows, string version, byte[] json)
+    {
+        Rows = rows;
+        Version = version;
+        Json = json;
+        brotli = new(() => CompressBrotli(json));
+        gzip = new(() => CompressGzip(json));
+    }
+
+    /// <summary>The rows it was made from: another list means the library has changed since.</summary>
+    public IReadOnlyList<ContentItem> Rows { get; }
+    public string Version { get; }
+    public byte[] Json { get; }
+    public byte[] Brotli => brotli.Value;
+    public byte[] Gzip => gzip.Value;
+
+    /// <summary>The body for a request's Accept-Encoding: Brotli when accepted, else gzip, else the plain JSON.</summary>
+    public (byte[] Bytes, string? Encoding) For(IList<StringWithQualityHeaderValue> accepted)
+    {
+        double Quality(string coding) => accepted
+            .Where(a => a.Value.Equals(coding, StringComparison.OrdinalIgnoreCase))
+            .Select(a => a.Quality ?? 1).DefaultIfEmpty(0).Max();
+        var (br, gz) = (Quality("br"), Quality("gzip"));
+        if (br > 0 && br >= gz) return (Brotli, "br");
+        return gz > 0 ? (Gzip, "gzip") : (Json, null);
+    }
+
+    private static byte[] CompressBrotli(byte[] json)
+    {
+        var packed = new byte[BrotliEncoder.GetMaxCompressedLength(json.Length)];
+        if (!BrotliEncoder.TryCompress(json, packed, out var written, BrotliQuality, BrotliWindow))
+            throw new InvalidOperationException("Brotli could not compress the lesson library.");
+        return packed[..written];
+    }
+
+    private static byte[] CompressGzip(byte[] json)
+    {
+        using var packed = new MemoryStream();
+        using (var stream = new GZipStream(packed, CompressionLevel.Optimal, leaveOpen: true)) stream.Write(json);
+        return packed.ToArray();
+    }
 }
 
 /// <summary>
@@ -225,7 +304,9 @@ public static partial class Content
 public class ContentStore
 {
     private readonly object gate = new();
+    private readonly SemaphoreSlim making = new(1, 1);
     private volatile Snapshot? current;
+    private volatile ContentBody? body;
     private int generation;
     private record Snapshot(IReadOnlyList<ContentItem> Rows, string Version);
 
@@ -280,6 +361,29 @@ public class ContentStore
     }
 
     /// <summary>
+    /// The library as the /api/content response, made once per version (see <see cref="ContentBody"/>). Requests that
+    /// arrive while it is being made wait for it instead of each making their own.
+    /// </summary>
+    public async Task<ContentBody> GetBodyAsync(AppDbContext db, JsonSerializerOptions options)
+    {
+        var (rows, version) = await GetAsync(db);
+        if (body is { } made && ReferenceEquals(made.Rows, rows)) return made;
+        await making.WaitAsync();
+        try
+        {
+            if (body is { } other && ReferenceEquals(other.Rows, rows)) return other;
+            var fresh = new ContentBody(rows, version,
+                JsonSerializer.SerializeToUtf8Bytes(rows.Select(Content.ToDto), options));
+            body = fresh;
+            return fresh;
+        }
+        finally
+        {
+            making.Release();
+        }
+    }
+
+    /// <summary>
     /// Puts rows an admin just saved into the library in memory, and takes out the removed ones, instead of reading
     /// it all again. Without the library in memory there is nothing to update: the next request reads it.
     /// </summary>
@@ -288,6 +392,7 @@ public class ContentStore
         lock (gate)
         {
             generation++;
+            body = null;
             if (current is not { } snapshot) return;
             var changed = saved.Select(r => new ContentItem
             {
@@ -306,6 +411,7 @@ public class ContentStore
         {
             generation++;
             current = null;
+            body = null;
         }
     }
 }

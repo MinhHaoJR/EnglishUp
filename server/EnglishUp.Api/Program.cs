@@ -13,7 +13,6 @@ builder.Services.AddAuthorizationBuilder().AddPolicy(Admin.Policy, policy => pol
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<ContentStore>();
 builder.Services.AddSingleton<DocumentStore>();
-builder.Services.AddResponseCompression(options => options.EnableForHttps = true);
 builder.Services.AddHttpClient<IEmbedder, GeminiEmbedder>();
 builder.Services.AddHttpClient<IAnswerer, GeminiAnswerer>();
 builder.Services.AddHttpClient<IWritingGrader, GeminiWritingGrader>();
@@ -272,11 +271,9 @@ if (args.Contains("admin"))
 
 app.UseHosting();
 
-// The lesson library is a few megabytes of public JSON, so it is compressed; responses that carry
-// tokens or personal data are left alone, because compressing secrets over HTTPS invites BREACH.
-app.UseWhen(context => context.Request.Path.StartsWithSegments("/api/content"),
-    branch => branch.UseResponseCompression());
-
+// No compression middleware: the lesson library, a few megabytes of public JSON, compresses itself once per
+// version (Content.cs); responses that carry tokens or personal data are left alone, because compressing secrets
+// over HTTPS invites BREACH.
 app.UseRateLimiter();
 
 // The React app reaches these through the Vite /api proxy, so no CORS policy is needed.

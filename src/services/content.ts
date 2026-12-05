@@ -102,13 +102,40 @@ function sameRowsSnapshot(a: ContentRow[], b: ContentRow[]) {
   return true;
 }
 
+/**
+ * How long one download of the library may take, its retries and the body included. The free-plan API sleeps when
+ * idle and can need most of a minute to wake; on a first visit there is no copy on the device to show meanwhile.
+ */
+const CONTENT_TIMEOUT_MS = 90_000;
+/** Gateway answers while the API wakes up or restarts: worth asking again, unlike other refusals. */
+const WAKING = new Set([502, 503, 504]);
+
+/** Waits, or rejects as soon as the signal aborts. */
+function pause(ms: number, signal: AbortSignal) {
+  return new Promise<void>((resolve, reject) => {
+    signal.throwIfAborted();
+    const stop = () => {
+      clearTimeout(timer);
+      reject(signal.reason);
+    };
+    const timer = setTimeout(() => {
+      signal.removeEventListener('abort', stop);
+      resolve();
+    }, ms);
+    signal.addEventListener('abort', stop, { once: true });
+  });
+}
+
 async function fetchContentResponse() {
-  const response = await fetch('/api/content', { signal: AbortSignal.timeout(10_000) });
-  if (!response.ok) throw new ApiError(response.status);
-  return {
-    response,
-    etag: response.headers.get('etag') ?? undefined,
-  };
+  const signal = AbortSignal.timeout(CONTENT_TIMEOUT_MS);
+  // A network failure (offline) ends at once, so the copy on the device takes over without a wait.
+  for (let wait = 1_000; ; wait = Math.min(wait * 2, 8_000)) {
+    const response = await fetch('/api/content', { signal });
+    if (response.ok) return { response, etag: response.headers.get('etag') ?? undefined };
+    if (!WAKING.has(response.status)) throw new ApiError(response.status);
+    void Promise.resolve(response.body?.cancel()).catch(() => undefined);
+    await pause(wait, signal);
+  }
 }
 
 /** The whole library; the server's ETag lets the browser answer a repeat visit with a 304 instead of 1 MB. */
