@@ -110,6 +110,42 @@ public class PointsTests(ApiFactory factory) : IClassFixture<ApiFactory>
     private record Me(string Email);
 
     [Fact]
+    public async Task SyncAndTheWeeklyBoard_UseTheAppsClock()
+    {
+        var realNow = factory.Clock.Now;
+        // More than a week back, so the app's week and the real one never overlap.
+        var appNow = realNow.AddDays(-8);
+        factory.Clock.Now = appNow;
+        try
+        {
+            // Signed in after the move, so the token belongs to the app's time.
+            var client = await factory.SignedInClient();
+            (await client.GetAsync("/api/profile")).EnsureSuccessStatusCode();
+            await Sync(client, [Attempt("then", 100, appNow.ToUnixTimeMilliseconds())]);
+
+            // Points and the badge land on the app's day, so they count as today and this week.
+            var points = await Points(client);
+            var earned = 5 + Community.Bonus("first-practice");
+            Assert.Equal((earned, earned), (points.Total, points.Today));
+            var board = await client.GetFromJsonAsync<LeaderboardDto>("/api/leaderboard?period=week");
+            Assert.Equal(earned, board!.MyPoints);
+
+            var me = await client.GetFromJsonAsync<Me>("/api/manage/info");
+            using var scope = factory.Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var userId = db.Users.Single(u => u.Email == me!.Email).Id;
+            Assert.Equal(appNow, db.LearnerProfiles.Single(p => p.UserId == userId).CreatedAt);
+            Assert.All(db.PointLedger.Where(p => p.UserId == userId).ToList(),
+                p => Assert.Equal(EnglishUp.Api.Points.Today(appNow), p.LocalDate));
+        }
+        finally
+        {
+            // The other tests in this class share the clock.
+            factory.Clock.Now = realNow;
+        }
+    }
+
+    [Fact]
     public async Task Points_BelongToTheirLearner()
     {
         var first = await factory.SignedInClient();

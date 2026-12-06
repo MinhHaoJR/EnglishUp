@@ -28,8 +28,10 @@ public static class Sync
     /// Merges the device's records into the account and returns the account's full state.
     /// Attempts are append-only by id; other records keep the highest version (last write wins).
     /// </summary>
-    private static async Task<IResult> Merge(SyncPayload payload, ClaimsPrincipal user, AppDbContext db)
+    private static async Task<IResult> Merge(SyncPayload payload, ClaimsPrincipal user, AppDbContext db,
+        TimeProvider clock)
     {
+        var now = clock.GetUtcNow();
         var errors = Validate(payload);
         if (errors.Count > 0) return Results.ValidationProblem(errors);
         var userId = user.FindFirstValue(ClaimTypes.NameIdentifier)!;
@@ -42,7 +44,7 @@ public static class Sync
             Timestamp = a.Timestamp, Label = a.Label, LearningLanguage = a.LearningLanguage,
         }).ToList();
         db.Attempts.AddRange(added);
-        await Points.AwardAsync(db, userId, added, DateTimeOffset.UtcNow);
+        await Points.AwardAsync(db, userId, added, now);
 
         var records = await db.SyncRecords.Where(r => r.UserId == userId).ToDictionaryAsync(r => (r.Store, r.Id));
         foreach (var incoming in payload.Records)
@@ -68,7 +70,7 @@ public static class Sync
         {
             await db.SaveChangesAsync();
             // Badge rules read the saved history, so they run after the first save.
-            await Community.AwardAchievementsAsync(db, userId, DateTimeOffset.UtcNow);
+            await Community.AwardAchievementsAsync(db, userId, now);
             await db.SaveChangesAsync();
         }
         catch (DbUpdateException)

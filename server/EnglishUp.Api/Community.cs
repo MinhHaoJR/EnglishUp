@@ -36,14 +36,14 @@ public static class Community
 
     public static void MapCommunity(this IEndpointRouteBuilder api)
     {
-        api.MapGet("/profile", async (ClaimsPrincipal user, AppDbContext db) =>
+        api.MapGet("/profile", async (ClaimsPrincipal user, AppDbContext db, TimeProvider clock) =>
         {
-            var profile = await ProfileAsync(db, UserId(user));
+            var profile = await ProfileAsync(db, UserId(user), clock.GetUtcNow());
             await db.SaveChangesAsync();
             return Results.Ok(new ProfileDto(profile.DisplayName, profile.ShowOnLeaderboard));
         }).RequireAuthorization();
 
-        api.MapPut("/profile", async (ProfileDto input, ClaimsPrincipal user, AppDbContext db) =>
+        api.MapPut("/profile", async (ProfileDto input, ClaimsPrincipal user, AppDbContext db, TimeProvider clock) =>
         {
             var name = input.DisplayName?.Trim() ?? "";
             if (name.Length is < 2 or > 40 || name.Any(char.IsControl))
@@ -51,7 +51,7 @@ public static class Community
                 {
                     ["displayName"] = ["Display name must be 2–40 printable characters."],
                 });
-            var profile = await ProfileAsync(db, UserId(user));
+            var profile = await ProfileAsync(db, UserId(user), clock.GetUtcNow());
             profile.DisplayName = name;
             profile.ShowOnLeaderboard = input.ShowOnLeaderboard;
             await db.SaveChangesAsync();
@@ -67,14 +67,14 @@ public static class Community
                 new AchievementDto(r.Code, r.Points, earned.TryGetValue(r.Code, out var at) ? at : null)));
         }).RequireAuthorization();
 
-        api.MapGet("/leaderboard", async (string? period, ClaimsPrincipal user, AppDbContext db) =>
+        api.MapGet("/leaderboard", async (string? period, ClaimsPrincipal user, AppDbContext db, TimeProvider clock) =>
         {
             if (period is not (null or "week" or "all")) return Results.BadRequest();
             var userId = UserId(user);
             var ledger = db.PointLedger.AsQueryable();
             if (period != "all")
             {
-                var today = Points.Today(DateTimeOffset.UtcNow);
+                var today = Points.Today(clock.GetUtcNow());
                 var monday = today.AddDays(-(((int)today.DayOfWeek + 6) % 7));
                 ledger = ledger.Where(p => p.LocalDate >= monday);
             }
@@ -99,7 +99,7 @@ public static class Community
     }
 
     /// <summary>Returns the learner's profile, adding a hidden default one on first use.</summary>
-    public static async Task<LearnerProfile> ProfileAsync(AppDbContext db, string userId)
+    public static async Task<LearnerProfile> ProfileAsync(AppDbContext db, string userId, DateTimeOffset now)
     {
         var profile = await db.LearnerProfiles.FindAsync(userId);
         if (profile is not null) return profile;
@@ -107,7 +107,7 @@ public static class Community
         {
             UserId = userId,
             DisplayName = $"Học viên {Random.Shared.Next(1000, 10000)}",
-            CreatedAt = DateTimeOffset.UtcNow,
+            CreatedAt = now,
         };
         db.LearnerProfiles.Add(profile);
         return profile;
