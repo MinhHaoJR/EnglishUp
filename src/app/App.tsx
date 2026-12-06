@@ -138,6 +138,7 @@ import { startAutoSync, syncNow, useSync } from '../services/sync';
 import { startPresence, useAdmin } from '../services/admin';
 import { GUEST_LOCKED } from '../services/progress';
 export const APP_NAME = 'EnglishUp';
+const GUEST_LOCKED_SKILLS = GUEST_LOCKED;
 
 function GuestSkillGate({ pathname }: { pathname: string }) {
   const bi = useBi();
@@ -306,7 +307,7 @@ export function Layout() {
     let cancelled = false;
     const candidates = email
       ? MAIN_PRELOAD_ROUTES
-      : MAIN_PRELOAD_ROUTES.filter((route) => !GUEST_LOCKED.has(route.slice(1)));
+      : MAIN_PRELOAD_ROUTES.filter((route) => !GUEST_LOCKED_SKILLS.has(route.slice(1)));
     const tasks: (() => Promise<unknown>)[] = candidates
       .filter((route) => route !== pathname && !preloadedRoutes.has(route))
       .map((route) => () => preloadRoute(route) ?? Promise.resolve());
@@ -405,7 +406,7 @@ export function Layout() {
         {settings.language === 'vi' ? 'Thử lại' : 'Try again'}
       </button>
     </div>
-  ) : !email && GUEST_LOCKED.has(pathname.split('/')[1] || '') ? (
+  ) : !email && GUEST_LOCKED_SKILLS.has(pathname.split('/')[1] || '') ? (
     <GuestSkillGate pathname={pathname} />
   ) : (
     <Suspense fallback={<p role="status">{t('loading')}</p>}>
@@ -544,7 +545,7 @@ export function Layout() {
             <div className="nav-group" key={group.id}>
               <span className="nav-group-label">{bi(group.label[0], group.label[1])}</span>
               {group.items.map(([path, label]) => {
-                const locked = !email && GUEST_LOCKED.has(label);
+                const locked = !email && GUEST_LOCKED_SKILLS.has(label);
                 return (
                   <NavLink
                     key={path}

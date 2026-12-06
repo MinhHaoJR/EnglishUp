@@ -83,9 +83,11 @@ export default defineConfig({
   },
   test: {
     globals: true,
+    pool: 'threads',
     environment: 'jsdom',
     setupFiles: './src/test/setup.ts',
     restoreMocks: true,
+    exclude: ['**/node_modules/**', '**/dist/**', '**/.claude/**'],
     // The admin library renders every one of ~2,500 words; with all files in parallel that passes 15 s.
     testTimeout: 40_000,
   },

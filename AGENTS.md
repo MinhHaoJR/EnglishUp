@@ -23,6 +23,10 @@ Server (from `server/`): `dotnet run --project EnglishUp.Api` (port 5080; needs 
 
 Use typed services for business rules, keep user data in Dexie, use the shared attempt log for every skill. Never persist audio. Secrets (AI keys, database connection strings) live only on the server via user-secrets or environment variables, never in the Vite bundle or the repository. Auth tokens stay out of Dexie and JSON backups. The browser reaches the API only through same-origin `/api` (Vite proxy), never Supabase directly. UI labels must support vi/en; English learning content remains English. Validate imports and synced data before a transaction. A new synced store needs a version field in `sync.ts` and an entry in the server's store list. Use semantic controls and visible keyboard focus. Original content only.
 
+## Design skills
+
+For any UI/UX, brand, banner, slide, logo, or icon task, consult `docs/skills-index.md`, then read the applicable `skills/<name>/SKILL.md` and its referenced files before writing code. Name the skill(s) used in the completion report. If a referenced skill file is missing, report `CẦN XÁC NHẬN` and do not invent its rules. Interface copy must use correctly accented Vietnamese and fonts with Vietnamese glyph coverage.
+
 ## Definition of done
 
 All four client checks and `dotnet test` pass after each milestone; conventional commit per milestone. Each skill completes and records a persisted attempt; backups survive reset/import. Add meaningful service and flow tests. Document limitations and assumptions. Do not claim microphone hardware was verified without real evidence.
