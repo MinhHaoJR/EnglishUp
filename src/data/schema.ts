@@ -81,6 +81,48 @@ export const evidenceLine = (lines: { text: string }[], evidence: string) => {
   const quote = evidence.trim();
   return quote ? lines.findIndex((line) => line.text.includes(quote)) : -1;
 };
+/**
+ * A recording's cast and answers: every speaker listed once and exactly the people in the lines, and each question's
+ * evidence copied from one line, where the transcript marks it after the check.
+ */
+function refineTranscript(
+  lesson: {
+    speakers?: ListeningSpeaker[];
+    lines: { speaker: string; text: string }[];
+    questions: { evidence: string }[];
+  },
+  ctx: z.RefinementCtx,
+) {
+  if (lesson.speakers) {
+    const listed = lesson.speakers.map((s) => s.name.trim());
+    const spoken = new Set(lesson.lines.map((line) => line.speaker.trim()));
+    if (new Set(listed).size !== listed.length)
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['speakers'],
+        message: 'Each speaker is listed once',
+      });
+    const missing = [...spoken].filter((name) => !listed.includes(name));
+    const unused = listed.filter((name) => !spoken.has(name));
+    // One fixed message, so the admin form can say it in Vietnamese; the names ride along for a closer look.
+    if (missing.length || unused.length)
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['speakers'],
+        message: 'The speakers must be exactly the people in the lines',
+        params: { missing, unused },
+      });
+  }
+  // The transcript marks each answer on its line after the check, so the quote must be found there, not guessed.
+  lesson.questions.forEach((q, i) => {
+    if (evidenceLine(lesson.lines, q.evidence) < 0)
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['questions', i, 'evidence'],
+        message: 'The evidence must be copied exactly from one line of the transcript',
+      });
+  });
+}
 export const listeningSchema = z
   .object({
     id: z.string(),
@@ -95,38 +137,88 @@ export const listeningSchema = z
     lines: z.array(z.object({ speaker: z.string(), text: z.string() })).min(1),
     questions: z.array(questionSchema).min(4).max(5),
   })
-  .superRefine((lesson, ctx) => {
-    if (lesson.speakers) {
-      const listed = lesson.speakers.map((s) => s.name.trim());
-      const spoken = new Set(lesson.lines.map((line) => line.speaker.trim()));
-      if (new Set(listed).size !== listed.length)
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: ['speakers'],
-          message: 'Each speaker is listed once',
-        });
-      const missing = [...spoken].filter((name) => !listed.includes(name));
-      const unused = listed.filter((name) => !spoken.has(name));
-      // One fixed message, so the admin form can say it in Vietnamese; the names ride along for a closer look.
-      if (missing.length || unused.length)
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: ['speakers'],
-          message: 'The speakers must be exactly the people in the lines',
-          params: { missing, unused },
-        });
-    }
-    // The transcript marks each answer on its line after the check, so the quote must be found there, not guessed.
-    lesson.questions.forEach((q, i) => {
-      if (evidenceLine(lesson.lines, q.evidence) < 0)
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: ['questions', i, 'evidence'],
-          message: 'The evidence must be copied exactly from one line of the transcript',
-        });
-    });
-  });
+  .superRefine(refineTranscript);
 export type ListeningLesson = z.infer<typeof listeningSchema>;
+
+/** A VSTEP question: four options, one of them right. */
+const vstepQuestionSchema = questionSchema.refine(
+  (q) => q.type === 'choice' && q.options?.length === 4 && q.answers.length === 1,
+  'A VSTEP question has four options and one right answer',
+);
+/**
+ * The three listening parts of a VSTEP test (Decision 729/QĐ-BGDĐT, 2015): eight short recordings of one question,
+ * three conversations of four, three talks or lectures of five; 35 questions in all.
+ */
+export const VSTEP_LISTENING_PARTS = [
+  { part: 1, recordings: 8, questions: 1 },
+  { part: 2, recordings: 3, questions: 4 },
+  { part: 3, recordings: 3, questions: 5 },
+] as const;
+export const vstepRecordingSchema = z
+  .object({
+    id: z.string().min(1),
+    part: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+    speakers: z.array(listeningSpeakerSchema).min(1),
+    lines: z.array(z.object({ speaker: z.string().min(1), text: z.string().min(1) })).min(1),
+    questions: z.array(vstepQuestionSchema).min(1),
+  })
+  .superRefine(refineTranscript);
+export type VstepRecording = z.infer<typeof vstepRecordingSchema>;
+const vstepWritingTaskSchema = z.object({
+  /** The scene ("Your friend Mark has sent you an email…") and the email or article extract it brings. */
+  context: z.string().min(1),
+  source: z.string().min(1),
+  prompt: z.string().min(1),
+  minWords: z.number().int().positive(),
+});
+export type VstepWritingTask = z.infer<typeof vstepWritingTaskSchema>;
+const filled = z.string().trim().min(1);
+/** A full VSTEP practice test (levels 3–5): listening, reading, writing and speaking in the official format. */
+export const vstepExamSchema = z
+  .object({
+    id: filled,
+    title: filled,
+    listening: z.array(vstepRecordingSchema),
+    reading: z
+      .array(
+        z.object({
+          id: filled,
+          title: filled,
+          text: filled,
+          questions: z.array(vstepQuestionSchema).length(10),
+        }),
+      )
+      .length(4),
+    writing: z.object({ task1: vstepWritingTaskSchema, task2: vstepWritingTaskSchema }),
+    speaking: z.object({
+      part1: z.array(z.object({ topic: filled, questions: z.array(filled).length(3) })).length(2),
+      part2: z.object({ situation: filled, options: z.array(filled).length(3), question: filled }),
+      part3: z.object({
+        topic: filled,
+        ideas: z.array(filled).min(2).max(4),
+        followUps: z.array(filled).min(1).max(3),
+      }),
+    }),
+  })
+  .superRefine((exam, ctx) => {
+    const issue = (message: string) =>
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['listening'], message });
+    for (const { part, recordings, questions } of VSTEP_LISTENING_PARTS) {
+      const found = exam.listening.filter((r) => r.part === part);
+      if (found.length !== recordings || found.some((r) => r.questions.length !== questions))
+        issue(
+          `Listening part ${part} has ${recordings} recordings of ${questions} question(s) each`,
+        );
+    }
+    if (exam.listening.some((r, i) => i > 0 && r.part < exam.listening[i - 1].part))
+      issue('The recordings are in part order');
+    const ids = [
+      ...exam.listening.flatMap((r) => r.questions),
+      ...exam.reading.flatMap((p) => p.questions),
+    ].map((q) => q.id);
+    if (new Set(ids).size !== ids.length) issue('Every question has its own id');
+  });
+export type VstepExam = z.infer<typeof vstepExamSchema>;
 export const dictationSchema = z.object({
   id: z.string(),
   text: z.string(),

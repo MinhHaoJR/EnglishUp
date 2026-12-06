@@ -25,7 +25,8 @@ public static class RateLimits
                 // The app reads 429 from grading and the speaking test as "used up for today", so too many requests
                 // there answer 503.
                 var path = context.HttpContext.Request.Path;
-                var grading = path.StartsWithSegments("/api/writing") || path.StartsWithSegments("/api/speaking/exam");
+                var grading = path.StartsWithSegments("/api/writing") || path.StartsWithSegments("/api/vstep")
+                    || path.StartsWithSegments("/api/speaking/exam");
                 context.HttpContext.Response.StatusCode =
                     grading ? StatusCodes.Status503ServiceUnavailable : StatusCodes.Status429TooManyRequests;
                 return ValueTask.CompletedTask;

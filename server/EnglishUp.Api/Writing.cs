@@ -280,10 +280,13 @@ public static partial class Writing
     /// shortcut: the counts live in memory, so they reset when the API restarts and are per instance. Move them to a
     /// table if the API is scaled out or restarts often.
     /// </summary>
-    public class Quota(IConfiguration config)
+    public class Quota(int perLearner, int perDay)
     {
-        private readonly int perLearner = config.GetValue("Gemini:WritingPerLearnerPerDay", DailyGrades);
-        private readonly int perDay = config.GetValue("Gemini:WritingPerDay", DailyTotal);
+        public Quota(IConfiguration config) : this(
+            config.GetValue("Gemini:WritingPerLearnerPerDay", DailyGrades), config.GetValue("Gemini:WritingPerDay", DailyTotal))
+        {
+        }
+
         private readonly object gate = new();
         private readonly Dictionary<string, int> used = [];
         private readonly HashSet<string> grading = [];
@@ -310,6 +313,16 @@ public static partial class Writing
             }
         }
 
+        /// <summary>The gradings the learner still has today, without taking one.</summary>
+        public int Left(string user, DateTimeOffset now)
+        {
+            lock (gate)
+            {
+                if (Points.StartOfToday(now) > today) return Math.Min(perLearner, perDay);
+                return Math.Max(0, Math.Min(perLearner - used.GetValueOrDefault(user), perDay - total));
+            }
+        }
+
         /// <summary>Ends a grading; <paramref name="spent"/> is false only when the model never took the call.</summary>
         public void Finish(string user, Reservation reservation, bool spent)
         {
@@ -323,7 +336,7 @@ public static partial class Writing
         }
     }
 
-    private static IResult Refused(Refusal refusal) => refusal switch
+    internal static IResult Refused(Refusal refusal) => refusal switch
     {
         // The app reads 429 as "your gradings are used up", so only the learner's own limit answers with it.
         Refusal.LearnerLimit => Results.Problem("You have used today's AI gradings; they reset at midnight.",

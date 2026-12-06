@@ -1,0 +1,1591 @@
+[
+  {
+    "id": "vstep-1",
+    "title": "Practice test 1",
+    "listening": [
+      {
+        "id": "v1-p1-1",
+        "part": 1,
+        "speakers": [
+          {
+            "name": "Announcer",
+            "gender": "female"
+          }
+        ],
+        "lines": [
+          {
+            "speaker": "Announcer",
+            "text": "Attention, please. The nine fifteen train to Hai Phong will now leave from platform four instead of platform two, because of repair work on the tracks. Passengers for Hai Phong, please make your way to platform four. The train is still expected to leave on time."
+          }
+        ],
+        "questions": [
+          {
+            "id": "v1-l01",
+            "type": "choice",
+            "prompt": "Which platform will the Hai Phong train leave from?",
+            "options": ["Platform two", "Platform nine", "Platform five", "Platform four"],
+            "answers": ["Platform four"],
+            "explanation": "The announcer says the train will now leave from platform four.",
+            "evidence": "will now leave from platform four instead of platform two"
+          }
+        ]
+      },
+      {
+        "id": "v1-p1-2",
+        "part": 1,
+        "speakers": [
+          {
+            "name": "Receptionist",
+            "gender": "male"
+          }
+        ],
+        "lines": [
+          {
+            "speaker": "Receptionist",
+            "text": "Hello, this is Tuan from Bright Smile Dental Clinic. I'm calling to remind Ms Hoa about her appointment tomorrow. Unfortunately, Dr Lan is ill, so we need to move it from ten a.m. to three p.m. on the same day. If that time doesn't suit you, please call us back before six this evening."
+          }
+        ],
+        "questions": [
+          {
+            "id": "v1-l02",
+            "type": "choice",
+            "prompt": "Why is the man calling?",
+            "options": [
+              "To ask Ms Hoa to pay a bill",
+              "To cancel an appointment completely",
+              "To change the time of an appointment",
+              "To introduce a new dentist"
+            ],
+            "answers": ["To change the time of an appointment"],
+            "explanation": "The appointment stays on the same day but moves from 10 a.m. to 3 p.m.",
+            "evidence": "we need to move it from ten a.m. to three p.m. on the same day"
+          }
+        ]
+      },
+      {
+        "id": "v1-p1-3",
+        "part": 1,
+        "speakers": [
+          {
+            "name": "Customer",
+            "gender": "female"
+          },
+          {
+            "name": "Assistant",
+            "gender": "male"
+          }
+        ],
+        "lines": [
+          {
+            "speaker": "Customer",
+            "text": "Excuse me, I bought this jacket here last week, but it's too small. Can I change it for a larger one?"
+          },
+          {
+            "speaker": "Assistant",
+            "text": "I'm sorry, we've sold out of the larger sizes in blue. You could choose a different colour, or I can give you your money back."
+          },
+          {
+            "speaker": "Customer",
+            "text": "I'd rather have the money, thanks."
+          }
+        ],
+        "questions": [
+          {
+            "id": "v1-l03",
+            "type": "choice",
+            "prompt": "What will the woman probably do?",
+            "options": [
+              "Wait for new jackets to arrive",
+              "Buy the same jacket in a larger size",
+              "Choose a jacket in another colour",
+              "Get her money back"
+            ],
+            "answers": ["Get her money back"],
+            "explanation": "She prefers the refund to another colour.",
+            "evidence": "I'd rather have the money, thanks."
+          }
+        ]
+      },
+      {
+        "id": "v1-p1-4",
+        "part": 1,
+        "speakers": [
+          {
+            "name": "Teacher",
+            "gender": "female"
+          }
+        ],
+        "lines": [
+          {
+            "speaker": "Teacher",
+            "text": "Before you start the experiment, put on your safety glasses and tie back long hair. Read all the steps on the card first. Don't touch the hot plate with bare hands; use the gloves on your table. When you finish, wash your equipment and leave it by the sink."
+          }
+        ],
+        "questions": [
+          {
+            "id": "v1-l04",
+            "type": "choice",
+            "prompt": "What should the students do when they finish?",
+            "options": [
+              "Put on their safety glasses",
+              "Read the steps on the card again",
+              "Give the gloves back to the teacher",
+              "Wash the equipment and leave it by the sink"
+            ],
+            "answers": ["Wash the equipment and leave it by the sink"],
+            "explanation": "The last instruction is about what to do at the end.",
+            "evidence": "When you finish, wash your equipment and leave it by the sink."
+          }
+        ]
+      },
+      {
+        "id": "v1-p1-5",
+        "part": 1,
+        "speakers": [
+          {
+            "name": "Presenter",
+            "gender": "male"
+          }
+        ],
+        "lines": [
+          {
+            "speaker": "Presenter",
+            "text": "And now the weather for the weekend. Saturday will start sunny in Ha Noi, but heavy rain is expected in the afternoon, so take an umbrella if you're going out after lunch. Sunday will be cooler and dry, at around twenty-four degrees, a perfect day for a walk around the lake."
+          }
+        ],
+        "questions": [
+          {
+            "id": "v1-l05",
+            "type": "choice",
+            "prompt": "When is it likely to rain?",
+            "options": [
+              "On Saturday morning",
+              "On Sunday morning",
+              "On Saturday afternoon",
+              "All weekend"
+            ],
+            "answers": ["On Saturday afternoon"],
+            "explanation": "Saturday starts sunny, and the rain comes in the afternoon; Sunday is dry.",
+            "evidence": "heavy rain is expected in the afternoon"
+          }
+        ]
+      },
+      {
+        "id": "v1-p1-6",
+        "part": 1,
+        "speakers": [
+          {
+            "name": "Nam",
+            "gender": "male"
+          },
+          {
+            "name": "Thu",
+            "gender": "female"
+          }
+        ],
+        "lines": [
+          {
+            "speaker": "Nam",
+            "text": "Are we still meeting the clients at eleven?"
+          },
+          {
+            "speaker": "Thu",
+            "text": "No, they called this morning. Their flight from Singapore was delayed, so they'll come to the office after lunch, at two."
+          },
+          {
+            "speaker": "Nam",
+            "text": "Fine. Then I'll use the morning to finish the price list."
+          }
+        ],
+        "questions": [
+          {
+            "id": "v1-l06",
+            "type": "choice",
+            "prompt": "Why has the meeting been moved?",
+            "options": [
+              "The clients prefer to meet after lunch",
+              "The price list is not ready",
+              "The clients' flight was late",
+              "The office is closed in the morning"
+            ],
+            "answers": ["The clients' flight was late"],
+            "explanation": "The clients' flight from Singapore was delayed.",
+            "evidence": "Their flight from Singapore was delayed"
+          }
+        ]
+      },
+      {
+        "id": "v1-p1-7",
+        "part": 1,
+        "speakers": [
+          {
+            "name": "Guide",
+            "gender": "female"
+          }
+        ],
+        "lines": [
+          {
+            "speaker": "Guide",
+            "text": "Welcome to the City Museum. Please note that the second floor, with the exhibition on traditional crafts, is closed today for cleaning. Our cafe on the ground floor is open until five, and the free guided tour of the history rooms starts at half past ten from the main entrance."
+          }
+        ],
+        "questions": [
+          {
+            "id": "v1-l07",
+            "type": "choice",
+            "prompt": "What can visitors NOT see today?",
+            "options": ["The cafe", "The history rooms", "The guided tour", "The craft exhibition"],
+            "answers": ["The craft exhibition"],
+            "explanation": "The second floor, where the craft exhibition is, is closed for cleaning.",
+            "evidence": "the second floor, with the exhibition on traditional crafts, is closed today for cleaning"
+          }
+        ]
+      },
+      {
+        "id": "v1-p1-8",
+        "part": 1,
+        "speakers": [
+          {
+            "name": "Lan",
+            "gender": "female"
+          },
+          {
+            "name": "Duc",
+            "gender": "male"
+          }
+        ],
+        "lines": [
+          {
+            "speaker": "Lan",
+            "text": "How do you usually get to the university, Duc? By bus?"
+          },
+          {
+            "speaker": "Duc",
+            "text": "I used to, but it took nearly an hour. Since March I've been cycling. It's only twenty-five minutes, and I save money too."
+          }
+        ],
+        "questions": [
+          {
+            "id": "v1-l08",
+            "type": "choice",
+            "prompt": "How does Duc travel to the university now?",
+            "options": ["By motorbike", "By bus", "On foot", "By bicycle"],
+            "answers": ["By bicycle"],
+            "explanation": "He took the bus before March; now he cycles.",
+            "evidence": "Since March I've been cycling."
+          }
+        ]
+      },
+      {
+        "id": "v1-p2-1",
+        "part": 2,
+        "speakers": [
+          {
+            "name": "Sarah",
+            "gender": "female"
+          },
+          {
+            "name": "Minh",
+            "gender": "male"
+          }
+        ],
+        "lines": [
+          {
+            "speaker": "Sarah",
+            "text": "Minh, have you got a minute? We need to plan our presentation for Dr Phuong's class. It's due next Friday."
+          },
+          {
+            "speaker": "Minh",
+            "text": "Sure. I've been thinking about it. Since our topic is how local businesses can cut plastic waste, we really need some real examples from Da Nang."
+          },
+          {
+            "speaker": "Sarah",
+            "text": "Exactly. Actually, there's a small grocery shop near my apartment that stopped giving out plastic bags last year. I could interview the owner and ask how her customers reacted."
+          },
+          {
+            "speaker": "Minh",
+            "text": "That's a great idea. Then I'll put the slides together and find some figures on how much plastic the city collects every month."
+          },
+          {
+            "speaker": "Sarah",
+            "text": "Good. What do you think about showing a video? I found a documentary about ocean pollution that's really powerful."
+          },
+          {
+            "speaker": "Minh",
+            "text": "Hmm, I'm not sure. We only have ten minutes in total, and a video of five minutes would take half of our time. Maybe we could show a short clip of about thirty seconds instead."
+          },
+          {
+            "speaker": "Sarah",
+            "text": "Fair enough. I'll look for the most important part. Shall we meet to put everything together?"
+          },
+          {
+            "speaker": "Minh",
+            "text": "How about Monday morning?"
+          },
+          {
+            "speaker": "Sarah",
+            "text": "I have a lab class then. Tuesday at four would be better, in the library on the second floor."
+          },
+          {
+            "speaker": "Minh",
+            "text": "Tuesday at four is fine. I'll book one of the group study rooms."
+          }
+        ],
+        "questions": [
+          {
+            "id": "v1-l09",
+            "type": "choice",
+            "prompt": "What is the presentation about?",
+            "options": [
+              "The history of a grocery shop in Da Nang",
+              "Ocean pollution around the world",
+              "How the city collects its rubbish",
+              "How local businesses can reduce plastic waste"
+            ],
+            "answers": ["How local businesses can reduce plastic waste"],
+            "explanation": "Minh names the topic early in the conversation.",
+            "evidence": "our topic is how local businesses can cut plastic waste"
+          },
+          {
+            "id": "v1-l10",
+            "type": "choice",
+            "prompt": "What will Sarah do for the presentation?",
+            "options": [
+              "Interview a shop owner",
+              "Find figures on plastic waste",
+              "Book a study room",
+              "Make the slides"
+            ],
+            "answers": ["Interview a shop owner"],
+            "explanation": "Sarah offers to interview the owner of the grocery shop.",
+            "evidence": "I could interview the owner and ask how her customers reacted."
+          },
+          {
+            "id": "v1-l11",
+            "type": "choice",
+            "prompt": "Why does Minh not want to show the whole documentary?",
+            "options": [
+              "It is not about plastic",
+              "It would use too much of their time",
+              "The teacher does not allow videos",
+              "Its sound quality is poor"
+            ],
+            "answers": ["It would use too much of their time"],
+            "explanation": "A five-minute video would take half of their ten minutes.",
+            "evidence": "a video of five minutes would take half of our time"
+          },
+          {
+            "id": "v1-l12",
+            "type": "choice",
+            "prompt": "When will they meet?",
+            "options": [
+              "On Tuesday afternoon",
+              "On Monday afternoon",
+              "On Tuesday morning",
+              "On Monday morning"
+            ],
+            "answers": ["On Tuesday afternoon"],
+            "explanation": "Sarah has a lab class on Monday morning and suggests Tuesday at four.",
+            "evidence": "Tuesday at four would be better, in the library on the second floor."
+          }
+        ]
+      },
+      {
+        "id": "v1-p2-2",
+        "part": 2,
+        "speakers": [
+          {
+            "name": "Receptionist",
+            "gender": "female"
+          },
+          {
+            "name": "Mr Long",
+            "gender": "male"
+          }
+        ],
+        "lines": [
+          {
+            "speaker": "Receptionist",
+            "text": "Good morning, Riverside Hotel Hoi An. How can I help you?"
+          },
+          {
+            "speaker": "Mr Long",
+            "text": "Good morning. I booked a family room for three nights from the twelfth of June, and I'd like to change the dates if possible."
+          },
+          {
+            "speaker": "Receptionist",
+            "text": "Of course. Could I have your name, please?"
+          },
+          {
+            "speaker": "Mr Long",
+            "text": "Long, Nguyen Van Long. The problem is that my daughter's final exam has been moved to the twelfth, so we can't leave home until the next day."
+          },
+          {
+            "speaker": "Receptionist",
+            "text": "I see. So you'd like to arrive on the thirteenth and still stay three nights, leaving on the sixteenth?"
+          },
+          {
+            "speaker": "Mr Long",
+            "text": "That's right. And one more thing: my son is joining us now, so we'll need an extra bed in the room."
+          },
+          {
+            "speaker": "Receptionist",
+            "text": "No problem. An extra bed costs two hundred thousand dong per night, and breakfast for him is included."
+          },
+          {
+            "speaker": "Mr Long",
+            "text": "That's reasonable. Do you also offer a shuttle from Da Nang airport?"
+          },
+          {
+            "speaker": "Receptionist",
+            "text": "We do, but it's only free for guests staying four nights or more. For shorter stays it's three hundred and fifty thousand dong each way."
+          },
+          {
+            "speaker": "Mr Long",
+            "text": "Then a taxi will probably be cheaper for us. We'll take one."
+          },
+          {
+            "speaker": "Receptionist",
+            "text": "All right. I'll send you a new confirmation by email within an hour."
+          }
+        ],
+        "questions": [
+          {
+            "id": "v1-l13",
+            "type": "choice",
+            "prompt": "Why does Mr Long want to change his booking?",
+            "options": [
+              "He wants to stay longer in Hoi An",
+              "His flight has been cancelled",
+              "The family room is too small",
+              "His daughter has an exam on the day they planned to arrive"
+            ],
+            "answers": ["His daughter has an exam on the day they planned to arrive"],
+            "explanation": "The exam was moved to the twelfth, their first night.",
+            "evidence": "my daughter's final exam has been moved to the twelfth"
+          },
+          {
+            "id": "v1-l14",
+            "type": "choice",
+            "prompt": "On which day will the family leave the hotel?",
+            "options": ["13 June", "15 June", "16 June", "12 June"],
+            "answers": ["16 June"],
+            "explanation": "They arrive on the thirteenth and stay three nights.",
+            "evidence": "leaving on the sixteenth"
+          },
+          {
+            "id": "v1-l15",
+            "type": "choice",
+            "prompt": "What is true about the extra bed?",
+            "options": [
+              "It is free for children",
+              "It is only for stays of four nights",
+              "It costs 200,000 dong a night, with breakfast for the boy",
+              "It must be booked by email"
+            ],
+            "answers": ["It costs 200,000 dong a night, with breakfast for the boy"],
+            "explanation": "The receptionist gives the price and says breakfast is included.",
+            "evidence": "An extra bed costs two hundred thousand dong per night, and breakfast for him is included."
+          },
+          {
+            "id": "v1-l16",
+            "type": "choice",
+            "prompt": "How will the family probably get to the hotel from the airport?",
+            "options": [
+              "By the hotel's free shuttle",
+              "By bus",
+              "By the hotel's paid shuttle",
+              "By taxi"
+            ],
+            "answers": ["By taxi"],
+            "explanation": "The shuttle is not free for a three-night stay, so a taxi is cheaper.",
+            "evidence": "Then a taxi will probably be cheaper for us."
+          }
+        ]
+      },
+      {
+        "id": "v1-p2-3",
+        "part": 2,
+        "speakers": [
+          {
+            "name": "Ha",
+            "gender": "female"
+          },
+          {
+            "name": "Peter",
+            "gender": "male"
+          }
+        ],
+        "lines": [
+          {
+            "speaker": "Ha",
+            "text": "Peter, did you read the director's email about the new working plan?"
+          },
+          {
+            "speaker": "Peter",
+            "text": "Yes, I did. From next month we can work from home two days a week. I think it's excellent news."
+          },
+          {
+            "speaker": "Ha",
+            "text": "Really? Why are you so keen on it?"
+          },
+          {
+            "speaker": "Peter",
+            "text": "Well, I spend about an hour and a half on the road every day. Working from home twice a week would give me three extra hours to spend with my kids."
+          },
+          {
+            "speaker": "Ha",
+            "text": "That makes sense. But I'm a bit worried. When half the team is at home, it's much harder to solve problems quickly. Last year, when we tried it during the flood season, simple questions took days to answer by email."
+          },
+          {
+            "speaker": "Peter",
+            "text": "That's true, but we have the new chat system now. It's much faster than email."
+          },
+          {
+            "speaker": "Ha",
+            "text": "Maybe. I'd also miss having lunch with everyone. For me, the office isn't only a place to work."
+          },
+          {
+            "speaker": "Peter",
+            "text": "I understand. What if we asked the manager to let our whole team choose the same office days? Then we'd all be together on, say, Tuesdays and Thursdays."
+          },
+          {
+            "speaker": "Ha",
+            "text": "Now that's a good compromise. Let's write to her this afternoon."
+          }
+        ],
+        "questions": [
+          {
+            "id": "v1-l17",
+            "type": "choice",
+            "prompt": "What does the new plan allow staff to do?",
+            "options": [
+              "Work from home two days a week",
+              "Take extra days off in the flood season",
+              "Choose their own lunch break",
+              "Start work later in the morning"
+            ],
+            "answers": ["Work from home two days a week"],
+            "explanation": "Peter explains the plan at the start.",
+            "evidence": "From next month we can work from home two days a week."
+          },
+          {
+            "id": "v1-l18",
+            "type": "choice",
+            "prompt": "Why does Peter like the plan?",
+            "options": [
+              "He will have more time with his children",
+              "He finds the office too noisy",
+              "He prefers the new chat system",
+              "He wants to save money on lunch"
+            ],
+            "answers": ["He will have more time with his children"],
+            "explanation": "Not travelling twice a week gives him three hours with his kids.",
+            "evidence": "would give me three extra hours to spend with my kids"
+          },
+          {
+            "id": "v1-l19",
+            "type": "choice",
+            "prompt": "What problem does Ha remember from last year?",
+            "options": [
+              "Many staff could not get to the office",
+              "Questions took a long time to answer",
+              "The chat system often stopped working",
+              "The team had too many meetings"
+            ],
+            "answers": ["Questions took a long time to answer"],
+            "explanation": "During the flood season simple questions took days by email.",
+            "evidence": "simple questions took days to answer by email"
+          },
+          {
+            "id": "v1-l20",
+            "type": "choice",
+            "prompt": "What do the speakers decide to do?",
+            "options": [
+              "Work from home on Tuesdays and Thursdays",
+              "Ask the manager to give the team the same office days",
+              "Have lunch together once a week",
+              "Refuse the new working plan"
+            ],
+            "answers": ["Ask the manager to give the team the same office days"],
+            "explanation": "Ha accepts Peter's idea and they will write to the manager.",
+            "evidence": "What if we asked the manager to let our whole team choose the same office days?"
+          }
+        ]
+      },
+      {
+        "id": "v1-p3-1",
+        "part": 3,
+        "speakers": [
+          {
+            "name": "Lecturer",
+            "gender": "female"
+          }
+        ],
+        "lines": [
+          {
+            "speaker": "Lecturer",
+            "text": "Good morning, everyone. Today I'd like to talk about something many of you feel every summer: the urban heat island. This is the name scientists give to the way cities stay warmer than the countryside around them, especially at night."
+          },
+          {
+            "speaker": "Lecturer",
+            "text": "So why does this happen? The first reason is the materials we build with. Roads, car parks and dark roofs absorb sunlight during the day and then release that heat slowly after sunset. That's why a city street can still feel warm at midnight."
+          },
+          {
+            "speaker": "Lecturer",
+            "text": "The second reason is that cities have fewer trees and less open water. In the countryside, plants cool the air by releasing water through their leaves, a bit like sweating. When we replace fields with concrete, we lose this natural air conditioning."
+          },
+          {
+            "speaker": "Lecturer",
+            "text": "Third, cities produce their own heat. Every car engine and every air conditioner pushes warm air into the street. In fact, the more we use air conditioners to escape the heat, the hotter the streets outside become."
+          },
+          {
+            "speaker": "Lecturer",
+            "text": "Why does this matter? Hot nights are dangerous for health, because the body has no chance to recover from the heat of the day. Elderly people who live alone are most at risk, as they may not notice the danger or ask for help in time."
+          },
+          {
+            "speaker": "Lecturer",
+            "text": "Heat also costs money. When temperatures rise, electricity use climbs, and power cuts become more likely just when people need cooling the most."
+          },
+          {
+            "speaker": "Lecturer",
+            "text": "The good news is that there are practical solutions. One of the cheapest is the cool roof: a roof painted white or a light colour, which reflects sunlight instead of absorbing it. Buildings with cool roofs stay cooler inside, so families spend less on air conditioning."
+          },
+          {
+            "speaker": "Lecturer",
+            "text": "Trees are another answer, but they have to be planted in the right places. A tree in a distant park helps far less than a row of trees along a busy street, where people actually walk and wait for buses. And because trees take many years to grow, the planting needs to begin now, not when the problem is worse."
+          },
+          {
+            "speaker": "Lecturer",
+            "text": "Next week, we'll look at how some cities in Southeast Asia have started to include these ideas in their planning rules."
+          }
+        ],
+        "questions": [
+          {
+            "id": "v1-l21",
+            "type": "choice",
+            "prompt": "What is the lecture mainly about?",
+            "options": [
+              "How air conditioners work",
+              "How to plan parks in Southeast Asia",
+              "Why cities are warmer than the countryside and what can be done",
+              "Why summers are getting longer"
+            ],
+            "answers": ["Why cities are warmer than the countryside and what can be done"],
+            "explanation": "The lecturer defines the urban heat island, then gives causes, effects and solutions.",
+            "evidence": "the way cities stay warmer than the countryside around them"
+          },
+          {
+            "id": "v1-l22",
+            "type": "choice",
+            "prompt": "Why do dark surfaces keep cities warm at night?",
+            "options": [
+              "They take heat from car engines",
+              "They store the sun's heat and release it after sunset",
+              "They stop the wind from blowing",
+              "They reflect sunlight onto buildings"
+            ],
+            "answers": ["They store the sun's heat and release it after sunset"],
+            "explanation": "Roads and dark roofs absorb sunlight by day and release it slowly.",
+            "evidence": "absorb sunlight during the day and then release that heat slowly after sunset"
+          },
+          {
+            "id": "v1-l23",
+            "type": "choice",
+            "prompt": "Who does the lecturer say is most in danger on hot nights?",
+            "options": [
+              "Families without air conditioning",
+              "Young children at school",
+              "People who work outdoors",
+              "Older people who live on their own"
+            ],
+            "answers": ["Older people who live on their own"],
+            "explanation": "Elderly people living alone may not notice the danger or ask for help.",
+            "evidence": "Elderly people who live alone are most at risk"
+          },
+          {
+            "id": "v1-l24",
+            "type": "choice",
+            "prompt": "What is the main benefit of a cool roof?",
+            "options": [
+              "It keeps the building cooler and lowers cooling costs",
+              "It collects rainwater for plants",
+              "It is easier to clean than a dark roof",
+              "It produces electricity from sunlight"
+            ],
+            "answers": ["It keeps the building cooler and lowers cooling costs"],
+            "explanation": "Cool roofs reflect sunlight, so homes need less air conditioning.",
+            "evidence": "Buildings with cool roofs stay cooler inside, so families spend less on air conditioning."
+          },
+          {
+            "id": "v1-l25",
+            "type": "choice",
+            "prompt": "What does the lecturer say about planting trees?",
+            "options": [
+              "Parks far from the centre are the best places for them",
+              "They grow too slowly to be worth planting",
+              "They are less useful than cool roofs",
+              "They should line busy streets, and planting should start soon"
+            ],
+            "answers": ["They should line busy streets, and planting should start soon"],
+            "explanation": "Trees help most where people walk, and they take years to grow.",
+            "evidence": "a row of trees along a busy street"
+          }
+        ]
+      },
+      {
+        "id": "v1-p3-2",
+        "part": 3,
+        "speakers": [
+          {
+            "name": "Host",
+            "gender": "male"
+          },
+          {
+            "name": "Ms Kim",
+            "gender": "female"
+          }
+        ],
+        "lines": [
+          {
+            "speaker": "Host",
+            "text": "Welcome back to Weekend Talk. My guest today is Ms Kim, who runs a library on wheels in the Mekong Delta. Ms Kim, how did it all begin?"
+          },
+          {
+            "speaker": "Ms Kim",
+            "text": "Well, I was a primary school teacher for twenty years, and I noticed that many of my pupils had no books at home at all. So, four years ago, a few friends and I collected about three hundred books, put them in an old minibus and drove to the nearest village."
+          },
+          {
+            "speaker": "Host",
+            "text": "And how big is the library now?"
+          },
+          {
+            "speaker": "Ms Kim",
+            "text": "We have just over five thousand books, and the bus visits twelve villages, each one every two weeks. When we arrive, the children choose books to take home, and we also run reading games, because we want reading to feel like play, not homework."
+          },
+          {
+            "speaker": "Host",
+            "text": "Do the children really read the books they take home?"
+          },
+          {
+            "speaker": "Ms Kim",
+            "text": "Most of them do. Some return their books with drawings of the stories inside, and we keep those drawings in a folder on the bus. Honestly, they are my favourite part of the job."
+          },
+          {
+            "speaker": "Host",
+            "text": "That sounds wonderful. What has been the biggest difficulty?"
+          },
+          {
+            "speaker": "Ms Kim",
+            "text": "Honestly, the roads. In the rainy season some village roads turn to mud, and the bus simply can't get through. On those days we carry boxes of books by boat instead, which takes much longer."
+          },
+          {
+            "speaker": "Host",
+            "text": "And how do you pay for everything, the fuel and the repairs?"
+          },
+          {
+            "speaker": "Ms Kim",
+            "text": "At first we paid ourselves, which wasn't sustainable. Now three local businesses cover the cost of fuel, and in return we paint their names on the side of the bus. Parents often tell us they choose those shops because of the library."
+          },
+          {
+            "speaker": "Host",
+            "text": "What are your plans for the future?"
+          },
+          {
+            "speaker": "Ms Kim",
+            "text": "We'd like to train teenagers from the villages as volunteer readers. Older children reading to younger ones is the best way to make a library belong to the community. We'll start with ten volunteers in September."
+          }
+        ],
+        "questions": [
+          {
+            "id": "v1-l26",
+            "type": "choice",
+            "prompt": "Why did Ms Kim start the library?",
+            "options": [
+              "She wanted to use her old minibus",
+              "Her school library had closed",
+              "Many of her pupils had no books at home",
+              "The villagers asked her for help"
+            ],
+            "answers": ["Many of her pupils had no books at home"],
+            "explanation": "As a teacher she saw that her pupils had no books at home.",
+            "evidence": "many of my pupils had no books at home at all"
+          },
+          {
+            "id": "v1-l27",
+            "type": "choice",
+            "prompt": "How often does the bus visit each village?",
+            "options": ["Every week", "Every two weeks", "Only in the dry season", "Every month"],
+            "answers": ["Every two weeks"],
+            "explanation": "Twelve villages are visited, each one every two weeks.",
+            "evidence": "each one every two weeks"
+          },
+          {
+            "id": "v1-l28",
+            "type": "choice",
+            "prompt": "What happens when the village roads are muddy?",
+            "options": [
+              "The books are taken by boat",
+              "The visits are cancelled",
+              "The children come to the town",
+              "The bus uses another road"
+            ],
+            "answers": ["The books are taken by boat"],
+            "explanation": "When the bus cannot get through, the team carries the books by boat.",
+            "evidence": "we carry boxes of books by boat instead"
+          },
+          {
+            "id": "v1-l29",
+            "type": "choice",
+            "prompt": "How is the fuel paid for now?",
+            "options": [
+              "Local businesses pay in return for advertising",
+              "The government pays",
+              "Parents pay a small fee",
+              "Ms Kim and her friends pay"
+            ],
+            "answers": ["Local businesses pay in return for advertising"],
+            "explanation": "Three businesses pay for fuel and their names are painted on the bus.",
+            "evidence": "Now three local businesses cover the cost of fuel, and in return we paint their names on the side of the bus."
+          },
+          {
+            "id": "v1-l30",
+            "type": "choice",
+            "prompt": "What will Ms Kim start in September?",
+            "options": [
+              "A library building in the town",
+              "Training teenagers to read to younger children",
+              "A second library bus",
+              "Visits to more villages"
+            ],
+            "answers": ["Training teenagers to read to younger children"],
+            "explanation": "The plan is to train village teenagers as volunteer readers.",
+            "evidence": "We'll start with ten volunteers in September."
+          }
+        ]
+      },
+      {
+        "id": "v1-p3-3",
+        "part": 3,
+        "speakers": [
+          {
+            "name": "Lecturer",
+            "gender": "male"
+          }
+        ],
+        "lines": [
+          {
+            "speaker": "Lecturer",
+            "text": "Thank you for coming. Exams are only a month away, so this afternoon I want to talk about a tool most students ignore when they prepare: sleep."
+          },
+          {
+            "speaker": "Lecturer",
+            "text": "Many of you probably believe that the more hours you study, the more you'll remember. So, the night before an exam, you stay up until three in the morning reading your notes. Unfortunately, the research suggests this is one of the least effective ways to learn."
+          },
+          {
+            "speaker": "Lecturer",
+            "text": "Here's why. When you learn something new, the memory is fragile at first. It's during sleep, especially deep sleep early in the night, that the brain replays what you learned and moves it into long-term storage. Without enough sleep, much of that day's learning simply fades."
+          },
+          {
+            "speaker": "Lecturer",
+            "text": "In a typical experiment, two groups of students learn the same list of words in the evening. One group sleeps normally; the other stays awake. The next day, the group that slept remembers clearly more, even though both groups spent exactly the same time studying."
+          },
+          {
+            "speaker": "Lecturer",
+            "text": "So what does this mean for you in practice? First, spread your studying over several days. Shorter sessions with sleep in between work better than one long session, because each night gives your brain a chance to store what you've covered."
+          },
+          {
+            "speaker": "Lecturer",
+            "text": "Second, use the hour before bed for a quick review rather than new material. Going over key points just before sleeping seems to help the brain decide what is worth keeping."
+          },
+          {
+            "speaker": "Lecturer",
+            "text": "Third, if you feel sleepy during the day, a short nap of about twenty minutes can refresh your attention. Longer naps, though, can leave you feeling heavy and make it harder to sleep at night."
+          },
+          {
+            "speaker": "Lecturer",
+            "text": "Finally, a word about the night before the exam. You won't learn a whole subject in one evening, so protect your sleep. A rested mind recalls information faster and makes fewer careless mistakes."
+          }
+        ],
+        "questions": [
+          {
+            "id": "v1-l31",
+            "type": "choice",
+            "prompt": "What is the speaker's main purpose?",
+            "options": [
+              "To warn students about using phones at night",
+              "To show students how sleep can help them learn",
+              "To explain how to fall asleep faster",
+              "To describe different kinds of exams"
+            ],
+            "answers": ["To show students how sleep can help them learn"],
+            "explanation": "He introduces sleep as a study tool and gives advice on it.",
+            "evidence": "I want to talk about a tool most students ignore when they prepare: sleep."
+          },
+          {
+            "id": "v1-l32",
+            "type": "choice",
+            "prompt": "According to the speaker, what happens during deep sleep?",
+            "options": [
+              "Students dream about their exams",
+              "The brain forgets unimportant words",
+              "The brain replays new learning and stores it",
+              "The body recovers from exercise"
+            ],
+            "answers": ["The brain replays new learning and stores it"],
+            "explanation": "Deep sleep moves the day's learning into long-term storage.",
+            "evidence": "the brain replays what you learned and moves it into long-term storage"
+          },
+          {
+            "id": "v1-l33",
+            "type": "choice",
+            "prompt": "What did the experiment show?",
+            "options": [
+              "Students who studied longer remembered more",
+              "Both groups remembered the same number of words",
+              "Students who slept after learning remembered more",
+              "People learn better in the evening"
+            ],
+            "answers": ["Students who slept after learning remembered more"],
+            "explanation": "Both groups studied for the same time, but the group that slept remembered more.",
+            "evidence": "the group that slept remembers clearly more"
+          },
+          {
+            "id": "v1-l34",
+            "type": "choice",
+            "prompt": "What does the speaker recommend for the hour before bed?",
+            "options": [
+              "Reviewing the main points",
+              "Taking a short nap",
+              "Doing some exercise",
+              "Learning new material"
+            ],
+            "answers": ["Reviewing the main points"],
+            "explanation": "He suggests a quick review rather than new material.",
+            "evidence": "use the hour before bed for a quick review rather than new material"
+          },
+          {
+            "id": "v1-l35",
+            "type": "choice",
+            "prompt": "What does the speaker say about long naps?",
+            "options": [
+              "They can make it harder to sleep at night",
+              "They improve attention for several hours",
+              "They should be taken just before an exam",
+              "They are better than short naps"
+            ],
+            "answers": ["They can make it harder to sleep at night"],
+            "explanation": "Only short naps of about twenty minutes are recommended.",
+            "evidence": "make it harder to sleep at night"
+          }
+        ]
+      }
+    ],
+    "reading": [
+      {
+        "id": "v1-r1",
+        "title": "Fixing Things Together",
+        "text": "On the first Sunday of every month, a small community hall in Ha Noi's Dong Da district fills with an unusual mix of sounds: the buzz of a sewing machine, the click of screwdrivers and plenty of laughter. People arrive carrying broken fans, rice cookers, torn jackets and bicycles with flat tyres. They are not here to buy anything new. They are here for the Repair Cafe, where volunteers fix broken things for free.\n\nThe cafe was started three years ago by Mr Hung, a retired engineer who could not bear to see his neighbours throw away items that needed only a small repair. 'Most things don't really die,' he says. 'They just need someone who knows where to look.' The idea of repair cafes first appeared in the Netherlands more than a decade ago, and it has since spread to thousands of towns around the world. Mr Hung read about it online and decided to try it in his own neighbourhood.\n\nThere is one important rule: owners must stay with their item while it is being repaired. This is not because the volunteers are worried about theft. Instead, the cafe aims to teach people how to look after their belongings. 'If you watch me change a fuse once, next time you can do it yourself,' explains Thu, a university student who volunteers at the electronics table. Many visitors who first came with a broken item now return as volunteers themselves.\n\nNot every repair is successful. Some modern devices are designed in a way that makes them very difficult to open, and spare parts can be expensive or impossible to find. Volunteers estimate that they manage to fix about two out of every three items brought in. When something cannot be saved, they explain why and suggest where it can be recycled.\n\nFor many regular visitors, however, the repairs are only part of the attraction. While they wait, people drink tea, share snacks and chat with neighbours they had never met before. An elderly woman who brings her old radio almost every month admits that it rarely needs fixing. 'I come for the company,' she says with a smile.\n\nThe organisers believe the cafe sends a wider message. In a world where it is often cheaper to replace than to repair, they want to show that fixing things saves money, reduces waste and builds stronger communities. Next year, Mr Hung hopes to open a second cafe on the other side of the city, and he is already training a new team of volunteers to run it.",
+        "questions": [
+          {
+            "id": "v1-r01",
+            "type": "choice",
+            "prompt": "What is the passage mainly about?",
+            "options": [
+              "A shop that sells second-hand electrical goods",
+              "A monthly event where volunteers repair people's broken things",
+              "A campaign to recycle old devices",
+              "A training course for young engineers"
+            ],
+            "answers": ["A monthly event where volunteers repair people's broken things"],
+            "explanation": "The first paragraph introduces the Repair Cafe and what happens there.",
+            "evidence": "They are here for the Repair Cafe, where volunteers fix broken things for free."
+          },
+          {
+            "id": "v1-r02",
+            "type": "choice",
+            "prompt": "Why did Mr Hung start the Repair Cafe?",
+            "options": [
+              "He had worked at a repair cafe in the Netherlands",
+              "He wanted to earn money after he retired",
+              "He did not like seeing neighbours throw away things that were easy to fix",
+              "His neighbours asked him to teach engineering"
+            ],
+            "answers": [
+              "He did not like seeing neighbours throw away things that were easy to fix"
+            ],
+            "explanation": "Paragraph 2 gives his reason.",
+            "evidence": "could not bear to see his neighbours throw away items that needed only a small repair"
+          },
+          {
+            "id": "v1-r03",
+            "type": "choice",
+            "prompt": "According to paragraph 2, where did the idea of repair cafes begin?",
+            "options": [
+              "At a university",
+              "In the Netherlands",
+              "In many towns at the same time",
+              "In Ha Noi"
+            ],
+            "answers": ["In the Netherlands"],
+            "explanation": "The idea first appeared in the Netherlands and then spread.",
+            "evidence": "The idea of repair cafes first appeared in the Netherlands more than a decade ago"
+          },
+          {
+            "id": "v1-r04",
+            "type": "choice",
+            "prompt": "Why must owners stay with their items?",
+            "options": [
+              "So that they learn how to take care of their things",
+              "Because items might be stolen",
+              "Because there is no space to store the items",
+              "Because they have to pay before they leave"
+            ],
+            "answers": ["So that they learn how to take care of their things"],
+            "explanation": "The rule is not about theft; it is about teaching people.",
+            "evidence": "the cafe aims to teach people how to look after their belongings"
+          },
+          {
+            "id": "v1-r05",
+            "type": "choice",
+            "prompt": "The word 'belongings' in paragraph 3 is closest in meaning to",
+            "options": ["neighbours", "possessions", "relatives", "habits"],
+            "answers": ["possessions"],
+            "explanation": "Belongings are the things a person owns.",
+            "evidence": "how to look after their belongings"
+          },
+          {
+            "id": "v1-r06",
+            "type": "choice",
+            "prompt": "What can be inferred about some visitors?",
+            "options": [
+              "They never come back after their first visit",
+              "They later help other people with repairs",
+              "They pay the volunteers privately",
+              "They prefer to buy new devices"
+            ],
+            "answers": ["They later help other people with repairs"],
+            "explanation": "Some people who came with a broken item now volunteer.",
+            "evidence": "Many visitors who first came with a broken item now return as volunteers themselves."
+          },
+          {
+            "id": "v1-r07",
+            "type": "choice",
+            "prompt": "According to paragraph 4, why are some items hard to repair?",
+            "options": [
+              "The owners bring the wrong tools",
+              "Some are difficult to open and their parts are hard to find",
+              "The cafe does not accept electronic items",
+              "The volunteers do not have enough time"
+            ],
+            "answers": ["Some are difficult to open and their parts are hard to find"],
+            "explanation": "Modern devices can be hard to open, and spare parts may be expensive or unavailable.",
+            "evidence": "Some modern devices are designed in a way that makes them very difficult to open"
+          },
+          {
+            "id": "v1-r08",
+            "type": "choice",
+            "prompt": "About what share of the items do the volunteers manage to fix?",
+            "options": ["Half", "Two in three", "Almost all", "One in three"],
+            "answers": ["Two in three"],
+            "explanation": "The volunteers' own estimate is given in paragraph 4.",
+            "evidence": "they manage to fix about two out of every three items brought in"
+          },
+          {
+            "id": "v1-r09",
+            "type": "choice",
+            "prompt": "Why does the elderly woman come to the cafe almost every month?",
+            "options": [
+              "She sells snacks to visitors",
+              "Her radio breaks very often",
+              "She volunteers at the electronics table",
+              "She enjoys being with other people there"
+            ],
+            "answers": ["She enjoys being with other people there"],
+            "explanation": "Her radio rarely needs fixing; she comes for the company.",
+            "evidence": "'I come for the company,' she says with a smile."
+          },
+          {
+            "id": "v1-r10",
+            "type": "choice",
+            "prompt": "The word 'it' in the last paragraph refers to",
+            "options": ["a second cafe", "the first cafe", "the city", "a new team"],
+            "answers": ["a second cafe"],
+            "explanation": "Mr Hung is training volunteers to run the second cafe.",
+            "evidence": "he is already training a new team of volunteers to run it"
+          }
+        ]
+      },
+      {
+        "id": "v1-r2",
+        "title": "Green Walls Against the Sea",
+        "text": "Along the coast of southern Vietnam, a narrow strip of forest stands between the sea and thousands of farms and homes. These are mangroves: trees that can grow in salty water, with roots that rise above the mud like the legs of a table. For centuries, coastal communities have depended on them for fish, crabs and firewood. Today, scientists increasingly see them as something more valuable still: a natural defence against storms and rising seas.\n\nThe secret lies in those tangled roots. When waves enter a mangrove forest, they lose energy as they pass between thousands of roots and trunks. Studies in several countries have found that even a belt of mangroves a few hundred metres wide can greatly reduce the height of waves before they reach the land behind it. The roots also trap mud carried by the water, so over time the forest floor can rise, helping the coast keep pace with the sea.\n\nMangroves are valuable in other ways too. Many fish and shellfish spend the early part of their lives among the roots, where they are protected from larger predators. This makes the forests important nurseries for the fishing industry far beyond the coast itself. In addition, mangrove soils store large amounts of carbon, which means that protecting them helps to slow climate change.\n\nDespite these benefits, large areas of mangrove forest across Southeast Asia were cleared during the second half of the twentieth century. Some were destroyed by war, while many others were cut down to make room for shrimp ponds, which promised quick profits. In many places, the profits did not last: disease spread through the crowded ponds, and coastlines without trees began to wash away.\n\nIn recent decades, governments and local groups across the region, including in Vietnam, have planted millions of young mangrove trees. The results, however, have been mixed. Experts point out that planting is not simply a matter of putting seedlings in the mud. If the wrong species is chosen, or trees are planted too low on the shore where the water is too deep, most of them die within a year. Projects are far more successful when they first restore the natural flow of water and then let young trees spread on their own.\n\nPerhaps the most important factor is the involvement of local people. Where families are allowed to collect crabs and honey from a healthy forest, they have a strong reason to protect it. Where they are simply told to keep out, illegal cutting often continues. The lesson from the coast is clear: a forest is most likely to survive when the people who live beside it also benefit from it.",
+        "questions": [
+          {
+            "id": "v1-r11",
+            "type": "choice",
+            "prompt": "Which of the following best states the main idea of the passage?",
+            "options": [
+              "Shrimp farming is the most profitable business in Southeast Asia",
+              "Mangroves are difficult to grow in salty water",
+              "Mangroves protect coasts and bring other benefits, but restoring them needs care",
+              "Coastal communities should move away from the sea"
+            ],
+            "answers": [
+              "Mangroves protect coasts and bring other benefits, but restoring them needs care"
+            ],
+            "explanation": "The passage moves from the value of mangroves to how they were lost and how to restore them.",
+            "evidence": "a natural defence against storms and rising seas"
+          },
+          {
+            "id": "v1-r12",
+            "type": "choice",
+            "prompt": "According to paragraph 2, how do mangroves reduce the power of waves?",
+            "options": [
+              "They make the water shallower by drinking it",
+              "Their leaves block the wind",
+              "They push waves back out to sea",
+              "Waves lose energy as they move through roots and trunks"
+            ],
+            "answers": ["Waves lose energy as they move through roots and trunks"],
+            "explanation": "The roots and trunks take energy from the waves.",
+            "evidence": "they lose energy as they pass between thousands of roots and trunks"
+          },
+          {
+            "id": "v1-r13",
+            "type": "choice",
+            "prompt": "The word 'tangled' in paragraph 2 is closest in meaning to",
+            "options": ["recently grown", "easily broken", "twisted together", "very long"],
+            "answers": ["twisted together"],
+            "explanation": "Roots that grow into each other are tangled.",
+            "evidence": "The secret lies in those tangled roots."
+          },
+          {
+            "id": "v1-r14",
+            "type": "choice",
+            "prompt": "Why are mangrove forests described as 'nurseries'?",
+            "options": [
+              "Schools take children there on trips",
+              "Young fish and shellfish grow up safely there",
+              "People grow young trees there to sell",
+              "They are planted near hospitals"
+            ],
+            "answers": ["Young fish and shellfish grow up safely there"],
+            "explanation": "Fish and shellfish spend their early lives among the roots.",
+            "evidence": "Many fish and shellfish spend the early part of their lives among the roots"
+          },
+          {
+            "id": "v1-r15",
+            "type": "choice",
+            "prompt": "According to paragraph 3, protecting mangrove soils can help to",
+            "options": [
+              "stop disease in shrimp ponds",
+              "make sea water less salty",
+              "slow climate change",
+              "raise the price of fish"
+            ],
+            "answers": ["slow climate change"],
+            "explanation": "The soils store carbon.",
+            "evidence": "protecting them helps to slow climate change"
+          },
+          {
+            "id": "v1-r16",
+            "type": "choice",
+            "prompt": "Why were many mangrove forests cut down?",
+            "options": [
+              "To make room for shrimp ponds",
+              "To use the wood for houses",
+              "To build roads along the coast",
+              "To stop the spread of disease"
+            ],
+            "answers": ["To make room for shrimp ponds"],
+            "explanation": "Paragraph 4 names war and, more often, shrimp ponds.",
+            "evidence": "many others were cut down to make room for shrimp ponds"
+          },
+          {
+            "id": "v1-r17",
+            "type": "choice",
+            "prompt": "What happened in many places after the forests were cleared?",
+            "options": [
+              "Fishing improved",
+              "Shrimp farms made lasting profits",
+              "The coast began to wash away",
+              "More mangroves grew back naturally"
+            ],
+            "answers": ["The coast began to wash away"],
+            "explanation": "Disease hit the ponds and treeless coasts washed away.",
+            "evidence": "coastlines without trees began to wash away"
+          },
+          {
+            "id": "v1-r18",
+            "type": "choice",
+            "prompt": "According to paragraph 5, why do many replanting projects fail?",
+            "options": [
+              "The wrong species or the wrong place on the shore is chosen",
+              "Young trees are eaten by crabs",
+              "There is not enough money for seedlings",
+              "Local people pull up the young trees"
+            ],
+            "answers": ["The wrong species or the wrong place on the shore is chosen"],
+            "explanation": "Wrong species or trees planted too low on the shore die within a year.",
+            "evidence": "If the wrong species is chosen, or trees are planted too low on the shore"
+          },
+          {
+            "id": "v1-r19",
+            "type": "choice",
+            "prompt": "The word 'it' in the last paragraph refers to",
+            "options": ["honey", "illegal cutting", "the coast", "a healthy forest"],
+            "answers": ["a healthy forest"],
+            "explanation": "Families protect the forest they collect crabs and honey from.",
+            "evidence": "they have a strong reason to protect it"
+          },
+          {
+            "id": "v1-r20",
+            "type": "choice",
+            "prompt": "What does the writer suggest is the key to protecting mangroves?",
+            "options": [
+              "Building walls along the coast",
+              "Making sure local people benefit from the forest",
+              "Planting as many trees as possible",
+              "Keeping local people out of the forest"
+            ],
+            "answers": ["Making sure local people benefit from the forest"],
+            "explanation": "The last sentence states the lesson.",
+            "evidence": "a forest is most likely to survive when the people who live beside it also benefit from it"
+          }
+        ]
+      },
+      {
+        "id": "v1-r3",
+        "title": "Why We Put Things Off",
+        "text": "Almost everyone has done it: the report is due tomorrow, yet you find yourself cleaning your desk, answering messages or watching just one more video. For a long time, procrastination was seen as a simple matter of laziness or poor time management. The usual advice was to buy a better planner, set stricter deadlines and try harder. Yet for many people, these solutions do not work, and recent research suggests why.\n\nAccording to a growing number of psychologists, procrastination is less about time than about feelings. When a task makes us feel anxious, bored or unsure of ourselves, our brain looks for a quick way to feel better. Putting the task off provides exactly that: an immediate sense of relief. The problem is that the relief is temporary, while the task remains. Later, when the deadline comes closer, the stress returns, often stronger than before.\n\nSeen in this way, procrastination is a strategy for managing emotions, even if it is a poor one. This explains why intelligent, hard-working people are not immune to it. In fact, people who set very high standards for themselves may be especially likely to delay starting, because the fear of producing imperfect work makes the first step feel threatening.\n\nIf the cause is emotional, the solution must be emotional too. One approach that researchers recommend is to make the first step so small that it no longer feels frightening. Instead of 'write the report', the task becomes 'open the file and write one sentence'. Once people begin, they often find that the task is less unpleasant than they had imagined, and they continue working.\n\nAnother surprising strategy is self-forgiveness. In one well-known study, students who forgave themselves for putting off revision before a first exam procrastinated less before the next one. Blaming yourself, it seems, only adds to the negative feelings that caused the delay in the first place, making the cycle more likely to repeat.\n\nFinally, it helps to think about the person you will be in the future. People tend to imagine their future selves almost as strangers, which makes it easy to leave them with unpleasant tasks. Picturing how you will feel tomorrow morning, tired and rushed or relieved and prepared, can make the cost of delay feel real today.\n\nNone of this means that planners and deadlines are useless. But they work best when they are combined with an honest understanding of why we avoid certain tasks. Procrastination, after all, is not a character flaw to be punished. It is a habit that can be changed.",
+        "questions": [
+          {
+            "id": "v1-r21",
+            "type": "choice",
+            "prompt": "How was procrastination traditionally explained?",
+            "options": [
+              "As something that cannot be changed",
+              "As a problem of intelligent people",
+              "As a way of managing strong feelings",
+              "As laziness or poor time management"
+            ],
+            "answers": ["As laziness or poor time management"],
+            "explanation": "The first paragraph gives the old view.",
+            "evidence": "procrastination was seen as a simple matter of laziness or poor time management"
+          },
+          {
+            "id": "v1-r22",
+            "type": "choice",
+            "prompt": "According to paragraph 2, why do people put tasks off?",
+            "options": [
+              "Because they enjoy working under pressure",
+              "To have more time to plan",
+              "Because the deadline is still far away",
+              "To get a quick feeling of relief"
+            ],
+            "answers": ["To get a quick feeling of relief"],
+            "explanation": "Delaying a task that makes us anxious brings immediate relief.",
+            "evidence": "Putting the task off provides exactly that: an immediate sense of relief."
+          },
+          {
+            "id": "v1-r23",
+            "type": "choice",
+            "prompt": "The word 'temporary' in paragraph 2 is closest in meaning to",
+            "options": ["strong", "pleasant", "short-lasting", "unexpected"],
+            "answers": ["short-lasting"],
+            "explanation": "The relief does not last, while the task remains.",
+            "evidence": "The problem is that the relief is temporary, while the task remains."
+          },
+          {
+            "id": "v1-r24",
+            "type": "choice",
+            "prompt": "Why might people with very high standards be especially likely to procrastinate?",
+            "options": [
+              "They are afraid their work will not be perfect",
+              "They prefer to work at night",
+              "They have too many tasks",
+              "They do not care about deadlines"
+            ],
+            "answers": ["They are afraid their work will not be perfect"],
+            "explanation": "The fear of imperfect work makes starting feel threatening.",
+            "evidence": "the fear of producing imperfect work makes the first step feel threatening"
+          },
+          {
+            "id": "v1-r25",
+            "type": "choice",
+            "prompt": "The phrase 'immune to' in paragraph 3 is closest in meaning to",
+            "options": ["interested in", "protected from", "responsible for", "worried about"],
+            "answers": ["protected from"],
+            "explanation": "Not immune to it means it can still happen to them.",
+            "evidence": "This explains why intelligent, hard-working people are not immune to it."
+          },
+          {
+            "id": "v1-r26",
+            "type": "choice",
+            "prompt": "What does the example 'open the file and write one sentence' show?",
+            "options": [
+              "Making the first step very small",
+              "Setting a strict deadline",
+              "Asking someone else for help",
+              "Rewarding yourself after work"
+            ],
+            "answers": ["Making the first step very small"],
+            "explanation": "It turns a big task into a first step too small to be frightening.",
+            "evidence": "make the first step so small that it no longer feels frightening"
+          },
+          {
+            "id": "v1-r27",
+            "type": "choice",
+            "prompt": "What did the study of students find?",
+            "options": [
+              "Students who forgave themselves procrastinated less later",
+              "Students who planned carefully got higher marks",
+              "Students who blamed themselves studied harder",
+              "Students procrastinated more before the second exam"
+            ],
+            "answers": ["Students who forgave themselves procrastinated less later"],
+            "explanation": "Self-forgiveness after the first exam meant less delay before the next one.",
+            "evidence": "students who forgave themselves for putting off revision before a first exam procrastinated less before the next one"
+          },
+          {
+            "id": "v1-r28",
+            "type": "choice",
+            "prompt": "According to paragraph 6, why is it easy to leave unpleasant tasks for later?",
+            "options": [
+              "People forget their deadlines",
+              "People see their future selves almost as strangers",
+              "People prefer to work in groups",
+              "People have more energy in the morning"
+            ],
+            "answers": ["People see their future selves almost as strangers"],
+            "explanation": "If your future self feels like a stranger, leaving them the task is easy.",
+            "evidence": "People tend to imagine their future selves almost as strangers"
+          },
+          {
+            "id": "v1-r29",
+            "type": "choice",
+            "prompt": "What is the writer's view of planners and deadlines?",
+            "options": [
+              "They are completely useless",
+              "They help when combined with understanding why we avoid tasks",
+              "They are the only real solution",
+              "They make procrastination worse"
+            ],
+            "answers": ["They help when combined with understanding why we avoid tasks"],
+            "explanation": "The last paragraph says they work best together with an honest understanding.",
+            "evidence": "they work best when they are combined with an honest understanding of why we avoid certain tasks"
+          },
+          {
+            "id": "v1-r30",
+            "type": "choice",
+            "prompt": "What is the main purpose of the passage?",
+            "options": [
+              "To criticise people who procrastinate",
+              "To report the results of one exam",
+              "To explain procrastination as an emotional habit and how to change it",
+              "To advertise a new kind of planner"
+            ],
+            "answers": ["To explain procrastination as an emotional habit and how to change it"],
+            "explanation": "The passage replaces the old view with an emotional one and gives strategies.",
+            "evidence": "It is a habit that can be changed."
+          }
+        ]
+      },
+      {
+        "id": "v1-r4",
+        "title": "The First Bowl",
+        "text": "The alarm had not yet rung when Ngan heard the scrape of a stool in the kitchen below. It was half past three. Through the thin wall she could hear her grandmother moving with the slow certainty of someone who had done the same thing every morning for forty years: the lid of the big pot, the hiss of the gas, the knife against the board.\n\nNgan had been back in Hue for only two days. After five years in Melbourne, her own childhood bedroom felt borrowed, as if she were a guest who had stayed a little too long. Her suitcase was still open on the floor. She had told her friends she was coming home; now she was no longer sure the word fitted.\n\nShe went downstairs. Her grandmother did not look up. 'You'll be tired later,' was all she said, and she pushed a basket of herbs across the table. Ngan began picking the leaves from the stems, the way she had as a girl, but her fingers had forgotten the rhythm. Her grandmother watched for a moment, then took a handful and showed her once, without a word, how to twist the stem so the leaves came away whole.\n\nBy five, the street outside had begun to wake. A motorbike coughed into life; somewhere a radio played the morning news. They carried the pot to the stall on the corner, and the first customers arrived as if they had been waiting in the dark: a cyclo driver, two nurses finishing the night shift, a schoolboy with his shirt buttoned wrongly. Her grandmother greeted each of them by name and asked after their families. With Ngan she had exchanged perhaps twenty words.\n\nIt hurt more than Ngan expected. In Melbourne she had imagined this return many times: the tears, the questions, the long conversations. Instead there was only work, and the steam rising between them like a curtain.\n\nThen, just before the sun came over the rooftops, her grandmother did something strange. She filled a bowl more carefully than any other, adding extra slices of beef and the softest piece of pork, and set it in front of the empty stool beside the pot. When Ngan reached to take it to a customer, her grandmother stopped her hand.\n\n'Not that one,' she said. 'The first bowl is never sold.'\n\nNgan remembered then. When she was small, the first bowl had always gone to her grandfather, who used to sit on that same stool reading the newspaper aloud to anyone who would listen. After he died, she had assumed the habit had died with him.\n\n'Who is it for now?' she asked.\n\nHer grandmother wiped her hands on her apron and, for the first time that morning, looked straight at her. 'Sit down,' she said. 'It's getting cold.'\n\nNgan sat. The soup was too hot, and her eyes filled, and she told herself it was the chilli.",
+        "questions": [
+          {
+            "id": "v1-r31",
+            "type": "choice",
+            "prompt": "At what time did Ngan hear her grandmother in the kitchen?",
+            "options": [
+              "Just before sunrise",
+              "At five o'clock",
+              "At half past three",
+              "When her alarm rang"
+            ],
+            "answers": ["At half past three"],
+            "explanation": "The second sentence gives the time.",
+            "evidence": "It was half past three."
+          },
+          {
+            "id": "v1-r32",
+            "type": "choice",
+            "prompt": "The phrase 'slow certainty' in paragraph 1 suggests that the grandmother",
+            "options": [
+              "was not sure what to do first",
+              "was trying not to wake Ngan",
+              "was ill and moved with difficulty",
+              "knew her morning routine perfectly"
+            ],
+            "answers": ["knew her morning routine perfectly"],
+            "explanation": "She had done the same things every morning for forty years.",
+            "evidence": "moving with the slow certainty of someone who had done the same thing every morning for forty years"
+          },
+          {
+            "id": "v1-r33",
+            "type": "choice",
+            "prompt": "How did Ngan feel in Hue at first?",
+            "options": [
+              "Completely at home",
+              "Excited to see her friends",
+              "Like a guest who did not quite belong",
+              "Angry with her grandmother"
+            ],
+            "answers": ["Like a guest who did not quite belong"],
+            "explanation": "Her old bedroom felt borrowed, and 'home' no longer seemed the right word.",
+            "evidence": "her own childhood bedroom felt borrowed, as if she were a guest who had stayed a little too long"
+          },
+          {
+            "id": "v1-r34",
+            "type": "choice",
+            "prompt": "What does the grandmother do when Ngan has trouble with the herbs?",
+            "options": [
+              "She tells her to go back to bed",
+              "She takes the job away from her",
+              "She shows her the right way without speaking",
+              "She laughs at her mistakes"
+            ],
+            "answers": ["She shows her the right way without speaking"],
+            "explanation": "She demonstrates once, without a word.",
+            "evidence": "showed her once, without a word, how to twist the stem so the leaves came away whole"
+          },
+          {
+            "id": "v1-r35",
+            "type": "choice",
+            "prompt": "The word 'rhythm' in paragraph 3 is closest in meaning to",
+            "options": ["speed limit", "strength", "regular pattern of movement", "song"],
+            "answers": ["regular pattern of movement"],
+            "explanation": "Her fingers no longer knew the regular movement of the job.",
+            "evidence": "her fingers had forgotten the rhythm"
+          },
+          {
+            "id": "v1-r36",
+            "type": "choice",
+            "prompt": "What does paragraph 4 show about the grandmother?",
+            "options": [
+              "She only serves her regular customers",
+              "She is too busy to talk to anyone",
+              "She prefers her customers to Ngan",
+              "She knows her customers well and cares about them"
+            ],
+            "answers": ["She knows her customers well and cares about them"],
+            "explanation": "She greets each customer by name and asks about their families.",
+            "evidence": "Her grandmother greeted each of them by name and asked after their families."
+          },
+          {
+            "id": "v1-r37",
+            "type": "choice",
+            "prompt": "Why was Ngan hurt?",
+            "options": [
+              "She burned herself on the pot",
+              "The customers ignored her",
+              "Her friends did not visit her",
+              "Her grandmother had hardly spoken to her"
+            ],
+            "answers": ["Her grandmother had hardly spoken to her"],
+            "explanation": "The grandmother talked warmly to customers but barely to Ngan.",
+            "evidence": "With Ngan she had exchanged perhaps twenty words."
+          },
+          {
+            "id": "v1-r38",
+            "type": "choice",
+            "prompt": "In paragraph 5, the steam is compared to a curtain because it",
+            "options": [
+              "seemed to separate Ngan and her grandmother",
+              "showed that the soup was ready",
+              "kept the food warm",
+              "hid the stall from customers"
+            ],
+            "answers": ["seemed to separate Ngan and her grandmother"],
+            "explanation": "A curtain hangs between people; the steam stands for the distance between them.",
+            "evidence": "the steam rising between them like a curtain"
+          },
+          {
+            "id": "v1-r39",
+            "type": "choice",
+            "prompt": "Who used to receive the first bowl of the day?",
+            "options": [
+              "The cyclo driver",
+              "The first customer",
+              "Ngan's grandfather",
+              "The grandmother herself"
+            ],
+            "answers": ["Ngan's grandfather"],
+            "explanation": "Ngan remembers the habit from her childhood.",
+            "evidence": "the first bowl had always gone to her grandfather"
+          },
+          {
+            "id": "v1-r40",
+            "type": "choice",
+            "prompt": "What is suggested at the end of the story?",
+            "options": [
+              "The grandmother wants Ngan to work at the stall",
+              "Ngan's grandfather is coming back",
+              "Ngan does not like spicy food",
+              "The grandmother shows her love by giving Ngan the first bowl"
+            ],
+            "answers": ["The grandmother shows her love by giving Ngan the first bowl"],
+            "explanation": "The bowl kept for the person she loves most is now given to Ngan.",
+            "evidence": "'Sit down,' she said. 'It's getting cold.'"
+          }
+        ]
+      }
+    ],
+    "writing": {
+      "task1": {
+        "context": "You have recently joined the English club at your university. Your friend Mark, who lives in Australia, has sent you an email. Read part of his email below.",
+        "source": "I was really happy to hear that you've joined an English club! I'd love to know more about it. How often does the club meet, and what do you usually do there? Which activity have you enjoyed most so far?\n\nBy the way, I'm thinking of starting a Vietnamese language club at my college next term, but I'm not sure how to make people come regularly. Have you got any advice?\n\nWrite back soon!",
+        "prompt": "Write an email to reply to Mark. You should write at least 120 words. You do not need to include your name or addresses.",
+        "minWords": 120
+      },
+      "task2": {
+        "context": "Read the following text from an article about online learning.",
+        "source": "Online courses now allow anyone with an internet connection to study with top teachers without leaving home. Some people believe that, in the future, traditional classrooms will no longer be necessary.",
+        "prompt": "Write an essay to an educated reader to discuss the advantages and disadvantages of online learning, and say whether you think it can replace learning in a classroom. Include reasons and any relevant examples to support your answer. You should write at least 250 words.",
+        "minWords": 250
+      }
+    },
+    "speaking": {
+      "part1": [
+        {
+          "topic": "your free time",
+          "questions": [
+            "What do you usually do in your free time?",
+            "Do you prefer spending your free time alone or with other people? Why?",
+            "Is there a new hobby you would like to try in the future?"
+          ]
+        },
+        {
+          "topic": "shopping",
+          "questions": [
+            "How often do you go shopping?",
+            "Do you prefer shopping online or in shops? Why?",
+            "What was the last thing you bought for someone else?"
+          ]
+        }
+      ],
+      "part2": {
+        "situation": "A group of friends is planning a weekend trip to celebrate the end of the school year. Three places have been suggested.",
+        "options": [
+          "camping in a national park",
+          "visiting a big city with museums and shopping centres",
+          "staying at a beach resort"
+        ],
+        "question": "Which do you think is the best choice? Explain why, and say why you did not choose the other two."
+      },
+      "part3": {
+        "topic": "Learning a foreign language is easier for children than for adults.",
+        "ideas": ["the way young brains develop", "time to practise", "fear of making mistakes"],
+        "followUps": [
+          "At what age do you think children should start learning a foreign language? Why?",
+          "Should language lessons focus more on speaking or on grammar? Why?",
+          "Do you think translation apps will make learning foreign languages unnecessary in the future?"
+        ]
+      }
+    }
+  }
+]

@@ -41,6 +41,8 @@ public class ApiFactory : WebApplicationFactory<Program>
             services.AddSingleton<IAnswerer>(new FakeAnswerer());
             services.RemoveAll<IWritingGrader>();
             services.AddSingleton<IWritingGrader>(new FakeWritingGrader());
+            services.RemoveAll<IVstepGrader>();
+            services.AddSingleton<IVstepGrader>(new FakeVstepGrader());
             services.RemoveAll<IWordFiller>();
             services.AddSingleton<IWordFiller>(new FakeWordFiller());
             services.RemoveAll<IExaminer>();
