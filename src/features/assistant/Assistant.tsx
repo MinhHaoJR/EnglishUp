@@ -21,9 +21,9 @@ const starters: { skill: IconName; label: [string, string]; question: [string, s
     ],
   },
   {
-    skill: 'reading',
-    label: ['Bài đọc', 'Reading'],
-    question: ['Vì sao Linh đổi thói quen buổi sáng?', 'Why did Linh change her morning routine?'],
+    skill: 'speaking',
+    label: ['Giao tiếp', 'Communication'],
+    question: ['Gọi món ở nhà hàng nói thế nào?', 'What do I say when ordering at a restaurant?'],
   },
   {
     skill: 'writing',

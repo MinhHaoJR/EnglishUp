@@ -6,7 +6,7 @@ import { Notice } from '../../components/shared';
 import SkillIcon, { type IconName } from '../../components/SkillIcon';
 import { ApiError, useAuth } from '../../services/auth';
 import {
-  ask,
+  askStream,
   fetchConversation,
   MAX_QUESTION_LENGTH,
   sourcePath,
@@ -72,7 +72,7 @@ const suggestions: [IconName, string, string][] = [
     '"routine" và "habit" khác nhau thế nào?',
     'How are "routine" and "habit" different?',
   ],
-  ['reading', 'Mai muốn mua quà sinh nhật cho ai?', 'Who is Mai buying a birthday gift for?'],
+  ['speaking', 'Gọi món ở nhà hàng nói thế nào?', 'What do I say when ordering at a restaurant?'],
   [
     'writing',
     'Làm sao viết email mời bạn đi chơi?',
@@ -85,6 +85,7 @@ export function useChat(onAsked?: () => void) {
   const email = useAuth((state) => state.email);
   const [current, setCurrent] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [streaming, setStreaming] = useState('');
   const [question, setQuestion] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<number | null>(null);
@@ -104,6 +105,7 @@ export function useChat(onAsked?: () => void) {
     stopTutor();
     setCurrent(null);
     setMessages([]);
+    setStreaming('');
     setError(null);
   }
 
@@ -112,12 +114,14 @@ export function useChat(onAsked?: () => void) {
     stopTutor();
     setCurrent(null);
     setMessages([]);
+    setStreaming('');
     setError(null);
     setLeft(null);
   }, [email]);
 
   async function open(id: string) {
     stopTutor();
+    setStreaming('');
     setError(null);
     try {
       setMessages(await fetchConversation(id));
@@ -132,6 +136,7 @@ export function useChat(onAsked?: () => void) {
     if (!clean || busy) return;
     stopTutor();
     setQuestion('');
+    setStreaming('');
     setBusy(true);
     setError(null);
     const now = new Date().toISOString();
@@ -140,7 +145,10 @@ export function useChat(onAsked?: () => void) {
       { role: 'user', content: clean, createdAt: now, citations: [] },
     ]);
     try {
-      const reply = await ask(clean, current);
+      const reply = await askStream(clean, current, {
+        onDelta: (piece) => setStreaming((prev) => prev + piece),
+      });
+      setStreaming('');
       setMessages((list) => [
         ...list,
         { role: 'assistant', content: reply.answer, createdAt: now, citations: reply.citations },
@@ -149,6 +157,7 @@ export function useChat(onAsked?: () => void) {
       setLeft(reply.questionsLeft);
       onAsked?.();
     } catch (e) {
+      setStreaming('');
       // The question was not saved on the server, so remove it from the log and restore it unless the learner already typed something else.
       setMessages((list) => list.slice(0, -1));
       setQuestion((draft) => (draft.trim() ? draft : clean));
@@ -161,6 +170,7 @@ export function useChat(onAsked?: () => void) {
   return {
     current,
     messages,
+    streaming,
     question,
     setQuestion,
     busy,
@@ -778,7 +788,7 @@ export function ChatPanel({
   const scroller = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const sendRef = useRef<HTMLButtonElement>(null);
-  const { messages, busy, error, left, question, autoRead, setQuestion } = chat;
+  const { messages, busy, streaming, error, left, question, autoRead, setQuestion } = chat;
 
   const [speakingIndex, setSpeakingIndex] = useState<number | null>(null);
   const [tutorVoice, setTutorVoice] = useState<string | null>(readTutorVoice);
@@ -963,9 +973,9 @@ export function ChatPanel({
 
   // Follow the newest message; an empty chat stays at the top, where Tom and the suggestions are.
   useEffect(() => {
-    if (!messages.length && !busy && error === null) return;
+    if (!messages.length && !busy && !streaming && error === null) return;
     scroller.current?.scrollTo?.({ top: scroller.current.scrollHeight });
-  }, [messages.length, busy, error]);
+  }, [messages.length, busy, streaming, error]);
 
   // Grow the box up to 112px with its text, back to one line with no scrollbar once empty.
   useEffect(() => {
@@ -1218,8 +1228,8 @@ export function ChatPanel({
                 <strong>{bi('Trợ giảng Tom', 'Tutor Tom')}</strong>
                 <p>
                   {bi(
-                    'Hỏi mình về từ vựng, bài đọc, bài nghe và đề viết trong EnglishUp. Mỗi câu trả lời đều kèm nguồn bài học.',
-                    "Ask me about EnglishUp's vocabulary, readings, listening scripts and writing tasks. Every answer cites its lesson.",
+                    'Hỏi mình về từ vựng, giao tiếp, bài học, trang web EnglishUp hoặc cả câu hỏi ngoài web.',
+                    'Ask me about vocabulary, communication, lessons, the EnglishUp website, or broader questions.',
                   )}
                 </p>
               </div>
@@ -1324,14 +1334,22 @@ export function ChatPanel({
             <li className="chat-row assistant">
               <TutorAvatar size={28} busy />
               <div className="chat-stack">
-                <p className="bubble typing">
-                  <span className="sr-only">
-                    {bi('Đang tìm trong bài học…', 'Searching the lessons…')}
-                  </span>
-                  <i aria-hidden="true" />
-                  <i aria-hidden="true" />
-                  <i aria-hidden="true" />
-                </p>
+                {streaming ? (
+                  bubbles(streaming).map((part, j, arr) => (
+                    <p key={j} className={j === arr.length - 1 ? 'bubble streaming' : 'bubble'}>
+                      {part}
+                    </p>
+                  ))
+                ) : (
+                  <p className="bubble typing">
+                    <span className="sr-only">
+                      {bi('Đang tìm trong bài học…', 'Searching the lessons…')}
+                    </span>
+                    <i aria-hidden="true" />
+                    <i aria-hidden="true" />
+                    <i aria-hidden="true" />
+                  </p>
+                )}
               </div>
             </li>
           )}

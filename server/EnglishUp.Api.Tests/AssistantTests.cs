@@ -1,7 +1,11 @@
 using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Runtime.CompilerServices;
+using System.Text.Json;
 using EnglishUp.Api.Data;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace EnglishUp.Api.Tests;
@@ -10,6 +14,7 @@ namespace EnglishUp.Api.Tests;
 public class FakeAnswerer : IAnswerer
 {
     public string Answer { get; set; } = "Routine nghĩa là thói quen hằng ngày [1]. Xem thêm [2][2][9].";
+    public IReadOnlyList<string>? StreamChunks { get; set; }
     public HttpStatusCode? Failure { get; set; }
     public IReadOnlyList<ChatTurn> LastTurns { get; private set; } = [];
     public string LastSystem { get; private set; } = "";
@@ -19,6 +24,23 @@ public class FakeAnswerer : IAnswerer
         if (Failure is { } status) throw new HttpRequestException("fake", null, status);
         (LastSystem, LastTurns) = (system, turns);
         return Task.FromResult(Answer);
+    }
+
+    public async IAsyncEnumerable<string> StreamAnswerAsync(string system, IReadOnlyList<ChatTurn> turns,
+        [EnumeratorCancellation] CancellationToken ct = default)
+    {
+        if (Failure is { } status) throw new HttpRequestException("fake", null, status);
+        (LastSystem, LastTurns) = (system, turns);
+        if (StreamChunks is { Count: > 0 } chunks)
+        {
+            foreach (var chunk in chunks)
+            {
+                await Task.Yield();
+                yield return chunk;
+            }
+            yield break;
+        }
+        yield return Answer;
     }
 }
 
@@ -226,11 +248,176 @@ public class AssistantTests : IClassFixture<ApiFactory>
         {
             var response = await client.PostAsJsonAsync("/api/assistant/ask", new { question = "What does routine mean?" });
             Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+
+            using var streamRequest = new HttpRequestMessage(HttpMethod.Post, "/api/assistant/ask")
+            {
+                Content = JsonContent.Create(new { question = "What does routine mean?" }),
+            };
+            streamRequest.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("text/event-stream"));
+            var streamResponse = await client.SendAsync(streamRequest);
+            Assert.Equal(HttpStatusCode.ServiceUnavailable, streamResponse.StatusCode);
         }
         finally
         {
             Answerer.Failure = null;
         }
         Assert.Empty((await client.GetFromJsonAsync<List<ConversationSummary>>("/api/assistant/conversations"))!);
+    }
+
+    [Fact]
+    public async Task Ask_StreamsSseEventsAndPersistsReply_WhenTextEventStreamIsAccepted()
+    {
+        var client = await factory.SignedInClient();
+        Answerer.StreamChunks = ["Routine ", "là thói quen ", "[1]."];
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/assistant/ask")
+            {
+                Content = JsonContent.Create(new { question = "routine" }),
+            };
+            request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("text/event-stream"));
+            var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead);
+            response.EnsureSuccessStatusCode();
+            Assert.Equal("text/event-stream", response.Content.Headers.ContentType?.MediaType);
+            var body = await response.Content.ReadAsStringAsync();
+            Assert.Contains("event: meta\n", body);
+            Assert.Contains("event: delta\ndata: {\"text\":\"Routine \"}", body);
+            Assert.Contains("event: delta\ndata: {\"text\":\"là thói quen \"}", body);
+            Assert.Contains("event: delta\ndata: {\"text\":\"[1].\"}", body);
+            Assert.Contains("event: done\n", body);
+
+            var doneLine = body.Split('\n').Last(l => l.StartsWith("data: ", StringComparison.Ordinal));
+            var reply = JsonSerializer.Deserialize<AssistantReply>(doneLine["data: ".Length..],
+                new JsonSerializerOptions(JsonSerializerDefaults.Web))!;
+            Assert.Equal("Routine là thói quen [1].", reply.Answer);
+            Assert.Equal(Assistant.DailyQuestions - 1, reply.QuestionsLeft);
+            Assert.Equal([1], reply.Citations.Select(c => c.N));
+
+            var saved = await client.GetFromJsonAsync<List<MessageDto>>($"/api/assistant/conversations/{reply.ConversationId}");
+            Assert.Equal(["routine", "Routine là thói quen [1]."], saved!.Select(m => m.Content));
+        }
+        finally
+        {
+            Answerer.StreamChunks = null;
+        }
+    }
+
+    private sealed class SseGeminiHandler(string sseBody) : HttpMessageHandler
+    {
+        public int Calls { get; private set; }
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            Calls++;
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(sseBody, System.Text.Encoding.UTF8, "text/event-stream"),
+            });
+        }
+    }
+
+    [Fact]
+    public async Task GeminiAnswerer_StreamsNonThoughtDeltasAndCachesSingleTurnReplies()
+    {
+        const string sse = """
+            data: {"candidates":[{"content":{"parts":[{"thought":true,"text":"internal plan"}]}}]}
+
+            data: {"candidates":[{"content":{"parts":[{"text":"Chào "}]}}]}
+
+            data: {"candidates":[{"content":{"parts":[{"text":"bạn [1]."}]}}]}
+
+            data: [DONE]
+            """;
+        var handler = new SseGeminiHandler(sse);
+        var config = new ConfigurationBuilder()
+            .AddInMemoryCollection([KeyValuePair.Create("Gemini:ApiKey", (string?)"test-key")])
+            .Build();
+        var cache = new AssistantAnswerCache();
+        var answerer = new GeminiAnswerer(new HttpClient(handler), config, cache);
+        List<ChatTurn> singleTurn = [new("user", "Sources:\n[1] (guide) Hello\n\nQuestion: Xin chào")];
+
+        var parts = new List<string>();
+        await foreach (var delta in answerer.StreamAnswerAsync("system", singleTurn))
+            parts.Add(delta);
+        Assert.Equal(["Chào ", "bạn [1]."], parts);
+        Assert.Equal(1, handler.Calls);
+
+        // Identical single-turn prompt hits cache without another Gemini HTTP call.
+        var cachedAnswer = await answerer.AnswerAsync("system", singleTurn);
+        Assert.Equal("Chào bạn [1].", cachedAnswer);
+        Assert.Equal(1, handler.Calls);
+
+        // Multi-turn follow-up bypasses the single-turn cache.
+        List<ChatTurn> multiTurn = [.. singleTurn, new("model", cachedAnswer), new("user", "Cảm ơn")];
+        var followUpParts = new List<string>();
+        await foreach (var delta in answerer.StreamAnswerAsync("system", multiTurn))
+            followUpParts.Add(delta);
+        Assert.Equal(["Chào ", "bạn [1]."], followUpParts);
+        Assert.Equal(2, handler.Calls);
+    }
+
+    [Fact]
+    public async Task ShortYesNoReplies_SkipRagSearch_AndKeepConversationHistory()
+    {
+        var client = await factory.SignedInClient();
+        var embedder = (FakeEmbedder)factory.Services.GetRequiredService<IEmbedder>();
+        var first = await Ask(client, "Cách trả lời Yes No tiếng Anh?");
+        var callsAfterFirst = embedder.Calls;
+
+        Answerer.Answer = "Tốt lắm! Ví dụ: Do you like tea? — Yes, I do.";
+        try
+        {
+            var second = await Ask(client, "Có!", first.ConversationId);
+            Assert.Equal(callsAfterFirst, embedder.Calls);
+            Assert.Empty(second.Citations);
+            Assert.Equal(["user", "model", "user"], Answerer.LastTurns.Select(t => t.Role));
+            Assert.Equal("Có!", Answerer.LastTurns[^1].Text);
+        }
+        finally
+        {
+            Answerer.Answer = "Routine nghĩa là thói quen hằng ngày [1]. Xem thêm [2][2][9].";
+        }
+    }
+
+    [Fact]
+    public async Task Ask_RepliesInstantly_ForGreetingsAndExactGuides_WithoutCallingGemini()
+    {
+        var client = await factory.SignedInClient();
+        var embedder = (FakeEmbedder)factory.Services.GetRequiredService<IEmbedder>();
+        var callsBefore = embedder.Calls;
+
+        Answerer.Failure = HttpStatusCode.InternalServerError;
+        try
+        {
+            var hello = await Ask(client, "Xin chào");
+            Assert.Equal(callsBefore, embedder.Calls);
+            Assert.EndsWith(" [1]", hello.Answer, StringComparison.Ordinal);
+            var helloCitation = Assert.Single(hello.Citations);
+            Assert.Equal(("guide", "g-hello"), (helloCitation.SourceType, helloCitation.SourceId));
+
+            using var streamRequest = new HttpRequestMessage(HttpMethod.Post, "/api/assistant/ask")
+            {
+                Content = JsonContent.Create(new { question = "What do I say when ordering at a restaurant?" }),
+            };
+            streamRequest.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("text/event-stream"));
+            var streamResponse = await client.SendAsync(streamRequest, HttpCompletionOption.ResponseHeadersRead);
+            streamResponse.EnsureSuccessStatusCode();
+            Assert.Equal("text/event-stream", streamResponse.Content.Headers.ContentType?.MediaType);
+            var body = await streamResponse.Content.ReadAsStringAsync();
+            Assert.Contains("event: meta\n", body);
+            Assert.Contains("event: delta\n", body);
+            Assert.Contains("event: done\n", body);
+
+            var doneLine = body.Split('\n').Last(l => l.StartsWith("data: ", StringComparison.Ordinal));
+            var guideReply = JsonSerializer.Deserialize<AssistantReply>(doneLine["data: ".Length..],
+                new JsonSerializerOptions(JsonSerializerDefaults.Web))!;
+            Assert.Equal(callsBefore, embedder.Calls);
+            var guideCitation = Assert.Single(guideReply.Citations);
+            Assert.Equal(("guide", "g-p-restaurant"), (guideCitation.SourceType, guideCitation.SourceId));
+            Assert.Equal(Assistant.DailyQuestions - 2, guideReply.QuestionsLeft);
+        }
+        finally
+        {
+            Answerer.Failure = null;
+        }
     }
 }

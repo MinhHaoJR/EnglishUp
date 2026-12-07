@@ -606,6 +606,23 @@ html body :is(.chat-widget-panel, .tutor) .bubble.typing i {
   animation: chat-typing 1.15s infinite ease-in-out;
 }
 
+html body :is(.chat-widget-panel, .tutor) .chat-row.assistant .bubble.streaming::after {
+  content: '';
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 3px;
+  vertical-align: -0.15em;
+  background: var(--tutor-primary);
+  animation: chat-caret 0.9s steps(2, start) infinite;
+}
+
+@keyframes chat-caret {
+  to {
+    opacity: 0;
+  }
+}
+
 /* RAG Citation chips */
 html body :is(.chat-widget-panel, .tutor) .chat-row > .citations {
   display: flex;
@@ -1796,7 +1813,8 @@ html body .tutor .tutor-starters button > svg:last-child {
     transform: none;
   }
 
-  html body :is(.chat-widget-panel, .tutor) .bubble.typing i {
+  html body :is(.chat-widget-panel, .tutor) .bubble.typing i,
+  html body :is(.chat-widget-panel, .tutor) .chat-row.assistant .bubble.streaming::after {
     animation: none;
   }
 }

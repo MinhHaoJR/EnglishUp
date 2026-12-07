@@ -187,3 +187,68 @@ it('sends a starter question and shows the new chat as the open frame under Toda
     screen.queryByRole('heading', { name: 'Hôm nay bạn muốn hỏi gì?' }),
   ).not.toBeInTheDocument();
 });
+
+it('streams SSE deltas live and finishes with citations and remaining count', async () => {
+  let releaseSecondChunk!: () => void;
+  const secondGate = new Promise<void>((resolve) => {
+    releaseSecondChunk = resolve;
+  });
+  fetchMock.mockImplementation((path: string) => {
+    if (path === '/api/assistant/conversations') return Promise.resolve(json(conversations));
+    if (path === '/api/assistant/ask') {
+      const encoder = new TextEncoder();
+      const body = new ReadableStream<Uint8Array>({
+        async start(controller) {
+          controller.enqueue(
+            encoder.encode(
+              `event: meta\ndata: ${JSON.stringify({ conversationId, questionsLeft: 18 })}\n\n` +
+                'event: delta\ndata: {"text":"Gọi món: "}\n\n',
+            ),
+          );
+          await secondGate;
+          controller.enqueue(
+            encoder.encode(
+              'event: delta\ndata: {"text":"Could I see the menu? [1]."}\n\n' +
+                `event: done\ndata: ${JSON.stringify({
+                  conversationId,
+                  answer: 'Gọi món: Could I see the menu? [1].',
+                  citations: [
+                    {
+                      n: 1,
+                      sourceType: 'guide',
+                      sourceId: 'g-p-restaurant',
+                      title: 'Gọi món ở nhà hàng nói thế nào?',
+                      score: 0.91,
+                    },
+                  ],
+                  questionsLeft: 18,
+                })}\n\n`,
+            ),
+          );
+          controller.close();
+        },
+      });
+      return Promise.resolve(
+        new Response(body, {
+          status: 200,
+          headers: { 'Content-Type': 'text/event-stream; charset=utf-8' },
+        }),
+      );
+    }
+    return Promise.resolve(json({}, 404));
+  });
+
+  show();
+  await userEvent.click(screen.getByRole('button', { name: /Gọi món ở nhà hàng nói thế nào\?/ }));
+
+  // Live partial text appears before the final done payload arrives.
+  expect(await screen.findByText('Gọi món:')).toHaveClass('streaming');
+  releaseSecondChunk();
+  await waitFor(() =>
+    expect(screen.getByText('Gọi món: Could I see the menu? [1].')).not.toHaveClass('streaming'),
+  );
+  expect(screen.getByText('Còn 18 câu hỏi hôm nay')).toBeInTheDocument();
+  expect(
+    screen.getByRole('link', { name: 'Hướng dẫn EnglishUp: Gọi món ở nhà hàng nói thế nào?' }),
+  ).toBeInTheDocument();
+});

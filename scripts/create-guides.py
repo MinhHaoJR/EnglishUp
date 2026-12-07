@@ -1,11 +1,13 @@
-"""Writes src/data/guides.json: the AI tutor's guide, 260 entries: 55 about EnglishUp itself (2026-11-11,
+"""Writes src/data/guides.json: the AI tutor's guide, 350 entries: 55 about EnglishUp itself (2026-11-11,
 updated 2026-11-21 when the level test became the way in, 2026-12-03 for the bigger library, guest access
 and AI writing marks, 2026-12-04 for the path map with days and gates, the new Dashboard and the AI
 speaking test), 40 grammar mistakes Vietnamese learners often make and 20 study tips (2026-11-12), 40 confusing word pairs and 20 everyday situations with phrases
 (2026-11-18), 30 pronunciation entries and 25 on writing skills and IELTS Writing (2026-11-21, in
 guide_skills.py), then 30 more (2026-12-03): 5 about the app (MORE_APP below), 7 advanced grammar
 structures, 6 confusing word groups, 4 workplace situations, 3 pronunciation entries and 5 on writing,
-VSTEP included. All original. The 2026-12-03 batch comes last in the JSON, after every earlier one.
+VSTEP included, then 50 conversational and communication phrases (2026-12-06, in guide_communication.py),
+then 40 website, basic everyday communication and user Yes/No guides (2026-12-06, in guide_web_and_comm.py).
+All original. New batches go last in the JSON, after every earlier one.
 
 Each entry answers one thing learners ask the tutor: greetings and who the tutor is, what the app offers,
 the level test, the learning paths, how each practice page works, accounts and study habits. The facts
@@ -28,12 +30,12 @@ G = [
      "Hi! I'm Tom, EnglishUp's AI tutor. I can explain words, grammar and tenses, suggest lessons that suit you and show you how to use the app, such as the level test and the learning paths. What would you like to learn today?",
      ["chào", "hi", "hey", "chào bạn", "good morning", "chào buổi sáng", "alo"]),
     ("who-are-you", "greeting", "Bạn là ai?", "Who are you?",
-     "Mình là Tom, trợ giảng AI của EnglishUp, không phải giáo viên thật. Mình trả lời dựa trên chính các bài học, từ vựng và hướng dẫn trong app, và ghi số nguồn như [1] để bạn mở lại bài gốc. Câu trả lời của AI có thể sai, nên hãy đối chiếu với bài học khi cần.",
-     "I'm Tom, EnglishUp's AI tutor, not a human teacher. I answer from the app's own lessons, vocabulary and guide, and I mark sources like [1] so you can open the original lesson. AI answers can be wrong, so check them against the lesson when it matters.",
+     "Mình là Tom, trợ giảng AI của EnglishUp, không phải giáo viên thật. Mình ưu tiên trả lời dựa trên bài học, từ vựng và hướng dẫn của trang web kèm số nguồn như [1] để bạn mở lại bài gốc, và cũng có thể giải đáp các câu hỏi tiếng Anh mở rộng hoặc ngoài trang web.",
+     "I'm Tom, EnglishUp's AI tutor, not a human teacher. I answer from EnglishUp's own lessons, vocabulary and guides with source numbers like [1], and I can also help with broader English or general questions outside the website.",
      ["bạn tên gì", "giới thiệu bản thân", "introduce yourself", "what are you", "bạn là gì", "Tom là ai", "what is your name"]),
     ("what-can-you-do", "greeting", "Bạn có thể giúp gì cho tôi?", "What can you help me with?",
-     "Mình có thể: giải thích nghĩa và cách dùng từ; so sánh từ đồng nghĩa, trái nghĩa; giải thích cấu trúc câu, 13 thì và 133 câu hỏi ngữ pháp có lời giải; tìm bài đọc, bài nghe, bài nói, đề viết theo chủ đề hoặc trình độ; trả lời câu hỏi về nội dung bài học; hướng dẫn bài kiểm tra trình độ, lộ trình học, điểm và trò chơi. Mình chỉ dựa trên nội dung của EnglishUp, nên câu hỏi ngoài tiếng Anh mình sẽ không trả lời.",
-     "I can explain what words mean and how to use them; compare synonyms and antonyms; explain sentence patterns, the 13 tenses and 133 grammar questions with their explanations; find readings, listening lessons, speaking lessons and writing tasks by topic or level; answer questions about lesson content; and explain the level test, learning paths, points and games. I only use EnglishUp's content, so I won't answer questions outside English learning.",
+     "Mình có thể: giải thích từ vựng, đồng nghĩa/trái nghĩa, cấu trúc câu, 13 thì và câu hỏi ngữ pháp; dạy mẫu câu giao tiếp cơ bản, công sở và cách trả lời Có/Không; tìm bài đọc, nghe, nói, viết trong web; hướng dẫn sử dụng trang web EnglishUp và giải đáp các câu hỏi mở rộng ngoài trang web.",
+     "I can explain words, synonyms/antonyms, sentence patterns, 13 tenses and grammar questions; teach everyday, workplace communication and Yes/No replies; find lessons in the app; explain how the EnglishUp website works; and answer broader questions outside the website.",
      ["bạn làm được gì", "trợ giảng dùng để làm gì", "how can you help", "bạn hỗ trợ những gì"]),
     ("thanks", "greeting", "Cảm ơn bạn", "Thank you",
      "Không có gì! Chúc bạn học tốt. Khi nào cần giải thích thêm một từ, một thì hay muốn tìm bài luyện mới, cứ hỏi mình nhé.",
@@ -284,20 +286,24 @@ MORE_APP = [
 from guide_grammar import GRAMMAR, STUDY, ADVANCED_GRAMMAR  # noqa: E402
 from guide_words import WORDS, PHRASES, MORE_WORDS, WORK_PHRASES  # noqa: E402
 from guide_skills import PRONUNCIATION, WRITING, MORE_PRONUNCIATION, MORE_WRITING  # noqa: E402
+from guide_communication import COMMUNICATION_PHRASES  # noqa: E402
+from guide_web_and_comm import WEB_AND_BASIC_GUIDES  # noqa: E402
 
 G += GRAMMAR + STUDY + WORDS + PHRASES + PRONUNCIATION + WRITING
-# The 2026-12-03 batch follows all of the above in the JSON, so it goes last and the order never changes.
+# Newer batches follow all of the above in the JSON, so they go last and earlier order never changes.
 G += MORE_APP + ADVANCED_GRAMMAR + MORE_WORDS + WORK_PHRASES + MORE_PRONUNCIATION + MORE_WRITING
+G += COMMUNICATION_PHRASES + WEB_AND_BASIC_GUIDES
 
 
 def main():
     out = []
     for slug, category, qvi, qen, avi, aen, keywords in G:
         assert category in CATEGORIES, slug
+        assert len(qvi) + len(qen) + 3 < 180, slug
         assert len(avi.split()) <= 120 and len(aen.split()) <= 120, slug
         out.append({"id": f"g-{slug}", "category": category, "question": {"vi": qvi, "en": qen},
                     "answer": {"vi": avi, "en": aen}, "keywords": keywords})
-    assert len({g["id"] for g in out}) == len(out) == 260, len(out)
+    assert len({g["id"] for g in out}) == len(out) == 350, len(out)
     path = pathlib.Path(__file__).resolve().parent.parent / "src" / "data" / "guides.json"
     path.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(len(out), "guide entries", {c: sum(1 for g in out if g["category"] == c) for c in CATEGORIES})

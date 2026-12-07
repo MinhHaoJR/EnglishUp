@@ -667,6 +667,7 @@ public static partial class Documents
             db.KnowledgeChunks.RemoveRange(chunkIds.Select(Knowledge.Stub));
             db.KnowledgeDocuments.Remove(document);
             await db.SaveChangesAsync(ct);
+            if (chunkIds.Count > 0) Knowledge.BumpCacheVersion();
             return Results.NoContent();
         });
     }

@@ -65,7 +65,7 @@ public class KnowledgeTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal(300, counts["listening"]);
         Assert.Equal(300, counts["writing"]);
         Assert.Equal(113, counts["grammar"]); // 100 sentence patterns and 13 tenses
-        Assert.Equal(260, counts["guide"]);
+        Assert.Equal(350, counts["guide"]);
         Assert.Equal(5, counts["roadmap"]);
         Assert.Equal(133, counts["quiz"]);
         Assert.Equal(72, counts["relation"]);
@@ -86,6 +86,11 @@ public class KnowledgeTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var big = chunks.Single(c => c is { SourceType: "relation", Title: "big" });
         Assert.Contains("Synonym: large", big.Text);
         Assert.Contains("Usage note:", big.Text);
+        // Website overview, outside-site Q&A, basic everyday communication and Yes/No guides are indexed.
+        Assert.Contains(chunks, c => c is { SourceType: "guide", SourceId: "g-web-overview" });
+        Assert.Contains(chunks, c => c is { SourceType: "guide", SourceId: "g-web-ask-outside" });
+        Assert.Contains(chunks, c => c is { SourceType: "guide", SourceId: "g-p-morning-greetings" });
+        Assert.Contains(chunks, c => c is { SourceType: "guide", SourceId: "g-p-yes-no-negative-q" });
     }
 
     [Fact]
@@ -356,5 +361,51 @@ public class KnowledgeTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var guideChunkId = Assert.Single(remaining!.Items).Id;
         Assert.Equal(HttpStatusCode.NoContent, (await admin.DeleteAsync($"/api/admin/rag/chunks/{guideChunkId}")).StatusCode);
         Assert.Equal(0, (await admin.GetFromJsonAsync<RagStatusDto>("/api/admin/rag/status"))!.TotalChunks);
+    }
+
+    [Fact]
+    public async Task QueryEmbeddingCache_ReusesVectorsForEquivalentQueries_AcrossWhitespaceAndCase()
+    {
+        var embedder = new FakeEmbedder();
+        var cache = new QueryEmbeddingCache();
+
+        var first = await cache.GetOrEmbedAsync(embedder, "  Gọi  món ở nhà hàng? ");
+        var second = await cache.GetOrEmbedAsync(embedder, "gọi món ở nhà hàng?");
+        Assert.Same(first, second);
+        Assert.Equal(1, embedder.Calls);
+
+        embedder.Model = "other-embedding-model";
+        await cache.GetOrEmbedAsync(embedder, "gọi món ở nhà hàng?");
+        Assert.Equal(2, embedder.Calls);
+    }
+
+    [Fact]
+    public async Task SearchHitsCache_ReusesTopHits_AndInvalidatesOnBump()
+    {
+        using var db = NewDb();
+        var embedder = new FakeEmbedder();
+        List<ChunkSource> sources =
+        [
+            new("word", "w-cache-1", "apple", "apple"),
+            new("word", "w-cache-2", "banana", "banana"),
+        ];
+        await Knowledge.IngestAsync(db, embedder, sources);
+        var callsAfterIngest = embedder.Calls;
+        var cache = new QueryEmbeddingCache();
+
+        var first = await cache.SearchHitsAsync(db, embedder, "  apple  ", 1);
+        Assert.Equal(callsAfterIngest + 1, embedder.Calls);
+        Assert.Equal("w-cache-1", Assert.Single(first).SourceId);
+
+        db.KnowledgeChunks.RemoveRange(db.KnowledgeChunks.Where(c => c.SourceId == "w-cache-1"));
+        await db.SaveChangesAsync();
+
+        var second = await cache.SearchHitsAsync(db, embedder, "APPLE", 1);
+        Assert.Equal(callsAfterIngest + 1, embedder.Calls);
+        Assert.Equal("w-cache-1", Assert.Single(second).SourceId);
+
+        Knowledge.BumpCacheVersion();
+        var third = await cache.SearchHitsAsync(db, embedder, "apple", 1);
+        Assert.Equal("w-cache-2", Assert.Single(third).SourceId);
     }
 }

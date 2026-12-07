@@ -13,8 +13,20 @@ builder.Services.AddAuthorizationBuilder().AddPolicy(Admin.Policy, policy => pol
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<ContentStore>();
 builder.Services.AddSingleton<DocumentStore>();
-builder.Services.AddHttpClient<IEmbedder, GeminiEmbedder>();
-builder.Services.AddHttpClient<IAnswerer, GeminiAnswerer>();
+static SocketsHttpHandler GeminiHttpHandler() => new()
+{
+    PooledConnectionLifetime = TimeSpan.FromMinutes(10),
+    PooledConnectionIdleTimeout = TimeSpan.FromMinutes(3),
+    EnableMultipleHttp2Connections = true,
+};
+
+builder.Services.AddSingleton<QueryEmbeddingCache>();
+builder.Services.AddSingleton<AssistantAnswerCache>();
+builder.Services.AddSingleton<GuideFastIndex>();
+builder.Services.AddHttpClient<IEmbedder, GeminiEmbedder>(client => client.Timeout = TimeSpan.FromSeconds(30))
+    .ConfigurePrimaryHttpMessageHandler(GeminiHttpHandler);
+builder.Services.AddHttpClient<IAnswerer, GeminiAnswerer>(client => client.Timeout = TimeSpan.FromSeconds(60))
+    .ConfigurePrimaryHttpMessageHandler(GeminiHttpHandler);
 builder.Services.AddHttpClient<IWritingGrader, GeminiWritingGrader>();
 builder.Services.AddHttpClient<IWordFiller, GeminiWordFiller>();
 builder.Services.AddSingleton<Writing.Quota>();

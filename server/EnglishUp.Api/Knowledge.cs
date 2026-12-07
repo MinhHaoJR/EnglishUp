@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Net;
 using System.Security.Cryptography;
 using System.Text;
@@ -72,9 +73,88 @@ public class GeminiEmbedder(HttpClient http, IConfiguration config) : IEmbedder
     private record Embedding(float[] Values);
 }
 
+/// <summary>
+/// Bounded in-memory cache of query vectors and top-k search hits, so repeated, starter or shared questions
+/// skip both the Gemini embedding HTTP call and redundant pgvector database queries.
+/// </summary>
+public sealed class QueryEmbeddingCache
+{
+    private const int MaxEmbeddings = 1024;
+    private const int MaxHitSets = 512;
+    private static readonly TimeSpan HitTtl = TimeSpan.FromMinutes(15);
+
+    private readonly ConcurrentDictionary<(string Model, string Query), float[]> embeddings = new();
+    private readonly ConcurrentQueue<(string Model, string Query)> embeddingOrder = new();
+    private readonly ConcurrentDictionary<(long Version, string Model, string Query, int K), (List<SearchHit> Hits, DateTimeOffset ExpiresAt)> hitSets = new();
+    private readonly ConcurrentQueue<(long Version, string Model, string Query, int K)> hitOrder = new();
+    private readonly ConcurrentDictionary<(long Version, string SourceId), SearchHit?> guideChunks = new();
+    private readonly ConcurrentQueue<(long Version, string SourceId)> guideOrder = new();
+
+    public static string Normalize(string query) =>
+        string.Join(' ', query.Trim().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
+            .ToLowerInvariant();
+
+    public async Task<float[]> GetOrEmbedAsync(IEmbedder embedder, string query, CancellationToken ct = default)
+    {
+        var key = (embedder.Model, Normalize(query));
+        if (embeddings.TryGetValue(key, out var cached)) return cached;
+        var vector = await embedder.EmbedQueryAsync(query, ct);
+        if (embeddings.TryAdd(key, vector))
+        {
+            embeddingOrder.Enqueue(key);
+            while (embeddings.Count > MaxEmbeddings && embeddingOrder.TryDequeue(out var oldest))
+                embeddings.TryRemove(oldest, out _);
+        }
+        return vector;
+    }
+
+    public async Task<List<SearchHit>> SearchHitsAsync(AppDbContext db, IEmbedder embedder, string query, int k,
+        CancellationToken ct = default)
+    {
+        var version = Knowledge.CacheVersion;
+        var normalized = Normalize(query);
+        var now = DateTimeOffset.UtcNow;
+        var key = (version, embedder.Model, normalized, k);
+        if (hitSets.TryGetValue(key, out var cached) && cached.ExpiresAt > now)
+            return [.. cached.Hits];
+
+        var vector = await GetOrEmbedAsync(embedder, query, ct);
+        var hits = await Knowledge.SearchAsync(db, vector, k, ct);
+        if (hitSets.TryAdd(key, ([.. hits], now + HitTtl)))
+        {
+            hitOrder.Enqueue(key);
+            while (hitSets.Count > MaxHitSets && hitOrder.TryDequeue(out var oldest))
+                hitSets.TryRemove(oldest, out _);
+        }
+        return hits;
+    }
+
+    public async Task<SearchHit?> GetGuideHitAsync(AppDbContext db, string sourceId, CancellationToken ct = default)
+    {
+        var version = Knowledge.CacheVersion;
+        var key = (version, sourceId);
+        if (guideChunks.TryGetValue(key, out var cached)) return cached;
+
+        var hit = await db.KnowledgeChunks.AsNoTracking()
+            .Where(c => c.SourceType == "guide" && c.SourceId == sourceId)
+            .Select(c => new SearchHit(c.Id, c.SourceType, c.SourceId, c.Title, c.Text, 1.0))
+            .SingleOrDefaultAsync(ct);
+        if (guideChunks.TryAdd(key, hit))
+        {
+            guideOrder.Enqueue(key);
+            while (guideChunks.Count > MaxHitSets && guideOrder.TryDequeue(out var oldest))
+                guideChunks.TryRemove(oldest, out _);
+        }
+        return hit;
+    }
+}
+
 /// <summary>Retrieval for the RAG assistant: the app's own learning content, embedded and searched by cosine similarity.</summary>
 public static class Knowledge
 {
+    private static long cacheVersion;
+    public static long CacheVersion => Volatile.Read(ref cacheVersion);
+    public static void BumpCacheVersion() => Interlocked.Increment(ref cacheVersion);
     public const int MaxQueryLength = 500;
     public const int MaxResults = 10;
     /// <summary>The KnowledgeChunks column sizes. An admin may save up to 64 KB, so longer chunks are cut to fit.</summary>
@@ -322,6 +402,7 @@ public static class Knowledge
             await db.SaveChangesAsync(ct);
             log?.Invoke($"Embedded {added + updated}/{todo.Count} chunks");
         }
+        if (added > 0 || updated > 0 || stale.Count > 0) BumpCacheVersion();
         return new IngestReport(added, updated, distinct.Count - pending, stale.Count, pending - todo.Count);
     }
 
@@ -374,6 +455,7 @@ public static class Knowledge
             chunk.Embedding = new Vector(vector);
         }
         await db.SaveChangesAsync(ct);
+        BumpCacheVersion();
     }
 
     /// <summary>The k chunks closest to the query by cosine similarity (1 = same direction).</summary>
@@ -381,20 +463,22 @@ public static class Knowledge
         CancellationToken ct = default) =>
         await SearchAsync(db, await embedder.EmbedQueryAsync(query, ct), k, ct);
 
-    /// <summary>The k nearest chunks to a question already embedded (the tutor embeds while it reads the history).</summary>
+    /// <summary>The k nearest chunks to a question already embedded (uses the HNSW vector index on Postgres).</summary>
     public static async Task<List<SearchHit>> SearchAsync(AppDbContext db, float[] embedding, int k,
         CancellationToken ct = default)
     {
         var vector = new Vector(embedding);
         if (db.Database.IsNpgsql())
-            return await db.KnowledgeChunks
-                .Select(c => new { c, Distance = c.Embedding.CosineDistance(vector) })
-                .OrderBy(x => x.Distance).Take(k)
-                .Select(x => new SearchHit(x.c.Id, x.c.SourceType, x.c.SourceId, x.c.Title, x.c.Text, 1 - x.Distance))
+            return await db.KnowledgeChunks.AsNoTracking()
+                .OrderBy(c => c.Embedding.CosineDistance(vector))
+                .Take(k)
+                .Select(c => new SearchHit(c.Id, c.SourceType, c.SourceId, c.Title, c.Text, 1 - c.Embedding.CosineDistance(vector)))
                 .ToListAsync(ct);
         // shortcut: the in-memory test database cannot run pgvector SQL, so tests rank in C#; Postgres uses the HNSW index.
         var q = vector.ToArray();
-        return (await db.KnowledgeChunks.ToListAsync(ct))
+        return (await db.KnowledgeChunks.AsNoTracking()
+                .Select(c => new { c.Id, c.SourceType, c.SourceId, c.Title, c.Text, c.Embedding })
+                .ToListAsync(ct))
             .Select(c => new SearchHit(c.Id, c.SourceType, c.SourceId, c.Title, c.Text, Cosine(q, c.Embedding.ToArray())))
             .OrderByDescending(h => h.Score).Take(k).ToList();
     }
@@ -538,6 +622,7 @@ public static class Knowledge
             var stale = existing.Where(c => !wanted.Contains((c.SourceType, c.SourceId))).ToList();
             db.KnowledgeChunks.RemoveRange(stale.Select(c => Stub(c.Id)));
             await db.SaveChangesAsync(ct);
+            if (stale.Count > 0) BumpCacheVersion();
             return Results.Ok(new RagCleanupResult(stale.Count));
         });
 
@@ -547,6 +632,7 @@ public static class Knowledge
             if (chunk is null) return Results.NotFound();
             db.KnowledgeChunks.Remove(chunk);
             await db.SaveChangesAsync(ct);
+            BumpCacheVersion();
             return Results.NoContent();
         });
 
