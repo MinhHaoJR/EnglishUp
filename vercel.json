@@ -1,11 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["iad1"],
   "rewrites": [
     {
-      "source": "/api/:path*",
-      "destination": "https://englishup-api-y7j3.onrender.com/api/:path*"
+      "source": "/api/((?!gemini/).*)",
+      "destination": "https://englishup-api-y7j3.onrender.com/api/$1"
     },
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
   ],
   "headers": [
     {

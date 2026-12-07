@@ -17,6 +17,29 @@ public class DailyQuotaException()
 /// <summary>Shared Gemini REST call; keys come from user-secrets or the environment, never the client.</summary>
 public static class Gemini
 {
+    private const string DefaultBaseUrl = "https://generativelanguage.googleapis.com";
+
+    /// <summary>
+    /// Base origin for Gemini REST calls. Defaults to <see cref="DefaultBaseUrl"/>; set <c>Gemini:BaseUrl</c> (and
+    /// optional <c>Gemini:ProxySecret</c>) when a hosting region is geo-blocked by Google AI Studio and must relay
+    /// through a supported US region.
+    /// </summary>
+    public static string BaseUrl(IConfiguration config)
+    {
+        var raw = config["Gemini:BaseUrl"]?.Trim().Trim('"', '\'').Trim().TrimEnd('/');
+        if (string.IsNullOrEmpty(raw)) return DefaultBaseUrl;
+        if (!Uri.TryCreate(raw, UriKind.Absolute, out var uri)
+            || (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp))
+            throw new InvalidOperationException("Gemini:BaseUrl must be an absolute HTTP/HTTPS URL.");
+        return raw;
+    }
+
+    private static string? ProxySecret(IConfiguration config)
+    {
+        var raw = config["Gemini:ProxySecret"]?.Trim().Trim('"', '\'').Trim();
+        return string.IsNullOrEmpty(raw) ? null : raw;
+    }
+
     /// <summary>
     /// Gemini:ApiKey first, then any Gemini:ApiKeys:0, :1 ... as backups. Keys from one Google Cloud project share
     /// that project's quota, so a backup only adds headroom when it belongs to another project.
@@ -56,6 +79,11 @@ public static class Gemini
         var keys = Keys(config);
         if (keys.Count == 0)
             throw new InvalidOperationException("Set Gemini:ApiKey with dotnet user-secrets: see README.");
+        var baseUrl = BaseUrl(config);
+        // Only send the proxy secret to an explicitly configured relay, never directly to Google's origin.
+        var proxySecret = !string.Equals(baseUrl, DefaultBaseUrl, StringComparison.OrdinalIgnoreCase)
+            ? ProxySecret(config)
+            : null;
         var start = Volatile.Read(ref current);
         var allDaily = true;
         var limited = false;
@@ -64,11 +92,12 @@ public static class Gemini
         {
             var index = (start + i) % keys.Count;
             var request = new HttpRequestMessage(HttpMethod.Post,
-                $"https://generativelanguage.googleapis.com/v1beta/models/{model}:{method}{query}")
+                $"{baseUrl}/v1beta/models/{model}:{method}{query}")
             {
                 Content = JsonContent.Create(body),
             };
             request.Headers.Add("x-goog-api-key", keys[index]);
+            if (proxySecret is not null) request.Headers.Add("x-gemini-proxy-secret", proxySecret);
             var response = await SendAsync(http, request, method, completion, ct);
             if (response.StatusCode == HttpStatusCode.TooManyRequests)
             {

@@ -12,6 +12,8 @@ public class KeyedHandler(Dictionary<string, string> limited) : HttpMessageHandl
     public List<string> Seen { get; } = [];
     /// <summary>The request bodies, in the order they were sent.</summary>
     public List<string> Sent { get; } = [];
+    public List<Uri?> Uris { get; } = [];
+    public List<string?> ProxySecrets { get; } = [];
     public Dictionary<string, (HttpStatusCode Status, string Body)> Failing { get; } = [];
 
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
@@ -19,6 +21,8 @@ public class KeyedHandler(Dictionary<string, string> limited) : HttpMessageHandl
         var key = request.Headers.GetValues("x-goog-api-key").Single();
         Seen.Add(key);
         Sent.Add(await request.Content!.ReadAsStringAsync(ct));
+        Uris.Add(request.RequestUri);
+        ProxySecrets.Add(request.Headers.TryGetValues("x-gemini-proxy-secret", out var s) ? s.Single() : null);
         var (status, body) = limited.TryGetValue(key, out var quota) ? (HttpStatusCode.TooManyRequests, quota)
             : Failing.TryGetValue(key, out var failure) ? failure
             : (HttpStatusCode.OK, "{}");
@@ -164,5 +168,31 @@ public class GeminiTests
         Assert.Equal(HttpStatusCode.BadGateway, e.StatusCode);
         // Gemini took the call, so another key is not asked to do it again.
         Assert.Single(handler.Seen);
+    }
+
+    [Fact]
+    public async Task PostAsync_UsesConfiguredBaseUrlAndProxySecret_OnlyWhenRelaying()
+    {
+        var direct = new KeyedHandler([]);
+        await Gemini.PostAsync<object>(new HttpClient(direct),
+            Config(("Gemini:ApiKey", "first"), ("Gemini:ProxySecret", "should-not-leak")),
+            "gemini-3.5-flash-lite", "generateContent", new { }, default);
+        Assert.Equal("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+            direct.Uris.Single()!.ToString());
+        Assert.Null(direct.ProxySecrets.Single());
+
+        var relayed = new KeyedHandler([]);
+        await Gemini.PostAsync<object>(new HttpClient(relayed),
+            Config(
+                ("Gemini:ApiKey", "first"),
+                ("Gemini:BaseUrl", "\"https://englishup-rose.vercel.app/api/gemini/\""),
+                ("Gemini:ProxySecret", " 'secret-123' ")),
+            "gemini-embedding-2", "batchEmbedContents", new { }, default);
+        Assert.Equal("https://englishup-rose.vercel.app/api/gemini/v1beta/models/gemini-embedding-2:batchEmbedContents",
+            relayed.Uris.Single()!.ToString());
+        Assert.Equal("secret-123", relayed.ProxySecrets.Single());
+
+        Assert.Throws<InvalidOperationException>(() =>
+            Gemini.BaseUrl(Config(("Gemini:BaseUrl", "ftp://bad.example"))));
     }
 }
