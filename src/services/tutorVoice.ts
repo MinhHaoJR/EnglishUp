@@ -213,6 +213,7 @@ export function resetTutorVoiceCache(): void {
   globalVoicesWired = false;
   serverVoice = null;
   knownServerVoice = undefined;
+  knownServerPiper = undefined;
   knownAt = 0;
   sharedAudio = null;
 }
@@ -244,6 +245,7 @@ const NO_SERVER_VOICE: ServerVoiceStatus = {
 let serverVoice: Promise<ServerVoiceStatus> | null = null;
 /** The last answer, so a reading can choose its way at once; undefined until the server was asked. */
 let knownServerVoice: ServerVoiceStatus | undefined;
+let knownServerPiper: boolean | undefined;
 let knownAt = 0;
 /** A "no streaming voice" is asked again after this long: the voice may still have been loading. */
 const RECHECK_MS = 15_000;
@@ -275,6 +277,7 @@ export function serverVoiceStatus(): Promise<ServerVoiceStatus> {
       const voices = Array.isArray(raw?.voices)
         ? raw.voices.filter((voice): voice is string => typeof voice === 'string')
         : [];
+      knownServerPiper = typeof raw?.piper === 'boolean' ? raw.piper : raw?.vi === true;
       return {
         vi: raw?.vi === true,
         mixed: raw?.mixed === true,
@@ -283,7 +286,10 @@ export function serverVoiceStatus(): Promise<ServerVoiceStatus> {
         options: parseVoiceOptions(raw?.voiceOptions, voices),
       };
     })
-    .catch(() => NO_SERVER_VOICE)
+    .catch(() => {
+      knownServerPiper = false;
+      return NO_SERVER_VOICE;
+    })
     .then((status) => {
       knownServerVoice = status;
       knownAt = Date.now();
@@ -293,9 +299,9 @@ export function serverVoiceStatus(): Promise<ServerVoiceStatus> {
   return serverVoice;
 }
 
-/** Whether the server can read Vietnamese aloud (the streaming voice or Piper). */
+/** Whether the server's Piper engine (/api/tts) can read standalone Vietnamese chunks aloud. */
 export function serverVietnameseVoice(): Promise<boolean> {
-  return serverVoiceStatus().then((status) => status.vi);
+  return serverVoiceStatus().then((status) => knownServerPiper ?? status.vi);
 }
 
 /** The server reads at most 1000 characters at once; long Vietnamese parts go in sentence-sized pieces. */
@@ -682,7 +688,11 @@ export function speakTutor(text: string, opts?: SpeakTutorOptions): TutorSpeechH
 }
 
 /** The browser's voices, one per language, with the server's Vietnamese voice standing in for a missing one. */
-function speakWithBrowser(text: string, opts?: SpeakTutorOptions): TutorSpeechHandle {
+function speakWithBrowser(
+  text: string,
+  opts?: SpeakTutorOptions,
+  afterStreamFallback = false,
+): TutorSpeechHandle {
   if (!isSpeechSynthesisSupported()) {
     opts?.onEnd?.();
     return { supported: false, stop: () => {} };
@@ -699,7 +709,8 @@ function speakWithBrowser(text: string, opts?: SpeakTutorOptions): TutorSpeechHa
       )
     : [];
   // No Vietnamese voice on the device: the server's voice reads those parts, in turn with the browser's English.
-  if (missing.includes('vi')) return speakWithServer(allSegments, missing, synth, enAccent, opts);
+  if (missing.includes('vi'))
+    return speakWithServer(allSegments, missing, synth, enAccent, opts, afterStreamFallback);
   if (missing.includes('en')) opts?.onNotice?.('no-en-voice');
   const segments = allSegments.filter((seg) => !missing.includes(seg.lang));
   if (segments.length === 0) {
@@ -818,6 +829,7 @@ function speakWithServer(
   synth: SpeechSynthesis,
   enAccent: 'en-US' | 'en-GB',
   opts?: SpeakTutorOptions,
+  afterStreamFallback = false,
 ): TutorSpeechHandle {
   const myToken = ++activeToken;
   const rate = opts?.rate ?? 1;
@@ -904,7 +916,7 @@ function speakWithServer(
   void (async () => {
     const serverReady = await serverVietnameseVoice();
     if (!live()) return;
-    if (!serverReady) opts?.onNotice?.('no-vi-voice');
+    if (!serverReady && !afterStreamFallback) opts?.onNotice?.('no-vi-voice');
     if (missing.includes('en')) opts?.onNotice?.('no-en-voice');
     const parts = segments.flatMap((seg): VoiceSegment[] => {
       if (seg.lang === 'en') return missing.includes('en') ? [] : [seg];
@@ -1046,7 +1058,7 @@ function speakStreamed(
     prepared();
     stopped = true;
     activeCancel = null;
-    handedOver = speakWithBrowser(text, opts);
+    handedOver = speakWithBrowser(text, opts, true);
   };
 
   void (async () => {

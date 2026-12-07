@@ -360,6 +360,7 @@ public static class Speech
         api.MapGet("/tts/status", (ISpeechEngine engine, IVoiceStream stream) => Results.Ok(new
         {
             vi = engine.Ready || stream.Ready,
+            piper = engine.Ready,
             mixed = stream.Ready,
             // The streaming voice reads English like a native speaker (Gemini; VieNeu is a Vietnamese voice).
             english = stream.Ready && stream.English,

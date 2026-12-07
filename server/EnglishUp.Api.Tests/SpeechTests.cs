@@ -130,6 +130,7 @@ public class SpeechTests
         using var both = new SpeechFactory(ready: false, streaming: true);
         var status = await both.CreateClient().GetFromJsonAsync<JsonElement>("/api/tts/status");
         Assert.True(status.GetProperty("vi").GetBoolean());
+        Assert.False(status.GetProperty("piper").GetBoolean());
         Assert.True(status.GetProperty("mixed").GetBoolean());
         Assert.Equal(["Hải Đăng", "Quỳnh Anh"], status.GetProperty("voices").EnumerateArray().Select(v => v.GetString()));
         // VieNeu is a Vietnamese voice: English-only texts such as the examiner's questions use the browser's voice.
@@ -137,6 +138,7 @@ public class SpeechTests
 
         using var none = new SpeechFactory(ready: true);
         var piperOnly = await none.CreateClient().GetFromJsonAsync<JsonElement>("/api/tts/status");
+        Assert.True(piperOnly.GetProperty("piper").GetBoolean());
         Assert.False(piperOnly.GetProperty("mixed").GetBoolean());
         Assert.Empty(piperOnly.GetProperty("voices").EnumerateArray());
     }

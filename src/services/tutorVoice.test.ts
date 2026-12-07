@@ -736,6 +736,41 @@ describe('one server voice for the whole answer', () => {
       vi.useRealTimers();
     }
   });
+
+  it('skips /api/tts fallback requests when status reports piper false on a Gemini-only server', async () => {
+    const { synth, queued } = createFakeSynth([enVoice]);
+    vi.stubGlobal('speechSynthesis', synth);
+    const paths: string[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL) => {
+        const path = String(input);
+        paths.push(path);
+        if (path === '/api/tts/status') {
+          return Response.json({
+            vi: true,
+            piper: false,
+            mixed: true,
+            english: true,
+            voices: ['Charon', 'Kore'],
+          });
+        }
+        if (path === '/api/tts/stream') return new Response(null, { status: 503 });
+        return new Response(null, { status: 404 });
+      }),
+    );
+
+    const notices: string[] = [];
+    const onEnd = vi.fn();
+    speakTutor(answer, { onNotice: (n) => notices.push(n), onEnd });
+    await vi.waitFor(() => expect(queued).toHaveLength(1));
+    queued[0].onend?.();
+    await vi.waitFor(() => expect(queued).toHaveLength(2));
+    queued[1].onend?.();
+    await vi.waitFor(() => expect(onEnd).toHaveBeenCalledTimes(1));
+    expect(paths).not.toContain('/api/tts');
+    expect(notices).toEqual(['voice-fallback']);
+  });
 });
 
 describe('serverChunks', () => {
