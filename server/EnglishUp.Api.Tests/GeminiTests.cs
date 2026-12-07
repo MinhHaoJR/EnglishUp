@@ -47,7 +47,7 @@ public class GeminiTests
     [Fact]
     public void Keys_ListsTheMainKeyThenBackups_WithoutBlanksOrRepeats()
     {
-        var config = Config(("Gemini:ApiKey", "first"), ("Gemini:ApiKeys:0", " second "), ("Gemini:ApiKeys:1", "first"),
+        var config = Config(("Gemini:ApiKey", "\"first\""), ("Gemini:ApiKeys:0", " 'second' "), ("Gemini:ApiKeys:1", "first"),
             ("Gemini:ApiKeys:2", ""));
         Assert.Equal(["first", "second"], Gemini.Keys(config));
         Assert.Empty(Gemini.Keys(Config()));
@@ -83,6 +83,7 @@ public class GeminiTests
     [InlineData(HttpStatusCode.Unauthorized, "{}")]
     [InlineData(HttpStatusCode.Forbidden, "{}")]
     [InlineData(HttpStatusCode.BadRequest, """{ "error": { "details": [ { "reason": "API_KEY_INVALID" } ] } }""")]
+    [InlineData(HttpStatusCode.BadRequest, """{ "error": { "status": "INVALID_ARGUMENT", "message": "API key expired. Please renew the API key." } }""")]
     public async Task PostAsync_MovesPastARefusedKey_WhicheverKeyIsCurrent(HttpStatusCode status, string body)
     {
         foreach (var bad in new[] { "first", "second" })
@@ -111,10 +112,16 @@ public class GeminiTests
     {
         var handler = new KeyedHandler([])
         {
-            Failing = { ["first"] = (HttpStatusCode.Forbidden, "{}"), ["second"] = (HttpStatusCode.Forbidden, "{}") },
+            Failing =
+            {
+                ["first"] = (HttpStatusCode.Forbidden, """{ "error": { "status": "PERMISSION_DENIED", "message": "API disabled." } }"""),
+                ["second"] = (HttpStatusCode.Forbidden, """{ "error": { "status": "PERMISSION_DENIED", "message": "Key AIzaSecret123 blocked." } }"""),
+            },
         };
         var e = await Assert.ThrowsAsync<HttpRequestException>(() => Post(handler));
         Assert.Equal(HttpStatusCode.Forbidden, e.StatusCode);
+        Assert.Contains("PERMISSION_DENIED", e.Message);
+        Assert.DoesNotContain("AIzaSecret", e.Message);
         Assert.Equal(2, handler.Seen.Count);
     }
 

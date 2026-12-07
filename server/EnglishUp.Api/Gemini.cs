@@ -24,10 +24,10 @@ public static class Gemini
     public static IReadOnlyList<string> Keys(IConfiguration config) =>
         new[] { config["Gemini:ApiKey"] }
             .Concat(config.GetSection("Gemini:ApiKeys").GetChildren().Select(c => c.Value))
-            .Where(k => !string.IsNullOrWhiteSpace(k))
-            .Select(k => k!.Trim())
+            .Select(k => k?.Trim().Trim('"', '\'').Trim())
+            .Where(k => !string.IsNullOrEmpty(k))
             .Distinct()
-            .ToList();
+            .ToList()!;
 
     // Index of the key to try first, so later calls skip a key that just hit its limit or was refused.
     private static int current;
@@ -81,9 +81,12 @@ public static class Gemini
             }
             if (!response.IsSuccessStatusCode)
             {
-                var error = new HttpRequestException($"Gemini {method} failed: {(int)response.StatusCode}", null,
-                    response.StatusCode);
-                var keyRefused = await KeyRefusedAsync(response, ct);
+                var errorBody = await response.Content.ReadAsStringAsync(ct);
+                var summary = ErrorSummary(errorBody);
+                var error = new HttpRequestException(
+                    $"Gemini {method} failed: {(int)response.StatusCode}{(string.IsNullOrEmpty(summary) ? "" : $" ({summary})")}",
+                    null, response.StatusCode);
+                var keyRefused = IsKeyRefused(response.StatusCode, errorBody);
                 response.Dispose();
                 if (!keyRefused) throw error;
                 // A revoked or mistyped key must not stay the current one, or every later call fails on it.
@@ -128,11 +131,32 @@ public static class Gemini
         throw new SpentCallException($"Gemini {method} sent an empty reply", HttpStatusCode.BadGateway);
     }
 
-    /// <summary>The fault is the key's, so another key may work: 401, 403, or Gemini's 400 for an invalid key.</summary>
-    private static async Task<bool> KeyRefusedAsync(HttpResponseMessage response, CancellationToken ct) =>
-        response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden
-        || (response.StatusCode == HttpStatusCode.BadRequest
-            && (await response.Content.ReadAsStringAsync(ct)).Contains("API_KEY_INVALID"));
+    /// <summary>The fault is the key's, so another key may work: 401, 403, or Gemini's 400 for an invalid or expired key.</summary>
+    private static bool IsKeyRefused(HttpStatusCode status, string body) =>
+        status is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden
+        || (status == HttpStatusCode.BadRequest
+            && (body.Contains("API_KEY_INVALID", StringComparison.Ordinal)
+                || body.Contains("API key expired", StringComparison.OrdinalIgnoreCase)));
+
+    private static string ErrorSummary(string body)
+    {
+        if (string.IsNullOrWhiteSpace(body)) return "";
+        try
+        {
+            using var doc = JsonDocument.Parse(body);
+            if (!doc.RootElement.TryGetProperty("error", out var error)) return "";
+            var status = error.TryGetProperty("status", out var s) ? s.GetString() : null;
+            var message = error.TryGetProperty("message", out var m) ? m.GetString() : null;
+            var joined = string.Join(": ",
+                new[] { status, message }.Where(p => !string.IsNullOrWhiteSpace(p)
+                    && !p.Contains("AIza", StringComparison.Ordinal)));
+            return joined.Length > 180 ? joined[..180] : joined;
+        }
+        catch (JsonException)
+        {
+            return "";
+        }
+    }
 
     public const int MaxTries = 5;
 

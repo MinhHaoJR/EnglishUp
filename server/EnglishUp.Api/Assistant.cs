@@ -398,7 +398,8 @@ public static partial class Assistant
 
     private static async Task<(IResult? Error, PreparedAsk? Context)> PrepareAskAsync(AskRequest request,
         ClaimsPrincipal user, AppDbContext db, ContentStore store, GuideFastIndex guideIndex, IEmbedder embedder,
-        QueryEmbeddingCache embeddings, IVoiceStream voice, IConfiguration config, TimeProvider clock, CancellationToken ct)
+        QueryEmbeddingCache embeddings, IVoiceStream voice, IConfiguration config, ILogger<GeminiAnswerer> log,
+        TimeProvider clock, CancellationToken ct)
     {
         var userId = user.FindFirstValue(ClaimTypes.NameIdentifier)!;
         var question = request.Question?.Trim() ?? "";
@@ -480,6 +481,7 @@ public static partial class Assistant
             }
             catch (HttpRequestException e)
             {
+                log.LogWarning(e, "Assistant embedding search failed ({Status})", (int?)e.StatusCode);
                 return (Gemini.Unavailable(e), null);
             }
             userTurnText = SourcesPrompt(hits, question);
@@ -537,9 +539,10 @@ public static partial class Assistant
 
     private static async Task<IResult> StreamAskAsync(AskRequest request, HttpContext http, ClaimsPrincipal user,
         AppDbContext db, ContentStore store, GuideFastIndex guideIndex, IEmbedder embedder, QueryEmbeddingCache embeddings,
-        IAnswerer answerer, IVoiceStream voice, IConfiguration config, TimeProvider clock, CancellationToken ct)
+        IAnswerer answerer, IVoiceStream voice, IConfiguration config, ILogger<GeminiAnswerer> log, TimeProvider clock,
+        CancellationToken ct)
     {
-        var (error, prepared) = await PrepareAskAsync(request, user, db, store, guideIndex, embedder, embeddings, voice, config, clock, ct);
+        var (error, prepared) = await PrepareAskAsync(request, user, db, store, guideIndex, embedder, embeddings, voice, config, log, clock, ct);
         if (error is not null || prepared is null) return error!;
 
         if (prepared.InstantAnswer is { } instant)
@@ -564,6 +567,7 @@ public static partial class Assistant
         }
         catch (HttpRequestException e)
         {
+            log.LogWarning(e, "Assistant stream start failed ({Status})", (int?)e.StatusCode);
             return Gemini.Unavailable(e);
         }
 
@@ -617,14 +621,15 @@ public static partial class Assistant
 
         group.MapPost("/ask", async (AskRequest request, HttpContext http, ClaimsPrincipal user, AppDbContext db,
             ContentStore store, GuideFastIndex guideIndex, IEmbedder embedder, QueryEmbeddingCache embeddings,
-            IAnswerer answerer, IVoiceStream voice, IConfiguration config, TimeProvider clock, CancellationToken ct) =>
+            IAnswerer answerer, IVoiceStream voice, IConfiguration config, ILogger<GeminiAnswerer> log, TimeProvider clock,
+            CancellationToken ct) =>
         {
             var wantsStream = http.Request.GetTypedHeaders().Accept
                 .Any(a => a.MediaType.Equals("text/event-stream", StringComparison.OrdinalIgnoreCase));
             if (wantsStream)
-                return await StreamAskAsync(request, http, user, db, store, guideIndex, embedder, embeddings, answerer, voice, config, clock, ct);
+                return await StreamAskAsync(request, http, user, db, store, guideIndex, embedder, embeddings, answerer, voice, config, log, clock, ct);
 
-            var (error, prepared) = await PrepareAskAsync(request, user, db, store, guideIndex, embedder, embeddings, voice, config, clock, ct);
+            var (error, prepared) = await PrepareAskAsync(request, user, db, store, guideIndex, embedder, embeddings, voice, config, log, clock, ct);
             if (error is not null || prepared is null) return error!;
 
             if (prepared.InstantAnswer is { } instant)
@@ -637,6 +642,7 @@ public static partial class Assistant
             }
             catch (HttpRequestException e)
             {
+                log.LogWarning(e, "Assistant answer call failed ({Status})", (int?)e.StatusCode);
                 return Gemini.Unavailable(e);
             }
 
@@ -645,8 +651,9 @@ public static partial class Assistant
 
         group.MapPost("/ask/stream", (AskRequest request, HttpContext http, ClaimsPrincipal user, AppDbContext db,
             ContentStore store, GuideFastIndex guideIndex, IEmbedder embedder, QueryEmbeddingCache embeddings,
-            IAnswerer answerer, IVoiceStream voice, IConfiguration config, TimeProvider clock, CancellationToken ct) =>
-            StreamAskAsync(request, http, user, db, store, guideIndex, embedder, embeddings, answerer, voice, config, clock, ct));
+            IAnswerer answerer, IVoiceStream voice, IConfiguration config, ILogger<GeminiAnswerer> log, TimeProvider clock,
+            CancellationToken ct) =>
+            StreamAskAsync(request, http, user, db, store, guideIndex, embedder, embeddings, answerer, voice, config, log, clock, ct));
 
         group.MapGet("/conversations", async (ClaimsPrincipal user, AppDbContext db, CancellationToken ct) =>
         {
