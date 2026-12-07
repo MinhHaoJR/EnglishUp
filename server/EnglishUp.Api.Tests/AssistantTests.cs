@@ -420,4 +420,28 @@ public class AssistantTests : IClassFixture<ApiFactory>
             Answerer.Failure = null;
         }
     }
+
+    [Fact]
+    public async Task DailyQuestionLimit_IsFiftyByDefault_AndRespectsConfigurationOverride()
+    {
+        Assert.Equal(50, Assistant.DailyQuestions);
+
+        using var custom = factory.WithWebHostBuilder(b => b.UseSetting("Assistant:DailyQuestions", "2"));
+        var client = custom.CreateClient();
+        var credentials = new { email = $"limit-{Guid.NewGuid():N}@example.test", password = "Learn#2026" };
+        (await client.PostAsJsonAsync("/api/register", credentials)).EnsureSuccessStatusCode();
+        var login = await client.PostAsJsonAsync("/api/login", credentials);
+        login.EnsureSuccessStatusCode();
+        var token = (await login.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("accessToken").GetString();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+        var first = await Ask(client, "Xin chào");
+        Assert.Equal(1, first.QuestionsLeft);
+
+        var second = await Ask(client, "Cảm ơn bạn");
+        Assert.Equal(0, second.QuestionsLeft);
+
+        var blocked = await client.PostAsJsonAsync("/api/assistant/ask", new { question = "One more?" });
+        Assert.Equal(HttpStatusCode.TooManyRequests, blocked.StatusCode);
+    }
 }

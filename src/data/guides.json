@@ -116,8 +116,8 @@
       "en": "How many questions can I ask a day?"
     },
     "answer": {
-      "vi": "Mỗi tài khoản được hỏi 20 câu mỗi ngày, tính lại từ nửa đêm giờ Việt Nam. Xoá một cuộc trò chuyện không làm tăng số câu còn lại. Câu hỏi được gửi tới dịch vụ miễn phí của Google, nên đừng nhập thông tin cá nhân.",
-      "en": "Each account can ask 20 questions a day, reset at midnight Vietnam time. Deleting a conversation does not give questions back. Questions go to Google's free service, so do not type personal information."
+      "vi": "Mỗi tài khoản được hỏi 50 câu mỗi ngày, tính lại từ nửa đêm giờ Việt Nam. Xoá một cuộc trò chuyện không làm tăng số câu còn lại. Câu hỏi được gửi tới dịch vụ miễn phí của Google, nên đừng nhập thông tin cá nhân.",
+      "en": "Each account can ask 50 questions a day, reset at midnight Vietnam time. Deleting a conversation does not give questions back. Questions go to Google's free service, so do not type personal information."
     },
     "keywords": ["giới hạn câu hỏi", "hết lượt hỏi", "daily limit", "tại sao không hỏi được nữa"]
   },
@@ -4557,8 +4557,8 @@
       "en": "Is the EnglishUp website free and ad-free?"
     },
     "answer": {
-      "vi": "Trang web hoàn toàn miễn phí và không có quảng cáo. Khách chưa đăng nhập học thử được Từ vựng, Luyện dịch, Đồng nghĩa – trái nghĩa và Ngày 1 của lộ trình. Đăng ký tài khoản miễn phí (hoặc đăng nhập bằng Gmail) để mở đầy đủ Đọc, Nghe, Nói, Viết, Ngữ pháp, Lộ trình, Trò chơi, đồng bộ tiến độ và Trợ giảng AI Tom (tối đa 20 câu hỏi AI mỗi ngày).",
-      "en": "The website is completely free and ad-free. Guests without an account can try Vocabulary, Translation, Synonyms & Antonyms and Day 1 of a path. Creating a free account (or signing in with Gmail) unlocks Reading, Listening, Speaking, Writing, Grammar, full paths, Games, cloud sync and Tutor Tom (up to 20 AI questions per day)."
+      "vi": "Trang web hoàn toàn miễn phí và không có quảng cáo. Khách chưa đăng nhập học thử được Từ vựng, Luyện dịch, Đồng nghĩa – trái nghĩa và Ngày 1 của lộ trình. Đăng ký tài khoản miễn phí (hoặc đăng nhập bằng Gmail) để mở đầy đủ Đọc, Nghe, Nói, Viết, Ngữ pháp, Lộ trình, Trò chơi, đồng bộ tiến độ và Trợ giảng AI Tom (tối đa 50 câu hỏi AI mỗi ngày).",
+      "en": "The website is completely free and ad-free. Guests without an account can try Vocabulary, Translation, Synonyms & Antonyms and Day 1 of a path. Creating a free account (or signing in with Gmail) unlocks Reading, Listening, Speaking, Writing, Grammar, full paths, Games, cloud sync and Tutor Tom (up to 50 AI questions per day)."
     },
     "keywords": ["miễn phí", "tính phí", "giá cả", "quảng cáo", "free website", "pricing"]
   },

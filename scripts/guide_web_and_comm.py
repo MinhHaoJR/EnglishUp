@@ -33,8 +33,8 @@ WEB_AND_BASIC_GUIDES = [
         "about",
         "Học trên trang web EnglishUp có mất phí hay quảng cáo không?",
         "Is the EnglishUp website free and ad-free?",
-        "Trang web hoàn toàn miễn phí và không có quảng cáo. Khách chưa đăng nhập học thử được Từ vựng, Luyện dịch, Đồng nghĩa – trái nghĩa và Ngày 1 của lộ trình. Đăng ký tài khoản miễn phí (hoặc đăng nhập bằng Gmail) để mở đầy đủ Đọc, Nghe, Nói, Viết, Ngữ pháp, Lộ trình, Trò chơi, đồng bộ tiến độ và Trợ giảng AI Tom (tối đa 20 câu hỏi AI mỗi ngày).",
-        "The website is completely free and ad-free. Guests without an account can try Vocabulary, Translation, Synonyms & Antonyms and Day 1 of a path. Creating a free account (or signing in with Gmail) unlocks Reading, Listening, Speaking, Writing, Grammar, full paths, Games, cloud sync and Tutor Tom (up to 20 AI questions per day).",
+        "Trang web hoàn toàn miễn phí và không có quảng cáo. Khách chưa đăng nhập học thử được Từ vựng, Luyện dịch, Đồng nghĩa – trái nghĩa và Ngày 1 của lộ trình. Đăng ký tài khoản miễn phí (hoặc đăng nhập bằng Gmail) để mở đầy đủ Đọc, Nghe, Nói, Viết, Ngữ pháp, Lộ trình, Trò chơi, đồng bộ tiến độ và Trợ giảng AI Tom (tối đa 50 câu hỏi AI mỗi ngày).",
+        "The website is completely free and ad-free. Guests without an account can try Vocabulary, Translation, Synonyms & Antonyms and Day 1 of a path. Creating a free account (or signing in with Gmail) unlocks Reading, Listening, Speaking, Writing, Grammar, full paths, Games, cloud sync and Tutor Tom (up to 50 AI questions per day).",
         ["miễn phí", "tính phí", "giá cả", "quảng cáo", "free website", "pricing"],
     ),
     entry(

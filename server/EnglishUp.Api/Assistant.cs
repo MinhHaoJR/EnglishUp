@@ -253,10 +253,13 @@ public record MessageDto(string Role, string Content, DateTimeOffset CreatedAt, 
 public static partial class Assistant
 {
     public const int MaxQuestionLength = 1000;
-    /// <summary>Per learner per Vietnam day; the whole server shares 1,000 free embeddings a day.</summary>
-    public const int DailyQuestions = 20;
+    /// <summary>Per learner per Vietnam day; adjustable via Assistant:DailyQuestions.</summary>
+    public const int DailyQuestions = 50;
     public const int SourceCount = 5;
     private const int HistoryMessages = 6;
+
+    public static int DailyLimit(IConfiguration config) =>
+        Math.Max(1, config.GetValue("Assistant:DailyQuestions", DailyQuestions));
 
     public const string SystemPrompt = """
         You are Tom, the AI tutor inside EnglishUp, a web app for Vietnamese learners of English.
@@ -370,7 +373,7 @@ public static partial class Assistant
     };
 
     private static async Task<int> QuestionsLeftAsync(AppDbContext db, string userId, DateTimeOffset now,
-        CancellationToken ct = default)
+        int dailyLimit = DailyQuestions, CancellationToken ct = default)
     {
         var start = Points.StartOfToday(now);
         var asked = await (
@@ -380,7 +383,7 @@ public static partial class Assistant
             where m.Role == "user" && m.CreatedAt >= start
             select m.Id
         ).CountAsync(ct);
-        return Math.Max(0, DailyQuestions - asked);
+        return Math.Max(0, dailyLimit - asked);
     }
 
     private sealed record PreparedAsk(
@@ -395,7 +398,7 @@ public static partial class Assistant
 
     private static async Task<(IResult? Error, PreparedAsk? Context)> PrepareAskAsync(AskRequest request,
         ClaimsPrincipal user, AppDbContext db, ContentStore store, GuideFastIndex guideIndex, IEmbedder embedder,
-        QueryEmbeddingCache embeddings, IVoiceStream voice, TimeProvider clock, CancellationToken ct)
+        QueryEmbeddingCache embeddings, IVoiceStream voice, IConfiguration config, TimeProvider clock, CancellationToken ct)
     {
         var userId = user.FindFirstValue(ClaimTypes.NameIdentifier)!;
         var question = request.Question?.Trim() ?? "";
@@ -405,6 +408,7 @@ public static partial class Assistant
                 ["question"] = [$"Ask a question of 1–{MaxQuestionLength} characters."],
             }), null);
 
+        var dailyLimit = DailyLimit(config);
         var now = clock.GetUtcNow();
         var start = Points.StartOfToday(now);
         Conversation? newConversation = null;
@@ -432,7 +436,7 @@ public static partial class Assistant
                 .SingleOrDefaultAsync(ct);
             if (precheck is null || !precheck.Exists) return (Results.NotFound(), null);
             conversationId = id;
-            left = Math.Max(0, DailyQuestions - precheck.AskedToday);
+            left = Math.Max(0, dailyLimit - precheck.AskedToday);
             history = precheck.History
                 .OrderBy(m => m.Id)
                 .Select(m => new ChatTurn(m.Role == "user" ? "user" : "model", m.Content))
@@ -443,11 +447,11 @@ public static partial class Assistant
             conversationId = Guid.NewGuid();
             newConversation = new Conversation { Id = conversationId, UserId = userId, CreatedAt = now };
             history = [];
-            left = await QuestionsLeftAsync(db, userId, now, ct);
+            left = await QuestionsLeftAsync(db, userId, now, dailyLimit, ct);
         }
 
         if (left == 0)
-            return (Results.Problem($"You have asked {DailyQuestions} questions today; the assistant resets at midnight.",
+            return (Results.Problem($"You have asked {dailyLimit} questions today; the assistant resets at midnight.",
                 statusCode: StatusCodes.Status429TooManyRequests), null);
 
         // Tom's voice may be asked to read this answer: wake it now, while retrieval and generation run.
@@ -533,9 +537,9 @@ public static partial class Assistant
 
     private static async Task<IResult> StreamAskAsync(AskRequest request, HttpContext http, ClaimsPrincipal user,
         AppDbContext db, ContentStore store, GuideFastIndex guideIndex, IEmbedder embedder, QueryEmbeddingCache embeddings,
-        IAnswerer answerer, IVoiceStream voice, TimeProvider clock, CancellationToken ct)
+        IAnswerer answerer, IVoiceStream voice, IConfiguration config, TimeProvider clock, CancellationToken ct)
     {
-        var (error, prepared) = await PrepareAskAsync(request, user, db, store, guideIndex, embedder, embeddings, voice, clock, ct);
+        var (error, prepared) = await PrepareAskAsync(request, user, db, store, guideIndex, embedder, embeddings, voice, config, clock, ct);
         if (error is not null || prepared is null) return error!;
 
         if (prepared.InstantAnswer is { } instant)
@@ -613,14 +617,14 @@ public static partial class Assistant
 
         group.MapPost("/ask", async (AskRequest request, HttpContext http, ClaimsPrincipal user, AppDbContext db,
             ContentStore store, GuideFastIndex guideIndex, IEmbedder embedder, QueryEmbeddingCache embeddings,
-            IAnswerer answerer, IVoiceStream voice, TimeProvider clock, CancellationToken ct) =>
+            IAnswerer answerer, IVoiceStream voice, IConfiguration config, TimeProvider clock, CancellationToken ct) =>
         {
             var wantsStream = http.Request.GetTypedHeaders().Accept
                 .Any(a => a.MediaType.Equals("text/event-stream", StringComparison.OrdinalIgnoreCase));
             if (wantsStream)
-                return await StreamAskAsync(request, http, user, db, store, guideIndex, embedder, embeddings, answerer, voice, clock, ct);
+                return await StreamAskAsync(request, http, user, db, store, guideIndex, embedder, embeddings, answerer, voice, config, clock, ct);
 
-            var (error, prepared) = await PrepareAskAsync(request, user, db, store, guideIndex, embedder, embeddings, voice, clock, ct);
+            var (error, prepared) = await PrepareAskAsync(request, user, db, store, guideIndex, embedder, embeddings, voice, config, clock, ct);
             if (error is not null || prepared is null) return error!;
 
             if (prepared.InstantAnswer is { } instant)
@@ -641,8 +645,8 @@ public static partial class Assistant
 
         group.MapPost("/ask/stream", (AskRequest request, HttpContext http, ClaimsPrincipal user, AppDbContext db,
             ContentStore store, GuideFastIndex guideIndex, IEmbedder embedder, QueryEmbeddingCache embeddings,
-            IAnswerer answerer, IVoiceStream voice, TimeProvider clock, CancellationToken ct) =>
-            StreamAskAsync(request, http, user, db, store, guideIndex, embedder, embeddings, answerer, voice, clock, ct));
+            IAnswerer answerer, IVoiceStream voice, IConfiguration config, TimeProvider clock, CancellationToken ct) =>
+            StreamAskAsync(request, http, user, db, store, guideIndex, embedder, embeddings, answerer, voice, config, clock, ct));
 
         group.MapGet("/conversations", async (ClaimsPrincipal user, AppDbContext db, CancellationToken ct) =>
         {
