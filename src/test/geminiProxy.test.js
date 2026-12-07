@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { POST } from './[...path].js';
+import { POST } from '../../api/gemini.js';
 
 describe('Vercel Gemini US proxy handler', () => {
   const originalSecret = process.env.GEMINI_PROXY_SECRET;
@@ -13,23 +13,29 @@ describe('Vercel Gemini US proxy handler', () => {
   it('rejects requests when proxy secret is missing, mismatched, or path is invalid', async () => {
     delete process.env.GEMINI_PROXY_SECRET;
     const unconfigured = await POST(
-      new Request('https://englishup-rose.vercel.app/api/gemini/v1beta/models/m:generateContent', {
-        method: 'POST',
-      }),
+      new Request(
+        'https://englishup-rose.vercel.app/api/gemini?path=v1beta/models/m:generateContent',
+        {
+          method: 'POST',
+        },
+      ),
     );
     expect(unconfigured.status).toBe(503);
 
     process.env.GEMINI_PROXY_SECRET = 'top-secret-token';
     const forbidden = await POST(
-      new Request('https://englishup-rose.vercel.app/api/gemini/v1beta/models/m:generateContent', {
-        method: 'POST',
-        headers: { 'x-gemini-proxy-secret': 'wrong', 'x-goog-api-key': 'AIza-test' },
-      }),
+      new Request(
+        'https://englishup-rose.vercel.app/api/gemini?path=v1beta/models/m:generateContent',
+        {
+          method: 'POST',
+          headers: { 'x-gemini-proxy-secret': 'wrong', 'x-goog-api-key': 'AIza-test' },
+        },
+      ),
     );
     expect(forbidden.status).toBe(403);
 
     const badPath = await POST(
-      new Request('https://englishup-rose.vercel.app/api/gemini/v1beta/files/secret', {
+      new Request('https://englishup-rose.vercel.app/api/gemini?path=v1beta/files/secret', {
         method: 'POST',
         headers: {
           'x-gemini-proxy-secret': 'top-secret-token',
@@ -40,7 +46,7 @@ describe('Vercel Gemini US proxy handler', () => {
     expect(badPath.status).toBe(400);
   });
 
-  it('forwards valid Gemini calls cleanly and streams SSE headers without forwarding proxy secret', async () => {
+  it('forwards valid Gemini calls via rewrite query or direct subpath and streams SSE headers', async () => {
     process.env.GEMINI_PROXY_SECRET = 'top-secret-token';
     const fetchMock = vi.fn(async () => {
       return new Response('data: {"ok":true}\n\n', {
@@ -52,7 +58,7 @@ describe('Vercel Gemini US proxy handler', () => {
 
     const response = await POST(
       new Request(
-        'https://englishup-rose.vercel.app/api/gemini/v1beta/models/gemini-3.8-flash-tts:streamGenerateContent?alt=sse&ignore=1',
+        'https://englishup-rose.vercel.app/api/gemini?path=v1beta/models/gemini-3.8-flash-tts:streamGenerateContent&alt=sse&ignore=1',
         {
           method: 'POST',
           headers: {

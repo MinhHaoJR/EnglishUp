@@ -3,7 +3,11 @@
   "regions": ["iad1"],
   "rewrites": [
     {
-      "source": "/api/((?!gemini/).*)",
+      "source": "/api/gemini/(.*)",
+      "destination": "/api/gemini?path=$1"
+    },
+    {
+      "source": "/api/((?!gemini(?:/|$)).*)",
       "destination": "https://englishup-api-y7j3.onrender.com/api/$1"
     },
     { "source": "/((?!api/).*)", "destination": "/index.html" }

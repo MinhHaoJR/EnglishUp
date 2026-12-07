@@ -22,6 +22,19 @@ function jsonError(status, code, message) {
   );
 }
 
+function extractSubpath(incomingUrl) {
+  const fromQuery = incomingUrl.searchParams
+    .getAll('path')
+    .filter(Boolean)
+    .join('/')
+    .replace(/^\/+/, '');
+  if (fromQuery) return fromQuery;
+  if (incomingUrl.pathname.startsWith('/api/gemini/')) {
+    return incomingUrl.pathname.slice('/api/gemini/'.length);
+  }
+  return '';
+}
+
 export async function POST(request) {
   const expectedSecret = process.env.GEMINI_PROXY_SECRET?.trim();
   if (!expectedSecret) {
@@ -39,10 +52,7 @@ export async function POST(request) {
   }
 
   const incomingUrl = new URL(request.url);
-  if (!incomingUrl.pathname.startsWith('/api/gemini/')) {
-    return jsonError(404, 'NOT_FOUND', 'Unsupported proxy route.');
-  }
-  const subpath = incomingUrl.pathname.slice('/api/gemini/'.length);
+  const subpath = extractSubpath(incomingUrl);
   if (!ALLOWED_SUBPATH.test(subpath)) {
     return jsonError(400, 'INVALID_PATH', 'Unsupported Gemini endpoint path.');
   }
