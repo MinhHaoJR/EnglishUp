@@ -144,6 +144,37 @@ it('keeps the question and explains a used-up daily limit', async () => {
   expect(screen.queryByText('Một câu nữa', { selector: 'p' })).not.toBeInTheDocument();
 });
 
+it('distinguishes 503 AI service unavailable from 503 free quota exhausted', async () => {
+  fetchMock.mockImplementation((path: string) => {
+    if (path === '/api/assistant/conversations') return Promise.resolve(json([]));
+    if (path === '/api/assistant/ask') {
+      return Promise.resolve(json({ detail: 'The AI service is unavailable.' }, 503));
+    }
+    return Promise.resolve(json({}, 404));
+  });
+  show();
+  await userEvent.type(
+    screen.getByRole('textbox', { name: 'Câu hỏi của bạn' }),
+    'Kiểm tra kết nối',
+  );
+  await userEvent.click(screen.getByRole('button', { name: 'Gửi' }));
+
+  expect(await screen.findByText(/chưa kết nối được với Google AI/)).toBeInTheDocument();
+  expect(screen.queryByText(/hết hạn mức AI miễn phí/)).not.toBeInTheDocument();
+
+  fetchMock.mockImplementation((path: string) => {
+    if (path === '/api/assistant/conversations') return Promise.resolve(json([]));
+    if (path === '/api/assistant/ask') {
+      return Promise.resolve(
+        json({ detail: "Today's AI quota is used up; try again tomorrow." }, 503),
+      );
+    }
+    return Promise.resolve(json({}, 404));
+  });
+  await userEvent.click(screen.getByRole('button', { name: 'Gửi' }));
+  expect(await screen.findByText(/hết hạn mức AI miễn phí/)).toBeInTheDocument();
+});
+
 it('opens, continues and deletes a saved conversation', async () => {
   serve();
   conversations = [

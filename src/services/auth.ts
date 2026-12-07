@@ -240,15 +240,30 @@ export async function authFetch(path: string, init: RequestInit = {}) {
 }
 
 export class ApiError extends Error {
-  constructor(readonly status: number) {
+  constructor(
+    readonly status: number,
+    readonly detail?: string,
+  ) {
     super(`HTTP ${status}`);
   }
+}
+
+/** Extracts an optional ProblemDetails `detail` string without throwing on non-JSON responses. */
+export async function readApiError(response: Response): Promise<ApiError> {
+  let detail: string | undefined;
+  try {
+    const body = (await response.json()) as { detail?: unknown };
+    if (typeof body?.detail === 'string' && body.detail.trim()) detail = body.detail.trim();
+  } catch {
+    /* Non-JSON error body. */
+  }
+  return new ApiError(response.status, detail);
 }
 
 /** Calls the API and validates the JSON reply; rejects with ApiError on HTTP errors. */
 export async function fetchJson<T>(schema: z.ZodType<T>, path: string, init?: RequestInit) {
   const response = await authFetch(path, init);
-  if (!response.ok) throw new ApiError(response.status);
+  if (!response.ok) throw await readApiError(response);
   return schema.parse(await response.json());
 }
 

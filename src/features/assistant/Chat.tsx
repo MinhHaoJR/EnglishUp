@@ -89,9 +89,13 @@ export function useChat(onAsked?: () => void) {
   const [question, setQuestion] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<number | null>(null);
+  const [errorDetail, setErrorDetail] = useState<string | null>(null);
   const [left, setLeft] = useState<number | null>(null);
   const [autoRead, setAutoRead] = useState<boolean>(readAutoRead);
-  const fail = (e: unknown) => setError(e instanceof ApiError ? e.status : 0);
+  const fail = (e: unknown) => {
+    setError(e instanceof ApiError ? e.status : 0);
+    setErrorDetail(e instanceof ApiError ? (e.detail ?? null) : null);
+  };
 
   function toggleAutoRead() {
     setAutoRead((prev) => {
@@ -107,6 +111,7 @@ export function useChat(onAsked?: () => void) {
     setMessages([]);
     setStreaming('');
     setError(null);
+    setErrorDetail(null);
   }
 
   // A different learner must not see the previous learner's chat.
@@ -116,6 +121,7 @@ export function useChat(onAsked?: () => void) {
     setMessages([]);
     setStreaming('');
     setError(null);
+    setErrorDetail(null);
     setLeft(null);
   }, [email]);
 
@@ -123,6 +129,7 @@ export function useChat(onAsked?: () => void) {
     stopTutor();
     setStreaming('');
     setError(null);
+    setErrorDetail(null);
     try {
       setMessages(await fetchConversation(id));
       setCurrent(id);
@@ -139,6 +146,7 @@ export function useChat(onAsked?: () => void) {
     setStreaming('');
     setBusy(true);
     setError(null);
+    setErrorDetail(null);
     const now = new Date().toISOString();
     setMessages((list) => [
       ...list,
@@ -175,6 +183,7 @@ export function useChat(onAsked?: () => void) {
     setQuestion,
     busy,
     error,
+    errorDetail,
     left,
     autoRead,
     toggleAutoRead,
@@ -788,7 +797,8 @@ export function ChatPanel({
   const scroller = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const sendRef = useRef<HTMLButtonElement>(null);
-  const { messages, busy, streaming, error, left, question, autoRead, setQuestion } = chat;
+  const { messages, busy, streaming, error, errorDetail, left, question, autoRead, setQuestion } =
+    chat;
 
   const [speakingIndex, setSpeakingIndex] = useState<number | null>(null);
   const [tutorVoice, setTutorVoice] = useState<string | null>(readTutorVoice);
@@ -1198,10 +1208,15 @@ export function ChatPanel({
           'You have used all of today’s questions. The tutor resets at midnight.',
         )
       : error === 503
-        ? bi(
-            'Trợ giảng tạm thời không trả lời được vì hết hạn mức AI miễn phí. Hãy thử lại sau.',
-            'The tutor cannot answer right now because the free AI quota is used up. Try again later.',
-          )
+        ? errorDetail && !errorDetail.toLowerCase().includes('quota')
+          ? bi(
+              'Dịch vụ AI tạm thời chưa kết nối được với Google AI. Hãy thử lại sau hoặc kiểm tra cấu hình proxy trên máy chủ.',
+              'The AI service cannot reach Google AI right now. Try again later or check the server proxy configuration.',
+            )
+          : bi(
+              'Trợ giảng tạm thời không trả lời được vì hết hạn mức AI miễn phí. Hãy thử lại sau.',
+              'The tutor cannot answer right now because the free AI quota is used up. Try again later.',
+            )
         : bi(
             'Không kết nối được trợ giảng. Hãy kiểm tra mạng rồi thử lại.',
             'Cannot reach the tutor. Check your connection and try again.',

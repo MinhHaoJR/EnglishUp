@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { fetchJson, authFetch, ApiError } from './auth';
+import { fetchJson, authFetch, ApiError, readApiError } from './auth';
 
 const citationSchema = z.object({
   n: z.number().int().positive(),
@@ -89,7 +89,7 @@ export async function askStream(
     },
     body: JSON.stringify({ question: question.trim(), conversationId }),
   });
-  if (!response.ok) throw new ApiError(response.status);
+  if (!response.ok) throw await readApiError(response);
 
   const contentType = response.headers.get('content-type')?.toLowerCase() ?? '';
   if (!contentType.includes('text/event-stream') || !response.body) {
@@ -149,7 +149,7 @@ export const fetchConversation = (id: string) =>
 
 export async function deleteConversation(id: string) {
   const response = await authFetch(`/api/assistant/conversations/${id}`, { method: 'DELETE' });
-  if (!response.ok) throw new ApiError(response.status);
+  if (!response.ok) throw await readApiError(response);
 }
 
 /** Where a cited source can be practised in the app. */
