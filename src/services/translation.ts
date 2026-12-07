@@ -107,3 +107,131 @@ export function blankedExample(example: string, word: string) {
   const escaped = word.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   return example.replace(new RegExp(`\\b${escaped}\\w*`, 'gi'), '_____');
 }
+
+export interface SlotChar {
+  kind: 'letter' | 'punct';
+  target: string;
+  isFirstLetter: boolean;
+}
+
+export interface SlotWord {
+  chars: SlotChar[];
+}
+
+export interface TranslationSlots {
+  words: SlotWord[];
+  letterCount: number;
+  firstLetter: string;
+}
+
+export interface AlignedSlotWord {
+  chars: (SlotChar & { typed?: string; caretBefore: boolean })[];
+  extraTyped: string[];
+  extraCaretIndex: number | null;
+  caretAtEnd: boolean;
+}
+
+export interface AlignedTranslationSlots {
+  words: AlignedSlotWord[];
+  extraWords: { chars: string[]; caretIndex: number | null }[];
+}
+
+const isFillableChar = (char: string) => /[\p{L}\p{N}]/u.test(char);
+const stripToFillable = (text: string) => [...text.normalize('NFC')].filter(isFillableChar);
+
+/** Breaks a reference translation into non-breaking word groups of fillable letter slots and punctuation. */
+export function buildTranslationSlots(target: string): TranslationSlots {
+  let seenFirst = false;
+  let letterCount = 0;
+  let firstLetter = '';
+  const words = target
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((part) => ({
+      chars: [...part.normalize('NFC')].map((char): SlotChar => {
+        if (isFillableChar(char)) {
+          const isFirstLetter = !seenFirst;
+          if (isFirstLetter) firstLetter = char;
+          seenFirst = true;
+          letterCount++;
+          return { kind: 'letter', target: char, isFirstLetter };
+        }
+        return { kind: 'punct', target: char, isFirstLetter: false };
+      }),
+    }));
+  return { words, letterCount, firstLetter };
+}
+
+/** Formats the pattern text ("_ _ _   _ _ _" or "c _ _   _ _ _") for screen readers and clue summaries. */
+export function slotMaskText(target: string, revealFirstLetter: boolean) {
+  let seenFirst = false;
+  return target
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((part) =>
+      [...part.normalize('NFC')]
+        .map((char) => {
+          if (!isFillableChar(char)) return char;
+          const show = revealFirstLetter && !seenFirst;
+          seenFirst = true;
+          return show ? char : '_';
+        })
+        .join(' '),
+    )
+    .join('   ');
+}
+
+/** Maps the learner's typed text and textarea caret offset onto the visual word/letter slot structure. */
+export function alignAnswerToSlots(
+  answer: string,
+  cursorOffset: number | null,
+  slots: TranslationSlots,
+): AlignedTranslationSlots {
+  const trimmed = answer.trimStart();
+  const leadingTrim = answer.length - trimmed.length;
+  const typedGroups = trimmed ? trimmed.split(/\s+/) : [''];
+  const rawCaret =
+    cursorOffset === null ? answer.length : Math.max(0, Math.min(cursorOffset, answer.length));
+  const prefix = answer.slice(0, Math.max(leadingTrim, rawCaret)).slice(leadingTrim);
+  const prefixGroups = prefix.split(/\s+/);
+  const caretWord = Math.max(0, prefixGroups.length - 1);
+  const caretPosInWord = stripToFillable(prefixGroups[caretWord] ?? '').length;
+
+  const words: AlignedSlotWord[] = slots.words.map((word, wIdx) => {
+    const typedLetters = stripToFillable(typedGroups[wIdx] ?? '');
+    const fillableTotal = word.chars.filter((c) => c.kind === 'letter').length;
+    let letterSlot = 0;
+    const chars = word.chars.map((char) => {
+      if (char.kind === 'punct') return { ...char, caretBefore: false };
+      const idx = letterSlot++;
+      return {
+        ...char,
+        typed: typedLetters[idx],
+        caretBefore: wIdx === caretWord && idx === caretPosInWord,
+      };
+    });
+    const extraTyped = typedLetters.slice(fillableTotal);
+    const inWordCaret = wIdx === caretWord;
+    const extraCaretIndex =
+      inWordCaret &&
+      caretPosInWord >= fillableTotal &&
+      caretPosInWord < fillableTotal + extraTyped.length
+        ? caretPosInWord - fillableTotal
+        : null;
+    const caretAtEnd = inWordCaret && caretPosInWord >= fillableTotal + extraTyped.length;
+    return { chars, extraTyped, extraCaretIndex, caretAtEnd };
+  });
+
+  const extraWords = typedGroups.slice(slots.words.length).map((group, offset) => {
+    const wIdx = slots.words.length + offset;
+    const chars = stripToFillable(group);
+    return {
+      chars,
+      caretIndex: wIdx === caretWord ? Math.min(caretPosInWord, chars.length) : null,
+    };
+  });
+
+  return { words, extraWords };
+}

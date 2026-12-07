@@ -1,7 +1,19 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useApp } from '../../app/store';
 import { SpeakButton } from '../../components/SpeakButton';
 import SkillIcon from '../../components/SkillIcon';
+import {
+  FocusChoices,
+  FocusFoot,
+  FocusLayer,
+  FocusResultHead,
+  FocusStats,
+  FocusTop,
+  FocusVerdict,
+  inField,
+  onControl,
+  withModifier,
+} from '../../components/StudyFocus';
 import { levelLabels, levelSchema, type Level } from '../../data/schema';
 import { wordRelations, type WordRelation } from '../../data/wordRelations';
 import { useBi } from '../../i18n';
@@ -21,7 +33,11 @@ const partsOfSpeech: Record<WordRelation['pos'], [string, string]> = {
   adverb: ['Trạng từ', 'Adverb'],
 };
 
-export default function WordRelations() {
+export default function WordRelations({
+  onActiveChange,
+}: {
+  onActiveChange?: (active: boolean) => void;
+}) {
   const bi = useBi();
   const refresh = useApp((s) => s.refresh);
   const [level, setLevel] = useState<Level | 'all'>('all');
@@ -39,6 +55,8 @@ export default function WordRelations() {
   const saving = useRef(false);
   const started = useRef(0);
   const questionHeading = useRef<HTMLHeadingElement>(null);
+  const completeHeading = useRef<HTMLHeadingElement>(null);
+  const revealBox = useRef<HTMLDivElement>(null);
   const libraryHeading = useRef<HTMLHeadingElement>(null);
   const resultsHeading = useRef<HTMLHeadingElement>(null);
   const filtered = useMemo(
@@ -50,12 +68,27 @@ export default function WordRelations() {
   const visible = filtered.slice(page * 12, page * 12 + 12);
   const question = session[index];
   const matched = question?.answer === answer;
+  const inSession = session.length > 0 && (completed || !!question);
 
-  useEffect(() => {
-    if (session.length) questionHeading.current?.focus();
-  }, [index, session, completed]);
+  useLayoutEffect(() => {
+    onActiveChange?.(inSession);
+  }, [inSession, onActiveChange]);
 
-  function start() {
+  useEffect(
+    () => () => {
+      onActiveChange?.(false);
+    },
+    [onActiveChange],
+  );
+
+  useLayoutEffect(() => {
+    if (!session.length) return;
+    if (completed) completeHeading.current?.focus();
+    else if (checked) revealBox.current?.scrollIntoView?.({ block: 'nearest' });
+    else questionHeading.current?.focus();
+  }, [index, session.length, completed, checked]);
+
+  const start = useCallback(() => {
     const next = createRelationSession(filtered, mode, 10);
     if (!next.length) return;
     setSession(next);
@@ -66,9 +99,9 @@ export default function WordRelations() {
     setCompleted(false);
     setSaveError(false);
     started.current = Date.now();
-  }
+  }, [filtered, mode]);
 
-  async function check() {
+  const check = useCallback(async () => {
     if (!question || !answer || checked || saving.current) return;
     saving.current = true;
     setBusy(true);
@@ -83,9 +116,9 @@ export default function WordRelations() {
       saving.current = false;
       setBusy(false);
     }
-  }
+  }, [question, answer, checked]);
 
-  function nextQuestion() {
+  const nextQuestion = useCallback(() => {
     if (!checked || saving.current) return;
     if (index + 1 === session.length) {
       setCompleted(true);
@@ -96,14 +129,41 @@ export default function WordRelations() {
     setChecked(false);
     setSaveError(false);
     started.current = Date.now();
-  }
+  }, [checked, index, session.length]);
 
-  function backToLibrary() {
+  const backToLibrary = useCallback(() => {
     if (saving.current) return;
     setSession([]);
     setCompleted(false);
     requestAnimationFrame(() => libraryHeading.current?.focus());
-  }
+  }, []);
+
+  useEffect(() => {
+    if (!inSession) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (busy || withModifier(event)) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        backToLibrary();
+        return;
+      }
+      if (completed || !question || inField(event.target)) return;
+      if (!checked && /^[1-9]$/.test(event.key)) {
+        const option = question.options[Number(event.key) - 1];
+        if (option) setAnswer(option);
+      } else if (event.key === 'Enter' && !onControl(event.target)) {
+        if (!checked && answer) {
+          event.preventDefault();
+          void check();
+        } else if (checked) {
+          event.preventDefault();
+          nextQuestion();
+        }
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [inSession, busy, completed, question, checked, answer, backToLibrary, check, nextQuestion]);
 
   function changePage(next: number) {
     setPage(next);
@@ -113,127 +173,159 @@ export default function WordRelations() {
   }
 
   if (session.length && completed) {
+    const score = Math.round((correct / session.length) * 100);
+    const missed = session.length - correct;
     return (
-      <section className="word-relations">
-        <div className="relations-complete panel">
-          <h2 ref={questionHeading} tabIndex={-1}>
-            {bi('Đã hoàn thành lượt luyện!', 'Practice complete!')}
-          </h2>
-          <p className="relations-result-count">
-            {correct}
-            <span> / {session.length}</span>
-          </p>
-          <p>{bi('câu trả lời đúng', 'correct answers')}</p>
-          <p className="muted">
-            {bi('Đã lưu kết quả vào nhật ký luyện tập.', 'Saved to your learning history.')}
-          </p>
-          <div className="relations-actions">
-            <button type="button" className="primary" onClick={start}>
-              {bi('Luyện thêm một lượt', 'Practice again')}
-            </button>
-            <button type="button" onClick={backToLibrary}>
-              {bi('Về thư viện từ', 'Back to word library')}
-            </button>
-          </div>
+      <FocusLayer label={bi('Hoàn thành luyện tập', 'Practice complete')} skill="vocabulary">
+        <FocusTop
+          onBack={backToLibrary}
+          backLabel={bi('Về thư viện từ', 'Back to word library')}
+          label={bi('Tiến độ lượt luyện', 'Session progress')}
+          done={session.length}
+          total={session.length}
+          valueText={bi(
+            `${session.length}/${session.length} câu`,
+            `${session.length} of ${session.length} questions`,
+          )}
+          count={`${session.length}/${session.length}`}
+        />
+        <div className="focus-body">
+          <section className="focus-col study-result" aria-labelledby="relations-result-title">
+            <FocusResultHead
+              id="relations-result-title"
+              headingRef={completeHeading}
+              title={bi('Đã hoàn thành lượt luyện!', 'Practice complete!')}
+              meta={bi(
+                'Đồng nghĩa & trái nghĩa · Đã lưu vào nhật ký luyện tập.',
+                'Synonyms & antonyms · Saved to your learning history.',
+              )}
+            />
+            <FocusStats
+              items={[
+                { label: bi('Điểm', 'Score'), value: `${score}%`, tone: 'primary' },
+                {
+                  label: bi('Đúng', 'Correct'),
+                  value: `${correct}/${session.length}`,
+                  tone: 'success',
+                },
+                {
+                  label: bi('Cần ôn lại', 'Needs review'),
+                  value: missed,
+                  tone: missed ? 'weak' : undefined,
+                },
+              ]}
+            />
+          </section>
         </div>
-      </section>
+        <FocusFoot>
+          <button type="button" className="focus-alt" onClick={start}>
+            {bi('Luyện thêm một lượt', 'Practice again')}
+          </button>
+          <button type="button" className="primary focus-go" onClick={backToLibrary}>
+            {bi('Về thư viện từ', 'Back to word library')}
+          </button>
+        </FocusFoot>
+      </FocusLayer>
     );
   }
 
   if (session.length && question) {
+    const tone = !checked ? 'idle' : matched ? 'right' : 'wrong';
     return (
-      <section className="word-relations">
-        <div className="relations-session-header">
-          <button type="button" onClick={backToLibrary} disabled={busy}>
-            {bi('← Về thư viện từ', '← Back to word library')}
-          </button>
-          <span>
-            {bi('Câu', 'Question')} {index + 1} / {session.length}
-          </span>
-        </div>
-        <progress
-          className="relations-progress"
-          value={index + Number(checked)}
-          max={session.length}
-          aria-label={bi('Tiến độ lượt luyện', 'Session progress')}
+      <FocusLayer label={bi('Đồng nghĩa & trái nghĩa', 'Synonyms & antonyms')} skill="vocabulary">
+        <FocusTop
+          onBack={backToLibrary}
+          backLabel={bi('Về thư viện từ', 'Back to word library')}
+          disabled={busy}
+          label={bi('Tiến độ lượt luyện', 'Session progress')}
+          done={index + Number(checked)}
+          total={session.length}
+          valueText={bi(
+            `${index + Number(checked)}/${session.length} câu`,
+            `${index + Number(checked)} of ${session.length} questions`,
+          )}
+          count={`${index + 1}/${session.length}`}
         />
-        <div className="relations-question panel">
-          <div className="relations-question-meta">
-            <span className="relations-level-badge" data-level={question.entry.level}>
-              {question.entry.level}
-            </span>
-            <span className={`relations-kind relations-kind-${question.kind}`}>
+        <div className="focus-body">
+          <div className="focus-col" key={`${index}-${question.entry.word}`}>
+            <p className="focus-eyebrow">
+              <span className="focus-mode">
+                <SkillIcon skill="swap" size={18} />
+                {question.kind === 'synonym'
+                  ? bi('Từ đồng nghĩa', 'Synonym')
+                  : bi('Từ trái nghĩa', 'Antonym')}
+              </span>
+              <span className="focus-meta">
+                {question.entry.level} · {bi(...partsOfSpeech[question.entry.pos])}
+              </span>
+            </p>
+            <h2
+              id="relations-prompt"
+              ref={questionHeading}
+              tabIndex={-1}
+              className="focus-sub-heading"
+            >
               {question.kind === 'synonym'
-                ? bi('≈ Từ đồng nghĩa', '≈ Synonym')
-                : bi('↔ Từ trái nghĩa', '↔ Antonym')}
-            </span>
-          </div>
-          <h2 ref={questionHeading} tabIndex={-1}>
-            {question.kind === 'synonym'
-              ? bi('Từ nào có nghĩa gần nhất?', 'Which word is closest in meaning?')
-              : bi('Từ nào có nghĩa trái ngược?', 'Which word has the opposite meaning?')}
-          </h2>
-          <p className="relations-target" lang="en">
-            {question.entry.word}
-          </p>
-          <p className="relations-sense">{bi(question.entry.meaning, question.entry.definition)}</p>
-          <blockquote lang="en">{question.entry.example}</blockquote>
-          <fieldset className="relations-choices" disabled={busy || checked}>
-            <legend>
-              {bi(
+                ? bi('Từ nào có nghĩa gần nhất?', 'Which word is closest in meaning?')
+                : bi('Từ nào có nghĩa trái ngược?', 'Which word has the opposite meaning?')}
+            </h2>
+            <p className="focus-prompt relations-target" lang="en">
+              {question.entry.word}
+            </p>
+            <div className="focus-sound">
+              <span className="focus-ipa">
+                {bi(question.entry.meaning, question.entry.definition)}
+              </span>
+              <SpeakButton text={question.entry.word} />
+            </div>
+            <p className="focus-context" lang="en">
+              {question.entry.example}
+            </p>
+            <FocusChoices
+              legend={bi(
                 'Chọn một đáp án theo nghĩa và ngữ cảnh trên',
                 'Choose one answer for the meaning and context above',
               )}
-            </legend>
-            {question.options.map((option, optionIndex) => (
-              <label className="relations-option" key={option} data-selected={answer === option}>
-                <input
-                  type="radio"
-                  name="relation-answer"
-                  value={option}
-                  checked={answer === option}
-                  onChange={() => setAnswer(option)}
-                />
-                <span className="relations-option-letter" aria-hidden="true">
-                  {String.fromCharCode(65 + optionIndex)}
-                </span>
-                <span lang="en">{option}</span>
-              </label>
-            ))}
-          </fieldset>
-          {saveError && (
-            <p className="notice error" role="alert">
-              {bi(
-                'Chưa lưu được câu trả lời. Hãy thử lại; câu hỏi vẫn được giữ nguyên.',
-                'Your answer could not be saved. Please retry; this question has been kept.',
-              )}
-            </p>
-          )}
-          {checked && (
-            <div className="relations-feedback" role="status" data-correct={matched}>
-              <strong>
-                {matched
-                  ? bi('Chính xác! Đã lưu kết quả.', 'Correct! Result saved.')
-                  : bi('Đã lưu kết quả. Cùng xem lại nhé.', 'Result saved. Let’s review it.')}
-              </strong>
-              <p>
-                {bi('Đáp án:', 'Answer:')} <b lang="en">{question.answer}</b>
+              options={question.options.map((option) => ({
+                id: option,
+                label: option,
+                lang: 'en',
+              }))}
+              picked={answer}
+              answer={question.answer}
+              checked={checked}
+              disabled={busy}
+              onPick={setAnswer}
+            />
+            {saveError && (
+              <p className="notice error" role="alert">
+                {bi(
+                  'Chưa lưu được câu trả lời. Hãy thử lại; câu hỏi vẫn được giữ nguyên.',
+                  'Your answer could not be saved. Please retry; this question has been kept.',
+                )}
               </p>
-              <p>{bi(question.entry.usageNote.vi, question.entry.usageNote.en)}</p>
-            </div>
-          )}
-          <div className="relations-question-actions">
-            {checked ? (
-              <button type="button" className="primary" onClick={nextQuestion}>
-                {index + 1 === session.length
-                  ? bi('Xem kết quả →', 'See results →')
-                  : bi('Tiếp tục →', 'Continue →')}
-              </button>
-            ) : (
+            )}
+            {checked && (
+              <div ref={revealBox} className={`focus-reveal is-${tone}`}>
+                <h3>
+                  <span lang="en">{question.answer}</span>
+                </h3>
+                <p>{bi(question.entry.usageNote.vi, question.entry.usageNote.en)}</p>
+              </div>
+            )}
+          </div>
+        </div>
+        <FocusFoot tone={tone}>
+          {!checked ? (
+            <>
+              <p className="focus-status">
+                {bi('Đã lưu', 'Saved')}: {index} / {session.length}
+              </p>
               <button
                 type="button"
-                className="primary"
+                className="primary focus-go"
                 disabled={!answer || busy}
+                aria-keyshortcuts="Enter"
                 onClick={() => void check()}
               >
                 {busy
@@ -242,13 +334,38 @@ export default function WordRelations() {
                     ? bi('Thử lưu lại', 'Retry saving')
                     : bi('Kiểm tra & lưu', 'Check & save')}
               </button>
-            )}
-            <span className="muted">
-              {bi('Đã lưu', 'Saved')}: {index + Number(checked)} / {session.length}
-            </span>
-          </div>
-        </div>
-      </section>
+            </>
+          ) : (
+            <>
+              <FocusVerdict
+                tone={tone}
+                title={
+                  matched
+                    ? bi('Chính xác! Đã lưu kết quả.', 'Correct! Result saved.')
+                    : bi('Đã lưu kết quả. Cùng xem lại nhé.', 'Result saved. Let’s review it.')
+                }
+                detail={
+                  matched ? undefined : (
+                    <>
+                      {bi('Đáp án:', 'Answer:')} <span lang="en">{question.answer}</span>
+                    </>
+                  )
+                }
+              />
+              <button
+                type="button"
+                className="primary focus-go"
+                aria-keyshortcuts="Enter"
+                onClick={nextQuestion}
+              >
+                {index + 1 === session.length
+                  ? bi('Xem kết quả', 'See results')
+                  : bi('Tiếp tục', 'Continue')}
+              </button>
+            </>
+          )}
+        </FocusFoot>
+      </FocusLayer>
     );
   }
 

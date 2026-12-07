@@ -54,17 +54,24 @@ test('direct link opens the relation tab, with independent levels and bounded se
 });
 
 test.each(['synonym', 'antonym'] as const)(
-  '%s practice saves once, then continues with a fresh answer',
+  '%s practice saves once in focus mode, then continues with a fresh answer',
   async (mode) => {
     render(<WordRelations />);
     fireEvent.change(screen.getByRole('combobox', { name: 'Word relationship' }), {
       target: { value: mode },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Practice 10 questions →' }));
+    const dialog = screen.getByRole('dialog', { name: 'Synonyms & antonyms' });
+    expect(dialog).toBeInTheDocument();
     expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
+    expect(screen.getByRole('progressbar', { name: 'Session progress' })).toHaveAttribute(
+      'aria-valuenow',
+      '0',
+    );
     expect(screen.getByRole('button', { name: 'Check & save' })).toBeDisabled();
     const answer = currentAnswer();
-    fireEvent.click(screen.getByRole('radio', { name: answer }));
+    fireEvent.click(screen.getByRole('button', { name: answer }));
+    expect(screen.getByRole('button', { name: answer })).toHaveAttribute('aria-pressed', 'true');
     const submit = screen.getByRole('button', { name: 'Check & save' });
     fireEvent.click(submit);
     fireEvent.click(submit);
@@ -75,8 +82,10 @@ test.each(['synonym', 'antonym'] as const)(
       skill: 'vocabulary',
       learningLanguage: 'en',
     });
-    expect(screen.getByRole('radio', { name: answer })).toBeDisabled();
-    fireEvent.click(screen.getByRole('button', { name: 'Continue →' }));
+    expect(
+      screen.getByRole('group', { name: 'Choose one answer for the meaning and context above' }),
+    ).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
     expect(screen.getByRole('button', { name: 'Check & save' })).toBeDisabled();
     expect(screen.queryByText('Correct! Result saved.')).not.toBeInTheDocument();
     expect(
@@ -87,7 +96,8 @@ test.each(['synonym', 'antonym'] as const)(
             : 'Which word has the opposite meaning?',
       }),
     ).toHaveFocus();
-    fireEvent.click(screen.getByRole('button', { name: '← Back to word library' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Back to word library' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(await db.attempts.count()).toBe(1);
     expect(await db.reviews.count()).toBe(0);
   },
@@ -97,17 +107,17 @@ test('failed save preserves the selected answer and only a successful retry enab
   render(<WordRelations />);
   fireEvent.click(screen.getByRole('button', { name: 'Practice 10 questions →' }));
   const wrong = currentAnswer(false);
-  fireEvent.click(screen.getByRole('radio', { name: wrong }));
+  fireEvent.click(screen.getByRole('button', { name: wrong }));
   vi.spyOn(db.attempts, 'add').mockRejectedValueOnce(new Error('storage unavailable'));
   fireEvent.click(screen.getByRole('button', { name: 'Check & save' }));
   expect(await screen.findByRole('alert')).toHaveTextContent('could not be saved');
-  expect(screen.queryByRole('button', { name: 'Continue →' })).not.toBeInTheDocument();
-  expect(screen.getByRole('radio', { name: wrong })).toBeChecked();
+  expect(screen.queryByRole('button', { name: 'Continue' })).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: wrong })).toHaveAttribute('aria-pressed', 'true');
   expect(await db.attempts.count()).toBe(0);
   fireEvent.click(screen.getByRole('button', { name: 'Retry saving' }));
   await screen.findByText('Result saved. Let’s review it.');
   expect((await db.attempts.toArray())[0].score).toBe(0);
-  fireEvent.click(screen.getByRole('button', { name: 'Continue →' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
   expect(screen.queryByRole('alert')).not.toBeInTheDocument();
 });
 
@@ -116,12 +126,10 @@ test('a mixed session completes all ten answers and persists them across remount
   fireEvent.click(screen.getByRole('button', { name: /B2 Upper intermediate 12 entries/ }));
   fireEvent.click(screen.getByRole('button', { name: 'Practice 10 questions →' }));
   for (let index = 0; index < 10; index++) {
-    fireEvent.click(screen.getByRole('radio', { name: currentAnswer() }));
+    fireEvent.click(screen.getByRole('button', { name: currentAnswer() }));
     fireEvent.click(screen.getByRole('button', { name: 'Check & save' }));
     await screen.findByText('Correct! Result saved.');
-    fireEvent.click(
-      screen.getByRole('button', { name: index === 9 ? 'See results →' : 'Continue →' }),
-    );
+    fireEvent.click(screen.getByRole('button', { name: index === 9 ? 'See results' : 'Continue' }));
   }
   expect(screen.getByRole('heading', { name: 'Practice complete!' })).toHaveFocus();
   const attempts = await db.attempts.toArray();

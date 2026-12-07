@@ -111,3 +111,39 @@ test('showing the answer reveals the reference and saves the item as not passed'
   expect(attempt.score).toBe(0);
   expect(attempt.label).toMatch(/answer shown/);
 });
+
+test('translation runs in a full-screen focus dialog and Escape exits to setup', () => {
+  render(<TranslationPractice words={[vocabulary[0]]} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Start translating' }));
+  expect(screen.getByRole('dialog', { name: 'Translation practice' })).toBeInTheDocument();
+  expect(screen.getByRole('progressbar', { name: 'Your learning journey' })).toBeInTheDocument();
+  fireEvent.keyDown(window, { key: 'Escape' });
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Start translating' })).toBeInTheDocument();
+});
+
+test('slot input starts with blank underscores, fills live on typing, and reveals only the first letter of the passage on hint', () => {
+  const phrase = { ...vocabulary[0], id: 'phrase-1', word: 'price tag', meaning: 'nhãn giá' };
+  render(<TranslationPractice words={[phrase]} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Start translating' }));
+
+  const slotBox = document.querySelector('.translation-slot-box')!;
+  expect(slotBox).toHaveTextContent(/Letter pattern · 8 letters/);
+  expect(slotBox.querySelectorAll('.translation-slot-char.is-blank')).toHaveLength(8);
+  expect(slotBox.querySelector('.translation-slot-char.is-hinted')).toBeNull();
+
+  // Clicking Hint reveals only the first letter of the segment ("p"), leaving later words blank.
+  fireEvent.click(screen.getByRole('button', { name: 'Hint' }));
+  const hinted = slotBox.querySelectorAll('.translation-slot-char.is-hinted');
+  expect(hinted).toHaveLength(1);
+  expect(hinted[0]).toHaveTextContent('p');
+  expect(slotBox).toHaveTextContent(/Starts with “p”/);
+
+  // Typing fills the corresponding letter slots live across word boundaries.
+  fireEvent.change(screen.getByRole('textbox'), { target: { value: 'price t' } });
+  const typed = [...slotBox.querySelectorAll('.translation-slot-char.is-typed')].map(
+    (el) => el.textContent,
+  );
+  expect(typed).toEqual(['p', 'r', 'i', 'c', 'e', 't']);
+  expect(slotBox.querySelectorAll('.translation-slot-char.is-blank')).toHaveLength(2);
+});

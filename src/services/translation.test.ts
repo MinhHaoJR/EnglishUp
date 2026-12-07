@@ -1,8 +1,11 @@
 import {
+  alignAnswerToSlots,
+  blankedExample,
+  buildTranslationSlots,
+  maskedWord,
   matchesTranslation,
   scrambledPieces,
-  maskedWord,
-  blankedExample,
+  slotMaskText,
   translationSession,
   translationSides,
   wordTranslation,
@@ -51,4 +54,29 @@ test('word hints show a letter pattern and blank the word in its example', () =>
     'A short walk is part of my morning _____.',
   );
   expect(blankedExample('She walks and walked home.', 'walk')).toBe('She _____ and _____ home.');
+});
+
+test('slot builder and alignment track word slots, punctuation, overflow and segment-start hints', () => {
+  const slots = buildTranslationSlots('cross-border trade');
+  expect(slots.letterCount).toBe(16);
+  expect(slots.firstLetter).toBe('c');
+  expect(slotMaskText('cross-border trade', false)).toBe('_ _ _ _ _ - _ _ _ _ _ _   _ _ _ _ _');
+  expect(slotMaskText('cross-border trade', true)).toBe('c _ _ _ _ - _ _ _ _ _ _   _ _ _ _ _');
+
+  const partial = alignAnswerToSlots('cross-bor ', 10, slots);
+  expect(
+    partial.words[0].chars
+      .filter((c) => c.kind === 'letter')
+      .slice(0, 8)
+      .map((c) => c.typed),
+  ).toEqual(['c', 'r', 'o', 's', 's', 'b', 'o', 'r']);
+  expect(partial.words[1].chars[0].caretBefore).toBe(true);
+
+  const overflow = alignAnswerToSlots(
+    'alternative translation',
+    null,
+    buildTranslationSlots('routine'),
+  );
+  expect(overflow.words[0].extraTyped).toEqual(['t', 'i', 'v', 'e']);
+  expect(overflow.extraWords[0].chars.join('')).toBe('translation');
 });

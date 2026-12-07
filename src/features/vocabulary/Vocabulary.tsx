@@ -276,9 +276,8 @@ export default function Vocabulary() {
   );
   return (
     <>
-      {/* Words are added only in the admin library; learners keep editing words they saved before. */}
-      {/* While a card is on screen, the title plate steps aside too; screen readers keep the heading. */}
-      {tab === 'practice' && practicing ? (
+      {/* While any study session owns the viewport, hide chrome so the screen stays quiet. */}
+      {practicing ? (
         <h1 className="sr-only">{t('vocabulary')}</h1>
       ) : (
         <PageTitle title={t('vocabulary')} />
@@ -287,28 +286,52 @@ export default function Vocabulary() {
         <WordEditor word={editing} onClose={() => setEditing(null)} />
       )}
       {/* A practice session has the page to itself: no tabs, topic bar or directory until it ends. */}
-      {!(tab === 'practice' && practicing) && (
+      {!practicing && (
         <div className="tabs">
-          <button aria-pressed={tab === 'practice'} onClick={() => setTab('practice')}>
+          <button
+            aria-pressed={tab === 'practice'}
+            onClick={() => {
+              setPracticing(false);
+              setTab('practice');
+            }}
+          >
             <SkillIcon skill="bolt" size={18} />
             {t('practiceTab')}
           </button>
-          <button aria-pressed={tab === 'library'} onClick={() => setTab('library')}>
+          <button
+            aria-pressed={tab === 'library'}
+            onClick={() => {
+              setPracticing(false);
+              setTab('library');
+            }}
+          >
             <SkillIcon skill="reading" size={18} />
             {t('library')} · {all.length}
           </button>
-          <button aria-pressed={tab === 'translation'} onClick={() => setTab('translation')}>
+          <button
+            aria-pressed={tab === 'translation'}
+            onClick={() => {
+              setPracticing(false);
+              setTab('translation');
+            }}
+          >
             <SkillIcon skill="writing" size={18} />
             {bi('Luyện viết và dịch', 'Translation practice')}
           </button>
-          <button aria-pressed={tab === 'relations'} onClick={() => setTab('relations')}>
+          <button
+            aria-pressed={tab === 'relations'}
+            onClick={() => {
+              setPracticing(false);
+              setTab('relations');
+            }}
+          >
             <SkillIcon skill="swap" size={18} />
             {bi('Đồng nghĩa & trái nghĩa', 'Synonyms & antonyms')}
           </button>
         </div>
       )}
       {/* One topic bar for every tab that lists words; the directory opens only when needed. */}
-      {tab !== 'relations' && !(tab === 'practice' && practicing) && (
+      {tab !== 'relations' && !practicing && (
         <>
           {/* The directory carries the level filter itself, so the topic bar shows only while it is closed. */}
           {directoryIsHome || picking ? (
@@ -338,9 +361,9 @@ export default function Vocabulary() {
       {error && <Notice error>{error}</Notice>}
       {message && <Notice>{message}</Notice>}
       {tab === 'relations' ? (
-        <WordRelations />
+        <WordRelations onActiveChange={setPracticing} />
       ) : tab === 'translation' ? (
-        <TranslationPractice words={filtered} />
+        <TranslationPractice words={filtered} onActiveChange={setPracticing} />
       ) : tab === 'library' && libraryView ? (
         <>
           {/* Search and export share one row; the pager sits under the word list. */}
