@@ -1,3 +1,4 @@
+using System.Net;
 using System.Text.Json;
 
 namespace EnglishUp.Api;
@@ -19,7 +20,38 @@ public sealed class GeminiVoice(HttpClient http, IConfiguration config, ILogger<
         new("Kore", "Giọng nữ", "Female voice"),
     ];
 
-    public string Model => config["Gemini:VoiceModel"] ?? "gemini-3.8-flash-tts";
+    /// <summary>
+    /// Speech models in preference order: each model has its own free-tier quota and rate limits, so when the primary
+    /// model is unavailable, out of quota, or returns no audio, the next stands in (override with comma-separated
+    /// Gemini:VoiceModels or single Gemini:VoiceModel).
+    /// </summary>
+    private static readonly string[] DefaultModels =
+    [
+        "gemini-3.8-flash-tts",
+        "gemini-3.8-flash-lite-tts",
+        "gemini-3.1-flash-tts-preview",
+        "gemini-2.5-flash-preview-tts",
+    ];
+
+    public IReadOnlyList<string> Models
+    {
+        get
+        {
+            if (config["Gemini:VoiceModels"] is { } list && !string.IsNullOrWhiteSpace(list))
+            {
+                var parsed = list.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .ToArray();
+                if (parsed.Length > 0) return parsed;
+            }
+            var single = config["Gemini:VoiceModel"]?.Trim();
+            if (!string.IsNullOrEmpty(single))
+                return [.. new[] { single }.Concat(DefaultModels).Distinct(StringComparer.OrdinalIgnoreCase)];
+            return DefaultModels;
+        }
+    }
+
+    public string Model => Models[0];
     public bool Ready => Gemini.Keys(config).Count > 0;
 
     /// <summary>Gemini's voices are native English voices that also read Vietnamese.</summary>
@@ -36,17 +68,42 @@ public sealed class GeminiVoice(HttpClient http, IConfiguration config, ILogger<
 
     public async Task<Stream?> OpenAsync(string text, string voice, CancellationToken cancel)
     {
-        try
+        var body = Body(text, voice);
+        foreach (var model in Models)
         {
-            var response = await Gemini.OpenStreamAsync(http, config, Model, Body(text, voice), cancel);
-            return new SseAudioStream(response);
+            HttpResponseMessage? response = null;
+            SseAudioStream? stream = null;
+            try
+            {
+                response = await Gemini.OpenStreamAsync(http, config, model, body, cancel);
+                stream = new SseAudioStream(response);
+                if (await stream.EnsureFirstChunkAsync(cancel)) return stream;
+                log.LogWarning("Gemini voice model {Model} returned no audio", model);
+                await stream.DisposeAsync();
+            }
+            catch (HttpRequestException e)
+            {
+                if (stream is not null) await stream.DisposeAsync();
+                else response?.Dispose();
+                log.LogWarning(e, "Gemini voice model {Model} failed ({Status})", model, (int?)e.StatusCode);
+                // Every configured key was rejected for auth/permissions; trying other models fails the same way.
+                if (e.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden) break;
+            }
+            catch (Exception e) when (!cancel.IsCancellationRequested)
+            {
+                if (stream is not null) await stream.DisposeAsync();
+                else response?.Dispose();
+                log.LogWarning(e, "Gemini voice model {Model} stream failed", model);
+            }
+            catch
+            {
+                if (stream is not null) await stream.DisposeAsync();
+                else response?.Dispose();
+                throw;
+            }
         }
-        catch (HttpRequestException e)
-        {
-            // Quota used up or Gemini down: the app reads with the browser's voices instead.
-            log.LogWarning(e, "Gemini could not read the answer aloud");
-            return null;
-        }
+        // Quota used up or Gemini down: the app reads with the browser's voices instead.
+        return null;
     }
 
     public static object Body(string text, string voice) => new
@@ -82,17 +139,29 @@ public sealed class GeminiVoice(HttpClient http, IConfiguration config, ILogger<
         public override int Read(byte[] buffer, int o, int count) =>
             ReadAsync(buffer.AsMemory(o, count)).AsTask().GetAwaiter().GetResult();
 
-        public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancel = default)
+        private async ValueTask<bool> AdvanceAsync(CancellationToken cancel)
         {
             while (offset >= pending.Length)
             {
                 reader ??= new StreamReader(await response.Content.ReadAsStreamAsync(cancel));
                 var line = await reader.ReadLineAsync(cancel);
-                if (line is null) return 0;
+                if (line is null) return false;
                 if (!line.StartsWith("data:", StringComparison.Ordinal)) continue;
                 pending = AudioIn(line.AsSpan(5).Trim().ToString());
                 offset = 0;
             }
+            return true;
+        }
+
+        /// <summary>
+        /// Reads until the first non-empty PCM piece arrives so callers can try another model before committing HTTP 200.
+        /// </summary>
+        internal ValueTask<bool> EnsureFirstChunkAsync(CancellationToken cancel) => AdvanceAsync(cancel);
+
+        public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancel = default)
+        {
+            if (buffer.IsEmpty) return 0;
+            if (!await AdvanceAsync(cancel)) return 0;
             var n = Math.Min(buffer.Length, pending.Length - offset);
             pending.AsMemory(offset, n).CopyTo(buffer);
             offset += n;

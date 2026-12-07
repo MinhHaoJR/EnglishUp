@@ -4,7 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import Assistant from '../features/assistant/Assistant';
 import ChatWidget from '../features/assistant/ChatWidget';
 import { useAuth } from '../services/auth';
-import { resetTutorVoiceCache, stopTutor } from '../services/tutorVoice';
+import { resetTutorVoiceCache, speakTutor, stopTutor } from '../services/tutorVoice';
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
@@ -671,5 +671,71 @@ describe('Tutor Tom voice features', () => {
       await statusPromise;
     });
     expect(screen.queryByRole('radiogroup', { name: 'Giọng đọc của Tom' })).not.toBeInTheDocument();
+  });
+
+  it('resumes a suspended AudioContext before scheduling streamed PCM and falls back on 503', async () => {
+    const events: string[] = [];
+    class SuspendedAudioContext {
+      state: AudioContextState = 'suspended';
+      currentTime = 0;
+      destination = {};
+      resume = vi.fn(async () => {
+        this.state = 'running';
+        events.push('resumed');
+      });
+      createBuffer(_channels: number, length: number, rate: number) {
+        const data = new Float32Array(length);
+        return { duration: length / rate, data, getChannelData: () => data };
+      }
+      createBufferSource() {
+        const src = {
+          buffer: null,
+          connect: () => {},
+          start: () => {
+            events.push('started');
+            queueMicrotask(() => src.onended?.());
+          },
+          stop: () => {},
+          onended: null as (() => void) | null,
+        };
+        return src;
+      }
+    }
+    vi.stubGlobal('AudioContext', SuspendedAudioContext);
+    const { synth } = createMockSynth();
+    vi.stubGlobal('SpeechSynthesisUtterance', FakeUtterance);
+    vi.stubGlobal('speechSynthesis', synth);
+
+    let failStream = false;
+    fetchMock.mockImplementation((path: string) => {
+      if (path === '/api/tts/status') {
+        return Promise.resolve(
+          json({ vi: true, mixed: true, english: true, voices: ['Charon', 'Kore'] }),
+        );
+      }
+      if (path === '/api/tts/stream') {
+        if (failStream) return Promise.resolve(json({ detail: 'busy' }, 503));
+        const body = new ReadableStream<Uint8Array>({
+          start(controller) {
+            controller.enqueue(new Uint8Array(15000 * 2));
+            controller.close();
+          },
+        });
+        return Promise.resolve(new Response(body, { headers: { 'X-Sample-Rate': '24000' } }));
+      }
+      return Promise.resolve(json({}, 404));
+    });
+
+    await new Promise<void>((resolve) => {
+      speakTutor('Routine là thói quen.', { onEnd: resolve });
+    });
+    expect(events[0]).toBe('resumed');
+    expect(events).toContain('started');
+
+    failStream = true;
+    const notices: string[] = [];
+    speakTutor('Routine là thói quen.', { onNotice: (n) => notices.push(n) });
+    await waitFor(() => expect(notices).toContain('voice-fallback'));
+    await waitFor(() => expect(synth.speak).toHaveBeenCalled());
   });
 });

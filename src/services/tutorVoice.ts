@@ -968,7 +968,7 @@ const STREAM_PIECE = 0.12;
  */
 const STREAM_MAX_REFILL = 4;
 /** With no sound after this long, the backup voices read the answer instead of leaving the learner in silence. */
-const FIRST_AUDIO_MS = 15_000;
+const FIRST_AUDIO_MS = 25_000;
 const STREAM_MAX_TEXT = 6000;
 
 /**
@@ -1074,6 +1074,18 @@ function speakStreamed(
     if (!response.ok || !response.body) {
       opts?.onNotice?.('voice-fallback');
       return fallBack();
+    }
+
+    if (ctx.state === 'suspended' && ctx.resume) {
+      let resumeTimer: ReturnType<typeof setTimeout> | undefined;
+      await Promise.race([
+        Promise.resolve(ctx.resume()).catch(() => {}),
+        new Promise<void>((resolve) => {
+          resumeTimer = setTimeout(resolve, 250);
+        }),
+      ]);
+      clearTimeout(resumeTimer);
+      if (!live()) return;
     }
 
     const rate = Number(response.headers.get('X-Sample-Rate')) || STREAM_RATE;

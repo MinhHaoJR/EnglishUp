@@ -316,8 +316,18 @@ public static class Speech
         switch (config["Tts:Provider"]?.Trim().ToLowerInvariant())
         {
             case "gemini":
-                services.AddSingleton(sp => new GeminiVoice(new HttpClient { Timeout = TimeSpan.FromMinutes(3) },
-                    config, sp.GetRequiredService<ILogger<GeminiVoice>>()));
+                services.AddSingleton(sp => new GeminiVoice(
+                    new HttpClient(new SocketsHttpHandler
+                    {
+                        PooledConnectionLifetime = TimeSpan.FromMinutes(10),
+                        PooledConnectionIdleTimeout = TimeSpan.FromMinutes(3),
+                        EnableMultipleHttp2Connections = true,
+                    })
+                    {
+                        Timeout = TimeSpan.FromMinutes(3),
+                    },
+                    config,
+                    sp.GetRequiredService<ILogger<GeminiVoice>>()));
                 services.AddSingleton<IVoiceStream>(sp => sp.GetRequiredService<GeminiVoice>());
                 break;
             case "none":

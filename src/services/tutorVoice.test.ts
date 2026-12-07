@@ -727,7 +727,7 @@ describe('one server voice for the whole answer', () => {
       const onNotice = vi.fn();
       const onPreparing = vi.fn();
       speakTutor(answer, { onNotice, onPreparing });
-      await vi.advanceTimersByTimeAsync(15_000);
+      await vi.advanceTimersByTimeAsync(25_000);
       await vi.waitFor(() => expect(queued.length).toBeGreaterThan(0));
       expect(onNotice).toHaveBeenCalledWith('voice-fallback');
       expect(onPreparing).toHaveBeenLastCalledWith(false);
