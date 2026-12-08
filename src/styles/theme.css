@@ -146,6 +146,12 @@ html.dark {
 [data-skill='grammar'] {
   --line: var(--line-grammar);
 }
+[data-skill='vstep'] {
+  --line: #4f46e5;
+}
+html.dark [data-skill='vstep'] {
+  --line: #818cf8;
+}
 [data-skill] {
   --skill-accent: var(--line);
   --skill-soft: color-mix(in srgb, var(--line) 12%, var(--panel));
@@ -7591,6 +7597,7 @@ html
     [data-skill='dashboard'],
     [data-skill='placement'],
     [data-skill='roadmap'],
+    [data-skill='vstep'],
     [data-skill='account'],
     [data-skill='login'],
     [data-skill='settings'],
@@ -7609,6 +7616,7 @@ html
     [data-skill='dashboard'],
     [data-skill='placement'],
     [data-skill='roadmap'],
+    [data-skill='vstep'],
     [data-skill='account'],
     [data-skill='login'],
     [data-skill='settings'],

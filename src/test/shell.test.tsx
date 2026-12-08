@@ -78,6 +78,15 @@ test('renders grouped sidebar navigation, pinned account card, and quick theme/l
     'page',
   );
   expect(within(sidebar).getByText('Học tập')).toBeInTheDocument();
+  const studyLinks = within(within(sidebar).getByText('Học tập').closest('.nav-group')!).getAllByRole(
+    'link',
+  );
+  expect(studyLinks.map((a) => a.textContent?.trim())).toEqual([
+    'Tổng quan',
+    'Lộ trình học',
+    'Thi thử',
+  ]);
+  expect(studyLinks[2]).toHaveAttribute('href', '/vstep');
   expect(within(sidebar).getByText('6 Kỹ năng')).toBeInTheDocument();
   expect(within(sidebar).getByText('Công cụ & Tiến độ')).toBeInTheDocument();
 
@@ -109,6 +118,7 @@ test('renders grouped sidebar navigation, pinned account card, and quick theme/l
   await userEvent.click(langBtn);
   await waitFor(() => expect(useApp.getState().settings.language).toBe('en'));
   expect(within(sidebar).getByText('Study')).toBeInTheDocument();
+  expect(within(sidebar).getByRole('link', { name: 'Mock test' })).toBeInTheDocument();
   expect(within(sidebar).getByText('Skills')).toBeInTheDocument();
 });
 

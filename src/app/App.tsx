@@ -37,6 +37,7 @@ const loadAssistant = () => import('../features/assistant/Assistant');
 const loadGrammar = () => import('../features/grammar/Grammar');
 const loadAdminPage = () => import('../features/admin/Admin');
 const loadRoadmap = () => import('../features/roadmap/Roadmap');
+const loadVstep = () => import('../features/vstep/MockTest');
 const loadOnboarding = () => import('../features/onboarding/Onboarding');
 const loadWelcome = () => import('../features/welcome/Welcome');
 const loadChatWidget = () => import('../features/assistant/ChatWidget');
@@ -44,6 +45,7 @@ const loadChatWidget = () => import('../features/assistant/ChatWidget');
 const routeLoaders: Record<string, () => Promise<unknown>> = {
   '/': loadDashboard,
   '/roadmap': loadRoadmap,
+  '/vstep': loadVstep,
   '/vocabulary': loadVocabulary,
   '/listening': loadListening,
   '/speaking': loadSpeaking,
@@ -63,6 +65,7 @@ const routeLoaders: Record<string, () => Promise<unknown>> = {
 };
 const MAIN_PRELOAD_ROUTES = [
   '/roadmap',
+  '/vstep',
   '/vocabulary',
   '/listening',
   '/speaking',
@@ -129,6 +132,7 @@ const Assistant = lazy(loadAssistant);
 const Grammar = lazy(loadGrammar);
 const AdminPage = lazy(loadAdminPage);
 const Roadmap = lazy(loadRoadmap);
+const MockTest = lazy(loadVstep);
 const Onboarding = lazy(loadOnboarding);
 const Welcome = lazy(loadWelcome);
 const ChatWidget = lazy(loadChatWidget);
@@ -180,6 +184,7 @@ const navGroups = [
     items: [
       ['/', 'dashboard'],
       ['/roadmap', 'roadmap'],
+      ['/vstep', 'vstep'],
     ] as const,
   },
   {
@@ -476,6 +481,7 @@ export function Layout() {
           : routeSegment in
               {
                 roadmap: 1,
+                vstep: 1,
                 vocabulary: 1,
                 listening: 1,
                 speaking: 1,
@@ -768,6 +774,8 @@ const router = createBrowserRouter([
       { path: 'assistant', element: <Assistant /> },
       { path: 'game', element: <Game /> },
       { path: 'roadmap', element: <Roadmap /> },
+      { path: 'vstep', element: <MockTest /> },
+      { path: 'mock-test', element: <Navigate to="/vstep" replace /> },
       { path: 'onboarding', element: <Onboarding /> },
       { path: 'placement', element: <Onboarding /> },
       { path: 'achievements', element: <Achievements /> },

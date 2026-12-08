@@ -1,0 +1,1290 @@
+/*
+ * VSTEP Mock Test (/vstep) & Full-Screen Exam Room
+ * Matches EnglishUp design tokens across workspace and full-screen FocusLayer, in light and dark themes.
+ */
+
+/* ---------- Hub & Pre-Exam Overview (/vstep) ---------- */
+.vstep-hub {
+  display: grid;
+  gap: 24px;
+}
+
+.vstep-hero {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  gap: 18px;
+  padding: clamp(22px, 3vw, 32px);
+  border: 1px solid color-mix(in srgb, var(--line, var(--primary)) 25%, var(--border));
+  border-radius: 22px;
+  background: var(--hero-sky);
+  color: var(--hero-ink);
+  box-shadow: var(--shadow-md);
+}
+
+.vstep-hero-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+}
+
+.vstep-hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--glass);
+  border: 1px solid var(--glass-edge);
+  color: var(--hero-ink);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.vstep-hero-title {
+  margin: 0;
+  font-size: clamp(1.5rem, 2.8vw, 2rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.vstep-hero-lead {
+  margin: 0;
+  max-width: 68ch;
+  color: var(--hero-muted);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.vstep-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+
+.vstep-hero-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: var(--glass);
+  border: 1px solid var(--glass-edge);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.vstep-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 20px;
+  padding-top: 6px;
+}
+
+.vstep-exam-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.vstep-exam-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 6px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--glass-edge);
+  background: rgb(255 255 255 / 12%);
+  color: var(--hero-ink);
+  font-weight: 700;
+  transition: background-color 140ms ease, transform 120ms ease;
+}
+
+.vstep-exam-choice[aria-pressed='true'] {
+  background: #ffffff;
+  color: #0b2952;
+  border-color: #ffffff;
+}
+
+html body .workspace[data-skill='vstep'] .vstep-start-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 12px 26px;
+  border-radius: 14px;
+  border: 0;
+  background: var(--signal);
+  color: var(--signal-ink);
+  font-size: 1.0625rem;
+  font-weight: 800;
+  box-shadow: 0 10px 26px -8px rgb(0 0 0 / 38%);
+  transition: transform 120ms ease, filter 140ms ease;
+}
+
+html body .workspace[data-skill='vstep'] .vstep-start-btn:hover {
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+}
+
+html body .workspace[data-skill='vstep'] .vstep-start-btn:active {
+  transform: translateY(0);
+}
+
+.vstep-section-title {
+  margin: 0 0 12px;
+  font-size: 1.125rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.vstep-blueprint {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 1060px) {
+  .vstep-blueprint {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .vstep-blueprint {
+    grid-template-columns: 1fr;
+  }
+}
+
+.vstep-skill-card {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--line, var(--primary));
+  border-radius: 16px;
+  background: var(--panel);
+  box-shadow: var(--shadow-xs);
+}
+
+.vstep-skill-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.vstep-skill-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.vstep-skill-badge .vstep-tile {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--line-soft, var(--soft));
+  color: var(--line, var(--primary));
+}
+
+.vstep-time-pill {
+  flex: none;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.vstep-skill-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.vstep-skill-formula {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.vstep-hub-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+@media (max-width: 960px) {
+  .vstep-hub-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.vstep-card {
+  display: grid;
+  gap: 14px;
+  padding: 20px 22px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--panel);
+  box-shadow: var(--shadow-xs);
+}
+
+.vstep-card h3 {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 800;
+}
+
+.vstep-rules-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding-left: 20px;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+.vstep-history-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vstep-history-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--soft);
+  font-size: 0.9rem;
+}
+
+.vstep-history-row strong {
+  color: var(--ink);
+}
+
+.vstep-history-mark {
+  font-weight: 800;
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Full-Screen Exam Head & Steps ---------- */
+.vstep-head {
+  display: grid;
+  gap: 10px;
+  border-bottom: 1px solid var(--sf-edge);
+  background: var(--sf-surface);
+}
+
+.vstep-head-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(100%, 1080px);
+  margin: 0 auto;
+  padding-right: 16px;
+}
+
+.vstep-head-bar .focus-top {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding-right: 4px;
+}
+
+.vstep-fs-toggle {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-top: 12px;
+  border: 2px solid var(--sf-edge);
+  border-radius: 11px;
+  background: var(--sf-tile);
+  color: var(--muted);
+}
+
+.vstep-fs-toggle:hover {
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--sf-edge));
+  color: var(--ink);
+}
+
+.vstep-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  width: min(100%, 1040px);
+  margin: 0 auto;
+  padding: 0 24px 12px;
+  list-style: none;
+}
+
+.vstep-steps li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 7px 12px;
+  border: 2px solid var(--sf-edge);
+  border-radius: 12px;
+  background: var(--soft);
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.vstep-steps li.is-current {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary-strong);
+}
+
+.vstep-steps li.is-done {
+  border-color: color-mix(in srgb, var(--success) 45%, var(--sf-edge));
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.vstep-timeout-banner {
+  width: min(100%, 1040px);
+  margin: 0 auto;
+  padding: 0 24px 10px;
+}
+
+.vstep-timeout-banner .notice {
+  margin: 0;
+}
+
+.vstep-step-icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+}
+
+.vstep-step-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vstep-step-time {
+  margin-left: auto;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+}
+
+@media (max-width: 640px) {
+  .vstep-head-bar {
+    padding-right: 10px;
+  }
+  .vstep-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    padding: 0 12px 10px;
+  }
+  .vstep-steps li {
+    padding: 6px 9px;
+    font-size: 0.8125rem;
+  }
+}
+
+/* ---------- Part Switcher ---------- */
+.vstep-col {
+  gap: 18px;
+}
+
+.vstep-section-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--sf-edge);
+  border-radius: 14px;
+  background: var(--soft);
+  font-size: 0.9375rem;
+}
+
+.vstep-section-banner strong {
+  color: var(--ink);
+}
+
+.vstep-section-banner span {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.vstep-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.vstep-switch button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 6px 14px;
+  border: 2px solid var(--sf-edge);
+  border-radius: 12px;
+  background: var(--sf-tile);
+  color: var(--ink);
+  font-weight: 700;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.vstep-switch button small {
+  color: var(--muted);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.vstep-switch button.is-complete {
+  border-color: color-mix(in srgb, var(--success) 45%, var(--sf-edge));
+  background: var(--success-soft);
+}
+
+.vstep-switch button[aria-pressed='true'] {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary-strong);
+}
+
+.vstep-switch button[aria-pressed='true'] small {
+  color: var(--primary-strong);
+}
+
+.vstep-part {
+  display: grid;
+  gap: 18px;
+}
+
+.vstep-part[hidden] {
+  display: none;
+}
+
+.vstep-brief {
+  margin: 0;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* ---------- Listening Recording Cards & Multiple-Choice Questions ---------- */
+.vstep-record {
+  gap: 16px;
+}
+
+.vstep-record-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+
+.vstep-record-head h3 {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 800;
+}
+
+.vstep-play {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--soft);
+}
+
+.study-focus .vstep-play-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 18px;
+  border: 2px solid var(--primary);
+  border-radius: 12px;
+  background: var(--primary);
+  color: var(--primary-ink);
+  font-weight: 800;
+}
+
+.study-focus .vstep-play-button.is-heard {
+  border-color: color-mix(in srgb, var(--success) 45%, var(--sf-edge));
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.study-focus .vstep-play-button:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+.vstep-play-status {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.vstep-script {
+  display: grid;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--soft);
+}
+
+.vstep-script-note {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.vstep-script p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.vstep-questions {
+  display: grid;
+  gap: 18px;
+}
+
+.vstep-q {
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--sf-edge);
+  border-radius: 16px;
+  background: var(--sf-surface);
+}
+
+.vstep-q legend {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 0 4px;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.vstep-q-no {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 8px;
+  background: var(--primary-soft);
+  color: var(--primary-strong);
+  font-size: 0.875rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.vstep-options {
+  display: grid;
+  gap: 8px;
+}
+
+.vstep-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 9px 14px;
+  border: 2px solid var(--sf-edge);
+  border-radius: 12px;
+  background: var(--sf-tile);
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.vstep-option:hover {
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--sf-edge));
+}
+
+.vstep-option:has(input:checked) {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.vstep-option input {
+  flex: none;
+  accent-color: var(--primary);
+}
+
+.vstep-letter {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: var(--soft);
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 800;
+}
+
+.vstep-option:has(input:checked) .vstep-letter {
+  background: var(--primary);
+  color: var(--primary-ink);
+}
+
+.vstep-next {
+  justify-content: flex-end;
+}
+
+/* ---------- Writing Section ---------- */
+.vstep-source {
+  margin: 0;
+  padding: 14px 18px;
+  border-left: 4px solid var(--primary);
+  border-radius: 0 14px 14px 0;
+  background: var(--soft);
+  line-height: 1.65;
+}
+
+.vstep-source p {
+  margin: 0;
+}
+
+.vstep-source p + p {
+  margin-top: 8px;
+}
+
+.vstep-prompt {
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.vstep-count {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.vstep-count.is-enough {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+/* ---------- Speaking Section & Fallback Desk ---------- */
+.vstep-speaking {
+  gap: 18px;
+}
+
+.vstep-ask-line {
+  margin: 0;
+  font-size: clamp(1.25rem, 2.2vw, 1.5rem);
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.vstep-options-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 22px;
+  line-height: 1.55;
+}
+
+.vstep-map {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--soft);
+  text-align: center;
+}
+
+.vstep-map-topic {
+  margin: 0 auto;
+  padding: 12px 20px;
+  border: 2px solid var(--primary);
+  border-radius: 14px;
+  background: var(--sf-tile);
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.vstep-map ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vstep-map li {
+  padding: 10px 12px;
+  border: 1px solid var(--sf-edge);
+  border-radius: 12px;
+  background: var(--sf-tile);
+  font-weight: 600;
+}
+
+.vstep-map li.is-own {
+  border-style: dashed;
+  color: var(--muted);
+}
+
+.vstep-phase {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 14px;
+  font-weight: 700;
+}
+
+.vstep-phase.is-prep {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.vstep-phase.is-live {
+  background: var(--primary-soft);
+  color: var(--primary-strong);
+}
+
+.vstep-mic {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border: 2px solid var(--sf-edge);
+  border-radius: 18px;
+  background: var(--sf-tile);
+}
+
+.vstep-mic[data-error='true'] {
+  border-color: var(--danger);
+}
+
+.vstep-mic-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--danger);
+  animation: vstep-pulse 1.2s ease-in-out infinite;
+}
+
+.vstep-heard {
+  margin: 0;
+  min-height: 72px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--soft);
+  line-height: 1.6;
+}
+
+.vstep-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+/* ---------- Completion Screen ("Kết thúc bài thi") ---------- */
+.vstep-complete-card {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  padding: clamp(26px, 4vw, 42px) clamp(20px, 4vw, 36px);
+  border: 2px solid color-mix(in srgb, var(--success) 38%, var(--sf-edge));
+  border-radius: 24px;
+  background: var(--sf-tile);
+  text-align: center;
+  box-shadow: var(--shadow-md);
+}
+
+.vstep-complete-emblem {
+  display: inline-grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 22px;
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.vstep-complete-card h2 {
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.vstep-complete-card p {
+  margin: 0;
+  max-width: 52ch;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.vstep-complete-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vstep-complete-pills li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border: 1px solid color-mix(in srgb, var(--success) 40%, var(--sf-edge));
+  border-radius: 999px;
+  background: var(--success-soft);
+  color: var(--success);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.study-focus .vstep-end-exam-btn {
+  --sf-shadow: color-mix(in srgb, var(--primary) 62%, #000);
+  min-width: 240px;
+  min-height: 54px;
+  padding: 0 32px;
+  border-radius: 16px;
+  border-width: 2px;
+  font-size: 1.0625rem;
+  font-weight: 800;
+  box-shadow: 0 4px 0 var(--sf-shadow);
+}
+
+/* ---------- Score Screen (Both Workspace & Results Shell) ---------- */
+.vstep-score-shell {
+  display: grid;
+  gap: 20px;
+}
+
+.vstep-score-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 16px 20px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--panel);
+  box-shadow: var(--shadow-xs);
+}
+
+.vstep-score-topbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.vstep-score-shell .study-result {
+  display: grid;
+  gap: 20px;
+  padding: clamp(20px, 3vw, 28px);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: var(--panel);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Mirror FocusLayer result primitives when Results renders inside .vstep-score-shell */
+.vstep-score-shell .study-result-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.vstep-score-shell .study-result-emblem {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.vstep-score-shell .study-result-title {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.vstep-score-shell .study-result-title h2 {
+  margin: 0;
+  font-size: clamp(1.5rem, 3.2vw, 2.125rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.vstep-score-shell .focus-meta {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.vstep-score-shell .study-result-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.vstep-score-shell .study-result-stats > div {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  background: var(--soft);
+}
+
+.vstep-score-shell .study-result-stats dt {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.vstep-score-shell .study-result-stats dd {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.vstep-score-shell .focus-review {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vstep-score-shell .focus-review li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 12px;
+  padding: 12px 16px;
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  background: var(--panel);
+}
+
+.vstep-score-shell .focus-review li.is-right > svg {
+  color: var(--success);
+}
+
+.vstep-score-shell .focus-review li.is-wrong > svg {
+  color: var(--danger);
+}
+
+.vstep-score-shell .focus-review li.is-wrong {
+  border-color: color-mix(in srgb, var(--danger) 35%, var(--border));
+}
+
+.vstep-score-shell .focus-review-body {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.vstep-score-shell .focus-review p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.vstep-score-shell .focus-review-answer {
+  color: var(--muted);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.vstep-score-shell .focus-review li.is-wrong .focus-review-answer strong {
+  color: var(--danger);
+}
+
+.vstep-score-shell .focus-review li.is-right .focus-review-answer strong,
+.vstep-score-shell .focus-review-key {
+  color: var(--success);
+  font-weight: 800;
+}
+
+.vstep-results {
+  gap: 20px;
+}
+
+.vstep-score-shell .study-result-stats dd.vstep-mark-note,
+.study-focus .study-result-stats dd.vstep-mark-note {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* Band Scale Ruler */
+.vstep-scale {
+  display: grid;
+  gap: 10px;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--soft);
+}
+
+.vstep-scale.has-pin {
+  padding-top: 38px;
+}
+
+.vstep-scale-bar {
+  position: relative;
+  display: flex;
+  gap: 3px;
+  height: 14px;
+  border-radius: 999px;
+}
+
+.vstep-scale-bar > span[data-level] {
+  height: 100%;
+  border-radius: 999px;
+}
+
+.vstep-scale-bar > span[data-level='none'] {
+  background: var(--muted);
+  opacity: 0.35;
+}
+
+.vstep-scale-bar > span[data-level='B1'] {
+  background: var(--warning);
+}
+
+.vstep-scale-bar > span[data-level='B2'] {
+  background: var(--primary);
+}
+
+.vstep-scale-bar > span[data-level='C1'] {
+  background: var(--success);
+}
+
+.vstep-scale-pin {
+  position: absolute;
+  top: -32px;
+  transform: translateX(-50%);
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--panel);
+  font-size: 0.8125rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.vstep-scale-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vstep-scale-key li {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel);
+  font-size: 0.8125rem;
+}
+
+.vstep-scale-key li[aria-current='true'] {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.vstep-scale-name {
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.vstep-scale-range {
+  color: var(--muted);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.vstep-feedback {
+  display: grid;
+  gap: 12px;
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--soft);
+}
+
+.vstep-feedback h3 {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 800;
+}
+
+.vstep-task-grade {
+  display: grid;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.vstep-task-grade h4 {
+  margin: 0;
+  font-size: 0.96875rem;
+  font-weight: 800;
+}
+
+.vstep-criteria {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.vstep-criteria > div {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.vstep-criteria dt {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.vstep-criterion-score {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 800;
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.vstep-criterion-comment {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.vstep-summary {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+.vstep-review {
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--soft);
+}
+
+.vstep-review summary {
+  cursor: pointer;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.vstep-transcripts {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0 0;
+  padding-left: 20px;
+}
+
+.vstep-transcripts li p {
+  margin: 4px 0;
+}
+
+/* craft-ignore: no-reduced-motion */
+@keyframes vstep-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.85);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vstep-mic-dot {
+    animation: none;
+  }
+}

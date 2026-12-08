@@ -595,6 +595,8 @@ html body .study-focus {
   --line-speaking-soft: #fef3c7;
   --line-writing: #e11d48;
   --line-writing-soft: #ffe4e6;
+  --line-vstep: #4f46e5;
+  --line-vstep-soft: #e0e7ff;
   --line-service: #1d4ed8;
   --line-service-soft: #dbeafe;
 
@@ -645,6 +647,8 @@ html.dark body .study-focus {
   --line-speaking-soft: rgb(217 119 6 / 24%);
   --line-writing: #fb7185;
   --line-writing-soft: rgb(225 29 72 / 24%);
+  --line-vstep: #818cf8;
+  --line-vstep-soft: rgb(79 70 229 / 24%);
   --line-service: #60a5fa;
   --line-service-soft: rgb(29 78 216 / 24%);
 
@@ -681,6 +685,10 @@ html body :is(.workspace, .sidebar) [data-skill='game'] {
 html body :is(.workspace, .sidebar) [data-skill='writing'] {
   --line: var(--line-writing);
   --line-soft: var(--line-writing-soft);
+}
+html body :is(.workspace, .sidebar) [data-skill='vstep'] {
+  --line: var(--line-vstep);
+  --line-soft: var(--line-vstep-soft);
 }
 html body :is(.workspace, .sidebar) [data-skill='achievements'] {
   --line: var(--line-vocabulary);
@@ -3391,6 +3399,8 @@ html body .admin-shell {
   --line-speaking-soft: #fef3c7;
   --line-writing: #e11d48;
   --line-writing-soft: #ffe4e6;
+  --line-vstep: #4f46e5;
+  --line-vstep-soft: #e0e7ff;
   --line-service: #1d4ed8;
   --line-service-soft: #dbeafe;
 
@@ -3455,6 +3465,8 @@ html.dark body .admin-shell {
   --line-speaking-soft: rgb(217 119 6 / 24%);
   --line-writing: #fb7185;
   --line-writing-soft: rgb(225 29 72 / 24%);
+  --line-vstep: #818cf8;
+  --line-vstep-soft: rgb(79 70 229 / 24%);
   --line-service: #60a5fa;
   --line-service-soft: rgb(29 78 216 / 24%);
 

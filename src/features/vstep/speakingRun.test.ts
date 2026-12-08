@@ -158,3 +158,23 @@ test('a failed recognizer can listen again', async () => {
   expect(t.listening.starts).toBe(2);
   t.run.dispose();
 });
+
+test('submit ends speaking early and preserves the spoken answer in progress', async () => {
+  const t = setup();
+  t.run.start();
+  t.said();
+  t.hear('In my free time I love cycling in the park');
+  await t.pass(5_000);
+  t.run.submit();
+  await t.flush();
+  expect(t.run.state.phase).toBe('done');
+  expect(t.finished).toEqual([
+    {
+      part: 1,
+      question: 0,
+      text: 'In my free time I love cycling in the park',
+      seconds: 5,
+    },
+  ]);
+  t.run.dispose();
+});

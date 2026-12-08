@@ -83,6 +83,8 @@ export interface SpeakingRun {
   tick(): void;
   /** Stops the examiner and answers now, ends the preparation, or ends the answer and moves on. */
   next(): void;
+  /** Ends the speaking test immediately, saving any answer currently being heard. */
+  submit(): void;
   /** Listens again after the recognizer failed. */
   retry(): void;
   dispose(): void;
@@ -157,8 +159,8 @@ export function createSpeakingRun(options: {
     });
     transcriber.start();
   }
-  /** Ends the answer and keeps it; then the next turn, or the next part when this one is over. */
-  async function save(partOver: boolean) {
+  /** Ends the answer and keeps it; then the next turn, next part, or finishes the whole run when ending early. */
+  async function save(partOver: boolean, endRun = false) {
     const { part, turn } = state;
     set({ phase: 'saving', phaseEnds: null });
     const text = (await transcriber.stop()).slice(0, MAX_TEXT);
@@ -170,8 +172,12 @@ export function createSpeakingRun(options: {
       text,
       seconds: Math.min(MAX_SECONDS, Math.max(0, Math.round((now() - answerStart) / 100) / 10)),
     });
-    if (partOver || now() >= state.partEnds || turn + 1 >= turns[part].length) nextPart();
-    else {
+    if (endRun) {
+      set({ phase: 'done', phaseEnds: null });
+      if (!disposed) options.onDone([...answers]);
+    } else if (partOver || now() >= state.partEnds || turn + 1 >= turns[part].length) {
+      nextPart();
+    } else {
       set({ turn: turn + 1 });
       ask();
     }
@@ -215,6 +221,17 @@ export function createSpeakingRun(options: {
         asked();
       } else if (state.phase === 'preparing') listen();
       else if (state.phase === 'answering') void save(false);
+    },
+    submit() {
+      if (disposed || state.phase === 'saving' || state.phase === 'done') return;
+      if (state.phase === 'answering') {
+        void save(true, true);
+        return;
+      }
+      asking?.stop();
+      asking = null;
+      set({ phase: 'done', phaseEnds: null });
+      if (!disposed) options.onDone([...answers]);
     },
     retry() {
       if (state.phase !== 'answering' || !state.error) return;

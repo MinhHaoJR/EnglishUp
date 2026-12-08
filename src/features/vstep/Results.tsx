@@ -60,6 +60,7 @@ export default function Results({
   writing,
   spoken,
   skipped,
+  speakingMode,
   grade,
   grading,
   kept,
@@ -71,6 +72,7 @@ export default function Results({
   writing: WritingTexts;
   spoken: SpokenAnswer[] | null;
   skipped: SkipReason | null;
+  speakingMode?: 'voice' | 'text' | 'skipped';
   grade: ProductiveGrade | null;
   grading: boolean;
   /** The marks are in the attempt log. */
@@ -213,10 +215,15 @@ export default function Results({
               {bi(...skillNames.speaking)} · {mark(marks.speaking)}/10
             </h3>
             <p className="focus-meta">
-              {bi(
-                'Điểm Nói là trung bình 5 tiêu chí. Phát âm được ước lượng từ bản chép lời nên chỉ để tham khảo.',
-                'Speaking is the average of 5 criteria. Pronunciation is estimated from the transcript, so it is only a guide.',
-              )}
+              {speakingMode === 'text'
+                ? bi(
+                    'Điểm Nói là trung bình 5 tiêu chí, ước lượng từ câu trả lời đã nhập do trình duyệt chưa bật nhận dạng giọng nói.',
+                    'Speaking is the average of 5 criteria, estimated from your typed responses because browser speech recognition was unavailable.',
+                  )
+                : bi(
+                    'Điểm Nói là trung bình 5 tiêu chí. Phát âm được ước lượng từ bản chép lời nên chỉ để tham khảo.',
+                    'Speaking is the average of 5 criteria. Pronunciation is estimated from the transcript, so it is only a guide.',
+                  )}
             </p>
             <Criteria part={grade.speaking} />
             {spoken && spoken.length > 0 && (
