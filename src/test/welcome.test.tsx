@@ -67,11 +67,24 @@ test('minimal landing page shows hero, Tom mascot, 3 highlights, and routes gues
 
   expect(screen.getByRole('link', { name: 'Đăng nhập' })).toHaveAttribute('href', '/login?next=/');
 
-  expect(document.getElementById('skills')).toBeNull();
-  expect(document.getElementById('roadmap')).toBeNull();
-  expect(document.getElementById('tutor')).toBeNull();
+  // Detailed project introduction sits below the full-screen cover hero.
+  expect(document.querySelector('.lp-cover')).not.toBeNull();
+  expect(document.getElementById('project-curriculum')).not.toBeNull();
+  expect(document.getElementById('project-ecosystem')).not.toBeNull();
+  expect(document.getElementById('project-architecture')).not.toBeNull();
+  expect(screen.getByRole('link', { name: 'Gửi email hỗ trợ' })).toHaveAttribute(
+    'href',
+    'mailto:support@englishup.example',
+  );
+  expect(screen.getByRole('link', { name: 'Liên hệ qua Facebook' })).toHaveAttribute(
+    'href',
+    'https://www.facebook.com/',
+  );
+  expect(screen.getByRole('link', { name: 'Làm 7 câu đầu vào' })).toHaveAttribute(
+    'href',
+    '/onboarding',
+  );
   expect(screen.queryByRole('link', { name: 'Vào góc học tập' })).toBeNull();
-  expect(screen.queryByText('A1–C2')).toBeNull();
 });
 
 test('signed-in onboarded learner sees Start learning pointing to /, "Đã đăng nhập" status, and can sign out', async () => {
@@ -96,6 +109,7 @@ test('signed-in onboarded learner sees Start learning pointing to /, "Đã đăn
   renderWelcome();
 
   expect(screen.getByRole('link', { name: 'Bắt đầu học ngay' })).toHaveAttribute('href', '/');
+  expect(screen.getByRole('link', { name: 'Vào góc học tập' })).toHaveAttribute('href', '/');
   expect(screen.getByRole('status')).toHaveTextContent('Đã đăng nhập');
   expect(screen.queryByRole('link', { name: 'Đăng nhập' })).toBeNull();
 
