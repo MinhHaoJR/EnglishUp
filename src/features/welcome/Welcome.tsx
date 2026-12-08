@@ -310,6 +310,15 @@ export default function Welcome() {
                     )}
                   </dd>
                 </div>
+                <div>
+                  <dt>{bi('Ôn tập SM-2 & Theo dõi tiến độ', 'SM-2 reviews & progress log')}</dt>
+                  <dd>
+                    {bi(
+                      'Thuật toán lặp lại ngắt quãng tự hẹn ngày ôn từ khó, lưu toàn bộ lịch sử 6 kỹ năng và bản nháp viết ngay trên thiết bị.',
+                      'Spaced repetition schedules due cards automatically while logging all six skill attempts and writing drafts locally.',
+                    )}
+                  </dd>
+                </div>
               </dl>
             </div>
 
@@ -437,63 +446,109 @@ export default function Welcome() {
               </div>
             </div>
 
-            <div
-              className="lp-tutor-demo"
-              role="region"
-              aria-label={bi('Minh họa hội thoại Trợ giảng Tom', 'Tutor Tom preview')}
-            >
-              <div className="lp-tutor-head">
-                <span className="lp-tutor-avatar-wrap" aria-hidden="true">
-                  <TutorAvatar size={36} interactive />
-                  <i className="lp-online-dot" />
-                </span>
-                <div>
-                  <strong>{bi('Trợ giảng Tom', 'Tutor Tom')}</strong>
-                  <small>
-                    {bi('Giải đáp trực tiếp từ bài học', 'Grounded in your curriculum')}
-                  </small>
-                </div>
-                <span className="lp-voice-chip">
-                  <span className="lp-eq" aria-hidden="true">
-                    <i />
-                    <i />
-                    <i />
+            <div className="lp-showcase-col">
+              <div
+                className="lp-tutor-demo"
+                role="region"
+                aria-label={bi('Minh họa hội thoại Trợ giảng Tom', 'Tutor Tom preview')}
+              >
+                <div className="lp-tutor-head">
+                  <span className="lp-tutor-avatar-wrap" aria-hidden="true">
+                    <TutorAvatar size={36} interactive />
+                    <i className="lp-online-dot" />
                   </span>
-                  {bi('Giọng nam / nữ', 'Male / Female')}
-                </span>
-              </div>
-
-              <div className="lp-chat-thread">
-                <div className="lp-bubble lp-bubble-user">
-                  {bi(
-                    '“routine” và “habit” khác nhau thế nào?',
-                    'How do "routine" and "habit" differ?',
-                  )}
-                </div>
-                <div className="lp-bubble lp-bubble-tom">
-                  <p>
-                    {bi(
-                      '“Routine” là chuỗi việc làm cố định theo khung giờ (như morning routine), còn “habit” là thói quen lặp lại thường mang tính tự động.',
-                      '“Routine” refers to a planned sequence of daily actions, while “habit” is an automatic repeated behaviour.',
-                    )}
-                  </p>
-                  <div className="lp-bubble-source">
-                    <SkillIcon skill="vocabulary" size={13} />
-                    <span>
-                      {bi('Ngữ liệu nội bộ: A2 · Daily life', 'Library ref: A2 · Daily life')}
+                  <div>
+                    <strong>{bi('Trợ giảng Tom', 'Tutor Tom')}</strong>
+                    <small>
+                      {bi('Giải đáp trực tiếp từ bài học', 'Grounded in your curriculum')}
+                    </small>
+                  </div>
+                  <span className="lp-voice-chip">
+                    <span className="lp-eq" aria-hidden="true">
+                      <i />
+                      <i />
+                      <i />
                     </span>
+                    {bi('Giọng nam / nữ', 'Male / Female')}
+                  </span>
+                </div>
+
+                <div className="lp-chat-thread">
+                  <div className="lp-bubble lp-bubble-user">
+                    {bi(
+                      '“routine” và “habit” khác nhau thế nào?',
+                      'How do "routine" and "habit" differ?',
+                    )}
+                  </div>
+                  <div className="lp-bubble lp-bubble-tom">
+                    <p>
+                      {bi(
+                        '“Routine” là chuỗi việc làm cố định theo khung giờ (như morning routine), còn “habit” là thói quen lặp lại thường mang tính tự động.',
+                        '“Routine” refers to a planned sequence of daily actions, while “habit” is an automatic repeated behaviour.',
+                      )}
+                    </p>
+                    <div className="lp-bubble-source">
+                      <SkillIcon skill="vocabulary" size={13} />
+                      <span>
+                        {bi('Ngữ liệu nội bộ: A2 · Daily life', 'Library ref: A2 · Daily life')}
+                      </span>
+                    </div>
                   </div>
                 </div>
+
+                <div className="lp-streak-preview">
+                  <SkillIcon skill="streak" size={18} />
+                  <span>
+                    {bi(
+                      'Hoàn thành hết nhiệm vụ ngày để giữ chuỗi streak và nhận huy hiệu cộng điểm.',
+                      'Complete all daily tasks each day to keep your streak lit and earn milestone badges.',
+                    )}
+                  </span>
+                </div>
               </div>
 
-              <div className="lp-streak-preview">
-                <SkillIcon skill="streak" size={18} />
-                <span>
-                  {bi(
-                    'Hoàn thành hết nhiệm vụ ngày để giữ chuỗi streak và nhận huy hiệu cộng điểm.',
-                    'Complete all daily tasks each day to keep your streak lit and earn milestone badges.',
-                  )}
-                </span>
+              <div className="lp-mini-cards">
+                <article
+                  className="lp-mini-card"
+                  style={{ '--mc-tone': '#f97316' } as CSSProperties}
+                >
+                  <div className="lp-mini-head">
+                    <span className="lp-mini-ico" aria-hidden="true">
+                      <SkillIcon skill="speaking" size={16} />
+                    </span>
+                    <div>
+                      <h3>{bi('Phòng thi nói VSTEP', 'VSTEP Speaking Room')}</h3>
+                      <small>{bi('3 phần có đồng hồ bấm giờ', '3 timed exam parts')}</small>
+                    </div>
+                  </div>
+                  <ul className="lp-mini-tags">
+                    <li>{bi('Phần 1 · Tương tác', 'Part 1 · Interaction')}</li>
+                    <li>{bi('Phần 2 · Giải pháp', 'Part 2 · Solution')}</li>
+                    <li>{bi('Phần 3 · Mở rộng', 'Part 3 · Topic dev')}</li>
+                  </ul>
+                </article>
+
+                <article
+                  className="lp-mini-card"
+                  style={{ '--mc-tone': '#10b981' } as CSSProperties}
+                >
+                  <div className="lp-mini-head">
+                    <span className="lp-mini-ico" aria-hidden="true">
+                      <SkillIcon skill="achievements" size={16} />
+                    </span>
+                    <div>
+                      <h3>{bi('Đấu trường 60s & Nhật · Trung', '60s Race & JA · ZH')}</h3>
+                      <small>
+                        {bi('Thi tốc độ & 4.000 từ mở rộng', 'Speed quiz & 4,000 extra words')}
+                      </small>
+                    </div>
+                  </div>
+                  <ul className="lp-mini-tags">
+                    <li>{bi('Đua điểm 60 giây', '60-second sprint')}</li>
+                    <li>{bi('Huy hiệu & Xếp hạng', 'Badges & League')}</li>
+                    <li>{bi('Tiếng Nhật · Tiếng Trung', 'Japanese · Chinese')}</li>
+                  </ul>
+                </article>
               </div>
             </div>
           </div>

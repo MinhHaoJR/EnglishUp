@@ -71,6 +71,8 @@ test('minimal landing page shows hero, Tom mascot, 3 highlights, and routes gues
   expect(document.querySelector('.lp-cover')).not.toBeNull();
   expect(document.getElementById('project-curriculum')).not.toBeNull();
   expect(document.getElementById('project-ecosystem')).not.toBeNull();
+  expect(screen.getByText('Phòng thi nói VSTEP')).toBeInTheDocument();
+  expect(screen.getByText('Đấu trường 60s & Nhật · Trung')).toBeInTheDocument();
   expect(document.getElementById('project-architecture')).not.toBeNull();
   expect(screen.getByRole('link', { name: 'Gửi email hỗ trợ' })).toHaveAttribute(
     'href',
