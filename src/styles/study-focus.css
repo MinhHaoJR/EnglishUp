@@ -229,6 +229,9 @@ html.dark .study-focus {
 .focus-sound {
   margin-top: -6px;
 }
+.listening-card + .focus-sound {
+  margin-top: 0;
+}
 .focus-ipa {
   color: var(--muted);
   font-size: 1.0625rem;
@@ -239,6 +242,9 @@ html.dark .study-focus {
   color: var(--muted);
   font-size: 1.0625rem;
   line-height: 1.55;
+}
+.focus-sound .focus-sub {
+  margin: 0;
 }
 /* "Listen" and "Hint" share one pill shape. */
 .study-focus .focus-sound > button,

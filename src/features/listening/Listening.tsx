@@ -27,6 +27,7 @@ import {
   withModifier,
 } from '../../components/StudyFocus';
 import { DictionaryText } from '../../components/DictionaryText';
+import SlotAnswerBox from '../../components/SlotAnswerBox';
 import { WordDiff } from '../../components/WordDiff';
 import { alignWords } from '../../services/diff';
 import { evidenceSegments } from '../../services/evidence';
@@ -503,10 +504,14 @@ function DictationSession({
   const bi = useBi();
   const settings = useApp((s) => s.settings);
   const [answer, setAnswer] = useState('');
+  const [cursor, setCursor] = useState<number | null>(null);
+  const [allSelected, setAllSelected] = useState(false);
+  const [hint, setHint] = useState(false);
   const [score, setScore] = useState<number>();
   const [saveFailed, setSaveFailed] = useState(false);
   const [start] = useState(Date.now);
   const heading = useRef<HTMLHeadingElement>(null);
+  const slotInput = useRef<HTMLTextAreaElement>(null);
   const reveal = useRef<HTMLDivElement>(null);
   const checked = score !== undefined;
   const words = item.text.split(/\s+/).length;
@@ -531,9 +536,14 @@ function DictationSession({
       if (event.key === 'Escape') {
         event.preventDefault();
         onBack();
-      } else if (event.key === 'Enter' && checked && !onControl(event.target)) {
-        event.preventDefault();
-        goOn();
+      } else if (event.key === 'Enter' && !onControl(event.target)) {
+        if (!checked && !event.shiftKey && answer.trim()) {
+          event.preventDefault();
+          check();
+        } else if (checked) {
+          event.preventDefault();
+          goOn();
+        }
       }
     };
     window.addEventListener('keydown', onKey);
@@ -573,17 +583,18 @@ function DictationSession({
             />
           </section>
           {settings.transcript && !checked && <DictionaryText text={item.text} />}
-          <form
-            className="focus-editor"
-            onSubmit={(event) => {
-              event.preventDefault();
-              check();
-            }}
-          >
-            <div className="focus-editor-head">
-              <label htmlFor="dictation-answer">
-                <strong>{t('answer')}</strong>
-              </label>
+          {!checked && (
+            <div className="focus-sound">
+              <button
+                type="button"
+                className="focus-hint-toggle"
+                aria-expanded={hint}
+                aria-controls="dictation-answer"
+                onClick={() => setHint((open) => !open)}
+              >
+                <SkillIcon skill="bulb" size={18} />
+                {hint ? bi('Ẩn gợi ý', 'Hide hint') : bi('Gợi ý', 'Hint')}
+              </button>
               <span className="focus-meta">
                 {bi(
                   'Enter để kiểm tra · Shift+Enter xuống dòng',
@@ -591,26 +602,68 @@ function DictationSession({
                 )}
               </span>
             </div>
-            <textarea
+          )}
+          {hint ? (
+            <SlotAnswerBox
               id="dictation-answer"
-              className="focus-textarea is-short"
-              lang="en"
-              spellCheck={false}
-              autoCapitalize="off"
-              autoCorrect="off"
-              maxLength={3000}
-              aria-describedby="dictation-prompt"
+              target={item.text}
               value={answer}
+              cursor={cursor}
+              allSelected={allSelected}
+              checked={checked}
+              revealFirstLetter={false}
+              language="en"
+              label={<strong>{t('answer')}</strong>}
+              placeholder={bi('Gõ lại câu bạn nghe được…', 'Type what you hear…')}
+              describedBy="dictation-prompt"
+              maskId="dictation-slot-mask"
               disabled={checked}
-              onChange={(event) => setAnswer(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
-                  event.preventDefault();
-                  check();
-                }
+              inputRef={slotInput}
+              onChangeValue={(next, nextCursor) => {
+                setAnswer(next);
+                setCursor(nextCursor);
+                setAllSelected(false);
               }}
+              onCursorChange={(nextCursor, selectedAll) => {
+                setCursor(nextCursor);
+                setAllSelected(selectedAll);
+              }}
+              onEnter={check}
             />
-          </form>
+          ) : (
+            <form
+              className="focus-editor"
+              onSubmit={(event) => {
+                event.preventDefault();
+                check();
+              }}
+            >
+              <div className="focus-editor-head">
+                <label htmlFor="dictation-answer">
+                  <strong>{t('answer')}</strong>
+                </label>
+              </div>
+              <textarea
+                id="dictation-answer"
+                className="focus-textarea is-short"
+                lang="en"
+                spellCheck={false}
+                autoCapitalize="off"
+                autoCorrect="off"
+                maxLength={3000}
+                aria-describedby="dictation-prompt"
+                value={answer}
+                disabled={checked}
+                onChange={(event) => setAnswer(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+                    event.preventDefault();
+                    check();
+                  }
+                }}
+              />
+            </form>
+          )}
           {checked && (
             <div ref={reveal} tabIndex={-1} className="focus-reveal-group">
               <WordDiff target={item.text} actual={answer} />

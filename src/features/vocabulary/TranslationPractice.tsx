@@ -16,14 +16,12 @@ import { translations } from '../../data/content';
 import { useBi, useT } from '../../i18n';
 import { Empty, Notice, useFiltered } from '../../components/shared';
 import { SpeakButton } from '../../components/SpeakButton';
+import SlotAnswerBox from '../../components/SlotAnswerBox';
 import { db } from '../../services/storage';
 import {
-  alignAnswerToSlots,
   blankedExample,
-  buildTranslationSlots,
   matchesTranslation,
   scrambledPieces,
-  slotMaskText,
   translationSession,
   translationSides,
   wordTranslation,
@@ -70,9 +68,6 @@ export default function TranslationPractice({
   const card = queue[index];
   const sides = card ? translationSides(card, direction) : undefined;
   const targetAnswer = sides?.answers[0] ?? '';
-  const slots = useMemo(() => buildTranslationSlots(targetAnswer), [targetAnswer]);
-  const aligned = useMemo(() => alignAnswerToSlots(answer, cursor, slots), [answer, cursor, slots]);
-  const maskText = useMemo(() => slotMaskText(targetAnswer, hintOpen), [targetAnswer, hintOpen]);
   const matched = sides ? matchesTranslation(answer, sides.answers) : false;
   const sessionDone = queue.length > 0 && !card;
   const active = (!!card && !!sides) || sessionDone;
@@ -266,145 +261,38 @@ export default function TranslationPractice({
                 </button>
               )}
             </div>
-            <form
-              className="focus-answer"
-              onSubmit={(event) => {
-                event.preventDefault();
-                submitCheck();
-              }}
-            >
-              <label htmlFor="translation-answer-input">
-                {direction === 'vi-en'
+            <SlotAnswerBox
+              id="translation-answer-input"
+              target={targetAnswer}
+              value={answer}
+              cursor={cursor}
+              allSelected={allSelected}
+              checked={checked}
+              revealFirstLetter={hintOpen}
+              language={sides.language}
+              label={
+                direction === 'vi-en'
                   ? bi('Bản dịch tiếng Anh', 'English translation')
-                  : bi('Bản dịch tiếng Việt', 'Vietnamese translation')}
-              </label>
-              <div
-                className={`translation-slot-box${checked ? ' is-checked' : ''}${hintOpen ? ' has-hint' : ''}`}
-                onClick={() => input.current?.focus()}
-              >
-                <div className="translation-slot-head" aria-hidden="true">
-                  <span>
-                    {bi('Mẫu chữ', 'Letter pattern')} · {slots.letterCount}{' '}
-                    {bi('chữ cái', slots.letterCount === 1 ? 'letter' : 'letters')}
-                  </span>
-                  {hintOpen && slots.firstLetter && (
-                    <span className="translation-slot-clue">
-                      {bi(
-                        `Chữ cái đầu: “${slots.firstLetter}”`,
-                        `Starts with “${slots.firstLetter}”`,
-                      )}
-                    </span>
-                  )}
-                </div>
-                <div className="translation-slot-words" aria-hidden="true">
-                  {aligned.words.map((word, wIdx) => (
-                    <span className="translation-slot-word" key={wIdx}>
-                      {word.chars.map((char, cIdx) => {
-                        const hinted = char.isFirstLetter && hintOpen && !char.typed;
-                        const display =
-                          char.kind === 'punct'
-                            ? char.target
-                            : (char.typed ?? (hinted ? char.target : '_'));
-                        const stateClass =
-                          char.kind === 'punct'
-                            ? ' is-punct'
-                            : char.typed
-                              ? ' is-typed'
-                              : hinted
-                                ? ' is-hinted'
-                                : ' is-blank';
-                        return (
-                          <span
-                            key={cIdx}
-                            className={`translation-slot-char${stateClass}${!checked && char.caretBefore ? ' is-caret' : ''}${allSelected && char.typed ? ' is-selected' : ''}`}
-                          >
-                            {display}
-                          </span>
-                        );
-                      })}
-                      {word.extraTyped.map((extra, eIdx) => (
-                        <span
-                          key={`ex-${eIdx}`}
-                          className={`translation-slot-char is-typed is-extra${!checked && word.extraCaretIndex === eIdx ? ' is-caret' : ''}${allSelected ? ' is-selected' : ''}`}
-                        >
-                          {extra}
-                        </span>
-                      ))}
-                      {!checked && word.caretAtEnd && (
-                        <span className="translation-slot-end-caret" />
-                      )}
-                    </span>
-                  ))}
-                  {aligned.extraWords.map((ew, ewIdx) => (
-                    <span className="translation-slot-word is-extra-word" key={`ew-${ewIdx}`}>
-                      {ew.chars.map((ch, cIdx) => (
-                        <span
-                          key={cIdx}
-                          className={`translation-slot-char is-typed${!checked && ew.caretIndex === cIdx ? ' is-caret' : ''}${allSelected ? ' is-selected' : ''}`}
-                        >
-                          {ch}
-                        </span>
-                      ))}
-                      {!checked && ew.caretIndex === ew.chars.length && (
-                        <span className="translation-slot-end-caret" />
-                      )}
-                    </span>
-                  ))}
-                </div>
-                <span className="sr-only" id="translation-slot-mask">
-                  {maskText}
-                </span>
-                <textarea
-                  id="translation-answer-input"
-                  ref={input}
-                  className="translation-slot-input"
-                  rows={2}
-                  maxLength={2000}
-                  lang={sides.language}
-                  value={answer}
-                  readOnly={checked}
-                  autoComplete="off"
-                  spellCheck={false}
-                  placeholder={bi('Gõ bản dịch của bạn…', 'Type your translation…')}
-                  aria-describedby="translation-prompt translation-slot-mask"
-                  onChange={(event) => {
-                    setAnswer(event.target.value);
-                    setCursor(event.target.selectionStart);
-                    setAllSelected(false);
-                  }}
-                  onSelect={(event) => {
-                    const el = event.currentTarget;
-                    setCursor(el.selectionStart);
-                    setAllSelected(
-                      el.selectionStart === 0 &&
-                        el.selectionEnd > 0 &&
-                        el.selectionEnd === el.value.length,
-                    );
-                  }}
-                  onKeyUp={(event) => {
-                    const el = event.currentTarget;
-                    setCursor(el.selectionStart);
-                    setAllSelected(
-                      el.selectionStart === 0 &&
-                        el.selectionEnd > 0 &&
-                        el.selectionEnd === el.value.length,
-                    );
-                  }}
-                  onKeyDown={(event) => {
-                    if (
-                      event.key === 'Enter' &&
-                      !event.shiftKey &&
-                      !event.altKey &&
-                      !event.nativeEvent.isComposing
-                    ) {
-                      event.preventDefault();
-                      if (!checked) submitCheck();
-                      else void save();
-                    }
-                  }}
-                />
-              </div>
-            </form>
+                  : bi('Bản dịch tiếng Việt', 'Vietnamese translation')
+              }
+              placeholder={bi('Gõ bản dịch của bạn…', 'Type your translation…')}
+              describedBy="translation-prompt"
+              maskId="translation-slot-mask"
+              inputRef={input}
+              onChangeValue={(next, nextCursor) => {
+                setAnswer(next);
+                setCursor(nextCursor);
+                setAllSelected(false);
+              }}
+              onCursorChange={(nextCursor, selected) => {
+                setCursor(nextCursor);
+                setAllSelected(selected);
+              }}
+              onEnter={() => {
+                if (!checked) submitCheck();
+                else void save();
+              }}
+            />
             {hintOpen && hintWord && !checked && (
               <div ref={hintBox} className="focus-hint-box">
                 <p>{bi('Gợi ý cho từ này', 'Clues for this word')}</p>

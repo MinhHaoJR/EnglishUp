@@ -28,6 +28,7 @@ import {
   visitedWords,
 } from '../../services/vocabularyStudy';
 import '../../styles/vocabulary-study.css';
+import SlotAnswerBox from '../../components/SlotAnswerBox';
 
 type Mode = 'flashcards' | 'choice' | 'type' | 'spell';
 const modes: [Mode, IconName, string, string][] = [
@@ -64,8 +65,10 @@ export default function VocabularyPractice({
   const [index, setIndex] = useState(0);
   const [sessionGroup, setSessionGroup] = useState('');
   const [answer, setAnswer] = useState('');
+  const [cursor, setCursor] = useState<number | null>(null);
+  const [allSelected, setAllSelected] = useState(false);
   const [revealed, setRevealed] = useState(false);
-  /** In "listen and spell", the Vietnamese meaning shows only after the learner asks for a hint. */
+  /** In typing/spelling modes, shows optional letter or meaning clues only when requested. */
   const [hint, setHint] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
@@ -74,8 +77,10 @@ export default function VocabularyPractice({
   const [results, setResults] = useState<{ word: Word; rating?: Rating }[]>([]);
   const saving = useRef(false);
   const started = useRef(0);
+  const ratingKey = useRef<string | null>(null);
+  const ratingTimer = useRef(0);
   const heading = useRef<HTMLHeadingElement>(null);
-  const answerInput = useRef<HTMLInputElement>(null);
+  const slotInput = useRef<HTMLTextAreaElement>(null);
   const answerBox = useRef<HTMLDivElement>(null);
   const chooser = useRef<HTMLHeadingElement>(null);
   const resultHeading = useRef<HTMLHeadingElement>(null);
@@ -137,9 +142,12 @@ export default function VocabularyPractice({
   useLayoutEffect(() => {
     // A session owns the screen from the first card to its results board.
     onActiveChange(!!card || finished);
-    // Typing modes start in the answer box; the others start on the word so it is read out.
-    if (answerInput.current) answerInput.current.focus();
-    else heading.current?.focus();
+    // Keep focus off the new slot box until any active rating digit key (1–4) finishes releasing.
+    if (slotInput.current) {
+      if (!ratingKey.current) slotInput.current.focus();
+    } else {
+      heading.current?.focus();
+    }
     if (!card && finished) resultHeading.current?.focus();
     stopSpeech();
   }, [card, finished, onActiveChange]);
@@ -149,6 +157,7 @@ export default function VocabularyPractice({
   }, [revealed]);
   useEffect(
     () => () => {
+      window.clearTimeout(ratingTimer.current);
       onActiveChange(false);
       stopSpeech();
     },
@@ -178,6 +187,8 @@ export default function VocabularyPractice({
       setSessionGroup(groupId);
       setIndex(0);
       setAnswer('');
+      setCursor(null);
+      setAllSelected(false);
       setRevealed(false);
       setHint(false);
       setFinished(false);
@@ -192,6 +203,8 @@ export default function VocabularyPractice({
       setResults((list) => [...list, { word: card, rating }]);
       setIndex((value) => value + 1);
       setAnswer('');
+      setCursor(null);
+      setAllSelected(false);
       setRevealed(false);
       setHint(false);
       started.current = Date.now();
@@ -207,7 +220,7 @@ export default function VocabularyPractice({
   useEffect(() => {
     if (!card && !finished) return;
     const onKey = (event: KeyboardEvent) => {
-      if (busy) return;
+      if (busy || event.isComposing) return;
       if (event.key === 'Escape') {
         event.preventDefault();
         exit();
@@ -215,9 +228,16 @@ export default function VocabularyPractice({
       }
       if (!card || inField(event.target) || withModifier(event)) return;
       if (!revealed && (event.key === ' ' || event.key === 'Enter')) {
-        // Space or Enter shows the answer, or checks a picked meaning.
+        // Space or Enter shows the answer, or checks a picked meaning / typed word.
         if (onControl(event.target)) return;
-        if (mode === 'flashcards' || (mode === 'choice' && answer)) {
+        if (
+          mode === 'flashcards' ||
+          (mode === 'choice' && answer) ||
+          (event.key === 'Enter' &&
+            !event.shiftKey &&
+            (mode === 'type' || mode === 'spell') &&
+            answer.trim())
+        ) {
           event.preventDefault();
           setRevealed(true);
         }
@@ -225,15 +245,38 @@ export default function VocabularyPractice({
         const slot = Number(event.key) - 1;
         if (!revealed) {
           // Before checking, 1–4 pick a meaning; after it, they rate the word.
-          if (mode === 'choice' && options[slot]) setAnswer(options[slot].id);
+          if (mode === 'choice' && options[slot]) {
+            event.preventDefault();
+            setAnswer(options[slot].id);
+          }
           return;
         }
         const rating = ratings[slot];
-        if (mode === 'flashcards' || matched || rating === 'again') advance(rating);
+        if (mode === 'flashcards' || matched || rating === 'again') {
+          event.preventDefault();
+          ratingKey.current = event.key;
+          window.clearTimeout(ratingTimer.current);
+          ratingTimer.current = window.setTimeout(() => {
+            ratingKey.current = null;
+            if (!revealed) slotInput.current?.focus();
+          }, 350);
+          advance(rating);
+        }
       }
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    const onKeyUp = (event: KeyboardEvent) => {
+      if (ratingKey.current && event.key === ratingKey.current) {
+        ratingKey.current = null;
+        window.clearTimeout(ratingTimer.current);
+        if (!revealed) slotInput.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKey, true);
+    window.addEventListener('keyup', onKeyUp, true);
+    return () => {
+      window.removeEventListener('keydown', onKey, true);
+      window.removeEventListener('keyup', onKeyUp, true);
+    };
   });
   const notices = (
     <>
@@ -316,9 +359,22 @@ export default function VocabularyPractice({
                   : card.word}
             </h2>
             {mode === 'type' ? (
-              <p className="focus-sub" id="study-definition" lang="en">
-                {card.definition}
-              </p>
+              <div className="focus-sound">
+                <p className="focus-sub" id="study-definition" lang="en">
+                  {card.definition}
+                </p>
+                {!revealed && (
+                  <button
+                    type="button"
+                    className="focus-hint-toggle"
+                    aria-expanded={hint}
+                    onClick={() => setHint((open) => !open)}
+                  >
+                    <SkillIcon skill="bulb" size={18} />
+                    {hint ? bi('Ẩn gợi ý', 'Hide hint') : bi('Gợi ý', 'Hint')}
+                  </button>
+                )}
+              </div>
             ) : mode === 'spell' ? (
               <div className="focus-listen">
                 <SpeakButton text={card.word} compact />
@@ -357,33 +413,35 @@ export default function VocabularyPractice({
                 onPick={setAnswer}
               />
             )}
-            {typed && !revealed && (
-              <form
-                className="focus-answer"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  check();
+            {typed && (
+              <SlotAnswerBox
+                id="study-answer-input"
+                target={card.word}
+                value={answer}
+                cursor={cursor}
+                allSelected={allSelected}
+                checked={revealed}
+                revealFirstLetter={hint}
+                language="en"
+                label={t('answer')}
+                placeholder={bi('Gõ bằng tiếng Anh', 'Type in English')}
+                describedBy={mode === 'type' ? 'study-prompt study-definition' : 'study-prompt'}
+                maskId="study-slot-mask"
+                disabled={busy}
+                inputRef={slotInput}
+                onChangeValue={(next, nextCursor) => {
+                  setAnswer(next);
+                  setCursor(nextCursor);
+                  setAllSelected(false);
                 }}
-              >
-                <label htmlFor="study-answer-input">{t('answer')}</label>
-                <input
-                  id="study-answer-input"
-                  ref={answerInput}
-                  className="focus-input"
-                  autoComplete="off"
-                  autoCapitalize="off"
-                  autoCorrect="off"
-                  spellCheck={false}
-                  lang="en"
-                  placeholder={bi('Gõ bằng tiếng Anh', 'Type in English')}
-                  aria-describedby={
-                    mode === 'type' ? 'study-prompt study-definition' : 'study-prompt'
-                  }
-                  disabled={busy}
-                  value={answer}
-                  onChange={(event) => setAnswer(event.target.value)}
-                />
-              </form>
+                onCursorChange={(nextCursor, selectedAll) => {
+                  setCursor(nextCursor);
+                  setAllSelected(selectedAll);
+                }}
+                onEnter={() => {
+                  if (!revealed) check();
+                }}
+              />
             )}
             {revealed && (
               <div ref={answerBox} tabIndex={-1} className={`focus-reveal is-${tone}`}>
@@ -394,11 +452,6 @@ export default function VocabularyPractice({
                       : `${bi('Chưa đúng. Đáp án đúng', 'Not quite. Correct answer')}: ${
                           mode === 'choice' ? card.meaning : card.word
                         }`}
-                  </p>
-                )}
-                {typed && !matched && (
-                  <p className="focus-typed">
-                    {bi('Bạn đã gõ', 'You typed')}: <span lang="en">{answer.trim()}</span>
                   </p>
                 )}
                 {/* In multiple choice the tiles already show the meaning in green. */}

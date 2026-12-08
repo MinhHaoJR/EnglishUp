@@ -453,6 +453,39 @@ test('dictation continues with an empty answer and the previous attempt saved', 
   );
 });
 
+test('dictation Hint reveals full underscore pattern and checks on Enter', async () => {
+  show(<Listening />);
+  fireEvent.click(screen.getByRole('button', { name: 'Dictation' }));
+  fireEvent.click(screen.getAllByRole('button', { name: /Start practice/ })[0]);
+
+  const item = byLevel(dictations)[0];
+  expect(document.querySelector('.translation-slot-box')).toBeNull();
+  fireEvent.change(screen.getByRole('textbox'), { target: { value: item.text.slice(0, 3) } });
+
+  const hintBtn = screen.getByRole('button', { name: 'Hint' });
+  expect(hintBtn).toHaveAttribute('aria-expanded', 'false');
+  fireEvent.click(hintBtn);
+
+  expect(screen.getByRole('button', { name: 'Hide hint' })).toHaveAttribute(
+    'aria-expanded',
+    'true',
+  );
+  const slotBox = document.querySelector('.translation-slot-box');
+  expect(slotBox).not.toBeNull();
+  const letters = [...item.text].filter((c) => /[\p{L}\p{N}]/u.test(c));
+  expect(slotBox).toHaveTextContent(new RegExp(`Letter pattern · ${letters.length} letters?`));
+  // No spoiler first letter clue; full blank slots fill live as learner types.
+  expect(slotBox!.querySelector('.translation-slot-char.is-hinted')).toBeNull();
+  expect(slotBox!.querySelectorAll('.translation-slot-char.is-typed')).toHaveLength(
+    [...item.text.slice(0, 3)].filter((c) => /[\p{L}\p{N}]/u.test(c)).length,
+  );
+
+  const textbox = screen.getByRole('textbox');
+  fireEvent.change(textbox, { target: { value: item.text } });
+  fireEvent.keyDown(textbox, { key: 'Enter' });
+  expect(screen.getByText('Correct!', { selector: 'strong' })).toBeInTheDocument();
+});
+
 test('the last filtered reading returns to lessons without starting an unrelated lesson', async () => {
   useApp.setState({
     level: byLevel(readings)[0].level,

@@ -124,7 +124,7 @@ test('changing practice mode preserves the next word and typing starts with a fr
   expect(screen.getByRole('textbox', { name: 'Your answer' })).toHaveValue('');
 });
 
-test('listen and spell hides the meaning until the hint is asked for, and each new word starts without it', async () => {
+test('listen and spell renders letter slots, hides meaning and first letter until Hint, and checks on Enter', async () => {
   show();
   fireEvent.click(screen.getByRole('radio', { name: 'Listen and spell' }));
   const button = screen.getByRole('button', { name: /Start practice/ });
@@ -132,6 +132,12 @@ test('listen and spell hides the meaning until the hint is asked for, and each n
   fireEvent.click(button);
   await screen.findByRole('heading', { name: 'Type the word you hear' });
   expect(screen.queryByText(words[0].meaning)).not.toBeInTheDocument();
+  const slotBox = document.querySelector('.translation-slot-box');
+  expect(slotBox).not.toBeNull();
+  expect(slotBox).toHaveTextContent(
+    new RegExp(`Letter pattern · ${words[0].word.length} letters?`),
+  );
+
   const hint = screen.getByRole('button', { name: 'Hint' });
   expect(hint).toHaveAttribute('aria-expanded', 'false');
   fireEvent.click(hint);
@@ -140,8 +146,18 @@ test('listen and spell hides the meaning until the hint is asked for, and each n
     'true',
   );
   expect(screen.getByText(words[0].meaning)).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: 'Skip' }));
+  expect(slotBox).toHaveTextContent(new RegExp(`Starts with “${words[0].word[0]}”`));
+
+  const textbox = screen.getByRole('textbox', { name: 'Your answer' });
+  fireEvent.change(textbox, { target: { value: words[0].word } });
+  fireEvent.keyDown(textbox, { key: 'Enter' });
+  expect(await screen.findByRole('group', { name: /Correct/ })).toBeInTheDocument();
+  expect(textbox).toHaveAttribute('readonly');
+
+  // Pressing 3 rates Good and moves cleanly without typing '3' into the next word box.
+  fireEvent.keyDown(window, { key: '3' });
   await waitFor(() => expect(screen.getByRole('button', { name: 'Hint' })).toBeInTheDocument());
+  expect(screen.getByRole('textbox', { name: 'Your answer' })).toHaveValue('');
   expect(screen.queryByText(words[1].meaning)).not.toBeInTheDocument();
 });
 
@@ -216,4 +232,51 @@ test('multiple choice picks with number keys, checks with Enter and offers only 
   fireEvent.keyDown(window, { key: '1' });
   await screen.findByRole('heading', { name: words[1].word });
   expect(await db.attempts.count()).toBe(1);
+});
+
+test('type the word renders letter slots like translation practice, reveals first letter on Hint, and checks on Enter', async () => {
+  show();
+  fireEvent.click(screen.getByRole('radio', { name: 'Type the word' }));
+  const startBtn = screen.getByRole('button', { name: /Start practice/ });
+  await waitFor(() => expect(startBtn).toBeEnabled());
+  fireEvent.click(startBtn);
+
+  await screen.findByRole('heading', { name: words[0].meaning });
+  const slotBox = document.querySelector('.translation-slot-box');
+  expect(slotBox).not.toBeNull();
+  const letters = [...words[0].word].filter((c) => /[\p{L}\p{N}]/u.test(c));
+  expect(slotBox).toHaveTextContent(new RegExp(`Letter pattern · ${letters.length} letters?`));
+  expect(slotBox!.querySelectorAll('.translation-slot-char.is-blank')).toHaveLength(letters.length);
+
+  // Clicking Hint reveals only the first letter in the slot box.
+  fireEvent.click(screen.getByRole('button', { name: 'Hint' }));
+  const hinted = slotBox!.querySelectorAll('.translation-slot-char.is-hinted');
+  expect(hinted).toHaveLength(1);
+  expect(hinted[0]).toHaveTextContent(words[0].word[0]);
+  expect(slotBox).toHaveTextContent(new RegExp(`Starts with “${words[0].word[0]}”`));
+
+  const textbox = screen.getByRole('textbox', { name: 'Your answer' });
+  const checkBtn = screen.getByRole('button', { name: 'Check answer' });
+  expect(checkBtn).toBeDisabled();
+
+  // Empty / Shift+Enter / IME Enter do not trigger Check.
+  fireEvent.keyDown(textbox, { key: 'Enter' });
+  expect(screen.queryByRole('group', { name: /Correct/ })).not.toBeInTheDocument();
+
+  fireEvent.change(textbox, { target: { value: words[0].word } });
+  expect(slotBox!.querySelectorAll('.translation-slot-char.is-typed')).toHaveLength(letters.length);
+  fireEvent.keyDown(textbox, { key: 'Enter', shiftKey: true });
+  expect(screen.queryByRole('group', { name: /Correct/ })).not.toBeInTheDocument();
+  fireEvent.keyDown(textbox, { key: 'Enter', isComposing: true });
+  expect(screen.queryByRole('group', { name: /Correct/ })).not.toBeInTheDocument();
+
+  // Plain Enter triggers Check answer immediately.
+  fireEvent.keyDown(textbox, { key: 'Enter' });
+  expect(await screen.findByRole('group', { name: /Correct/ })).toBeInTheDocument();
+  expect(textbox).toHaveAttribute('readonly');
+
+  // Advancing resets hint and slot input for the next word.
+  fireEvent.keyDown(window, { key: '3' });
+  await screen.findByRole('heading', { name: words[1].meaning });
+  expect(screen.getByRole('button', { name: 'Hint' })).toHaveAttribute('aria-expanded', 'false');
 });
