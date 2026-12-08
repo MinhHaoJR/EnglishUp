@@ -1101,28 +1101,81 @@ html body .dash :is(.dash-league-links, .dash-league-foot, .dash-path-next) a:no
   text-decoration: none;
 }
 
-/* ---------- Primary hero section: the learner's roadmap A1–C2 ---------- */
+/* ---------- Primary hero section: scenic multi-stage journey ---------- */
 html body .dash .dash-path {
   display: grid;
   gap: 0;
   padding: 0;
   overflow: hidden;
-  border-color: color-mix(in srgb, var(--primary) 26%, var(--border));
+  border-color: color-mix(in srgb, var(--w-walked, var(--primary)) 30%, var(--border));
   box-shadow: var(--shadow-sm);
 }
 
 html body .dash .dash-path-head {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 14px 20px;
-  padding: 20px 24px;
-  background: linear-gradient(135deg, var(--dash-band) 0%, #154d91 100%);
+  overflow: hidden;
+  padding: 22px 24px;
+  background: linear-gradient(
+    125deg,
+    var(--w-band, var(--dash-band)) 0%,
+    var(--w-band-end, #154d91) 100%
+  );
   color: var(--dash-on-band);
 }
 
+html body .dash .dash-path-scenery {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+html body .dash .dash-path-scenery .rm-scenery-art {
+  position: absolute;
+  bottom: -14px;
+  width: 130px;
+  height: 130px;
+  opacity: 0.22;
+}
+
+html body .dash .dash-path-scenery .rm-scenery-art:first-child {
+  right: 130px;
+  bottom: -24px;
+}
+
+html body .dash .dash-path-scenery .rm-scenery-art:last-child {
+  right: 10px;
+  bottom: -8px;
+}
+
+html body .dash .dash-path-scenery :is(.s-1, .s-2, .s-stem, .s-leaf, .s-flower) {
+  fill: rgb(255 255 255 / 45%);
+  stroke: rgb(255 255 255 / 55%);
+}
+
+html body .dash .dash-path-scenery :is(.s-sun, .s-lantern, .s-sail, .s-star, .s-window) {
+  fill: var(--w-gate, #ffd166);
+}
+
+html body .dash .dash-path-scenery :is(.s-wave, .s-line, .s-ring, .s-flake) {
+  fill: none;
+  stroke: rgb(255 255 255 / 60%);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+html body .dash .dash-path-scenery .s-snow {
+  fill: rgb(255 255 255 / 72%);
+}
+
 html body .dash .dash-path-lead {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: 14px;
@@ -1134,11 +1187,12 @@ html body .dash .dash-path-emblem {
   display: grid;
   flex: none;
   place-items: center;
-  width: 54px;
-  height: 54px;
-  border-radius: 12px;
-  background: rgb(255 255 255 / 14%);
-  color: var(--dash-amber);
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: var(--w-gate, rgb(255 255 255 / 16%));
+  color: var(--w-gate-ink, var(--dash-amber));
+  box-shadow: 0 6px 16px rgb(0 0 0 / 16%);
 }
 
 html body .dash .dash-path-text {
@@ -1150,31 +1204,34 @@ html body .dash .dash-path-text {
 
 html body .dash .dash-path-kicker {
   display: inline-block;
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--dash-amber);
+  color: var(--w-gate, var(--dash-amber));
 }
 
 html body .dash .dash-path .dash-title {
-  color: var(--dash-on-band);
+  color: #ffffff;
   font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.55rem);
 }
 
 html body .dash .dash-path-sub {
   margin: 0;
-  color: var(--dash-on-band-muted);
+  color: rgb(255 255 255 / 86%);
   font-size: 0.875rem;
 }
 
 html body .dash .dash-path-start {
+  position: relative;
+  z-index: 1;
   flex: none;
   min-height: 44px;
-  padding-inline: 1.25rem;
-  border-color: var(--dash-amber);
-  background: var(--dash-amber);
-  color: var(--dash-amber-ink);
+  padding-inline: 1.3rem;
+  border-color: var(--w-gate, var(--dash-amber));
+  background: var(--w-gate, var(--dash-amber));
+  color: var(--w-gate-ink, var(--dash-amber-ink));
+  box-shadow: 0 6px 14px rgb(0 0 0 / 16%);
 }
 
 html body .dash .dash-path-body {
@@ -1198,8 +1255,8 @@ html body .dash .dash-path-assess p {
 }
 
 html body .dash .dash-path-assess strong {
-  color: var(--primary);
-  font-weight: 600;
+  color: var(--w-walked, var(--primary));
+  font-weight: 700;
 }
 
 html body .dash .dash-path-tags {
@@ -1217,10 +1274,228 @@ html body .dash .dash-path-tags span {
   font-weight: 500;
 }
 
+html body .dash .dash-path-ladder-wrap {
+  padding: 12px 14px 10px;
+  border: 1px solid color-mix(in srgb, var(--w-walked, var(--border)) 18%, var(--border));
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--w-card-tint, var(--soft)) 58%, var(--panel));
+}
+
+/* ---------- Multi-stage expedition trail inside MyPath ---------- */
+html body .dash .dash-stages {
+  display: grid;
+  gap: 12px;
+}
+
+html body .dash .dash-stages-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+html body .dash .dash-stages-head h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+html body .dash .dash-stages-head span {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--w-walked, var(--primary)) 12%, var(--soft));
+  color: var(--w-walked, var(--primary));
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+html body .dash .dash-legs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+html body .dash .dash-leg {
+  position: relative;
+  min-width: 0;
+}
+
+/* Subtle horizontal connector trail between legs on desktop grids */
+html body .dash .dash-leg + .dash-leg::before {
+  content: '';
+  position: absolute;
+  top: 26px;
+  left: -13px;
+  width: 14px;
+  border-top: 3px dashed color-mix(in srgb, var(--leg, var(--border)) 55%, var(--border));
+  pointer-events: none;
+}
+
+html body .dash .dash-leg[data-stage-state='done'] + .dash-leg::before {
+  border-top-style: solid;
+  border-top-color: var(--leg);
+}
+
+html body .dash .dash-leg a {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  height: 100%;
+  padding: 13px 14px;
+  border: 1.5px solid color-mix(in srgb, var(--leg, var(--border)) 28%, var(--border));
+  border-top-width: 4px;
+  border-top-color: var(--leg, var(--primary));
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--leg-soft, var(--soft)) 52%, var(--panel));
+  color: var(--ink);
+  text-decoration: none;
+  transition:
+    transform 160ms var(--dash-ease),
+    border-color 160ms var(--dash-ease),
+    box-shadow 160ms var(--dash-ease);
+}
+
+html body .dash .dash-leg[data-stage-state='current'] a {
+  border-color: var(--leg);
+  background: color-mix(in srgb, var(--leg-soft, var(--soft)) 88%, var(--panel));
+  box-shadow: 0 4px 14px var(--leg-ring, rgb(37 99 235 / 14%));
+}
+
+html body .dash .dash-leg[data-stage-state='done'] a {
+  background: color-mix(in srgb, var(--leg-soft, var(--soft)) 68%, var(--panel));
+}
+
+html body .dash .dash-leg-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+
+html body .dash .dash-leg-pin {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--leg, var(--primary)) 16%, var(--panel));
+  color: var(--leg, var(--primary));
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+html body .dash .dash-leg[data-stage-state='done'] .dash-leg-pin,
+html body .dash .dash-leg[data-world] .dash-leg-pin {
+  background: var(--leg, var(--w-band));
+  color: #ffffff;
+}
+
+html body .dash .dash-leg[data-stage-state='current'] .dash-leg-pin {
+  background: var(--leg);
+  box-shadow: 0 0 0 3px var(--leg-ring);
+}
+
+html body .dash .dash-leg-pin img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+html body .dash .dash-leg-week {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+html body .dash .dash-leg-now {
+  margin-left: auto;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--leg);
+  color: #ffffff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+html.dark body .dash .dash-leg[data-stage-state='done'] .dash-leg-pin,
+html.dark body .dash .dash-leg-now {
+  color: #0b1220;
+}
+
+html body .dash .dash-leg-eyebrow {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--leg, var(--primary));
+}
+
+html body .dash .dash-leg strong {
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+html body .dash .dash-leg p {
+  margin: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.775rem;
+  line-height: 1.4;
+}
+
+html body .dash .dash-leg-foot {
+  display: grid;
+  gap: 5px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+html body .dash .dash-leg-bar {
+  position: relative;
+  height: 5px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--border) 65%, transparent);
+}
+
+html body .dash .dash-leg-bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--leg, var(--primary));
+  transform: scaleX(var(--leg-pct, 0));
+  transform-origin: left center;
+  transition: transform 500ms var(--dash-ease);
+}
+
+html body .dash .dash-leg-meta {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
 html body .dash .dash-path-foot {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
+  align-items: center;
   gap: 14px 24px;
   padding-top: 16px;
   border-top: 1px solid var(--border);
@@ -1247,11 +1522,33 @@ html body .dash .dash-path-bar {
 html body .dash .dash-path-bar progress {
   flex: 1;
   min-width: 0;
+  height: 8px;
+  border: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--soft);
+  accent-color: var(--w-walked, var(--primary));
+}
+
+html body .dash .dash-path-bar progress::-webkit-progress-bar {
+  border-radius: 999px;
+  background: var(--soft);
+}
+
+html body .dash .dash-path-bar progress::-webkit-progress-value {
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    var(--w-walked, var(--primary)),
+    var(--w-gate, var(--dash-amber))
+  );
+  transition: inline-size 600ms var(--dash-ease);
 }
 
 html body .dash .dash-path-bar span {
-  color: var(--muted);
+  color: var(--ink);
   font-size: 0.8125rem;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -1260,20 +1557,31 @@ html body .dash .dash-path-next {
   display: grid;
   justify-items: start;
   gap: 6px;
-  padding: 12px 14px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--soft);
+  padding: 13px 16px;
+  border: 1.5px solid
+    color-mix(in srgb, var(--leg, var(--w-walked, var(--primary))) 32%, var(--border));
+  border-radius: 14px;
+  background: color-mix(
+    in srgb,
+    var(--leg-soft, var(--w-card-tint, var(--soft))) 68%,
+    var(--panel)
+  );
 }
 
 html body .dash .dash-path-next small {
-  color: var(--muted);
-  font-size: 0.8125rem;
+  color: var(--leg, var(--w-walked, var(--muted)));
+  font-size: 0.78rem;
+  font-weight: 700;
 }
 
 html body .dash .dash-path-next > span {
   font-weight: 600;
   line-height: 1.4;
+}
+
+html body .dash .dash-path-next a {
+  color: var(--leg, var(--primary));
+  font-weight: 700;
 }
 
 /* ---------- Hover belongs to a mouse; touch gets the press state only ---------- */
@@ -1283,8 +1591,13 @@ html body .dash .dash-path-next > span {
     transform: translateY(-1px);
   }
   html body .dash .dash-path-start:hover {
-    border-color: var(--dash-amber-hover);
-    background: var(--dash-amber-hover);
+    filter: brightness(1.05);
+    transform: translateY(-1px);
+  }
+  html body .dash .dash-leg a:hover {
+    border-color: var(--leg, var(--w-walked));
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px var(--leg-ring, rgb(15 23 42 / 10%));
   }
   html body .dash .dash-button:not(.dash-path-start):hover {
     border-color: var(--primary-strong);
@@ -1323,6 +1636,9 @@ html body .dash .dash-path-next > span {
   }
   html body .dash .dash-secondary {
     grid-template-columns: minmax(0, 1fr);
+  }
+  html body .dash .dash-leg + .dash-leg::before {
+    display: none;
   }
 }
 

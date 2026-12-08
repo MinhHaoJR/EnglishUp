@@ -12,200 +12,6 @@ html body .rm {
   gap: 18px;
 }
 
-/* ---------- World palettes ---------- */
-html body [data-world='meadow'] {
-  --w-top: #e6f6e2;
-  --w-bottom: #fff6dd;
-  --w-ink: #1f3a24;
-  --w-muted: #4a6550;
-  --w-trail: #d3e6bd;
-  --w-walked: #4ea65a;
-  --w-node: #ffffff;
-  --w-edge: #4ea65a;
-  --w-node-ink: #23522c;
-  --w-done: #3c9a4b;
-  --w-gate: #f2b636;
-  --w-gate-ink: #3d2b00;
-  --w-accent: #e8a21a;
-  --w-plaque: #fffdf4;
-  --w-plaque-edge: #e7dcb2;
-  --w-band: #2f8a3f;
-  --w-s1: #bfe3a8;
-  --w-s2: #a3d48b;
-  --w-s3: #f6c74c;
-  --w-s4: #7fbf6c;
-}
-html body [data-world='bamboo'] {
-  --w-top: #e4f2ea;
-  --w-bottom: #d4eadf;
-  --w-ink: #163b30;
-  --w-muted: #3f6457;
-  --w-trail: #b9d8c9;
-  --w-walked: #1f7a5c;
-  --w-node: #f7fcf9;
-  --w-edge: #1f7a5c;
-  --w-node-ink: #164b3a;
-  --w-done: #1f7a5c;
-  --w-gate: #c8453f;
-  --w-gate-ink: #ffffff;
-  --w-accent: #c8453f;
-  --w-plaque: #f7fbf8;
-  --w-plaque-edge: #bcd9cb;
-  --w-band: #1b6a50;
-  --w-s1: #8fc7aa;
-  --w-s2: #5fa585;
-  --w-s3: #d9534f;
-  --w-s4: #7dbb98;
-}
-html body [data-world='harbor'] {
-  --w-top: #e3effa;
-  --w-bottom: #fdeee6;
-  --w-ink: #10304f;
-  --w-muted: #47607a;
-  --w-trail: #c6dbf0;
-  --w-walked: #1d6fd6;
-  --w-node: #ffffff;
-  --w-edge: #1d6fd6;
-  --w-node-ink: #0f3d73;
-  --w-done: #1d6fd6;
-  --w-gate: #f08a5d;
-  --w-gate-ink: #3a1606;
-  --w-accent: #e9733f;
-  --w-plaque: #ffffff;
-  --w-plaque-edge: #c9dbef;
-  --w-band: #1559a8;
-  --w-s1: #bcd4ee;
-  --w-s2: #9fbfe3;
-  --w-s3: #f6b18f;
-  --w-s4: #fbe3a6;
-}
-html body [data-world='peaks'] {
-  --w-top: #f2f6fb;
-  --w-bottom: #dce7f3;
-  --w-ink: #1d2f45;
-  --w-muted: #51657c;
-  --w-trail: #ccd8e5;
-  --w-walked: #2f5f8f;
-  --w-node: #ffffff;
-  --w-edge: #4a77a6;
-  --w-node-ink: #24466b;
-  --w-done: #2f5f8f;
-  --w-gate: #e4572e;
-  --w-gate-ink: #ffffff;
-  --w-accent: #d9492a;
-  --w-plaque: #ffffff;
-  --w-plaque-edge: #cbd8e6;
-  --w-band: #2b4f78;
-  --w-s1: #b7c8db;
-  --w-s2: #ffffff;
-  --w-s3: #8fb3d6;
-  --w-s4: #9db2c9;
-}
-/* The star chart is a night sky in either theme. */
-html body [data-world='stars'],
-html.dark body [data-world='stars'] {
-  --w-top: #141a3d;
-  --w-bottom: #26194d;
-  --w-ink: #eef0ff;
-  --w-muted: #b9bcea;
-  --w-trail: #3a3f7a;
-  --w-walked: #ffd166;
-  --w-node: #1f2554;
-  --w-edge: #a99cff;
-  --w-node-ink: #eef0ff;
-  --w-done: #7b6cf0;
-  --w-gate: #ffd166;
-  --w-gate-ink: #2a1c00;
-  --w-accent: #ffd166;
-  --w-plaque: #1d2350;
-  --w-plaque-edge: #3b4185;
-  --w-band: #2a2470;
-  --w-s1: #3d3a8f;
-  --w-s2: #5b4fc4;
-  --w-s3: #ffd166;
-  --w-s4: #8f89e6;
-}
-
-html.dark body [data-world='meadow'] {
-  --w-top: #12251a;
-  --w-bottom: #1d2817;
-  --w-ink: #e3f3df;
-  --w-muted: #a9c7a6;
-  --w-trail: #2f4a30;
-  --w-walked: #6cc979;
-  --w-node: #1b3320;
-  --w-edge: #6cc979;
-  --w-node-ink: #def5dc;
-  --w-done: #3f9d4e;
-  --w-plaque: #1a2d1d;
-  --w-plaque-edge: #2f4a30;
-  --w-band: #24622f;
-  --w-s1: #24432a;
-  --w-s2: #2d5233;
-  --w-s3: #8a6f1c;
-  --w-s4: #376a3d;
-}
-html.dark body [data-world='bamboo'] {
-  --w-top: #0f2620;
-  --w-bottom: #112b22;
-  --w-ink: #def2e8;
-  --w-muted: #9cc2b2;
-  --w-trail: #24443a;
-  --w-walked: #4cc297;
-  --w-node: #132e26;
-  --w-edge: #4cc297;
-  --w-node-ink: #d6f3e7;
-  --w-done: #2f9c77;
-  --w-gate: #e0605a;
-  --w-plaque: #15302a;
-  --w-plaque-edge: #2a4a40;
-  --w-band: #145643;
-  --w-s1: #1f4a3b;
-  --w-s2: #2a5c4a;
-  --w-s3: #a8403c;
-  --w-s4: #2f6b55;
-}
-html.dark body [data-world='harbor'] {
-  --w-top: #0e1f36;
-  --w-bottom: #2a1d2b;
-  --w-ink: #e1ecf9;
-  --w-muted: #9fb6cf;
-  --w-trail: #23395a;
-  --w-walked: #5aa0f2;
-  --w-node: #13284a;
-  --w-edge: #5aa0f2;
-  --w-node-ink: #dbe9fb;
-  --w-done: #3f86e0;
-  --w-gate: #f39a72;
-  --w-plaque: #142a47;
-  --w-plaque-edge: #23395a;
-  --w-band: #123f7a;
-  --w-s1: #1f3a63;
-  --w-s2: #284a78;
-  --w-s3: #8c5a48;
-  --w-s4: #8a7a4a;
-}
-html.dark body [data-world='peaks'] {
-  --w-top: #121b29;
-  --w-bottom: #1a2536;
-  --w-ink: #e6edf6;
-  --w-muted: #a2b3c7;
-  --w-trail: #2a3a50;
-  --w-walked: #7fb0e0;
-  --w-node: #172437;
-  --w-edge: #7fb0e0;
-  --w-node-ink: #e1ebf7;
-  --w-done: #3f74ab;
-  --w-gate: #f06a43;
-  --w-plaque: #18263a;
-  --w-plaque-edge: #2a3a50;
-  --w-band: #1d3a5c;
-  --w-s1: #26364d;
-  --w-s2: #c9d8ea;
-  --w-s3: #4d6a8c;
-  --w-s4: #34465f;
-}
-
 html body .rm .rm-sr {
   position: absolute;
   width: 1px;
@@ -279,6 +85,8 @@ html body .rm .rm-world-text span {
 
 /* ---------- The world's banner ---------- */
 html body .rm .rm-hero {
+  position: relative;
+  overflow: hidden;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas:
@@ -288,8 +96,123 @@ html body .rm .rm-hero {
   gap: 14px 24px;
   padding: 22px 24px;
   border-radius: 18px;
-  background: var(--w-band);
+  background: linear-gradient(125deg, var(--w-band) 0%, var(--w-band-end, var(--w-band)) 100%);
   color: #ffffff;
+}
+
+html body .rm .rm-hero-scenery {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+html body .rm .rm-hero-scenery .rm-scenery-art {
+  position: absolute;
+  bottom: -14px;
+  width: 140px;
+  height: 140px;
+  opacity: 0.18;
+}
+
+html body .rm .rm-hero-scenery .rm-scenery-art:first-child {
+  right: 170px;
+  bottom: -24px;
+}
+
+html body .rm .rm-hero-scenery .rm-scenery-art:last-child {
+  right: 14px;
+}
+
+html body .rm .rm-hero-scenery :is(.s-1, .s-2, .s-stem, .s-leaf, .s-flower) {
+  fill: rgb(255 255 255 / 45%);
+  stroke: rgb(255 255 255 / 55%);
+}
+
+html body .rm .rm-hero-scenery :is(.s-sun, .s-lantern, .s-sail, .s-star, .s-window) {
+  fill: var(--w-gate, #ffd166);
+}
+
+html body .rm .rm-hero-scenery :is(.s-wave, .s-line, .s-ring, .s-flake) {
+  fill: none;
+  stroke: rgb(255 255 255 / 60%);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+html body .rm .rm-hero > :not(.rm-hero-scenery) {
+  position: relative;
+  z-index: 1;
+}
+
+html body .rm .rm-stages {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 10px;
+}
+
+html body .rm .rm-stage-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1.5px solid color-mix(in srgb, var(--leg, var(--border)) 28%, var(--border));
+  border-left: 4px solid var(--leg, var(--primary));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--leg-soft, var(--soft)) 55%, var(--panel));
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform 150ms var(--rm-ease),
+    border-color 150ms var(--rm-ease),
+    box-shadow 150ms var(--rm-ease);
+}
+
+html body .rm .rm-stage-pill[data-state='current'] {
+  border-color: var(--leg);
+  background: color-mix(in srgb, var(--leg-soft, var(--soft)) 90%, var(--panel));
+  box-shadow: 0 4px 12px var(--leg-ring, rgb(37 99 235 / 14%));
+}
+
+html body .rm .rm-stage-pill:hover {
+  transform: translateY(-1px);
+  border-color: var(--leg);
+}
+
+html body .rm .rm-stage-dot {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--leg, var(--primary));
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+html.dark body .rm .rm-stage-dot {
+  color: #0b1220;
+}
+
+html body .rm .rm-stage-info {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+html body .rm .rm-stage-info strong {
+  font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+html body .rm .rm-stage-info small {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
 }
 
 html body .rm .rm-hero-main {

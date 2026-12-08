@@ -23,7 +23,8 @@ import { roadmapFor } from '../../services/placement';
 import { JourneyMap } from './JourneyMap';
 import { NodePanel } from './NodePanel';
 import { useJourney } from './useJourney';
-import { GateIcon, worldOf } from './worlds';
+import { GateIcon, Scenery, worldOf } from './worlds';
+import '../../styles/worlds.css';
 import '../../styles/roadmap.css';
 
 /** Learning paths from A1 to C2 as five worlds of a game map, day by day and gate by gate. */
@@ -61,6 +62,25 @@ export default function Roadmap() {
   const current = progress.current;
   const share = Math.round((progress.daysDone / journey.days) * 100);
   const nextPath = roadmaps[roadmaps.indexOf(path) + 1];
+  const stages = path.stages.map((stage, stageIndex) => {
+    const nodes = journey.nodes.filter((n) => n.stage === stageIndex);
+    const days = nodes.filter((n) => n.type === 'day');
+    const daysDone = days.filter((n) => progress.state(n) === 'done').length;
+    const firstWeek = days[0]?.week ?? 1;
+    const lastWeek = days[days.length - 1]?.week ?? firstWeek;
+    const active = Boolean(current && current.stage === stageIndex);
+    const done = nodes.length > 0 && daysDone === days.length;
+    return {
+      stage,
+      stageIndex,
+      daysTotal: days.length,
+      daysDone,
+      firstWeek,
+      lastWeek,
+      state: done ? 'done' : active ? 'current' : 'ahead',
+      firstNode: (active && current ? current : nodes[0]) ?? last,
+    };
+  });
 
   function choose(node: JourneyNode) {
     setSelectedId(node.id);
@@ -126,6 +146,10 @@ export default function Roadmap() {
       </nav>
 
       <section className="rm-hero" aria-labelledby="rm-title">
+        <div className="rm-hero-scenery" aria-hidden="true">
+          <Scenery theme={world.theme} variant={0} />
+          <Scenery theme={world.theme} variant={1} />
+        </div>
         <div className="rm-hero-main">
           <span className="rm-hero-badge" aria-hidden="true">
             <GateIcon theme={world.theme} size={34} />
@@ -207,6 +231,40 @@ export default function Roadmap() {
           )}
         </div>
       </section>
+
+      {stages.length > 0 && (
+        <nav className="rm-stages" aria-label={bi('Chuyển nhanh theo chặng', 'Jump to stage')}>
+          {stages.map(
+            ({ stage, stageIndex, daysTotal, daysDone, firstWeek, lastWeek, state, firstNode }) => (
+              <button
+                key={stage.id}
+                type="button"
+                className="rm-stage-pill"
+                data-leg={stageIndex % 5}
+                data-state={state}
+                aria-current={state === 'current' ? 'step' : undefined}
+                onClick={() => goTo(firstNode)}
+              >
+                <span className="rm-stage-dot" aria-hidden="true">
+                  {state === 'done' ? <SkillIcon skill="check" size={13} /> : stageIndex + 1}
+                </span>
+                <span className="rm-stage-info">
+                  <strong>
+                    {bi(`Chặng ${stageIndex + 1}`, `Stage ${stageIndex + 1}`)}:{' '}
+                    {bi(stage.title.vi, stage.title.en)}
+                  </strong>
+                  <small>
+                    {firstWeek === lastWeek
+                      ? bi(`Tuần ${firstWeek}`, `Wk ${firstWeek}`)
+                      : bi(`Tuần ${firstWeek}–${lastWeek}`, `Wks ${firstWeek}–${lastWeek}`)}{' '}
+                    · {daysDone}/{daysTotal} {bi('ngày', 'd')}
+                  </small>
+                </span>
+              </button>
+            ),
+          )}
+        </nav>
+      )}
 
       <div className="rm-layout">
         <JourneyMap

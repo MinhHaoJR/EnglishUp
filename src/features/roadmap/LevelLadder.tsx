@@ -40,6 +40,7 @@ export function LevelLadder({ level, from, to }: Props) {
         return (
           <li
             key={name}
+            data-level={name}
             data-state={state}
             data-line={line}
             aria-current={state === 'here' ? 'step' : undefined}

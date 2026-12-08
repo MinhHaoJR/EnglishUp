@@ -1,0 +1,276 @@
+/* ==========================================================================
+   Shared world and stage-leg palettes across Overview MyPath and /roadmap.
+   Five harmonious nature/sky palettes (meadow, bamboo, harbor, peaks, stars)
+   plus sequential expedition leg colours (emerald -> sky -> indigo -> amber -> rose).
+   ========================================================================== */
+
+html body [data-world='meadow'] {
+  --w-top: #e6f6e2;
+  --w-bottom: #fff6dd;
+  --w-ink: #1f3a24;
+  --w-muted: #4a6550;
+  --w-trail: #d3e6bd;
+  --w-walked: #4ea65a;
+  --w-node: #ffffff;
+  --w-edge: #4ea65a;
+  --w-node-ink: #23522c;
+  --w-done: #3c9a4b;
+  --w-gate: #f2b636;
+  --w-gate-ink: #3d2b00;
+  --w-accent: #e8a21a;
+  --w-plaque: #fffdf4;
+  --w-plaque-edge: #e7dcb2;
+  --w-band: #1f6f3b;
+  --w-band-end: #2b8963;
+  --w-card-tint: #f2fbf2;
+  --w-s1: #bfe3a8;
+  --w-s2: #a3d48b;
+  --w-s3: #f6c74c;
+  --w-s4: #7fbf6c;
+}
+
+html body [data-world='bamboo'] {
+  --w-top: #e4f2ea;
+  --w-bottom: #d4eadf;
+  --w-ink: #163b30;
+  --w-muted: #3f6457;
+  --w-trail: #b9d8c9;
+  --w-walked: #1f7a5c;
+  --w-node: #f7fcf9;
+  --w-edge: #1f7a5c;
+  --w-node-ink: #164b3a;
+  --w-done: #1f7a5c;
+  --w-gate: #e06348;
+  --w-gate-ink: #ffffff;
+  --w-accent: #d9534f;
+  --w-plaque: #f7fbf8;
+  --w-plaque-edge: #bcd9cb;
+  --w-band: #165e47;
+  --w-band-end: #1c7c6f;
+  --w-card-tint: #eef9f4;
+  --w-s1: #8fc7aa;
+  --w-s2: #5fa585;
+  --w-s3: #d9534f;
+  --w-s4: #7dbb98;
+}
+
+html body [data-world='harbor'] {
+  --w-top: #e3effa;
+  --w-bottom: #fdeee6;
+  --w-ink: #10304f;
+  --w-muted: #47607a;
+  --w-trail: #c6dbf0;
+  --w-walked: #1d6fd6;
+  --w-node: #ffffff;
+  --w-edge: #1d6fd6;
+  --w-node-ink: #0f3d73;
+  --w-done: #1d6fd6;
+  --w-gate: #f49b5c;
+  --w-gate-ink: #381805;
+  --w-accent: #e9733f;
+  --w-plaque: #ffffff;
+  --w-plaque-edge: #c9dbef;
+  --w-band: #12488a;
+  --w-band-end: #1d74c7;
+  --w-card-tint: #f1f7fd;
+  --w-s1: #bcd4ee;
+  --w-s2: #9fbfe3;
+  --w-s3: #f6b18f;
+  --w-s4: #fbe3a6;
+}
+
+html body [data-world='peaks'] {
+  --w-top: #f2f6fb;
+  --w-bottom: #dce7f3;
+  --w-ink: #1d2f45;
+  --w-muted: #51657c;
+  --w-trail: #ccd8e5;
+  --w-walked: #2f5f8f;
+  --w-node: #ffffff;
+  --w-edge: #4a77a6;
+  --w-node-ink: #24466b;
+  --w-done: #2f5f8f;
+  --w-gate: #f06d44;
+  --w-gate-ink: #ffffff;
+  --w-accent: #d9492a;
+  --w-plaque: #ffffff;
+  --w-plaque-edge: #cbd8e6;
+  --w-band: #224066;
+  --w-band-end: #346696;
+  --w-card-tint: #f3f7fc;
+  --w-s1: #b7c8db;
+  --w-s2: #ffffff;
+  --w-s3: #8fb3d6;
+  --w-s4: #9db2c9;
+}
+
+/* The star chart is a luminous night sky in either theme. */
+html body [data-world='stars'],
+html.dark body [data-world='stars'] {
+  --w-top: #141a3d;
+  --w-bottom: #26194d;
+  --w-ink: #eef0ff;
+  --w-muted: #b9bcea;
+  --w-trail: #3a3f7a;
+  --w-walked: #ffd166;
+  --w-node: #1f2554;
+  --w-edge: #a99cff;
+  --w-node-ink: #eef0ff;
+  --w-done: #7b6cf0;
+  --w-gate: #ffd166;
+  --w-gate-ink: #2a1c00;
+  --w-accent: #ffd166;
+  --w-plaque: #1d2350;
+  --w-plaque-edge: #3b4185;
+  --w-band: #201c58;
+  --w-band-end: #443596;
+  --w-card-tint: #1d2252;
+  --w-s1: #3d3a8f;
+  --w-s2: #5b4fc4;
+  --w-s3: #ffd166;
+  --w-s4: #8f89e6;
+}
+
+html.dark body [data-world='meadow'] {
+  --w-top: #12251a;
+  --w-bottom: #1d2817;
+  --w-ink: #e3f3df;
+  --w-muted: #a9c7a6;
+  --w-trail: #2f4a30;
+  --w-walked: #6cc979;
+  --w-node: #1b3320;
+  --w-edge: #6cc979;
+  --w-node-ink: #def5dc;
+  --w-done: #3f9d4e;
+  --w-plaque: #1a2d1d;
+  --w-plaque-edge: #2f4a30;
+  --w-band: #1a5429;
+  --w-band-end: #246f53;
+  --w-card-tint: #152b1d;
+  --w-s1: #24432a;
+  --w-s2: #2d5233;
+  --w-s3: #8a6f1c;
+  --w-s4: #376a3d;
+}
+
+html.dark body [data-world='bamboo'] {
+  --w-top: #0f2620;
+  --w-bottom: #112b22;
+  --w-ink: #def2e8;
+  --w-muted: #9cc2b2;
+  --w-trail: #24443a;
+  --w-walked: #4cc297;
+  --w-node: #132e26;
+  --w-edge: #4cc297;
+  --w-node-ink: #d6f3e7;
+  --w-done: #2f9c77;
+  --w-gate: #e0605a;
+  --w-plaque: #15302a;
+  --w-plaque-edge: #2a4a40;
+  --w-band: #124838;
+  --w-band-end: #176257;
+  --w-card-tint: #112b24;
+  --w-s1: #1f4a3b;
+  --w-s2: #2a5c4a;
+  --w-s3: #a8403c;
+  --w-s4: #2f6b55;
+}
+
+html.dark body [data-world='harbor'] {
+  --w-top: #0e1f36;
+  --w-bottom: #2a1d2b;
+  --w-ink: #e1ecf9;
+  --w-muted: #9fb6cf;
+  --w-trail: #23395a;
+  --w-walked: #5aa0f2;
+  --w-node: #13284a;
+  --w-edge: #5aa0f2;
+  --w-node-ink: #dbe9fb;
+  --w-done: #3f86e0;
+  --w-gate: #f39a72;
+  --w-plaque: #142a47;
+  --w-plaque-edge: #23395a;
+  --w-band: #10376c;
+  --w-band-end: #19539a;
+  --w-card-tint: #132642;
+  --w-s1: #1f3a63;
+  --w-s2: #284a78;
+  --w-s3: #8c5a48;
+  --w-s4: #8a7a4a;
+}
+
+html.dark body [data-world='peaks'] {
+  --w-top: #121b29;
+  --w-bottom: #1a2536;
+  --w-ink: #e6edf6;
+  --w-muted: #a2b3c7;
+  --w-trail: #2a3a50;
+  --w-walked: #7fb0e0;
+  --w-node: #172437;
+  --w-edge: #7fb0e0;
+  --w-node-ink: #e1ebf7;
+  --w-done: #3f74ab;
+  --w-gate: #f06a43;
+  --w-plaque: #18263a;
+  --w-plaque-edge: #2a3a50;
+  --w-band: #1b3250;
+  --w-band-end: #2a517c;
+  --w-card-tint: #172335;
+  --w-s1: #26364d;
+  --w-s2: #c9d8ea;
+  --w-s3: #4d6a8c;
+  --w-s4: #34465f;
+}
+
+/* Harmonious sequential palette for journey stages (Leg 1 -> Leg 5). */
+html body [data-leg='0'] {
+  --leg: #16a34a;
+  --leg-soft: #ecfdf3;
+  --leg-ring: rgb(22 163 74 / 22%);
+}
+html body [data-leg='1'] {
+  --leg: #0284c7;
+  --leg-soft: #f0f9ff;
+  --leg-ring: rgb(2 132 199 / 22%);
+}
+html body [data-leg='2'] {
+  --leg: #6366f1;
+  --leg-soft: #eef2ff;
+  --leg-ring: rgb(99 102 241 / 22%);
+}
+html body [data-leg='3'] {
+  --leg: #d97706;
+  --leg-soft: #fffbeb;
+  --leg-ring: rgb(217 119 6 / 22%);
+}
+html body [data-leg='4'] {
+  --leg: #db2777;
+  --leg-soft: #fdf2f8;
+  --leg-ring: rgb(219 39 119 / 22%);
+}
+
+html.dark body [data-leg='0'] {
+  --leg: #34d399;
+  --leg-soft: rgb(16 185 129 / 14%);
+  --leg-ring: rgb(52 211 153 / 24%);
+}
+html.dark body [data-leg='1'] {
+  --leg: #38bdf8;
+  --leg-soft: rgb(56 189 248 / 14%);
+  --leg-ring: rgb(56 189 248 / 24%);
+}
+html.dark body [data-leg='2'] {
+  --leg: #818cf8;
+  --leg-soft: rgb(129 140 248 / 15%);
+  --leg-ring: rgb(129 140 248 / 25%);
+}
+html.dark body [data-leg='3'] {
+  --leg: #fbbf24;
+  --leg-soft: rgb(251 191 36 / 14%);
+  --leg-ring: rgb(251 191 36 / 24%);
+}
+html.dark body [data-leg='4'] {
+  --leg: #f472b6;
+  --leg-soft: rgb(244 114 182 / 14%);
+  --leg-ring: rgb(244 114 182 / 24%);
+}

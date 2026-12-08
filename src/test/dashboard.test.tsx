@@ -203,3 +203,26 @@ test('the week runs Monday to Sunday against the daily goal', async () => {
   expect(week.getByText('Goal 10 min')).toBeInTheDocument();
   expect(within(week.getByText('Days at goal').closest('div')!).getByText('1')).toBeInTheDocument();
 });
+
+test('a placed learner sees their world-themed multi-stage expedition across Overview', async () => {
+  useApp.setState({
+    settings: {
+      ...defaults,
+      language: 'en',
+      dailyGoal: 15,
+      placement: { level: 'B1', score: 68, at: 1 },
+      roadmap: { id: 'rm-b1-b2', done: {} },
+    },
+    ready: true,
+  });
+  show();
+
+  const path = await screen.findByRole('region', { name: /Your path: B1 → B2/ });
+  expect(path).toHaveAttribute('data-world', 'harbor');
+  const legsList = within(path).getByRole('list', { name: 'Journey stages' });
+  const legs = within(legsList).getAllByRole('listitem');
+  expect(legs.length).toBeGreaterThanOrEqual(3);
+  expect(legs[0]).toHaveAttribute('data-leg', '0');
+  expect(legs[0]).toHaveAttribute('data-stage-state', 'current');
+  expect(legs[1]).toHaveAttribute('data-leg', '1');
+});
