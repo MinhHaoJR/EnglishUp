@@ -147,3 +147,36 @@ test('slot input starts with blank underscores, fills live on typing, and reveal
   expect(typed).toEqual(['p', 'r', 'i', 'c', 'e', 't']);
   expect(slotBox.querySelectorAll('.translation-slot-char.is-blank')).toHaveLength(2);
 });
+
+test('pressing Enter in translation input checks the answer and Enter on review advances', async () => {
+  render(<TranslationPractice words={[vocabulary[0]]} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Start translating' }));
+
+  const textbox = screen.getByRole('textbox');
+  const checkBtn = screen.getByRole('button', { name: 'Check answer' });
+  expect(checkBtn).toHaveAttribute('aria-keyshortcuts', 'Enter');
+
+  // Empty Enter does not submit.
+  fireEvent.keyDown(textbox, { key: 'Enter' });
+  expect(screen.queryByText('Matches a reference answer!')).not.toBeInTheDocument();
+
+  // Typing then Shift+Enter or IME composition does not submit check.
+  fireEvent.change(textbox, { target: { value: vocabulary[0].word } });
+  fireEvent.keyDown(textbox, { key: 'Enter', shiftKey: true });
+  expect(screen.queryByText('Matches a reference answer!')).not.toBeInTheDocument();
+
+  fireEvent.keyDown(textbox, { key: 'Enter', isComposing: true });
+  expect(screen.queryByText('Matches a reference answer!')).not.toBeInTheDocument();
+
+  // Plain Enter checks the answer and focuses the review block.
+  fireEvent.keyDown(textbox, { key: 'Enter' });
+  expect(screen.getByText('Matches a reference answer!')).toBeInTheDocument();
+
+  const saveBtn = screen.getByRole('button', { name: 'Save result and continue' });
+  expect(saveBtn).toHaveAttribute('aria-keyshortcuts', 'Enter');
+
+  // Pressing Enter while on the focused review panel saves and finishes the session.
+  fireEvent.keyDown(window, { key: 'Enter' });
+  await screen.findByRole('heading', { name: 'Session complete' });
+  expect((await db.attempts.toArray())[0]).toMatchObject({ skill: 'vocabulary', score: 100 });
+});

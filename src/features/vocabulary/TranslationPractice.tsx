@@ -8,6 +8,8 @@ import {
   FocusStats,
   FocusTop,
   FocusVerdict,
+  inField,
+  onControl,
   withModifier,
 } from '../../components/StudyFocus';
 import { translations } from '../../data/content';
@@ -132,15 +134,31 @@ export default function TranslationPractice({
   useEffect(() => {
     if (!active) return;
     const onKey = (event: KeyboardEvent) => {
-      if (busy || withModifier(event)) return;
+      if (busy || event.isComposing || withModifier(event)) return;
       if (event.key === 'Escape') {
         event.preventDefault();
         leave();
+        return;
+      }
+      if (
+        event.key === 'Enter' &&
+        !event.shiftKey &&
+        card &&
+        !inField(event.target) &&
+        !onControl(event.target)
+      ) {
+        if (!checked && answer.trim()) {
+          event.preventDefault();
+          submitCheck();
+        } else if (checked) {
+          event.preventDefault();
+          void save();
+        }
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [active, busy, leave]);
+  });
 
   async function save() {
     if (!card || !checked || saving.current) return;
@@ -373,7 +391,12 @@ export default function TranslationPractice({
                     );
                   }}
                   onKeyDown={(event) => {
-                    if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+                    if (
+                      event.key === 'Enter' &&
+                      !event.shiftKey &&
+                      !event.altKey &&
+                      !event.nativeEvent.isComposing
+                    ) {
                       event.preventDefault();
                       if (!checked) submitCheck();
                       else void save();
@@ -517,6 +540,7 @@ export default function TranslationPractice({
                 type="button"
                 className="primary focus-go"
                 disabled={!answer.trim() || busy}
+                aria-keyshortcuts="Enter"
                 onClick={submitCheck}
               >
                 {t('check')}
@@ -553,6 +577,7 @@ export default function TranslationPractice({
                 type="button"
                 className="primary focus-go"
                 disabled={busy}
+                aria-keyshortcuts="Enter"
                 onClick={() => void save()}
               >
                 {bi('Lưu kết quả và tiếp tục', 'Save result and continue')}
