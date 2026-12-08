@@ -32,10 +32,9 @@ type TaskView = {
   key: string;
   skill: string;
   icon: IconName;
-  category: string;
   title: string;
   meta: string;
-  detail: string;
+  detail: string | null;
   estimate: string | null;
   side: string;
   meter: number;
@@ -48,8 +47,7 @@ export default function Dashboard() {
   const settings = useApp((s) => s.settings);
   const points = useSync((state) => state.points);
 
-  const { attempts, error, goal, signedIn, progress, streak, week, plan, tasks } =
-    useDailySummary('en');
+  const { error, goal, signedIn, progress, streak, week, plan, tasks } = useDailySummary('en');
 
   const doneCount = tasks.filter((task) => task.done).length;
   const remainingCount = tasks.length - doneCount;
@@ -139,7 +137,6 @@ export default function Dashboard() {
           key: task.step.skill,
           skill: task.step.skill,
           icon: task.step.skill,
-          category: bi('Kỹ năng ưu tiên', 'Priority skill'),
           title: t(task.step.skill),
           meta: task.done ? bi('Đã luyện hôm nay', 'Practised today') : why(task.step.reason),
           detail: task.done
@@ -147,11 +144,8 @@ export default function Dashboard() {
                 `Hôm nay: ${task.sessions} bài · cao nhất ${task.bestScore ?? 0}% · ${task.minutesSpent} phút`,
                 `Today: ${task.sessions} ${task.sessions === 1 ? 'session' : 'sessions'} · best ${task.bestScore ?? 0}% · ${task.minutesSpent}m`,
               )
-            : bi(
-                `Mục tiêu: hoàn thành ${task.targetSessions} bài luyện`,
-                `Target: finish ${task.targetSessions} practice lesson`,
-              ),
-          estimate: `~${task.step.minutes} ${t('minutes')}`,
+            : null,
+          estimate: task.done ? null : `~${task.step.minutes} ${t('minutes')}`,
           side: `${task.done ? task.targetSessions : task.sessions}/${task.targetSessions}`,
           meter: task.done ? 1 : 0,
           to: `/${task.step.skill}`,
@@ -162,7 +156,6 @@ export default function Dashboard() {
           key: 'score',
           skill: 'score',
           icon: 'star',
-          category: bi('Độ chính xác', 'Accuracy'),
           title: bi(
             `Đạt từ ${task.target}% trong một bài`,
             `Score ${task.target}% or more in a lesson`,
@@ -172,19 +165,13 @@ export default function Dashboard() {
             : bi('Chưa có bài nào hôm nay', 'No lesson yet today'),
           detail: task.done
             ? bi(
-                `Đã có ${task.qualifyingCount} bài đạt ≥${task.target}% trong hôm nay`,
+                `Đã có ${task.qualifyingCount} bài đạt ≥${task.target}% hôm nay`,
                 `${task.qualifyingCount} ${task.qualifyingCount === 1 ? 'lesson' : 'lessons'} at ≥${task.target}% today`,
               )
             : task.lessonsToday > 0
-              ? bi(
-                  `Cần thêm ${gap}% ở một lượt luyện bất kỳ để đạt mốc ${task.target}%`,
-                  `Need ${gap}% more on any lesson to reach ${task.target}%`,
-                )
-              : bi(
-                  `Hoàn thành 1 bài luyện bất kỳ với điểm từ ${task.target}%`,
-                  `Finish any lesson with a score of ${task.target}% or higher`,
-                ),
-          estimate: bi(`Mốc ${task.target}%`, `Target ${task.target}%`),
+              ? bi(`Cần thêm ${gap}% ở lượt luyện tiếp theo`, `Need ${gap}% more on a lesson`)
+              : null,
+          estimate: null,
           side: `${task.best}/${task.target}%`,
           meter: Math.min(1, task.best / task.target),
           to: practiceTo,
@@ -196,7 +183,6 @@ export default function Dashboard() {
           key: 'goal',
           skill: 'goal',
           icon: 'goal',
-          category: bi('Thời lượng ngày', 'Daily study time'),
           title: bi(`Học đủ ${task.target} phút`, `Study for ${task.target} minutes`),
           meta: task.done
             ? bi(`Đã học ${task.minutes} phút hôm nay`, `${task.minutes} minutes today`)
@@ -206,19 +192,13 @@ export default function Dashboard() {
               ),
           detail: task.done
             ? bi(
-                `Hoàn thành qua ${task.lessonsToday} lượt luyện hôm nay`,
-                `Completed across ${task.lessonsToday} ${task.lessonsToday === 1 ? 'session' : 'sessions'} today`,
+                `${task.lessonsToday} lượt luyện hôm nay`,
+                `${task.lessonsToday} ${task.lessonsToday === 1 ? 'session' : 'sessions'} today`,
               )
             : task.lessonsToday > 0
-              ? bi(
-                  `Còn khoảng ${remainingMinutes} phút luyện tập nữa để giữ streak`,
-                  `About ${remainingMinutes} min remaining to complete today’s goal`,
-                )
-              : bi(
-                  `Tính tổng thời gian từ lộ trình học và các bài luyện kỹ năng`,
-                  `Counts study time across your roadmap and skill lessons`,
-                ),
-          estimate: `${task.target} ${t('minutes')}`,
+              ? bi(`Còn khoảng ${remainingMinutes} phút nữa`, `About ${remainingMinutes} min left`)
+              : null,
+          estimate: null,
           side: `${task.minutes}/${task.target}m`,
           meter: task.target ? Math.min(1, task.seconds / (task.target * 60)) : 0,
           to: practiceTo,
@@ -234,7 +214,6 @@ export default function Dashboard() {
       ? Math.round(((week.seconds - week.lastWeekSeconds) / week.lastWeekSeconds) * 100)
       : null;
   const dayName = (time: number) => new Date(time).toLocaleDateString(locale, { weekday: 'long' });
-  const todaysCount = attempts.filter((a) => dayKey(a.timestamp) === today).length;
 
   return (
     <div className="dash">
@@ -248,15 +227,7 @@ export default function Dashboard() {
               {bi(greetingVi, greetingEn)}
               {name ? `, ${name}` : ''}
             </h1>
-            <p>
-              {date} ·{' '}
-              {allDone
-                ? bi('Đã xong hết nhiệm vụ hôm nay', 'All daily tasks done')
-                : bi(
-                    `Còn ${remainingCount}/${tasks.length} nhiệm vụ để giữ chuỗi streak`,
-                    `${remainingCount} of ${tasks.length} tasks left to keep your streak`,
-                  )}
-            </p>
+            <p>{date}</p>
           </div>
         </div>
 
@@ -327,17 +298,17 @@ export default function Dashboard() {
               <p>
                 {allDone
                   ? bi(
-                      `Đã hoàn thành cả ${tasks.length}/${tasks.length} nhiệm vụ — chuỗi ${streak.current} ngày đã được giữ!`,
-                      `All ${tasks.length}/${tasks.length} tasks done — your ${streak.current}-day streak is kept!`,
+                      `Đã xong hết — giữ vững chuỗi ${streak.current} ngày!`,
+                      `All ${tasks.length} done — your ${streak.current}-day streak is kept!`,
                     )
                   : streak.current > 0
                     ? bi(
-                        `Hoàn thành hết ${tasks.length} nhiệm vụ ngày để giữ chuỗi ${streak.current} ngày (còn ${remainingCount} nhiệm vụ).`,
-                        `Finish all ${tasks.length} daily tasks to keep your ${streak.current}-day streak (${remainingCount} left).`,
+                        `Xong hết ${tasks.length} nhiệm vụ để giữ chuỗi ${streak.current} ngày (còn ${remainingCount})`,
+                        `Finish all ${tasks.length} daily tasks to keep your ${streak.current}-day streak`,
                       )
                     : bi(
-                        `Hoàn thành hết ${tasks.length} nhiệm vụ hôm nay để bắt đầu chuỗi streak (${todaysCount} bài đã làm hôm nay).`,
-                        `Complete all ${tasks.length} daily tasks today to start a streak (${todaysCount} done today).`,
+                        `Xong hết ${tasks.length} nhiệm vụ để bắt đầu chuỗi`,
+                        `Finish all ${tasks.length} daily tasks to start a streak`,
                       )}
               </p>
               <span className="dash-tasks-pct">
@@ -348,7 +319,7 @@ export default function Dashboard() {
               className="dash-tasks-rule-bar"
               value={doneCount}
               max={Math.max(1, tasks.length)}
-              aria-label={bi('Tiến độ nhiệm vụ giữ streak', 'Daily streak task progress')}
+              aria-label={bi('Tiến độ nhiệm vụ giữ chuỗi', 'Daily streak task progress')}
             />
           </div>
 
@@ -370,20 +341,24 @@ export default function Dashboard() {
                       <SkillIcon skill={view.icon} size={18} />
                     </span>
                     <span className="dash-task-text">
-                      <span className="dash-task-badges">
-                        <span className="dash-task-kind">{view.category}</span>
-                        <span className="dash-task-status">
-                          {state === 'done'
-                            ? bi('Hoàn thành', 'Done')
-                            : state === 'next'
-                              ? bi('Ưu tiên tiếp theo', 'Up next')
-                              : bi('Chưa xong', 'To do')}
-                        </span>
-                        {view.estimate && <span className="dash-task-est">{view.estimate}</span>}
+                      <span className="dash-task-title-row">
+                        <strong>{view.title}</strong>
+                        {(state === 'done' || state === 'next' || view.estimate) && (
+                          <span className="dash-task-badges">
+                            {state === 'done' && (
+                              <span className="dash-task-status">{bi('Xong', 'Done')}</span>
+                            )}
+                            {state === 'next' && (
+                              <span className="dash-task-status">{bi('Tiếp theo', 'Up next')}</span>
+                            )}
+                            {view.estimate && (
+                              <span className="dash-task-est">{view.estimate}</span>
+                            )}
+                          </span>
+                        )}
                       </span>
-                      <strong>{view.title}</strong>
                       <small className="dash-task-reason">{view.meta}</small>
-                      <span className="dash-task-detail">{view.detail}</span>
+                      {view.detail && <span className="dash-task-detail">{view.detail}</span>}
                     </span>
                     <span className="dash-task-side">
                       <span className="dash-sr">

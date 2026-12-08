@@ -467,15 +467,22 @@ html body .dash .dash-task[data-state='done'] a {
 
 html body .dash .dash-task-text {
   display: grid;
-  gap: 4px;
+  gap: 3px;
   min-width: 0;
 }
 
-html body .dash .dash-task-badges {
+html body .dash .dash-task-title-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 4px 8px;
+}
+
+html body .dash .dash-task-badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
 }
 
 html body .dash .dash-task-badges > span {
@@ -486,11 +493,6 @@ html body .dash .dash-task-badges > span {
   font-size: 0.6875rem;
   font-weight: 600;
   line-height: 1.3;
-}
-
-html body .dash .dash-task-kind {
-  background: var(--sk-soft, var(--soft));
-  color: var(--sk, var(--primary));
 }
 
 html body .dash .dash-task-status {
@@ -1202,15 +1204,6 @@ html body .dash .dash-path-text {
   min-width: 0;
 }
 
-html body .dash .dash-path-kicker {
-  display: inline-block;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--w-gate, var(--dash-amber));
-}
-
 html body .dash .dash-path .dash-title {
   color: #ffffff;
   font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.55rem);
@@ -1282,36 +1275,6 @@ html body .dash .dash-path-ladder-wrap {
 }
 
 /* ---------- Multi-stage expedition trail inside MyPath ---------- */
-html body .dash .dash-stages {
-  display: grid;
-  gap: 12px;
-}
-
-html body .dash .dash-stages-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-html body .dash .dash-stages-head h3 {
-  margin: 0;
-  color: var(--ink);
-  font-size: 0.875rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-
-html body .dash .dash-stages-head span {
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--w-walked, var(--primary)) 12%, var(--soft));
-  color: var(--w-walked, var(--primary));
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-
 html body .dash .dash-legs {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
@@ -1412,8 +1375,8 @@ html body .dash .dash-leg-pin img {
 
 html body .dash .dash-leg-week {
   font-size: 0.72rem;
-  font-weight: 600;
-  color: var(--muted);
+  font-weight: 700;
+  color: var(--leg, var(--muted));
   white-space: nowrap;
 }
 
@@ -1433,30 +1396,11 @@ html.dark body .dash .dash-leg-now {
   color: #0b1220;
 }
 
-html body .dash .dash-leg-eyebrow {
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  color: var(--leg, var(--primary));
-}
-
 html body .dash .dash-leg strong {
   font-size: 0.92rem;
   font-weight: 700;
   line-height: 1.3;
   color: var(--ink);
-}
-
-html body .dash .dash-leg p {
-  margin: 0;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  overflow: hidden;
-  color: var(--muted);
-  font-size: 0.775rem;
-  line-height: 1.4;
 }
 
 html body .dash .dash-leg-foot {
@@ -1499,18 +1443,6 @@ html body .dash .dash-path-foot {
   gap: 14px 24px;
   padding-top: 16px;
   border-top: 1px solid var(--border);
-}
-
-html body .dash .dash-path-progress-wrap {
-  display: grid;
-  gap: 8px;
-}
-
-html body .dash .dash-path-tip {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.8125rem;
-  line-height: 1.45;
 }
 
 html body .dash .dash-path-bar {

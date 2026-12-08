@@ -249,10 +249,7 @@ export default function Roadmap() {
                   {state === 'done' ? <SkillIcon skill="check" size={13} /> : stageIndex + 1}
                 </span>
                 <span className="rm-stage-info">
-                  <strong>
-                    {bi(`Chặng ${stageIndex + 1}`, `Stage ${stageIndex + 1}`)}:{' '}
-                    {bi(stage.title.vi, stage.title.en)}
-                  </strong>
+                  <strong>{bi(stage.title.vi, stage.title.en)}</strong>
                   <small>
                     {firstWeek === lastWeek
                       ? bi(`Tuần ${firstWeek}`, `Wk ${firstWeek}`)
