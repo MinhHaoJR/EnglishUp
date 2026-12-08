@@ -133,6 +133,7 @@ const Onboarding = lazy(loadOnboarding);
 const Welcome = lazy(loadWelcome);
 const ChatWidget = lazy(loadChatWidget);
 import { OfflineSign } from '../components/OfflineSign';
+import { TopbarStreak } from './TopbarStreak';
 import { restoreSession, useAuth } from '../services/auth';
 import { startAutoSync, syncNow, useSync } from '../services/sync';
 import { startPresence, useAdmin } from '../services/admin';
@@ -691,6 +692,7 @@ export function Layout() {
             <OfflineSign />
             {ready && (
               <>
+                <TopbarStreak />
                 <button
                   type="button"
                   className="topbar-chip"

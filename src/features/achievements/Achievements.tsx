@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState, type KeyboardEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { useApp } from '../../app/store';
 import { useBi } from '../../i18n';
 import { Notice, PageTitle, useLive } from '../../components/shared';
 import SkillIcon, { type IconName } from '../../components/SkillIcon';
 import { useAuth } from '../../services/auth';
-import { getProgress } from '../../services/progress';
+import { getProgress, openSkills } from '../../services/progress';
 import { db } from '../../services/storage';
 import { useSync } from '../../services/sync';
 import {
@@ -70,11 +71,20 @@ type Tab = 'badges' | 'leaderboard';
 
 export default function Achievements() {
   const bi = useBi();
+  const dailyGoal = useApp((state) => state.settings.dailyGoal);
   const email = useAuth((state) => state.email);
   const lastSynced = useSync((state) => state.lastSynced);
   const total = useSync((state) => state.points?.total);
   const { value: attempts = [] } = useLive(() => db.attempts.toArray());
-  const { streak } = useMemo(() => getProgress(attempts), [attempts]);
+  const { streak } = useMemo(
+    () =>
+      getProgress(
+        attempts.filter((a) => (a.learningLanguage ?? 'en') === 'en'),
+        Date.now(),
+        { goalMinutes: dailyGoal, onlySkills: openSkills(Boolean(email)) },
+      ),
+    [attempts, dailyGoal, email],
+  );
   const [searchParams, setSearchParams] = useSearchParams();
   const tab: Tab = searchParams.get('tab') === 'leaderboard' ? 'leaderboard' : 'badges';
   const [period, setPeriod] = useState<Period>('week');

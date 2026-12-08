@@ -1,4 +1,5 @@
 import type { Attempt } from './storage';
+import { streakOf, type StreakOptions } from './daily';
 import { dayKey } from './srs';
 import type { Skill } from '../data/schema';
 export const skills: Skill[] = [
@@ -22,16 +23,13 @@ export const GUEST_LOCKED = new Set<string>([
 /** The skills a learner can practise, signed in or not. */
 export const openSkills = (signedIn: boolean) =>
   signedIn ? skills : skills.filter((skill) => !GUEST_LOCKED.has(skill));
-export function getProgress(attempts: Attempt[], now = Date.now()) {
+export function getProgress(
+  attempts: Attempt[],
+  now = Date.now(),
+  options: Omit<StreakOptions, 'now'> = {},
+) {
   const today = dayKey(now);
-  const days = new Set(attempts.map((a) => dayKey(a.timestamp)));
-  const cursor = new Date(now);
-  if (!days.has(today)) cursor.setDate(cursor.getDate() - 1);
-  let streak = 0;
-  while (days.has(dayKey(+cursor))) {
-    streak++;
-    cursor.setDate(cursor.getDate() - 1);
-  }
+  const streak = streakOf(attempts, { ...options, now }).current;
   const todayAttempts = attempts.filter((a) => dayKey(a.timestamp) === today);
   const week = Array.from({ length: 7 }, (_, i) => {
     const day = new Date(now);

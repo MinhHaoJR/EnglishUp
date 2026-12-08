@@ -353,14 +353,14 @@ test('dashboard reconstructs progress from persisted attempts after remount', as
     label: 'Persisted reading',
   });
   let view = show(<Dashboard />);
-  expect(await screen.findByText('Persisted reading')).toBeInTheDocument();
-  expect(document.querySelector('.dash-board')).not.toBeNull();
-  const skillsList = document.querySelector('.dash-skill-list')! as HTMLElement;
-  expect(within(skillsList).getByText('0%')).toBeInTheDocument();
-  expect(within(skillsList).queryByText(/tries|Not started/)).toBeNull();
+  expect(await screen.findByText(/1 lesson at ≥80% today/)).toBeInTheDocument();
+  expect(document.querySelector('.dash-head')).not.toBeNull();
+  expect(document.querySelector('.dash-skills')).toBeNull();
+  expect(document.querySelector('.dash-recent')).toBeNull();
+  expect(screen.getByRole('progressbar', { name: 'Daily goal' })).toHaveAttribute('value', '20');
   view.unmount();
   view = show(<Dashboard />);
-  expect(await screen.findByText('Persisted reading')).toBeInTheDocument();
+  expect(await screen.findByText(/Best today 80%/)).toBeInTheDocument();
   expect(screen.getByRole('progressbar', { name: 'Daily goal' })).toHaveAttribute('value', '20');
   view.unmount();
 });

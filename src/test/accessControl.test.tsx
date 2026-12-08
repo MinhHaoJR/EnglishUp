@@ -146,7 +146,8 @@ test('Dashboard shows onboarding profile tags and asks guests to sign in after D
     'href',
     '/roadmap?path=rm-b1-b2&node=d1',
   );
-  expect(screen.getAllByText('Đăng nhập').length).toBeGreaterThanOrEqual(4);
+  const league = within(screen.getByRole('region', { name: 'Bảng xếp hạng' }));
+  expect(league.getByRole('link', { name: 'Đăng nhập' })).toHaveAttribute('href', '/login?next=/');
   view.unmount();
 
   // A guest who finished Day 1 on this device is asked to sign in before Day 2.

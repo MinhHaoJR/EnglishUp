@@ -1,11 +1,8 @@
 /* ==========================================================================
-   Overview (/): a match-day scoreboard.
-   A navy board of fixed cells with rolling tabular numerals and lamp states,
-   then the learner's path from A1 to C2 across the full width, then today's
-   tasks beside a sticky league rail. One radius language
-   (16px cards, 10px rows and controls, round pills and lamps). Amber is kept
-   for fire and "up next". Motion: the board rolls in once and the flame
-   burns; everything else changes state, not position.
+   Overview (/): Roadmap-first learning overview.
+   Top slim daily header band -> Flagship Learning Path (Primary Hero) ->
+   Detailed Daily Tasks (left primary driver keeping the topbar streak lit)
+   beside This Week & Leaderboard (right secondary panels).
    ========================================================================== */
 
 html body .dash {
@@ -16,9 +13,8 @@ html body .dash {
   --dash-amber: #f5b82e;
   --dash-amber-hover: #fbca4b;
   --dash-amber-ink: #0b1f38;
-  --dash-done: #4cc787;
+  --dash-done: #16a34a;
   --dash-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --dash-reel: 1.1em;
   display: grid;
   gap: 20px;
   color: var(--ink);
@@ -27,9 +23,10 @@ html body .dash {
 html.dark body .dash {
   --dash-band: #0c2649;
   --dash-rule: rgb(255 255 255 / 12%);
+  --dash-done: #4cc787;
 }
 
-/* Skill accents: the theme's line colours, softened on the card. */
+/* Skill accents: the theme's line colours, softened on tiles. */
 html body .dash [data-skill='vocabulary'] {
   --sk: var(--line-vocabulary);
 }
@@ -64,34 +61,35 @@ html body .dash .dash-sr {
   border: 0;
 }
 
-/* ---------- The scoreboard ---------- */
-html body .dash .dash-board {
-  position: relative;
-  padding: 22px 24px 24px;
+/* ---------- Compact daily overview strip ---------- */
+html body .dash .dash-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 20px;
+  padding: 14px 20px;
+  border: 1px solid var(--border);
   border-radius: 16px;
-  background: var(--dash-band);
-  color: var(--dash-on-band);
+  background: var(--panel);
+  box-shadow: var(--shadow-xs);
 }
 
-html body .dash .dash-board :focus-visible {
-  outline: 2px solid #ffffff;
-  outline-offset: 2px;
-}
-
-html body .dash .dash-board-head {
+html body .dash .dash-head-main {
   display: flex;
   align-items: center;
-  gap: 14px;
-  margin-bottom: 20px;
+  gap: 12px;
+  min-width: 0;
+  flex: 1 1 280px;
 }
 
 html body .dash .dash-tom {
   flex: none;
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
   overflow: hidden;
   border-radius: 50%;
-  background: rgb(255 255 255 / 12%);
+  background: var(--primary-soft);
 }
 
 html body .dash .dash-tom img {
@@ -102,23 +100,22 @@ html body .dash .dash-tom img {
 }
 
 html body .dash .dash-hello {
-  flex: 1 1 0;
   min-width: 0;
 }
 
 html body .dash .dash-hello h1 {
   margin: 0;
-  color: var(--dash-on-band);
-  font-size: clamp(1.35rem, 1.05rem + 1vw, 1.75rem);
-  font-weight: 600;
+  color: var(--ink);
+  font-size: clamp(1.2rem, 1rem + 0.7vw, 1.45rem);
+  font-weight: 700;
   letter-spacing: -0.02em;
-  line-height: 1.2;
+  line-height: 1.25;
 }
 
 html body .dash .dash-hello p {
   margin: 2px 0 0;
-  color: var(--dash-on-band-muted);
-  font-size: 0.9375rem;
+  color: var(--muted);
+  font-size: 0.875rem;
   line-height: 1.4;
 }
 
@@ -126,19 +123,98 @@ html body .dash .dash-hello p::first-letter {
   text-transform: uppercase;
 }
 
+html body .dash .dash-head-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+html body .dash .dash-head-goal {
+  display: grid;
+  gap: 5px;
+  min-width: 152px;
+  padding: 7px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--soft);
+}
+
+html body .dash .dash-head-goal-text {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+html body .dash .dash-head-goal-text strong {
+  color: var(--ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+html body .dash .dash-head-meter {
+  width: 100%;
+  height: 5px;
+  border: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--border) 70%, transparent);
+  accent-color: var(--primary);
+}
+
+html body .dash .dash-head-meter::-webkit-progress-bar {
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--border) 70%, transparent);
+}
+
+html body .dash .dash-head-meter::-webkit-progress-value {
+  border-radius: 999px;
+  background: var(--primary);
+  transition: inline-size 600ms var(--dash-ease);
+}
+
+html body .dash .dash-head-meter[data-done]::-webkit-progress-value {
+  background: var(--dash-done);
+}
+
+html body .dash .dash-head-stat {
+  display: grid;
+  gap: 1px;
+  padding: 7px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--soft);
+  text-align: right;
+}
+
+html body .dash .dash-head-stat span {
+  font-size: 0.6875rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+html body .dash .dash-head-stat strong {
+  font-size: 0.9375rem;
+  color: var(--primary);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
 html body .dash .dash-cta {
   display: inline-flex;
   flex: none;
   align-items: center;
   gap: 8px;
-  min-height: 44px;
-  margin: 0 0 0 auto;
-  padding: 0.6rem 1.1rem;
-  border: 1px solid var(--dash-amber);
+  min-height: 40px;
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--primary);
   border-radius: 10px;
-  background: var(--dash-amber);
-  color: var(--dash-amber-ink);
-  font-size: 0.9375rem;
+  background: var(--primary);
+  color: var(--primary-ink);
+  font-size: 0.875rem;
   font-weight: 600;
   line-height: 1.2;
   text-decoration: none;
@@ -152,431 +228,25 @@ html body .dash .dash-cta:active {
 }
 
 html body .dash .dash-cta.is-done {
-  border-color: var(--dash-rule);
-  background: transparent;
-  color: var(--dash-on-band);
-}
-
-html body .dash .dash-cta.is-done svg {
-  color: var(--dash-done);
-}
-
-html body .dash .dash-cta.is-quiet {
   margin: 0;
-  border-color: #ffffff;
-  background: #ffffff;
-  color: var(--dash-amber-ink);
+  border-color: color-mix(in srgb, var(--success) 35%, var(--border));
+  background: var(--success-soft);
+  color: var(--success);
 }
 
-/* Cells are separated by the 1px gaps of the grid, so the rules follow any wrap. */
-html body .dash .dash-cells {
-  display: grid;
-  grid-template-columns: minmax(290px, 1.7fr) repeat(4, minmax(0, 1fr));
-  gap: 1px;
-  overflow: hidden;
-  border: 1px solid var(--dash-rule);
-  border-radius: 10px;
-  background: var(--dash-rule);
-}
-
-html body .dash .dash-cell {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-  padding: 16px 18px 18px;
-  background: var(--dash-band);
-}
-
-html body .dash .dash-figure {
-  display: flex;
-  align-items: baseline;
-  gap: 3px;
-  margin: 0;
-  line-height: 1;
-}
-
-html body .dash .dash-num {
-  display: inline-flex;
-  align-items: baseline;
-  color: var(--dash-on-band);
-  font-size: clamp(2.1rem, 1.5rem + 1.6vw, 2.75rem);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.03em;
-  line-height: 1;
-}
-
-html body .dash .dash-num.is-empty {
-  color: var(--dash-on-band-muted);
-}
-
-html body .dash .dash-sign {
-  margin-right: 1px;
-  font-size: 0.6em;
-  font-weight: 500;
-  color: var(--dash-on-band-muted);
-}
-
-html body .dash .dash-of {
-  color: var(--dash-on-band-muted);
-  font-size: 1rem;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-}
-
-html body .dash .dash-cell-label,
-html body .dash .dash-cell-note {
-  margin: 0;
-  color: var(--dash-on-band-muted);
-  font-size: 0.875rem;
-  line-height: 1.35;
-}
-
-html body .dash .dash-cell-note {
-  font-size: 0.8125rem;
-}
-
-html body .dash .dash-meter {
-  width: 100%;
-  height: 6px;
-  margin-top: auto;
-  background: rgb(255 255 255 / 14%);
-}
-html body .dash .dash-meter::-webkit-progress-bar {
-  background: rgb(255 255 255 / 14%);
-}
-html body .dash .dash-meter::-webkit-progress-value {
-  background: var(--dash-amber);
-  transition: inline-size 900ms var(--dash-ease);
-}
-html body .dash .dash-meter::-moz-progress-bar {
-  background: var(--dash-amber);
-}
-html body .dash .dash-meter[data-done]::-webkit-progress-value {
-  background: var(--dash-done);
-}
-html body .dash .dash-meter[data-done]::-moz-progress-bar {
-  background: var(--dash-done);
-}
-
-html body .dash .dash-lamps {
-  display: flex;
-  gap: 5px;
-  margin-top: auto;
-}
-
-html body .dash .dash-lamps i {
-  width: 100%;
-  max-width: 22px;
-  height: 6px;
-  border-radius: 3px;
-  background: rgb(255 255 255 / 16%);
-  transition: background-color 400ms var(--dash-ease);
-}
-
-html body .dash .dash-lamps i[data-on] {
-  background: var(--dash-amber);
-}
-
-html body .dash .dash-cell-join {
-  grid-column: span 2;
-  justify-content: center;
-  gap: 12px;
-}
-
-html body .dash .dash-cell-join p {
-  margin: 0;
-  max-width: 36ch;
-  color: var(--dash-on-band-muted);
-  font-size: 0.9375rem;
-  line-height: 1.5;
-}
-
-html body .dash .dash-cell-join .dash-cta {
-  align-self: flex-start;
-}
-
-/* Rolling numerals: each digit is a reel of 0–9 moved into place. */
-html body .dash .dash-odo,
-html body .dash .dash-odo-reels {
-  display: inline-flex;
-}
-
-html body .dash .dash-odo {
-  font-variant-numeric: proportional-nums;
-}
-
-/* The hidden final digit sizes the reel; the strip of 0–9 rolls over it, centred. */
-html body .dash .dash-odo-reel {
-  position: relative;
-  display: inline-block;
-  height: var(--dash-reel);
-  overflow: hidden;
-  line-height: var(--dash-reel);
-}
-
-html body .dash .dash-odo-size {
-  visibility: hidden;
-}
-
-html body .dash .dash-odo-strip {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  transform: translate(-50%, calc(var(--d, 0) * -1 * var(--dash-reel)));
-  transition: transform 1200ms var(--dash-ease) var(--delay, 0ms);
-}
-
-html body .dash .dash-odo-strip > span {
-  display: block;
-  height: var(--dash-reel);
-}
-
-/* ---------- The streak cell and its flame ---------- */
-html body .dash .dash-streak {
-  display: grid;
-  grid-template-areas:
-    'main'
-    'note'
-    'flames'
-    'meta';
-  align-content: start;
-  gap: 10px;
-}
-
-html body .dash .dash-streak-main {
-  grid-area: main;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-html body .dash .dash-streak-count {
-  display: grid;
-  gap: 4px;
-  margin: 0;
-  line-height: 1;
-}
-
-html body .dash .dash-streak-count .dash-num {
-  font-size: clamp(2.6rem, 1.9rem + 2.2vw, 3.4rem);
-}
-
-html body .dash .dash-streak-count > span {
-  color: var(--dash-on-band-muted);
-  font-size: 0.9375rem;
-  line-height: 1.3;
-}
-
-html body .dash .dash-streak-note {
-  grid-area: note;
-  margin: 0;
-  color: var(--dash-on-band);
-  font-size: 0.9375rem;
-  font-weight: 500;
-  line-height: 1.4;
-}
-
-html body .dash .dash-streak[data-state='ember'] .dash-streak-note {
-  color: var(--dash-amber);
-}
-
-html body .dash .dash-flames {
-  grid-area: flames;
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 6px;
-  max-width: 320px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-html body .dash .dash-flames li {
-  display: grid;
-  justify-items: center;
-  gap: 4px;
-}
-
-html body .dash .dash-flames-dot {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border: 1px solid var(--dash-rule);
-  border-radius: 50%;
-  color: var(--dash-amber);
-}
-
-html body .dash .dash-flames li[data-state='lit'] .dash-flames-dot {
-  border-color: rgb(245 184 46 / 55%);
-  background: rgb(245 184 46 / 16%);
-}
-
-html body .dash .dash-flames li[data-state='future'] .dash-flames-dot {
-  border-style: dashed;
-  border-color: rgb(255 255 255 / 30%);
-}
-
-html body .dash .dash-flames li[aria-current='date'] .dash-flames-dot {
-  border: 2px solid var(--dash-on-band);
-}
-
-html body .dash .dash-flames small {
-  color: var(--dash-on-band-muted);
-  font-size: 0.75rem;
-  line-height: 1.2;
-}
-
-html body .dash .dash-flames li[aria-current='date'] small {
-  color: var(--dash-on-band);
-  font-weight: 600;
-}
-
-html body .dash .dash-streak-meta {
-  grid-area: meta;
-  margin: 0;
-  color: var(--dash-on-band-muted);
-  font-size: 0.8125rem;
-  line-height: 1.4;
-}
-
-html body .dash .dash-flame {
-  flex: none;
-  width: 64px;
-  height: 80px;
-  overflow: visible;
-}
-
-html body .dash .dash-flame :is(.dash-flame-body, path, ellipse) {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-}
-
-html body .dash .dash-flame .dash-flame-body {
-  animation: dash-ignite 900ms var(--dash-ease) 150ms both;
-}
-
-html body .dash .dash-flame[data-state='lit'] .f-outer {
-  animation: dash-flicker 2.6s ease-in-out infinite;
-}
-
-html body .dash .dash-flame[data-state='lit'] .f-mid {
-  animation: dash-flicker 1.9s ease-in-out -0.6s infinite reverse;
-}
-
-html body .dash .dash-flame[data-state='lit'] .f-core {
-  animation: dash-core 1.3s ease-in-out infinite alternate;
-}
-
-html body .dash .dash-flame[data-state='lit'] .f-light {
-  transform-origin: 50% 50%;
-  animation: dash-glow 2.6s ease-in-out infinite;
-}
-
-/* A streak still alive tonight: only the ember breathes. */
-html body .dash .dash-flame[data-state='ember'] :is(.f-outer, .f-mid) {
-  opacity: 0.6;
-}
-html body .dash .dash-flame[data-state='ember'] .f-light {
-  opacity: 0.25;
-}
-html body .dash .dash-flame[data-state='ember'] .f-core {
-  animation: dash-ember 3s ease-in-out infinite;
-}
-
-html body .dash .dash-flame[data-state='out'] {
-  opacity: 0.4;
-}
-html body .dash .dash-flame[data-state='out'] :is(.f-core, .f-light) {
-  opacity: 0;
-}
-
-@keyframes dash-ignite {
-  from {
-    opacity: 0;
-    transform: scale(0.2);
-  }
-  55% {
-    opacity: 1;
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-@keyframes dash-flicker {
-  0%,
-  100% {
-    transform: scale(1, 1) skewX(0deg);
-  }
-  30% {
-    transform: scale(0.96, 1.05) skewX(-2.5deg);
-  }
-  60% {
-    transform: scale(1.03, 0.97) skewX(2deg);
-  }
-  80% {
-    transform: scale(0.99, 1.02) skewX(-1deg);
-  }
-}
-
-@keyframes dash-core {
-  from {
-    transform: scale(0.9, 0.88);
-  }
-  to {
-    transform: scale(1.04, 1.07);
-  }
-}
-
-@keyframes dash-glow {
-  0%,
-  100% {
-    opacity: 0.7;
-    transform: scale(0.96);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.04);
-  }
-}
-
-@keyframes dash-ember {
-  0%,
-  100% {
-    opacity: 0.65;
-    transform: scale(0.72);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(0.86);
-  }
-}
-
-/* ---------- Main column and the league rail ---------- */
+/* ---------- Primary detailed tasks + Secondary column ---------- */
 html body .dash .dash-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(300px, 340px);
+  grid-template-columns: minmax(0, 1.45fr) minmax(300px, 370px);
   gap: 20px;
   align-items: start;
 }
 
-html body .dash .dash-layout > * {
-  grid-column: 1;
-  margin: 0;
-}
-
-html body .dash .dash-layout > .dash-rail {
-  grid-column: 2;
-  grid-row: 1 / span 4;
-  position: sticky;
-  top: 78px;
+html body .dash .dash-secondary {
+  display: grid;
+  gap: 18px;
+  align-content: start;
+  min-width: 0;
 }
 
 html body .dash .dash-card {
@@ -585,6 +255,14 @@ html body .dash .dash-card {
   border: 1px solid var(--border);
   border-radius: 16px;
   background: var(--panel);
+  box-shadow: var(--shadow-xs);
+}
+
+html body .dash .dash-card.is-secondary,
+html body .dash .dash-secondary .dash-card {
+  padding: 18px 18px 20px;
+  background: color-mix(in srgb, var(--panel) 88%, var(--bg));
+  box-shadow: none;
 }
 
 html body .dash .dash-card-head {
@@ -603,9 +281,15 @@ html body .dash .dash-title {
   margin: 0;
   color: var(--ink);
   font-size: 1.125rem;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: -0.01em;
   line-height: 1.3;
+}
+
+html body .dash .dash-card.is-secondary .dash-title,
+html body .dash .dash-secondary .dash-title {
+  font-size: 1rem;
+  font-weight: 600;
 }
 
 html body .dash .dash-title svg {
@@ -654,17 +338,92 @@ html body .dash .dash-button:active {
   transform: scale(0.985);
 }
 
-/* ---------- Today's tasks ---------- */
+/* ---------- Today's detailed tasks ---------- */
 html body .dash .dash-tasks-count {
-  color: var(--muted);
-  font-size: 0.875rem;
-  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
+}
+
+html body .dash .dash-tasks-count[data-done] {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+html body .dash .dash-tasks-rule {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, #f59e0b 32%, var(--border));
+  border-radius: 12px;
+  background: color-mix(in srgb, #f59e0b 9%, var(--soft));
+}
+
+html body .dash .dash-tasks-rule[data-done] {
+  border-color: color-mix(in srgb, var(--success) 32%, var(--border));
+  background: var(--success-soft);
+}
+
+html body .dash .dash-tasks-rule-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+html body .dash .dash-tasks-rule-top p {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.84rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+html body .dash .dash-tasks-pct {
+  flex: none;
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+html body .dash .dash-tasks-rule-bar {
+  width: 100%;
+  height: 6px;
+  border: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--border) 60%, transparent);
+  accent-color: #f59e0b;
+}
+
+html body .dash .dash-tasks-rule-bar::-webkit-progress-bar {
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--border) 60%, transparent);
+}
+
+html body .dash .dash-tasks-rule-bar::-webkit-progress-value {
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f59e0b, #ea580c);
+  transition: inline-size 500ms var(--dash-ease);
+}
+
+html body .dash .dash-tasks-rule[data-done] .dash-tasks-rule-bar {
+  accent-color: var(--success);
+}
+
+html body .dash .dash-tasks-rule[data-done] .dash-tasks-rule-bar::-webkit-progress-value {
+  background: var(--success);
 }
 
 html body .dash .dash-task-list {
   display: grid;
-  gap: 8px;
+  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -672,12 +431,12 @@ html body .dash .dash-task-list {
 
 html body .dash .dash-task a {
   display: grid;
-  grid-template-columns: 24px 36px minmax(0, 1fr) auto 16px;
+  grid-template-columns: 24px 40px minmax(0, 1fr) auto 16px;
   align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
+  gap: 12px 14px;
+  padding: 14px 16px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--panel);
   color: inherit;
   text-decoration: none;
@@ -687,61 +446,125 @@ html body .dash .dash-task a {
     transform 150ms var(--dash-ease);
 }
 
+html body .dash .dash-task a > .dash-tile {
+  width: 40px;
+  height: 40px;
+}
+
 html body .dash .dash-task a > svg {
   color: var(--muted);
 }
 
 html body .dash .dash-task[data-state='next'] a {
   border-color: color-mix(in srgb, var(--dash-amber) 75%, var(--border));
-  background: color-mix(in srgb, var(--dash-amber) 8%, var(--panel));
+  background: color-mix(in srgb, var(--dash-amber) 7%, var(--panel));
 }
 
 html body .dash .dash-task[data-state='done'] a {
+  border-color: color-mix(in srgb, var(--success) 30%, var(--border));
   background: color-mix(in srgb, var(--success) 5%, var(--panel));
 }
 
 html body .dash .dash-task-text {
+  display: grid;
+  gap: 4px;
   min-width: 0;
 }
 
-html body .dash .dash-task-text strong {
-  display: block;
-  font-size: 0.975rem;
+html body .dash .dash-task-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+html body .dash .dash-task-badges > span {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.6875rem;
   font-weight: 600;
   line-height: 1.3;
 }
 
-html body .dash .dash-task-text small {
-  display: block;
-  margin-top: 2px;
-  overflow: hidden;
+html body .dash .dash-task-kind {
+  background: var(--sk-soft, var(--soft));
+  color: var(--sk, var(--primary));
+}
+
+html body .dash .dash-task-status {
+  background: var(--soft);
   color: var(--muted);
+}
+
+html body .dash .dash-task[data-state='next'] .dash-task-status {
+  background: color-mix(in srgb, #f59e0b 18%, var(--panel));
+  color: #b45309;
+}
+
+html.dark body .dash .dash-task[data-state='next'] .dash-task-status {
+  color: #fbbf24;
+}
+
+html body .dash .dash-task[data-state='done'] .dash-task-status {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+html body .dash .dash-task-est {
+  background: var(--soft);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+html body .dash .dash-task-text strong {
+  display: block;
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+html body .dash .dash-task-text .dash-task-reason {
+  display: block;
+  margin: 0;
+  color: var(--ink);
   font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+html body .dash .dash-task-detail {
+  display: block;
+  color: var(--muted);
+  font-size: 0.775rem;
   line-height: 1.35;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 html body .dash .dash-task-side {
   display: grid;
   justify-items: end;
   gap: 6px;
-  min-width: 48px;
-  color: var(--muted);
+  min-width: 68px;
+  color: var(--ink);
   font-size: 0.8125rem;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
-html body .dash :is(.dash-task-meter, .dash-skill-meter) {
+html body .dash .dash-task-ratio {
+  white-space: nowrap;
+}
+
+html body .dash .dash-task-meter {
   position: relative;
-  width: 64px;
-  height: 4px;
+  width: 72px;
+  height: 5px;
   overflow: hidden;
-  border-radius: 2px;
+  border-radius: 3px;
   background: var(--soft);
 }
 
-html body .dash :is(.dash-task-meter, .dash-skill-meter)::after {
+html body .dash .dash-task-meter::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -1278,45 +1101,70 @@ html body .dash :is(.dash-league-links, .dash-league-foot, .dash-path-next) a:no
   text-decoration: none;
 }
 
-/* ---------- The learner's path: A1 to C2, full width under the board ---------- */
+/* ---------- Primary hero section: the learner's roadmap A1–C2 ---------- */
 html body .dash .dash-path {
   display: grid;
-  gap: 18px;
-  padding: 22px 24px 24px;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  border-color: color-mix(in srgb, var(--primary) 26%, var(--border));
+  box-shadow: var(--shadow-sm);
 }
 
 html body .dash .dash-path-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 16px;
+  justify-content: space-between;
+  gap: 14px 20px;
+  padding: 20px 24px;
+  background: linear-gradient(135deg, var(--dash-band) 0%, #154d91 100%);
+  color: var(--dash-on-band);
+}
+
+html body .dash .dash-path-lead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  flex: 1 1 280px;
 }
 
 html body .dash .dash-path-emblem {
   display: grid;
   flex: none;
   place-items: center;
-  width: 52px;
-  height: 52px;
-  border-radius: 10px;
-  background: var(--primary-soft);
-  color: var(--primary);
+  width: 54px;
+  height: 54px;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 14%);
+  color: var(--dash-amber);
 }
 
 html body .dash .dash-path-text {
   display: grid;
   flex: 1 1 200px;
-  gap: 4px;
+  gap: 3px;
   min-width: 0;
 }
 
+html body .dash .dash-path-kicker {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--dash-amber);
+}
+
 html body .dash .dash-path .dash-title {
-  font-size: 1.375rem;
+  color: var(--dash-on-band);
+  font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.55rem);
 }
 
 html body .dash .dash-path-sub {
   margin: 0;
-  color: var(--muted);
+  color: var(--dash-on-band-muted);
   font-size: 0.875rem;
 }
 
@@ -1324,6 +1172,16 @@ html body .dash .dash-path-start {
   flex: none;
   min-height: 44px;
   padding-inline: 1.25rem;
+  border-color: var(--dash-amber);
+  background: var(--dash-amber);
+  color: var(--dash-amber-ink);
+}
+
+html body .dash .dash-path-body {
+  display: grid;
+  gap: 18px;
+  padding: 20px 24px 22px;
+  background: var(--panel);
 }
 
 html body .dash .dash-path-assess {
@@ -1363,9 +1221,21 @@ html body .dash .dash-path-foot {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
-  gap: 14px 28px;
+  gap: 14px 24px;
   padding-top: 16px;
   border-top: 1px solid var(--border);
+}
+
+html body .dash .dash-path-progress-wrap {
+  display: grid;
+  gap: 8px;
+}
+
+html body .dash .dash-path-tip {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.45;
 }
 
 html body .dash .dash-path-bar {
@@ -1390,6 +1260,10 @@ html body .dash .dash-path-next {
   display: grid;
   justify-items: start;
   gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--soft);
 }
 
 html body .dash .dash-path-next small {
@@ -1398,165 +1272,25 @@ html body .dash .dash-path-next small {
 }
 
 html body .dash .dash-path-next > span {
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.4;
-}
-
-/* ---------- Skills and recent results ---------- */
-html body .dash .dash-skill-list {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-html body .dash .dash-skill-list a {
-  display: grid;
-  grid-template-columns: 36px minmax(0, 1fr) auto 16px;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 12px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  color: inherit;
-  text-decoration: none;
-  transition:
-    border-color 150ms var(--dash-ease),
-    transform 150ms var(--dash-ease);
-}
-
-html body .dash .dash-skill-list a > svg {
-  color: var(--muted);
-}
-
-html body .dash .dash-skill-name {
-  min-width: 0;
-}
-
-html body .dash .dash-skill-name strong {
-  display: block;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  line-height: 1.3;
-}
-
-html body .dash .dash-skill-name small {
-  display: block;
-  overflow: hidden;
-  color: var(--muted);
-  font-size: 0.75rem;
-  line-height: 1.4;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-html body .dash .dash-skill-score {
-  display: grid;
-  justify-items: end;
-  gap: 5px;
-}
-
-html body .dash .dash-skill-score strong {
-  font-size: 0.9375rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-html body .dash .dash-skill-meter {
-  width: 56px;
-}
-
-html body .dash .dash-skill-meter::after {
-  background: var(--sk, var(--primary));
-}
-
-html body .dash .dash-lock {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: var(--soft);
-  color: var(--muted);
-  font-size: 0.75rem;
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-html body .dash .dash-recent-list {
-  display: grid;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-html body .dash .dash-recent-list li {
-  display: grid;
-  grid-template-columns: 32px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px;
-  padding: 9px 0;
-  border-bottom: 1px solid var(--border);
-}
-
-html body .dash .dash-recent-list li:last-child {
-  border-bottom: 0;
-  padding-bottom: 0;
-}
-
-html body .dash .dash-recent-list .dash-tile {
-  width: 32px;
-  height: 32px;
-}
-
-html body .dash .dash-recent-text {
-  min-width: 0;
-}
-
-html body .dash .dash-recent-text strong {
-  display: block;
-  overflow: hidden;
-  font-size: 0.9375rem;
-  font-weight: 500;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-html body .dash .dash-recent-text small {
-  color: var(--muted);
-  font-size: 0.75rem;
-}
-
-html body .dash .dash-score {
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: var(--soft);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-html body .dash .dash-empty {
-  margin: 0;
-  color: var(--muted);
 }
 
 /* ---------- Hover belongs to a mouse; touch gets the press state only ---------- */
 @media (hover: hover) and (pointer: fine) {
   html body .dash .dash-cta:not(.is-done):hover {
-    background: var(--dash-amber-hover);
+    filter: brightness(1.06);
     transform: translateY(-1px);
   }
-  html body .dash .dash-cta.is-quiet:hover {
-    background: #eef4fd;
+  html body .dash .dash-path-start:hover {
+    border-color: var(--dash-amber-hover);
+    background: var(--dash-amber-hover);
   }
-  html body .dash .dash-button:hover {
+  html body .dash .dash-button:not(.dash-path-start):hover {
     border-color: var(--primary-strong);
     background: var(--primary-strong);
   }
-  html body .dash :is(.dash-task, .dash-skill-list li) a:hover {
+  html body .dash .dash-task a:hover {
     border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
     transform: translateY(-1px);
   }
@@ -1575,25 +1309,11 @@ html body .dash .dash-empty {
 
 /* ---------- Widths ---------- */
 @media (max-width: 1100px) {
-  html body .dash .dash-cells {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-  html body .dash .dash-streak {
-    grid-column: 1 / -1;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 300px);
-    grid-template-areas:
-      'main flames'
-      'note meta';
-    align-items: center;
-    column-gap: 24px;
-  }
   html body .dash .dash-layout {
     grid-template-columns: minmax(0, 1fr);
   }
-  html body .dash .dash-layout > .dash-rail {
-    grid-column: 1;
-    grid-row: auto;
-    position: static;
+  html body .dash .dash-secondary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -1601,42 +1321,33 @@ html body .dash .dash-empty {
   html body .dash .dash-path-foot {
     grid-template-columns: minmax(0, 1fr);
   }
-  html body .dash .dash-skill-list {
+  html body .dash .dash-secondary {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 640px) {
-  html body .dash .dash-board {
-    padding: 18px 16px 16px;
+  html body .dash .dash-head {
+    padding: 14px 16px;
   }
-  html body .dash .dash-board-head {
-    flex-wrap: wrap;
-    margin-bottom: 16px;
-  }
-  html body .dash .dash-board-head .dash-cta {
-    justify-content: center;
+  html body .dash .dash-head-summary {
     width: 100%;
-    margin: 0;
+    justify-content: space-between;
   }
-  html body .dash .dash-cells {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  html body .dash .dash-streak {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      'main'
-      'note'
-      'flames'
-      'meta';
-  }
-  html body .dash .dash-cell {
-    padding: 14px;
-  }
-  html body .dash .dash-cell-join {
-    grid-column: 1 / -1;
+  html body .dash .dash-head .dash-cta {
+    justify-content: center;
+    flex: 1 1 100%;
   }
   html body .dash .dash-card {
+    padding: 16px;
+  }
+  html body .dash .dash-path {
+    padding: 0;
+  }
+  html body .dash .dash-path-head {
+    padding: 18px 16px;
+  }
+  html body .dash .dash-path-body {
     padding: 16px;
   }
   html body .dash .dash-path-start {
@@ -1666,7 +1377,7 @@ html body .dash .dash-empty {
     display: none;
   }
   html body .dash .dash-task-meter {
-    width: 48px;
+    width: 52px;
   }
 }
 

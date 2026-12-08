@@ -78,7 +78,9 @@ test('Japanese history excludes Chinese and legacy English attempts', async () =
   expect(screen.queryByText(/Legacy English result/)).not.toBeInTheDocument();
   view.unmount();
   show(<Dashboard />);
-  expect(await screen.findByText('Legacy English result')).toBeInTheDocument();
+  // Legacy English attempt counts toward Today's tasks (score 100%, 0m), while huge-duration ja/zh attempts stay excluded.
+  expect(await screen.findByText(/Best today 100%/)).toBeInTheDocument();
+  expect(screen.getByRole('progressbar', { name: 'Daily goal' })).toHaveAttribute('value', '0');
   expect(screen.queryByText(/Japanese result/)).not.toBeInTheDocument();
 });
 test('backup restores language choice and results, accepts legacy settings and rejects invalid language atomically', async () => {

@@ -32,8 +32,6 @@ const board = (
   myRowShown: shown,
 });
 const show = () => render(<MemoryRouter>{<Dashboard />}</MemoryRouter>);
-const cellValue = (index: number) =>
-  document.querySelectorAll('.dash-cell')[index]?.querySelector('.dash-sr')?.textContent;
 
 let fetchMock: ReturnType<typeof vi.fn>;
 beforeEach(async () => {
@@ -69,71 +67,69 @@ function signIn() {
   useAuth.setState({ email: 'learner@example.test' });
 }
 
-test('a guest sees the flame kept for today and tasks they can do without an account', async () => {
+test('overview prioritizes the roadmap hero, detailed daily tasks and secondary panels without skills or recent sections', async () => {
   await db.attempts.bulkAdd([
     attempt('today', 'vocabulary', 90, 360),
-    attempt('yesterday', 'reading', 70, 300, 1),
-    attempt('before', 'listening', 60, 300, 2),
+    attempt('yesterday', 'vocabulary', 85, 600, 1),
+    attempt('before', 'vocabulary', 80, 600, 2),
   ]);
   show();
-  expect(await screen.findByText('Flame kept for today')).toBeInTheDocument();
-  expect(document.querySelector('.dash-streak-count .dash-sr')).toHaveTextContent('3');
-  expect(document.querySelector('.dash-flame')).toHaveAttribute('data-state', 'lit');
-  expect(screen.getByText(/Best 3 days/)).toHaveTextContent('Best 3 days · 4 to the 7-day mark');
 
-  const tasks = within(screen.getByRole('region', { name: /Today.s tasks/ }));
-  expect(tasks.getByText('2 of 3 done')).toBeInTheDocument();
-  expect(tasks.getByRole('link', { name: /Vocabulary.*Done/ })).toHaveAttribute(
+  // Learning path hero sits primary even before placement, and the old giant board & removed sections are gone.
+  const path = await screen.findByRole('region', { name: /Your learning path/ });
+  expect(path).toBeInTheDocument();
+  expect(within(path).getByRole('link', { name: /Explore the path/ })).toHaveAttribute(
     'href',
-    '/vocabulary',
+    '/roadmap',
   );
+  expect(document.querySelector('.dash-board')).toBeNull();
+  expect(document.querySelector('.dash-skills')).toBeNull();
+  expect(document.querySelector('.dash-recent')).toBeNull();
+
+  // Detailed tasks show streak-keeper requirement, granular breakdown, and next actions.
+  const tasks = within(screen.getByRole('region', { name: /Today.s tasks/ }));
+  expect(await tasks.findByText('2 of 3 done')).toBeInTheDocument();
+  expect(tasks.getByText(/Finish all 3 daily tasks to keep your 2-day streak/)).toBeInTheDocument();
   expect(
-    tasks.getByRole('link', { name: /Score 80% or more.*Best today 90%.*Done/ }),
+    tasks.getByRole('link', { name: /Vocabulary.*Today: 1 session · best 90%/ }),
+  ).toHaveAttribute('href', '/vocabulary');
+  expect(
+    tasks.getByRole('link', { name: /Score 80% or more.*1 lesson at ≥80% today.*Done/ }),
   ).toBeInTheDocument();
   expect(
-    tasks.getByRole('link', { name: /Study for 10 minutes.*6 of 10.*Up next/ }),
+    tasks.getByRole('link', { name: /Study for 10 minutes.*6 of 10 minutes done.*Up next/ }),
   ).toBeInTheDocument();
   expect(tasks.getByText(/Guests can practise vocabulary/)).toBeInTheDocument();
 
+  // Secondary panels: This week & Leaderboard.
+  expect(screen.getByRole('region', { name: 'This week' })).toBeInTheDocument();
   const league = within(screen.getByRole('region', { name: 'Leaderboard' }));
   expect(league.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login?next=/');
   expect(fetchMock).not.toHaveBeenCalled();
 });
 
-test('a streak with no lesson yet today is kept until midnight', async () => {
+test('finishing every task keeps the streak and celebrates once per day in this tab', async () => {
   await db.attempts.bulkAdd([
-    attempt('a', 'vocabulary', 80, 300, 1),
-    attempt('b', 'vocabulary', 80, 300, 2),
+    attempt('done', 'vocabulary', 95, 700),
+    attempt('yesterday', 'vocabulary', 85, 600, 1),
   ]);
-  show();
-  expect(
-    await screen.findByText('Do one lesson before midnight to keep your 2-day streak'),
-  ).toBeInTheDocument();
-  expect(document.querySelector('.dash-flame')).toHaveAttribute('data-state', 'ember');
-  expect(screen.getByRole('link', { name: /Continue: Vocabulary/ })).toHaveAttribute(
-    'href',
-    '/vocabulary',
-  );
-});
-
-test('finishing every task celebrates once per day in this tab', async () => {
-  await db.attempts.add(attempt('done', 'vocabulary', 95, 700));
   const view = show();
   expect(
-    await screen.findByText('All 3 tasks done. See you tomorrow to keep the flame going!'),
+    await screen.findByText('All 3 tasks done. Your streak is kept for today — see you tomorrow!'),
   ).toBeInTheDocument();
+  expect(screen.getByText(/your 2-day streak is kept/)).toBeInTheDocument();
   expect(document.querySelector('.dash-confetti')).not.toBeNull();
   expect(screen.getByText('All of today’s tasks done')).toBeInTheDocument();
   view.unmount();
 
   show();
   expect(
-    await screen.findByText('All 3 tasks done. See you tomorrow to keep the flame going!'),
+    await screen.findByText('All 3 tasks done. Your streak is kept for today — see you tomorrow!'),
   ).toBeInTheDocument();
   expect(document.querySelector('.dash-confetti')).toBeNull();
 });
 
-test('a signed-in learner sees points, weekly rank and their row below the top five', async () => {
+test('a signed-in learner sees today points in the header and leaderboard details', async () => {
   signIn();
   useSync.setState({ points: { total: 420, today: 12, dailyCap: 300 } });
   const week = board('week', [
@@ -155,7 +151,6 @@ test('a signed-in learner sees points, weekly rank and their row below the top f
   show();
 
   const league = within(await screen.findByRole('region', { name: 'Leaderboard' }));
-  // The top five, then the learner's own row; the "···" between them is decoration.
   await waitFor(() => expect(league.getAllByRole('listitem')).toHaveLength(6));
   expect(league.queryByText('Khoa')).toBeNull();
   const mine = league.getByText('Minh').closest('li')!;
@@ -163,9 +158,7 @@ test('a signed-in learner sees points, weekly rank and their row below the top f
   expect(within(mine).getByText('You')).toBeInTheDocument();
   expect(within(mine).getByText('7')).toBeInTheDocument();
 
-  expect(cellValue(3)).toBe('12');
-  expect(cellValue(4)).toBe('7');
-  expect(screen.getByText('420 points in total')).toBeInTheDocument();
+  expect(screen.getByText('+12')).toBeInTheDocument();
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/, Minh$/);
   expect(fetchMock).toHaveBeenCalledWith('/api/leaderboard?period=week', expect.anything());
 
@@ -173,8 +166,6 @@ test('a signed-in learner sees points, weekly rank and their row below the top f
   await waitFor(() => expect(league.getAllByRole('listitem')).toHaveLength(2));
   expect(league.getByRole('button', { name: 'All time' })).toHaveAttribute('aria-pressed', 'true');
   expect(within(league.getByText('Minh').closest('li')!).getByText('2')).toBeInTheDocument();
-  // The weekly rank on the board does not change with the period shown in the league.
-  expect(cellValue(4)).toBe('7');
 });
 
 test('the league explains a failed load and loads again on request', async () => {
@@ -200,7 +191,6 @@ test('a hidden learner is told how to appear on the board', async () => {
     await league.findByText(/You have 30 points but are hidden from the board/),
   ).toBeInTheDocument();
   expect(league.getByRole('link', { name: 'Show me' })).toHaveAttribute('href', '/account');
-  expect(screen.getByText('You are hidden from the board')).toBeInTheDocument();
 });
 
 test('the week runs Monday to Sunday against the daily goal', async () => {

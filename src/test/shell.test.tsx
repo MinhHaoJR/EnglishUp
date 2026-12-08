@@ -86,6 +86,19 @@ test('renders grouped sidebar navigation, pinned account card, and quick theme/l
     '/login?next=/',
   );
 
+  // Topbar streak sits first inside topbar-right, right before language and theme toggles.
+  const topbarRight = document.querySelector('.topbar-right')! as HTMLElement;
+  const streakBtn = within(topbarRight).getByRole('button', { name: /Chuỗi 0 ngày liên tiếp/ });
+  expect(topbarRight.firstElementChild).toBe(streakBtn.closest('.topbar-streak-wrap'));
+  expect(streakBtn).toHaveAttribute('aria-expanded', 'false');
+
+  await userEvent.click(streakBtn);
+  expect(streakBtn).toHaveAttribute('aria-expanded', 'true');
+  const pop = screen.getByRole('dialog', { name: 'Chi tiết chuỗi học tập' });
+  expect(within(pop).getByText('Nhiệm vụ giữ streak hôm nay')).toBeInTheDocument();
+  await userEvent.keyboard('{Escape}');
+  expect(streakBtn).toHaveAttribute('aria-expanded', 'false');
+
   // Quick theme switch toggles dark mode on the document root.
   await userEvent.click(themeBtn);
   await waitFor(() => expect(useApp.getState().settings.theme).toBe('dark'));

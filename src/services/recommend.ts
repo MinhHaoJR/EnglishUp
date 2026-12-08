@@ -1,7 +1,8 @@
-import type { Skill } from '../data/schema';
-import { skills } from './progress';
+import { skillSchema, type Skill } from '../data/schema';
 import { dayKey } from './srs';
 import type { Attempt } from './storage';
+
+const allSkills = skillSchema.options;
 
 /** Why a skill is suggested; the dashboard turns this into a bilingual sentence. */
 export type Reason =
@@ -37,7 +38,7 @@ export function recommend(
   dueCards: number,
   now = Date.now(),
   limit = 3,
-  only: readonly Skill[] = skills,
+  only: readonly Skill[] = allSkills,
 ): Recommendation[] {
   const today = dayKey(now);
   const before = attempts.filter((a) => dayKey(a.timestamp) !== today && a.timestamp < now);
@@ -45,7 +46,7 @@ export function recommend(
     dueCards > 0 && only.includes('vocabulary')
       ? [{ skill: 'vocabulary', reason: { kind: 'due', cards: dueCards }, minutes: 3 }]
       : [];
-  const ranked = skills
+  const ranked = allSkills
     .filter((skill) => only.includes(skill) && !picks.some((p) => p.skill === skill))
     .map((skill, order) => {
       const recent = before
