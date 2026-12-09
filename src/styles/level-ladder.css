@@ -207,16 +207,160 @@ html.dark body .level-ladder > li[data-state='here'] .level-ladder-dot::after {
   background: #0b1220;
 }
 
+/* Dark scenic spectrum treatment when hosted inside the Overview hero frosted glass card */
+html body .dash-path-spectrum .level-ladder {
+  --ladder-row: 44px;
+  --ladder-dot: 36px;
+  padding: 10px 0 4px;
+}
+
+html body .dash-path-spectrum .level-ladder > li[data-level='A1'] {
+  --lv: #34d399;
+  --lv-prev: #34d399;
+}
+html body .dash-path-spectrum .level-ladder > li[data-level='A2'] {
+  --lv: #2dd4bf;
+  --lv-prev: #34d399;
+}
+html body .dash-path-spectrum .level-ladder > li[data-level='B1'] {
+  --lv: #38bdf8;
+  --lv-prev: #2dd4bf;
+}
+html body .dash-path-spectrum .level-ladder > li[data-level='B2'] {
+  --lv: #a855f7;
+  --lv-prev: #38bdf8;
+}
+html body .dash-path-spectrum .level-ladder > li[data-level='C1'] {
+  --lv: #ec4899;
+  --lv-prev: #a855f7;
+}
+html body .dash-path-spectrum .level-ladder > li[data-level='C2'] {
+  --lv: #f59e0b;
+  --lv-prev: #ec4899;
+}
+
+html body .dash-path-spectrum .level-ladder > li + li::before {
+  height: 6px;
+  border-top: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--lv-prev), var(--lv));
+  opacity: 0.52;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--lv) 45%, transparent);
+}
+
+html body .dash-path-spectrum .level-ladder > li[data-line='walked']::before,
+html body .dash-path-spectrum .level-ladder > li[data-line='path']::before {
+  opacity: 1;
+  box-shadow: 0 0 16px color-mix(in srgb, var(--lv) 75%, transparent);
+}
+
+html body .dash-path-spectrum .level-ladder-dot {
+  border: 2px solid color-mix(in srgb, var(--lv) 80%, #ffffff);
+  background: radial-gradient(
+    circle at 32% 28%,
+    color-mix(in srgb, var(--lv) 88%, #ffffff),
+    var(--lv)
+  );
+  color: #ffffff;
+  box-shadow:
+    0 0 0 3px rgb(255 255 255 / 12%),
+    0 0 18px color-mix(in srgb, var(--lv) 62%, transparent);
+}
+
+html body .dash-path-spectrum .level-ladder > li:is([data-state='here'], [data-state='goal']) .level-ladder-dot {
+  width: var(--ladder-row);
+  height: var(--ladder-row);
+  margin: 0;
+  border: 3px solid #ffffff;
+  box-shadow:
+    0 0 0 5px color-mix(in srgb, var(--lv) 36%, transparent),
+    0 0 26px color-mix(in srgb, var(--lv) 88%, transparent);
+  animation: ladder-aura 2.8s ease-in-out infinite;
+}
+
+html body .dash-path-spectrum .level-ladder > li[data-state='here'] .level-ladder-dot::after {
+  display: none;
+}
+
+html body .dash-path-spectrum .level-ladder strong {
+  margin-top: 6px;
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 800;
+  text-shadow: 0 2px 8px rgb(0 0 0 / 35%);
+}
+
+html body .dash-path-spectrum .level-ladder small {
+  color: #cffafe;
+  font-weight: 500;
+}
+
+html body .dash-path-spectrum .level-ladder em {
+  margin-top: 5px;
+  padding: 2px 10px;
+  border: 1px solid rgb(255 255 255 / 35%);
+  background: rgb(6 40 44 / 72%);
+  color: #ffffff;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 28%);
+}
+
+html body .dash-path-spectrum .level-ladder em[data-mark='start'] {
+  border-color: rgb(110 231 183 / 65%);
+  background: rgb(6 78 59 / 86%);
+  color: #a7f3d0;
+}
+
+html body .dash-path-spectrum .level-ladder em[data-mark='goal'] {
+  border-color: rgb(253 224 71 / 78%);
+  background: linear-gradient(135deg, rgb(6 78 59 / 88%), rgb(13 148 136 / 86%));
+  color: #fde68a;
+}
+
+html body .dash-path-spectrum .level-ladder em[data-mark='here'] {
+  border-color: rgb(94 234 212 / 80%);
+  background: linear-gradient(135deg, rgb(13 148 136 / 90%), rgb(2 132 199 / 90%));
+  color: #ffffff;
+}
+
+/* craft-ignore: no-reduced-motion */
+@keyframes ladder-aura {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 4px color-mix(in srgb, var(--lv) 34%, transparent),
+      0 0 20px color-mix(in srgb, var(--lv) 82%, transparent);
+  }
+  50% {
+    box-shadow:
+      0 0 0 8px color-mix(in srgb, var(--lv) 20%, transparent),
+      0 0 32px color-mix(in srgb, var(--lv) 96%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body .dash-path-spectrum .level-ladder > li .level-ladder-dot {
+    animation: none;
+  }
+}
+
 /* A phone keeps the codes and the marks cleanly six across. */
 @media (max-width: 480px) {
-  html body .level-ladder > li {
-    padding: 0 2px;
+  html body .level-ladder > li,
+  html body .dash-path-spectrum .level-ladder > li {
+    padding: 0 1px;
   }
   html body .level-ladder small {
     display: none;
   }
-  html body .level-ladder em {
-    padding: 2px 5px;
-    font-size: 0.68rem;
+  html body .level-ladder em,
+  html body .dash-path-spectrum .level-ladder em {
+    padding: 2px 3px;
+    font-size: 0.54rem;
+    letter-spacing: -0.025em;
+    white-space: nowrap;
+  }
+  html body .dash-path-spectrum .level-ladder {
+    --ladder-row: 38px;
+    --ladder-dot: 30px;
   }
 }

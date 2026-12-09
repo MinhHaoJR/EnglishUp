@@ -9,11 +9,32 @@ import { roadmapFor } from '../../services/placement';
 import { LevelLadder } from '../roadmap/LevelLadder';
 import { useJourney } from '../roadmap/useJourney';
 import { GateIcon, Scenery, worldOf } from '../roadmap/worlds';
+import { SakuraPetals, StageArt, TrophyMedal } from './PathArt';
 import '../../styles/worlds.css';
 
+function MottoBanner({ bi }: { bi: (vi: string, en: string) => string }) {
+  return (
+    <div className="dash-path-motto" aria-hidden="true">
+      <div className="dash-motto-kid">
+        <span className="dash-motto-kid-ring">
+          <img src="/art/dash-kid.webp" width={72} height={72} alt="" draggable={false} />
+        </span>
+      </div>
+      <p className="dash-motto-copy">
+        <span className="dash-motto-lead">{bi('Học hôm nay –', 'Learn today –')}</span>{' '}
+        <span className="dash-motto-gold">{bi('Vững tương lai!', 'Shape tomorrow!')}</span>
+      </p>
+      <div className="dash-motto-cup">
+        <TrophyMedal />
+      </div>
+    </div>
+  );
+}
+
 /**
- * The learner's scenic learning path on Overview: a world-themed expedition banner,
- * the A1–C2 milestone spectrum, concise stage cards, progress bar, and next stop.
+ * The learner's scenic learning path on Overview: a sunlit sakura & mountain hero header,
+ * frosted emerald spectrum ladder (A1–C2), four illustrated stage cards, progress bar,
+ * next stop card, and celebratory footer ribbon.
  */
 export function MyPath() {
   const bi = useBi();
@@ -34,33 +55,48 @@ export function MyPath() {
         data-world="meadow"
         aria-labelledby="dash-path-title"
       >
-        <div className="dash-path-head">
+        <div className="dash-path-scene">
+          <img
+            src="/art/overview-sky.jpg"
+            alt=""
+            className="dash-path-backdrop"
+            aria-hidden="true"
+            draggable={false}
+          />
           <div className="dash-path-scenery" aria-hidden="true">
             <Scenery theme="meadow" variant={0} />
             <Scenery theme="meadow" variant={1} />
           </div>
-          <div className="dash-path-lead">
-            <span className="dash-path-emblem" aria-hidden="true">
-              <SkillIcon skill="roadmap" size={26} />
-            </span>
-            <div className="dash-path-text">
-              <h2 id="dash-path-title" className="dash-title">
-                {bi('Lộ trình học của bạn: A1 → C2', 'Your learning path: A1 → C2')}
-              </h2>
-              <p className="dash-path-sub">
-                {bi('5 thế giới từ A1 đến C2', '5 worlds from A1 to C2')}
-              </p>
+          <SakuraPetals />
+
+          <div className="dash-path-head">
+            <div className="dash-path-lead">
+              <span className="dash-path-emblem" aria-hidden="true">
+                <SkillIcon skill="roadmap" size={28} />
+              </span>
+              <div className="dash-path-text">
+                <h2 id="dash-path-title" className="dash-title">
+                  {bi('Lộ trình học của bạn: ', 'Your learning path: ')}
+                  <span className="dash-path-range">A1 → C2</span>
+                </h2>
+                <p className="dash-path-sub">
+                  <span className="dash-path-sub-dot" aria-hidden="true" />
+                  {bi('5 thế giới từ A1 đến C2', '5 worlds from A1 to C2')}
+                </p>
+              </div>
             </div>
+            <Link className="dash-button dash-path-start" to="/roadmap">
+              <span>{bi('Khám phá lộ trình', 'Explore the path')}</span>
+              <SkillIcon skill="arrow" size={16} />
+            </Link>
           </div>
-          <Link className="dash-button dash-path-start" to="/roadmap">
-            {bi('Khám phá lộ trình', 'Explore the path')}
-            <SkillIcon skill="arrow" size={16} />
-          </Link>
+
+          <div className="dash-path-spectrum">
+            <LevelLadder level={null} from="A1" to="C2" />
+          </div>
         </div>
 
         <div className="dash-path-body">
-          <LevelLadder level={null} from="A1" to="C2" />
-
           <ol
             className="dash-legs dash-legs-worlds"
             aria-label={bi('Các chặng hành trình', 'Journey stages')}
@@ -85,8 +121,14 @@ export function MyPath() {
                       </span>
                     </span>
                     <strong>{bi(...w.name)}</strong>
-                    <span className="dash-leg-meta">
-                      {bi(`${rm.weeks} tuần`, `${rm.weeks} weeks`)}
+                    <span className="dash-leg-foot">
+                      <span className="dash-leg-bar" aria-hidden="true" style={{ '--leg-pct': 0 } as CSSProperties} />
+                      <span className="dash-leg-meta">
+                        {bi(`${rm.weeks} tuần`, `${rm.weeks} weeks`)}
+                      </span>
+                    </span>
+                    <span className="dash-leg-art" aria-hidden="true">
+                      <StageArt variant={idx} />
                     </span>
                   </Link>
                 </li>
@@ -106,6 +148,8 @@ export function MyPath() {
               </Link>
             </div>
           </div>
+
+          <MottoBanner bi={bi} />
         </div>
       </section>
     );
@@ -189,57 +233,85 @@ export function MyPath() {
       data-world={world.theme}
       aria-labelledby="dash-path-title"
     >
-      <div className="dash-path-head">
+      <div className="dash-path-scene">
+        <img
+          src="/art/overview-sky.jpg"
+          alt=""
+          className="dash-path-backdrop"
+          aria-hidden="true"
+          draggable={false}
+        />
         <div className="dash-path-scenery" aria-hidden="true">
           <Scenery theme={world.theme} variant={0} />
           <Scenery theme={world.theme} variant={1} />
         </div>
-        <div className="dash-path-lead">
-          <span className="dash-path-emblem" aria-hidden="true">
-            <GateIcon theme={world.theme} size={30} />
-          </span>
-          <div className="dash-path-text">
-            <h2 id="dash-path-title" className="dash-title">
-              {bi('Lộ trình của bạn', 'Your path')}: {path.from} → {path.to}
-            </h2>
-            <p className="dash-path-sub">
-              {bi(`Thế giới ${world.number}`, `World ${world.number}`)}: {bi(...world.name)} ·{' '}
-              {bi(`${path.weeks} tuần`, `${path.weeks} weeks`)}
-            </p>
+        <SakuraPetals />
+
+        <div className="dash-path-head">
+          <div className="dash-path-lead">
+            <span className="dash-path-emblem" aria-hidden="true">
+              <GateIcon theme={world.theme} size={30} />
+            </span>
+            <div className="dash-path-text">
+              <h2 id="dash-path-title" className="dash-title">
+                {bi('Lộ trình của bạn', 'Your path')}:{' '}
+                <span className="dash-path-range">
+                  {path.from} → {path.to}
+                </span>
+              </h2>
+              <p className="dash-path-sub">
+                <span className="dash-path-sub-dot" aria-hidden="true" />
+                {bi(`Thế giới ${world.number}`, `World ${world.number}`)}: {bi(...world.name)} ·{' '}
+                {bi(`${path.weeks} tuần`, `${path.weeks} weeks`)}
+              </p>
+            </div>
           </div>
+          <Link className="dash-button dash-path-start" to={`/roadmap?path=${path.id}`}>
+            <SkillIcon skill="bolt" size={16} />
+            <span>
+              {!next
+                ? bi('Xem lại lộ trình', 'Review the path')
+                : started
+                  ? bi('Tiếp tục lộ trình', 'Continue the path')
+                  : bi('Bắt đầu lộ trình', 'Start the path')}
+            </span>
+            <SkillIcon skill="arrow" size={16} />
+          </Link>
         </div>
-        <Link className="dash-button dash-path-start" to={`/roadmap?path=${path.id}`}>
-          {!next
-            ? bi('Xem lại lộ trình', 'Review the path')
-            : started
-              ? bi('Tiếp tục lộ trình', 'Continue the path')
-              : bi('Bắt đầu lộ trình', 'Start the path')}
-          <SkillIcon skill="arrow" size={16} />
-        </Link>
+
+        <div className="dash-path-spectrum">
+          <div className="dash-path-assess">
+            <p className="dash-path-assess-badge">
+              <SkillIcon skill="calendar" size={15} />
+              <span>
+                {bi('Đầu vào', 'Level')}:{' '}
+                <strong>{placement.level ?? bi('Dưới A1', 'Below A1')}</strong> ·{' '}
+                {bi(`${placement.score}/100 điểm`, `${placement.score}/100 pts`)}
+              </span>
+            </p>
+            {onboarding && (
+              <div className="dash-path-tags">
+                <span>
+                  <SkillIcon skill="chart" size={13} />
+                  {purposeLabels[onboarding.purpose]}
+                </span>
+                <span>
+                  <SkillIcon skill="globe" size={13} />
+                  {selfLevelLabels[onboarding.selfLevel]}
+                </span>
+                <span>
+                  <SkillIcon skill="clock" size={13} />
+                  {bi(`${onboarding.dailyMinutes} phút/ngày`, `${onboarding.dailyMinutes} min/day`)}
+                </span>
+              </div>
+            )}
+          </div>
+
+          <LevelLadder level={placement.level} from={path.from} to={path.to} />
+        </div>
       </div>
 
       <div className="dash-path-body">
-        <div className="dash-path-assess">
-          <p>
-            {bi('Đầu vào', 'Level')}:{' '}
-            <strong>{placement.level ?? bi('Dưới A1', 'Below A1')}</strong> ·{' '}
-            {bi(`${placement.score}/100 điểm`, `${placement.score}/100 pts`)}
-          </p>
-          {onboarding && (
-            <div className="dash-path-tags">
-              <span>{purposeLabels[onboarding.purpose]}</span>
-              <span>{selfLevelLabels[onboarding.selfLevel]}</span>
-              <span>
-                {bi(`${onboarding.dailyMinutes} phút/ngày`, `${onboarding.dailyMinutes} min/day`)}
-              </span>
-            </div>
-          )}
-        </div>
-
-        <div className="dash-path-ladder-wrap">
-          <LevelLadder level={placement.level} from={path.from} to={path.to} />
-        </div>
-
         {stages.length > 0 && (
           <ol className="dash-legs" aria-label={bi('Các chặng hành trình', 'Journey stages')}>
             {stages.map(
@@ -311,6 +383,10 @@ export function MyPath() {
                           {bi(`${daysDone}/${daysTotal} ngày`, `${daysDone}/${daysTotal} days`)}
                         </span>
                       </span>
+
+                      <span className="dash-leg-art" aria-hidden="true">
+                        <StageArt variant={stageIndex} />
+                      </span>
                     </Link>
                   </li>
                 );
@@ -337,22 +413,30 @@ export function MyPath() {
             {next ? (
               <>
                 <small>
-                  {bi(...world.name)} · {nextName}
+                  <SkillIcon skill="goal" size={13} />
+                  <span>
+                    {bi(...world.name)} · {nextName}
+                  </span>
                 </small>
                 <span>{nextText}</span>
                 {lockedNext ? (
-                  <Link to="/login?next=/roadmap">
-                    <SkillIcon skill="lock" size={16} />
+                  <Link className="dash-path-next-cta" to="/login?next=/roadmap">
+                    <SkillIcon skill="lock" size={15} />
                     {bi('Đăng nhập để học tiếp', 'Sign in to continue')}
                   </Link>
                 ) : (
-                  <Link to={`/roadmap?path=${path.id}&node=${next.id}`}>
-                    {!email && next.type === 'day' && next.number === 1
-                      ? bi('Học thử Ngày 1', 'Try Day 1')
-                      : next.type === 'gate'
-                        ? bi(`Vào ${nextName.toLowerCase()}`, `Enter the ${nextName.toLowerCase()}`)
-                        : bi(`Học ${nextName}`, `Start ${nextName}`)}
-                    <SkillIcon skill="arrow" size={16} />
+                  <Link
+                    className="dash-path-next-cta"
+                    to={`/roadmap?path=${path.id}&node=${next.id}`}
+                  >
+                    <span>
+                      {!email && next.type === 'day' && next.number === 1
+                        ? bi('Học thử Ngày 1', 'Try Day 1')
+                        : next.type === 'gate'
+                          ? bi(`Vào ${nextName.toLowerCase()}`, `Enter the ${nextName.toLowerCase()}`)
+                          : bi(`Học ${nextName}`, `Start ${nextName}`)}
+                    </span>
+                    <SkillIcon skill="arrow" size={15} />
                   </Link>
                 )}
               </>
@@ -361,6 +445,8 @@ export function MyPath() {
             )}
           </div>
         </div>
+
+        <MottoBanner bi={bi} />
       </div>
     </section>
   );

@@ -12,6 +12,34 @@ type Props = {
   to: Level;
 };
 
+function LevelNodeArt({ name, state }: { name: Level; state: string }) {
+  if (state === 'reached') return <SkillIcon skill="check" size={14} />;
+  if (state === 'goal' || name === 'A2' || name === 'B1') {
+    return <SkillIcon skill="reading" size={14} />;
+  }
+  if (name === 'B2') return <SkillIcon skill="star" size={14} />;
+  if (name === 'C1') return <SkillIcon skill="achievements" size={14} />;
+  if (name === 'C2') {
+    return (
+      <svg
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M6 3h12l4 6-10 12L2 9l4-6z M2 9h20 M9 3l3 18 3-18" />
+      </svg>
+    );
+  }
+  return <SkillIcon skill="check" size={14} />;
+}
+
 /**
  * The six levels from A1 to C2 on one line: the levels reached, where the learner stands and the
  * goal of their path. The line is solid up to their level and dashed along the path still ahead.
@@ -46,12 +74,15 @@ export function LevelLadder({ level, from, to }: Props) {
             aria-current={state === 'here' ? 'step' : undefined}
           >
             <span className="level-ladder-dot" aria-hidden="true">
-              {state === 'reached' && <SkillIcon skill="check" size={14} />}
-              {state === 'goal' && <SkillIcon skill="goal" size={14} />}
+              <LevelNodeArt name={name} state={state} />
             </span>
             <strong>{name}</strong>
             <small>{bi(...levelLabels[name])}</small>
-            {mark && <em>{mark}</em>}
+            {mark && (
+              <em data-mark={state === 'goal' ? 'goal' : state === 'here' ? 'here' : 'start'}>
+                {mark}
+              </em>
+            )}
             {state === 'reached' && <span className="sr-only">{bi('Đã đạt', 'Reached')}</span>}
           </li>
         );

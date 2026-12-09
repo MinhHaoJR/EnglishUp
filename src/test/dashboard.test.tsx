@@ -225,4 +225,7 @@ test('a placed learner sees their world-themed multi-stage expedition across Ove
   expect(legs[0]).toHaveAttribute('data-leg', '0');
   expect(legs[0]).toHaveAttribute('data-stage-state', 'current');
   expect(legs[1]).toHaveAttribute('data-leg', '1');
+  expect(path.querySelector('.dash-path-backdrop')).toHaveAttribute('src', '/art/overview-sky.jpg');
+  expect(path.querySelectorAll('.dash-leg-art svg').length).toBe(legs.length);
+  expect(path.querySelector('.dash-path-motto')).toHaveTextContent(/Learn today.*Shape tomorrow!/);
 });
