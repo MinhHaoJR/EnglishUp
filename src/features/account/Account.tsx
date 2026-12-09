@@ -19,7 +19,9 @@ import {
   type Profile,
 } from '../../services/community';
 import { badgeText } from '../achievements/Achievements';
+import { SakuraPetals } from '../dashboard/PathArt';
 import { PasswordRules, passwordRules } from './SignIn';
+import '../../styles/account.css';
 
 /*
 Brief: the user's reference is a classic account-settings page (profile card and section menu on the
@@ -41,6 +43,9 @@ export default function Account() {
   const [params] = useSearchParams();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [profileError, setProfileError] = useState(false);
+  const { points } = useSync();
+  const { value: attempts = [] } = useLive(() => db.attempts.toArray());
+  const placementLevel = useApp((state) => state.settings.placement?.level);
 
   useEffect(() => {
     if (!email) return;
@@ -56,15 +61,16 @@ export default function Account() {
   // Signed-out learners sign in on the full-screen entrance and come back here.
   if (!email) return <Navigate to="/login?next=/account" replace />;
 
-  // Each section wears its own colour in the menu: blue for the profile, sync and privacy,
-  // orange for the journey's streak flame, navy for the password lock.
+  const { streak } = getProgress(attempts);
+
+  // Each section wears its own jewel tone in the sidebar menu.
   const sections: { id: Tab; icon: IconName; menuIcon: IconName; tone: string; label: string }[] = [
     { id: 'profile', icon: 'user', menuIcon: 'home', tone: 'blue', label: bi('Hồ sơ', 'Profile') },
     {
       id: 'points',
       icon: 'sync',
       menuIcon: 'sync',
-      tone: 'blue',
+      tone: 'teal',
       label: bi('Điểm & đồng bộ', 'Points & sync'),
     },
     {
@@ -78,14 +84,14 @@ export default function Account() {
       id: 'password',
       icon: 'lock',
       menuIcon: 'lock',
-      tone: 'navy',
+      tone: 'violet',
       label: bi('Đổi mật khẩu', 'Change password'),
     },
     {
       id: 'privacy',
       icon: 'shield',
       menuIcon: 'shield',
-      tone: 'blue',
+      tone: 'navy',
       label: bi('Quyền riêng tư', 'Privacy'),
     },
   ];
@@ -94,11 +100,62 @@ export default function Account() {
 
   return (
     <>
-      <h1 className="sr-only">{bi('Tài khoản', 'Account')}</h1>
+      <section className="account-hero" aria-label={bi('Tài khoản', 'Account')}>
+        <img
+          src="/art/overview-sky.jpg"
+          alt=""
+          className="account-hero-backdrop"
+          aria-hidden="true"
+          draggable={false}
+        />
+        <SakuraPetals />
+        <div className="account-hero-main">
+          <span className="account-hero-emblem" aria-hidden="true">
+            <SkillIcon skill="user" size={28} />
+          </span>
+          <div className="account-hero-text">
+            <p className="account-hero-eyebrow">
+              <span className="account-hero-dot" aria-hidden="true" />
+              <span>{bi('Hồ sơ & Đồng bộ · EnglishUp', 'Profile & Sync · EnglishUp')}</span>
+              <span className="account-hero-level">{placementLevel ?? 'A1 → C2'}</span>
+            </p>
+            <h1 className="account-hero-title">
+              {name || bi('Tài khoản học tập', 'Learning Account')}
+            </h1>
+            <p className="account-hero-sub">
+              {bi(
+                'Quản lý hồ sơ cá nhân, điểm thưởng, chuỗi ngày học và đồng bộ tiến độ đa thiết bị.',
+                'Manage your learner profile, reward points, study streak and cross-device progress sync.',
+              )}
+            </p>
+          </div>
+        </div>
+        <dl className="account-hero-stats">
+          <div>
+            <dt>{bi('Tổng điểm', 'Total points')}</dt>
+            <dd>{points?.total ?? 0}</dd>
+          </div>
+          <div>
+            <dt>{bi('Chuỗi ngày', 'Day streak')}</dt>
+            <dd>{streak}</dd>
+          </div>
+          <div>
+            <dt>{bi('Bài đã luyện', 'Practices')}</dt>
+            <dd>{attempts.length}</dd>
+          </div>
+        </dl>
+      </section>
       <div className="account">
         <aside className="account-side">
           <div className="account-card">
             <span className="account-cover" aria-hidden="true">
+              <img
+                src="/art/overview-sky.jpg"
+                alt=""
+                className="account-cover-img"
+                aria-hidden="true"
+                draggable={false}
+              />
               <svg className="account-laurel left" viewBox="0 0 40 80">
                 <path d="M28 78C14 62 12 40 20 6" />
                 <path d="M19 62c-8-1-12-6-13-12 7 0 12 5 13 12z M17 46c-7-2-10-8-10-14 7 1 11 7 10 14z M18 30c-6-3-8-9-7-15 6 2 9 8 7 15z M23 16c-3-5-2-11 2-14 3 5 2 10-2 14z" />
@@ -115,6 +172,12 @@ export default function Account() {
               </span>
             </span>
             <strong className="account-name">{name || email}</strong>
+            {placementLevel && (
+              <span className="account-level-badge">
+                <SkillIcon skill="cap" size={14} />
+                {bi(`Trình độ: ${placementLevel}`, `Level: ${placementLevel}`)}
+              </span>
+            )}
             {name && (
               <small className="account-email">
                 <SkillIcon skill="mail" size={16} />
@@ -160,7 +223,9 @@ export default function Account() {
         <section className="account-pane" aria-labelledby="account-pane-title">
           <div className="account-pane-head">
             <h2 id="account-pane-title">
-              <SkillIcon skill={tab.icon} size={26} />
+              <span className="account-pane-icon" aria-hidden="true">
+                <SkillIcon skill={tab.icon} size={22} />
+              </span>
               {tab.label}
             </h2>
             <span className="account-status">
@@ -213,14 +278,20 @@ function ProfileSection({
 
   return (
     <div className="profile-layout">
-      <img
-        className="profile-art"
-        src="/art/profile-card.webp"
-        width={220}
-        height={244}
-        alt=""
-        draggable={false}
-      />
+      <div className="profile-showcase">
+        <img
+          className="profile-art"
+          src="/art/profile-card.webp"
+          width={220}
+          height={244}
+          alt=""
+          draggable={false}
+        />
+        <span className="profile-showcase-tag">
+          <SkillIcon skill="cap" size={14} />
+          {bi('Thẻ học viên EnglishUp', 'EnglishUp Learner Card')}
+        </span>
+      </div>
       <form
         className="account-form"
         onSubmit={(event) => {
@@ -363,13 +434,16 @@ function PointsSection() {
         </p>
       </div>
       <div className="account-sync">
-        <p role="status">
-          {status === 'syncing'
-            ? bi('Đang đồng bộ…', 'Syncing…')
-            : lastSynced
-              ? `${bi('Đồng bộ lần cuối', 'Last synced')}: ${new Date(lastSynced).toLocaleTimeString(locale)}`
-              : bi('Chưa đồng bộ trong phiên này.', 'Not synced in this session.')}
-        </p>
+        <div className="account-sync-status">
+          <SkillIcon skill="sync" size={18} />
+          <p role="status">
+            {status === 'syncing'
+              ? bi('Đang đồng bộ…', 'Syncing…')
+              : lastSynced
+                ? `${bi('Đồng bộ lần cuối', 'Last synced')}: ${new Date(lastSynced).toLocaleTimeString(locale)}`
+                : bi('Chưa đồng bộ trong phiên này.', 'Not synced in this session.')}
+          </p>
+        </div>
         <button className="primary" disabled={status === 'syncing'} onClick={() => void syncNow()}>
           {bi('Đồng bộ ngay', 'Sync now')}
         </button>
@@ -504,77 +578,88 @@ function PasswordSection() {
     ),
   };
   return (
-    <form
-      className="account-form"
-      onSubmit={(event) => {
-        event.preventDefault();
-        if (!ready) return;
-        setState('saving');
-        changePassword(form.current, form.next)
-          .then(() => {
-            setForm({ current: '', next: '', again: '' });
-            setState('saved');
-          })
-          .catch((e: unknown) =>
-            setState(
-              e instanceof AuthError && e.kind === 'invalid'
-                ? 'invalid'
-                : e instanceof AuthError && e.kind === 'password'
-                  ? 'password'
-                  : 'network',
-            ),
-          );
-      }}
-    >
-      <label>
-        {bi('Mật khẩu hiện tại', 'Current password')}
-        <input
-          type="password"
-          required
-          autoComplete="current-password"
-          value={form.current}
-          onChange={(e) => setForm({ ...form, current: e.target.value })}
-        />
-      </label>
-      <label>
-        {bi('Mật khẩu mới', 'New password')}
-        <input
-          type="password"
-          required
-          autoComplete="new-password"
-          aria-describedby="new-password-rules"
-          value={form.next}
-          onChange={(e) => setForm({ ...form, next: e.target.value })}
-        />
-      </label>
-      <PasswordRules id="new-password-rules" password={form.next} />
-      <label>
-        {bi('Nhập lại mật khẩu mới', 'Repeat the new password')}
-        <input
-          type="password"
-          required
-          autoComplete="new-password"
-          aria-invalid={mismatch || undefined}
-          aria-describedby={mismatch ? 'password-mismatch' : undefined}
-          value={form.again}
-          onChange={(e) => setForm({ ...form, again: e.target.value })}
-        />
-      </label>
-      {mismatch && (
-        <small className="account-field-error" id="password-mismatch">
-          {bi('Hai mật khẩu mới chưa giống nhau.', 'The two new passwords do not match.')}
-        </small>
-      )}
-      {state === 'saved' && <p role="status">{bi('Đã đổi mật khẩu.', 'Password changed.')}</p>}
-      {(state === 'invalid' || state === 'password' || state === 'network') && (
-        <Notice error>{messages[state]}</Notice>
-      )}
-      <div className="actions">
-        <button className="primary" disabled={!ready || state === 'saving'}>
-          {bi('Đổi mật khẩu', 'Change password')}
-        </button>
+    <>
+      <div className="password-tip">
+        <SkillIcon skill="shield" size={20} />
+        <span>
+          {bi(
+            'Nên đặt mật khẩu riêng tối thiểu 8 ký tự gồm chữ hoa, chữ thường, số và ký tự đặc biệt để bảo vệ tiến độ học.',
+            'Use a dedicated password with at least 8 characters combining upper-case, lower-case, a digit and a symbol.',
+          )}
+        </span>
       </div>
-    </form>
+      <form
+        className="account-form"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (!ready) return;
+          setState('saving');
+          changePassword(form.current, form.next)
+            .then(() => {
+              setForm({ current: '', next: '', again: '' });
+              setState('saved');
+            })
+            .catch((e: unknown) =>
+              setState(
+                e instanceof AuthError && e.kind === 'invalid'
+                  ? 'invalid'
+                  : e instanceof AuthError && e.kind === 'password'
+                    ? 'password'
+                    : 'network',
+              ),
+            );
+        }}
+      >
+        <label>
+          {bi('Mật khẩu hiện tại', 'Current password')}
+          <input
+            type="password"
+            required
+            autoComplete="current-password"
+            value={form.current}
+            onChange={(e) => setForm({ ...form, current: e.target.value })}
+          />
+        </label>
+        <label>
+          {bi('Mật khẩu mới', 'New password')}
+          <input
+            type="password"
+            required
+            autoComplete="new-password"
+            aria-describedby="new-password-rules"
+            value={form.next}
+            onChange={(e) => setForm({ ...form, next: e.target.value })}
+          />
+        </label>
+        <PasswordRules id="new-password-rules" password={form.next} />
+        <label>
+          {bi('Nhập lại mật khẩu mới', 'Repeat the new password')}
+          <input
+            type="password"
+            required
+            autoComplete="new-password"
+            aria-invalid={mismatch || undefined}
+            aria-describedby={mismatch ? 'password-mismatch' : undefined}
+            value={form.again}
+            onChange={(e) => setForm({ ...form, again: e.target.value })}
+          />
+        </label>
+        {mismatch && (
+          <small className="account-field-error" id="password-mismatch">
+            {bi('Hai mật khẩu mới chưa giống nhau.', 'The two new passwords do not match.')}
+          </small>
+        )}
+        {state === 'saved' && <p role="status">{bi('Đã đổi mật khẩu.', 'Password changed.')}</p>}
+        {(state === 'invalid' || state === 'password' || state === 'network') && (
+          <Notice error>{messages[state]}</Notice>
+        )}
+        <div className="actions">
+          <button className="primary" disabled={!ready || state === 'saving'}>
+            {bi('Đổi mật khẩu', 'Change password')}
+          </button>
+        </div>
+      </form>
+    </>
   );
 }
 
@@ -637,18 +722,37 @@ function PrivacySection() {
     },
   ];
   return (
-    <dl className="account-privacy">
-      {rows.map((row) => (
-        <div key={row.title}>
-          <dt>
-            <span className="account-menu-tile" aria-hidden="true">
-              <SkillIcon skill={row.icon} size={18} />
-            </span>
-            {row.title}
-          </dt>
-          <dd>{row.text}</dd>
+    <>
+      <div className="privacy-hero">
+        <img src="/art/data-safe.webp" alt="" width={72} height={72} draggable={false} />
+        <div>
+          <strong>
+            {bi(
+              'Dữ liệu học tập thuộc quyền kiểm soát của bạn',
+              'Your study data stays under your control',
+            )}
+          </strong>
+          <p>
+            {bi(
+              'Bạn có thể luyện ngoại tuyến ngay trên thiết bị, chọn ẩn khỏi bảng xếp hạng và sao lưu bất cứ lúc nào.',
+              'Practise offline on this device, stay hidden from the leaderboard, and export a backup anytime.',
+            )}
+          </p>
         </div>
-      ))}
-    </dl>
+      </div>
+      <dl className="account-privacy">
+        {rows.map((row) => (
+          <div key={row.title}>
+            <dt>
+              <span className="account-menu-tile" aria-hidden="true">
+                <SkillIcon skill={row.icon} size={18} />
+              </span>
+              {row.title}
+            </dt>
+            <dd>{row.text}</dd>
+          </div>
+        ))}
+      </dl>
+    </>
   );
 }

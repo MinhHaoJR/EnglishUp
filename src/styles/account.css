@@ -1,0 +1,1038 @@
+/* Scenic passport & control deck for /account.
+   Harmonizes with Overview, Roadmap and SkillBanner while preserving calm form readability. */
+
+html body .workspace .account-hero {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px 24px;
+  margin-bottom: 18px;
+  padding: 22px 24px;
+  border: 1.5px solid rgb(125 211 252 / 42%);
+  border-radius: 22px;
+  background: linear-gradient(135deg, #10326e 0%, #1860c2 54%, #0e8581 100%);
+  color: #ffffff;
+  box-shadow: 0 20px 42px -22px rgb(15 23 42 / 46%);
+}
+
+html.dark body .workspace .account-hero {
+  border-color: rgb(56 189 248 / 34%);
+  box-shadow: 0 22px 44px -20px rgb(2 6 23 / 72%);
+}
+
+html body .workspace .account-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    125deg,
+    rgb(11 32 76 / 90%) 0%,
+    rgb(24 96 194 / 74%) 52%,
+    rgb(14 133 129 / 64%) 100%
+  );
+  pointer-events: none;
+}
+
+html body .workspace .account-hero-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  object-fit: cover;
+  object-position: center 40%;
+  pointer-events: none;
+}
+
+html body .workspace .account-hero .dash-sakura {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+html body .workspace .account-hero .dash-petal {
+  fill: #fbcfe8;
+  opacity: 0.72;
+  animation: acc-petal-drift 8s ease-in-out infinite;
+}
+
+html body .workspace .account-hero .dash-petal.p2 {
+  fill: #f9a8d4;
+  animation-delay: -3.5s;
+}
+
+html body .workspace .account-hero .dash-sparkle {
+  animation: acc-sparkle 3.6s ease-in-out infinite;
+}
+
+@keyframes acc-petal-drift {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate(11px, 9px) rotate(7deg);
+  }
+}
+
+@keyframes acc-sparkle {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+html body .workspace .account-hero > :not(.account-hero-backdrop, .dash-sakura) {
+  position: relative;
+  z-index: 2;
+}
+
+.account-hero-main {
+  flex: 1 1 360px;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  min-width: 0;
+}
+
+.account-hero-emblem {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border: 2px solid rgb(254 240 138 / 72%);
+  border-radius: 18px;
+  background: linear-gradient(145deg, #fde047 0%, #f59e0b 58%, #b45309 100%);
+  color: #2b1800;
+  box-shadow:
+    0 0 0 4px rgb(251 191 36 / 20%),
+    0 10px 24px rgb(245 158 11 / 42%);
+}
+
+.account-hero-text {
+  min-width: 0;
+}
+
+.account-hero-eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 5px;
+  color: #bae6fd;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.account-hero-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 10px #4ade80;
+}
+
+.account-hero-level {
+  padding: 2px 9px;
+  border: 1px solid rgb(255 255 255 / 26%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 16%);
+  color: #ffffff;
+  font-size: 0.74rem;
+  letter-spacing: 0.03em;
+}
+
+.account-hero-title {
+  margin: 0;
+  font-size: clamp(1.4rem, 2.5vw, 2rem);
+  font-weight: 800;
+  line-height: 1.16;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  text-shadow: 0 2px 12px rgb(15 23 42 / 34%);
+  overflow-wrap: anywhere;
+}
+
+.account-hero-sub {
+  margin: 6px 0 0;
+  max-width: 58ch;
+  color: rgb(241 245 249 / 92%);
+  font-size: 0.9375rem;
+  line-height: 1.48;
+}
+
+.account-hero-stats {
+  flex: 0 1 auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(96px, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.account-hero-stats > div {
+  min-width: 0;
+  padding: 10px 14px;
+  border: 1px solid rgb(255 255 255 / 24%);
+  border-radius: 15px;
+  background: rgb(15 23 42 / 32%);
+  backdrop-filter: blur(10px);
+  text-align: center;
+}
+
+.account-hero-stats dt {
+  color: rgb(226 232 240 / 88%);
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.account-hero-stats dd {
+  margin: 3px 0 0;
+  color: #ffffff;
+  font-size: 1.35rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+/* ---------- Identity & Navigation Column ---------- */
+html body .workspace .account {
+  grid-template-columns: 312px minmax(0, 1fr);
+  align-items: start;
+  gap: 22px;
+  margin-top: 0;
+}
+
+html body .workspace .account-side {
+  display: grid;
+  grid-template-rows: auto auto;
+  gap: 18px;
+}
+
+html body .workspace .account-card {
+  position: relative;
+  gap: 8px;
+  padding: 0 20px 22px;
+  border: 1px solid color-mix(in srgb, var(--primary) 16%, var(--border));
+  border-radius: 22px;
+  background: var(--panel);
+  box-shadow: 0 14px 32px -18px rgb(15 23 42 / 22%);
+}
+
+html.dark body .workspace .account-card {
+  background: linear-gradient(180deg, rgb(30 41 59 / 90%), rgb(15 23 42 / 94%));
+  border-color: rgb(56 189 248 / 22%);
+  box-shadow: 0 16px 36px -18px rgb(2 6 23 / 64%);
+}
+
+html body .workspace .account-cover {
+  position: relative;
+  overflow: hidden;
+  justify-self: stretch;
+  height: 112px;
+  margin: 0 -20px;
+  background: linear-gradient(145deg, #10326e 0%, #1860c2 55%, #0e8581 100%);
+}
+
+.account-cover-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 45%;
+  opacity: 0.56;
+  pointer-events: none;
+}
+
+html body .workspace .account-cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(115% 86% at 50% 118%, var(--panel) 48%, transparent 50%),
+    linear-gradient(160deg, rgb(14 48 110 / 48%), rgb(14 133 129 / 44%));
+  pointer-events: none;
+}
+
+html.dark body .workspace .account-cover::after {
+  background:
+    radial-gradient(115% 86% at 50% 118%, #1a263b 48%, transparent 50%),
+    linear-gradient(160deg, rgb(10 26 60 / 64%), rgb(13 94 98 / 52%));
+}
+
+html body .workspace .account-laurel {
+  z-index: 1;
+  top: 16px;
+  width: 28px;
+  height: 54px;
+  fill: rgb(254 240 138 / 55%);
+  stroke: rgb(254 240 138 / 80%);
+}
+
+html body .workspace .account-avatar {
+  position: relative;
+  z-index: 2;
+  width: 104px;
+  height: 104px;
+  margin: -68px 0 6px;
+  border: 4px solid var(--panel);
+  background: linear-gradient(145deg, #fde047 0%, #f59e0b 58%, #d97706 100%);
+  color: #3a1f00;
+  font-size: 2.6rem;
+  font-weight: 800;
+  box-shadow:
+    0 0 0 4px rgb(251 191 36 / 24%),
+    0 12px 26px rgb(15 23 42 / 22%);
+}
+
+html body .workspace .account-verified {
+  right: 0;
+  bottom: 2px;
+  width: 30px;
+  height: 30px;
+  border: 3px solid var(--panel);
+  background: linear-gradient(145deg, #22c55e, #15803d);
+  box-shadow: 0 0 0 3px rgb(34 197 94 / 22%);
+}
+
+html body .workspace .account-name {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.account-level-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border: 1px solid color-mix(in srgb, var(--primary) 26%, transparent);
+  border-radius: 999px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--primary) 13%, var(--panel)),
+    color-mix(in srgb, #0e8581 12%, var(--panel))
+  );
+  color: var(--primary);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+html.dark .account-level-badge {
+  border-color: rgb(96 165 250 / 32%);
+  background: rgb(37 99 235 / 18%);
+  color: #93c5fd;
+}
+
+html body .workspace .account-email {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
+
+html body .workspace .account-view {
+  justify-self: stretch;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 10px;
+  padding: 0 16px;
+  border: 1px solid rgb(24 96 194 / 26%);
+  border-radius: 999px;
+  background: linear-gradient(135deg, #1860c2 0%, #0ea5e9 100%);
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 10px 22px -12px rgb(24 96 194 / 65%);
+  transition:
+    transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html body .workspace .account-view:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 26px -12px rgb(24 96 194 / 75%);
+  background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%);
+  text-decoration: none;
+}
+
+/* ---------- Navigation Menu ---------- */
+html body .workspace .account-menu {
+  padding: 10px;
+  border: 1px solid color-mix(in srgb, var(--primary) 14%, var(--border));
+  border-radius: 22px;
+  background: var(--panel);
+  box-shadow: 0 12px 28px -18px rgb(15 23 42 / 18%);
+}
+
+html.dark body .workspace .account-menu {
+  background: linear-gradient(180deg, rgb(30 41 59 / 88%), rgb(15 23 42 / 92%));
+  border-color: rgb(148 163 184 / 20%);
+}
+
+html body .workspace .account-menu ul {
+  display: grid;
+  gap: 7px;
+}
+
+html body .workspace .account-menu :is(a, button) {
+  min-height: 50px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  background: color-mix(in srgb, var(--primary) 3%, var(--panel));
+  font-weight: 600;
+  transition:
+    transform 140ms ease,
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+
+html body .workspace .account-menu :is(a, button):hover {
+  transform: translateX(2px);
+  border-color: color-mix(in srgb, var(--primary) 24%, var(--border));
+  background: color-mix(in srgb, var(--primary) 9%, var(--panel));
+}
+
+html body .workspace .account-menu-tile {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+}
+
+html body .workspace .account-menu [data-tone='blue'] .account-menu-tile {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+html body .workspace .account-menu [data-tone='teal'] .account-menu-tile {
+  background: #ccfbf1;
+  color: #0f766e;
+}
+
+html body .workspace .account-menu [data-tone='orange'] .account-menu-tile {
+  background: #ffedd5;
+  color: #c2410c;
+}
+
+html body .workspace .account-menu [data-tone='violet'] .account-menu-tile {
+  background: #e0e7ff;
+  color: #4338ca;
+}
+
+html body .workspace .account-menu [data-tone='navy'] .account-menu-tile {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+html.dark body .workspace .account-menu [data-tone='blue'] .account-menu-tile {
+  background: rgb(37 99 235 / 24%);
+  color: #93c5fd;
+}
+
+html.dark body .workspace .account-menu [data-tone='teal'] .account-menu-tile {
+  background: rgb(13 148 136 / 24%);
+  color: #5eead4;
+}
+
+html.dark body .workspace .account-menu [data-tone='orange'] .account-menu-tile {
+  background: rgb(234 88 12 / 24%);
+  color: #fdba74;
+}
+
+html.dark body .workspace .account-menu [data-tone='violet'] .account-menu-tile {
+  background: rgb(99 102 241 / 24%);
+  color: #a5b4fc;
+}
+
+html.dark body .workspace .account-menu [data-tone='navy'] .account-menu-tile {
+  background: rgb(2 132 199 / 24%);
+  color: #7dd3fc;
+}
+
+html body .workspace .account-menu a[aria-current='page'] {
+  border-color: rgb(24 96 194 / 24%);
+  background: linear-gradient(135deg, #1860c2 0%, #0ea5e9 100%);
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 10px 22px -14px rgb(24 96 194 / 75%);
+}
+
+html body .workspace .account-menu a[aria-current='page'] .account-menu-tile {
+  background: rgb(255 255 255 / 22%);
+  color: #ffffff;
+}
+
+html body .workspace .account-menu a[aria-current='page'] > svg {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #fde047;
+  color: transparent;
+  box-shadow: 0 0 0 3px rgb(253 224 71 / 30%);
+}
+
+html body .workspace .account-menu button {
+  margin-top: 2px;
+  border-color: color-mix(in srgb, var(--danger) 20%, transparent);
+  background: color-mix(in srgb, var(--danger) 8%, var(--panel));
+  color: var(--danger);
+}
+
+html body .workspace .account-menu button:hover {
+  border-color: color-mix(in srgb, var(--danger) 42%, transparent);
+  background: color-mix(in srgb, var(--danger) 15%, var(--panel));
+}
+
+html body .workspace .account-menu button .account-menu-tile {
+  background: color-mix(in srgb, var(--danger) 16%, transparent);
+  color: var(--danger);
+}
+
+/* ---------- Main Content Pane ---------- */
+html body .workspace .account-pane {
+  position: relative;
+  overflow: hidden;
+  gap: 20px;
+  padding: 28px;
+  border: 1px solid color-mix(in srgb, var(--primary) 14%, var(--border));
+  border-radius: 24px;
+  background: var(--panel);
+  box-shadow: 0 16px 34px -20px rgb(15 23 42 / 20%);
+}
+
+html.dark body .workspace .account-pane {
+  background: linear-gradient(180deg, rgb(30 41 59 / 88%), rgb(15 23 42 / 94%));
+  border-color: rgb(148 163 184 / 20%);
+  box-shadow: 0 18px 38px -20px rgb(2 6 23 / 68%);
+}
+
+html body .workspace .account-pane::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #1860c2 0%, #0ea5e9 45%, #10b981 78%, #f59e0b 100%);
+}
+
+html body .workspace .account-pane-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid color-mix(in srgb, var(--primary) 12%, var(--border));
+}
+
+html body .workspace .account-pane-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-size: 1.55rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.account-pane-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #1860c2, #0ea5e9);
+  color: #ffffff;
+  box-shadow: 0 8px 18px -8px rgb(24 96 194 / 58%);
+}
+
+html body .workspace .account-status {
+  padding: 7px 14px;
+  border: 1px solid color-mix(in srgb, #16a34a 24%, transparent);
+  background: color-mix(in srgb, #16a34a 11%, var(--panel));
+  color: #15803d;
+}
+
+html.dark body .workspace .account-status {
+  border-color: rgb(74 222 128 / 28%);
+  background: rgb(22 163 74 / 16%);
+  color: #86efac;
+}
+
+/* ---------- Tab 1: Profile ---------- */
+html body .workspace .profile-layout {
+  grid-template-columns: 236px minmax(0, 1fr);
+  gap: 28px;
+}
+
+.profile-showcase {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 18px 14px;
+  border: 1px solid color-mix(in srgb, var(--primary) 16%, var(--border));
+  border-radius: 20px;
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, #dbeafe 45%, var(--panel)),
+    color-mix(in srgb, #ccfbf1 35%, var(--panel))
+  );
+  text-align: center;
+}
+
+html.dark .profile-showcase {
+  border-color: rgb(56 189 248 / 24%);
+  background: linear-gradient(165deg, rgb(30 58 138 / 30%), rgb(13 148 136 / 20%));
+}
+
+.profile-showcase .profile-art {
+  width: 190px;
+  height: auto;
+  filter: drop-shadow(0 12px 18px rgb(15 23 42 / 14%));
+}
+
+.profile-showcase-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--panel);
+  border: 1px solid color-mix(in srgb, var(--primary) 18%, var(--border));
+  color: var(--ink);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+html body .workspace .account-form input:not([type='checkbox']) {
+  border: 1.5px solid color-mix(in srgb, var(--primary) 16%, var(--border));
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--primary) 4%, var(--panel));
+  transition:
+    border-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+html body .workspace .account-form input:not([type='checkbox']):focus {
+  outline: none;
+  border-color: #1860c2;
+  box-shadow: 0 0 0 4px rgb(24 96 194 / 16%);
+}
+
+html body .workspace .profile-preview {
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--primary) 14%, var(--border));
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--primary) 5%, var(--panel));
+}
+
+html body .workspace .profile-row {
+  padding: 12px 16px;
+  border: 1px solid rgb(245 158 11 / 46%);
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgb(254 243 199 / 72%) 0%, rgb(253 230 138 / 38%) 100%);
+  box-shadow: 0 8px 20px -14px rgb(217 119 6 / 45%);
+}
+
+html.dark body .workspace .profile-row:not(.hidden) {
+  border-color: rgb(251 191 36 / 38%);
+  background: linear-gradient(135deg, rgb(180 83 9 / 28%), rgb(217 119 6 / 16%));
+}
+
+html body .workspace .profile-rank {
+  border-radius: 10px;
+  background: linear-gradient(145deg, #fde047, #f59e0b);
+  color: #3a1f00;
+  font-weight: 800;
+}
+
+html body .workspace .profile-monogram {
+  background: linear-gradient(135deg, #1860c2, #0ea5e9);
+  color: #ffffff;
+}
+
+html body .workspace .profile-save,
+html body .workspace .profile-save:hover:not(:disabled) {
+  border: 0;
+  background: linear-gradient(135deg, #1860c2 0%, #0ea5e9 100%);
+  color: #ffffff;
+  box-shadow: 0 12px 24px -10px rgb(24 96 194 / 65%);
+}
+
+html body .workspace .profile-save:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%);
+}
+
+/* ---------- Tab 2: Points & Sync ---------- */
+html body .workspace .profile-plate {
+  position: relative;
+  overflow: hidden;
+  padding: 18px 22px 20px;
+  border: 1px solid rgb(56 189 248 / 34%);
+  border-radius: 20px;
+  background: linear-gradient(135deg, #0d2b63 0%, #1553ad 52%, #0e7c7b 100%);
+  color: #ffffff;
+  box-shadow: 0 18px 34px -18px rgb(15 23 42 / 55%);
+}
+
+html body .workspace .profile-plate::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -12%;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(253 224 71 / 18%), transparent 70%);
+  pointer-events: none;
+}
+
+html body .workspace .profile-score {
+  position: relative;
+  z-index: 1;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgb(255 255 255 / 18%);
+}
+
+html body .workspace .profile-score > div {
+  padding: 14px 16px;
+  border: 1px solid rgb(255 255 255 / 16%);
+  border-radius: 15px;
+  background: rgb(15 23 42 / 26%);
+  backdrop-filter: blur(8px);
+}
+
+html body .workspace .profile-score > div + div {
+  border-left: 1px solid rgb(255 255 255 / 16%);
+}
+
+html body .workspace .profile-score dt {
+  color: #bae6fd;
+  font-weight: 700;
+}
+
+html body .workspace .profile-score dd {
+  color: #ffffff;
+  font-size: 2.2rem;
+}
+
+html body .workspace .profile-score dd small {
+  color: rgb(226 232 240 / 82%);
+}
+
+html body .workspace .profile-score progress {
+  height: 8px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 20%);
+}
+
+html body .workspace .profile-score progress::-webkit-progress-bar {
+  background: rgb(255 255 255 / 20%);
+  border-radius: 999px;
+}
+
+html body .workspace .profile-score progress::-webkit-progress-value {
+  background: linear-gradient(90deg, #fde047, #34d399);
+  border-radius: 999px;
+}
+
+html body .workspace .profile-score progress::-moz-progress-bar {
+  background: linear-gradient(90deg, #fde047, #34d399);
+  border-radius: 999px;
+}
+
+html body .workspace .profile-small {
+  position: relative;
+  z-index: 1;
+  color: rgb(241 245 249 / 88%);
+}
+
+html body .workspace .account-sync {
+  padding: 16px 18px;
+  border: 1px solid color-mix(in srgb, var(--primary) 16%, var(--border));
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--primary) 4%, var(--panel));
+}
+
+.account-sync-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.account-sync-status svg {
+  color: var(--primary);
+}
+
+html body .workspace .account-sync .primary {
+  border-radius: 999px;
+  background: linear-gradient(135deg, #1860c2, #0ea5e9);
+  border: 0;
+  color: #ffffff;
+  padding-inline: 20px;
+  box-shadow: 0 10px 20px -10px rgb(24 96 194 / 62%);
+}
+
+/* ---------- Tab 3: Journey ---------- */
+html body .workspace .journey li:not(:last-child)::before,
+html body .workspace .journey li::before {
+  background: linear-gradient(180deg, #0ea5e9, #6366f1, #f59e0b);
+  opacity: 0.45;
+}
+
+html body .workspace .journey-dot {
+  border: 3px solid #ffffff;
+  background: linear-gradient(135deg, #1860c2, #0ea5e9);
+  box-shadow: 0 0 0 3px rgb(24 96 194 / 22%);
+}
+
+html body .workspace .journey li.milestone .journey-dot {
+  border-color: #ffffff;
+  background: linear-gradient(135deg, #fde047, #f59e0b);
+  box-shadow: 0 0 0 4px rgb(245 158 11 / 28%);
+}
+
+html body .workspace .journey-card {
+  padding: 14px 18px;
+  border: 1px solid color-mix(in srgb, var(--primary) 14%, var(--border));
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--primary) 4%, var(--panel));
+  transition:
+    transform 140ms ease,
+    border-color 140ms ease;
+}
+
+html body .workspace .journey-card:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--primary) 34%, var(--border));
+}
+
+html body .workspace .journey li.milestone .journey-card {
+  border-color: rgb(245 158 11 / 46%);
+  background: linear-gradient(135deg, rgb(254 243 199 / 48%), rgb(253 230 138 / 22%));
+}
+
+html.dark body .workspace .journey li.milestone .journey-card {
+  background: linear-gradient(135deg, rgb(180 83 9 / 26%), rgb(217 119 6 / 14%));
+}
+
+/* ---------- Tab 4: Password ---------- */
+.password-tip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid color-mix(in srgb, #6366f1 22%, var(--border));
+  border-radius: 16px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, #eef2ff 75%, var(--panel)),
+    color-mix(in srgb, #f0f9ff 65%, var(--panel))
+  );
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+html.dark .password-tip {
+  border-color: rgb(129 140 248 / 28%);
+  background: rgb(79 70 229 / 16%);
+}
+
+.password-tip svg {
+  flex: none;
+  color: #4f46e5;
+}
+
+html.dark .password-tip svg {
+  color: #a5b4fc;
+}
+
+/* ---------- Tab 5: Privacy ---------- */
+.privacy-hero {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 16px 20px;
+  border: 1px solid color-mix(in srgb, #0ea5e9 22%, var(--border));
+  border-radius: 18px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, #f0f9ff 85%, var(--panel)),
+    color-mix(in srgb, #ecfdf5 75%, var(--panel))
+  );
+}
+
+html.dark .privacy-hero {
+  border-color: rgb(56 189 248 / 26%);
+  background: linear-gradient(135deg, rgb(14 116 144 / 22%), rgb(5 150 105 / 16%));
+}
+
+.privacy-hero img {
+  flex: none;
+  width: 72px;
+  height: auto;
+}
+
+.privacy-hero strong {
+  display: block;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.privacy-hero p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+html body .workspace .account-privacy {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+html body .workspace .account-privacy > div {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-content: start;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--primary) 14%, var(--border));
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--primary) 3%, var(--panel));
+  transition: border-color 140ms ease;
+}
+
+html body .workspace .account-privacy > div:hover {
+  border-color: color-mix(in srgb, var(--primary) 34%, var(--border));
+}
+
+html body .workspace .account-privacy > div + div {
+  border-top: 1px solid color-mix(in srgb, var(--primary) 14%, var(--border));
+}
+
+html body .workspace .account-privacy .account-menu-tile {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--primary) 14%, var(--panel)),
+    color-mix(in srgb, #0ea5e9 14%, var(--panel))
+  );
+  color: var(--primary);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1020px) {
+  html body .workspace .account {
+    grid-template-columns: 1fr;
+  }
+  html body .workspace .profile-layout {
+    grid-template-columns: 1fr;
+  }
+  html body .workspace .account-privacy {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 860px) {
+  html body .workspace .account-card {
+    grid-template-columns: auto minmax(0, 1fr);
+    justify-items: start;
+    column-gap: 14px;
+    padding: 16px;
+    text-align: left;
+  }
+  html body .workspace .account-cover {
+    display: none;
+  }
+  html body .workspace .account-avatar {
+    grid-row: 1 / span 4;
+    width: 68px;
+    height: 68px;
+    margin: 0;
+    border-width: 3px;
+    font-size: 1.7rem;
+  }
+  html body .workspace .account-menu li + li {
+    border-left: 0;
+  }
+  html body .workspace .profile-showcase {
+    grid-template-columns: auto minmax(0, 1fr);
+    justify-items: start;
+    gap: 14px;
+    padding: 14px 16px;
+    text-align: left;
+  }
+  html body .workspace .profile-showcase .profile-art {
+    display: block;
+    width: 64px;
+  }
+  html body .workspace .profile-score {
+    grid-template-columns: 1fr;
+  }
+  html body .workspace .profile-score > div + div {
+    padding-left: 16px;
+  }
+}
+
+@media (max-width: 700px) {
+  html body .workspace .account-hero {
+    padding: 18px 16px;
+    border-radius: 18px;
+  }
+  .account-hero-emblem {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+  }
+  .account-hero-stats {
+    width: 100%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .account-hero-stats > div {
+    padding: 9px 8px;
+  }
+  .account-hero-stats dd {
+    font-size: 1.15rem;
+  }
+  .privacy-hero {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body .workspace .account-hero .dash-petal,
+  html body .workspace .account-hero .dash-sparkle {
+    animation: none !important;
+  }
+  html body .workspace .account-view,
+  html body .workspace .account-menu :is(a, button),
+  html body .workspace .journey-card {
+    transition: none !important;
+    transform: none !important;
+  }
+}

@@ -244,3 +244,30 @@ describe('Account password section', () => {
     expect(await screen.findByText('Mật khẩu hiện tại không đúng.')).toBeInTheDocument();
   });
 });
+
+describe('Account scenic decoration', () => {
+  it('renders the scenic hero banner, passport card and privacy artwork', async () => {
+    fetchMock.mockImplementation((path: string) =>
+      Promise.resolve(
+        path === '/api/profile'
+          ? json({ displayName: 'Minh Anh', showOnLeaderboard: true })
+          : json({}),
+      ),
+    );
+    const { container } = show(<Account />, '/account?tab=privacy');
+    const hero = await screen.findByRole('region', { name: 'Tài khoản' });
+    expect(hero.querySelector('img.account-hero-backdrop')).toHaveAttribute(
+      'src',
+      '/art/overview-sky.jpg',
+    );
+    expect(container.querySelector('img.account-cover-img')).toHaveAttribute(
+      'src',
+      '/art/overview-sky.jpg',
+    );
+    expect(await screen.findByText('Minh Anh', { selector: 'h1' })).toBeInTheDocument();
+    expect(container.querySelector('.privacy-hero img')).toHaveAttribute(
+      'src',
+      '/art/data-safe.webp',
+    );
+  });
+});
