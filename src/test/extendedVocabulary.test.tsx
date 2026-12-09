@@ -82,3 +82,21 @@ test('IT topics expose new cards in twenty-word groups without recording a skipp
   await screen.findByRole('heading', { name: 'object instance' });
   expect(await db.attempts.count()).toBe(0);
 });
+
+test('vocabulary directory shows scenic banner, color-coded topics, and four mode cards', async () => {
+  const { container } = render(
+    <MemoryRouter>
+      <Vocabulary />
+    </MemoryRouter>,
+  );
+  const hero = container.querySelector('.vocab-banner');
+  expect(hero).not.toBeNull();
+  expect(hero!.querySelector('img.vocab-banner-backdrop')).toHaveAttribute(
+    'src',
+    '/art/overview-sky.jpg',
+  );
+  const tiles = container.querySelectorAll('.topic-tile[data-leg]');
+  expect(tiles.length).toBeGreaterThan(0);
+  const modeButtons = container.querySelectorAll('.mode-tiles button[data-leg]');
+  expect(modeButtons).toHaveLength(4);
+});

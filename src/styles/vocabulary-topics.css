@@ -705,3 +705,446 @@ html body .workspace[data-skill='vocabulary'] .translation-start .primary {
     width: 100%;
   }
 }
+
+/* ==========================================================================
+   Scenic Vocabulary studio banner, tabs, color-coded topics & library cards
+   ========================================================================== */
+html body .workspace[data-skill='vocabulary'] .vocab-banner {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px 24px;
+  margin-bottom: 18px;
+  padding: 22px 24px;
+  border: 1.5px solid rgb(110 231 183 / 44%);
+  border-radius: 22px;
+  background: linear-gradient(125deg, #064e3b 0%, #0f766e 52%, #0369a1 100%);
+  color: #ffffff;
+  box-shadow: 0 18px 40px -20px rgb(6 78 59 / 46%);
+}
+
+html body .workspace[data-skill='vocabulary'] .vocab-banner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    125deg,
+    rgb(6 52 44 / 88%) 0%,
+    rgb(11 82 76 / 74%) 52%,
+    rgb(12 74 110 / 62%) 100%
+  );
+  pointer-events: none;
+}
+
+html body .workspace[data-skill='vocabulary'] .vocab-banner-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  object-fit: cover;
+  object-position: center 42%;
+  pointer-events: none;
+}
+
+html body .workspace[data-skill='vocabulary'] .dash-sakura {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+html body .workspace[data-skill='vocabulary'] .dash-petal {
+  fill: #fbcfe8;
+  opacity: 0.7;
+  animation: vocab-petal-drift 7.5s ease-in-out infinite;
+}
+
+html body .workspace[data-skill='vocabulary'] .dash-petal.p2 {
+  fill: #f9a8d4;
+  animation-delay: -3.4s;
+}
+
+html body .workspace[data-skill='vocabulary'] .dash-sparkle {
+  animation: vocab-sparkle-twinkle 3.6s ease-in-out infinite;
+}
+
+@keyframes vocab-petal-drift {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate(12px, 10px) rotate(8deg);
+  }
+}
+
+@keyframes vocab-sparkle-twinkle {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+html
+  body
+  .workspace[data-skill='vocabulary']
+  .vocab-banner
+  > :not(.vocab-banner-backdrop, .dash-sakura) {
+  position: relative;
+  z-index: 2;
+}
+
+html body .workspace[data-skill='vocabulary'] .vocab-banner-main {
+  flex: 1 1 380px;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  min-width: 0;
+}
+
+html body .workspace[data-skill='vocabulary'] .vocab-banner-emblem {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 2px solid rgb(254 240 138 / 68%);
+  border-radius: 16px;
+  background: linear-gradient(145deg, #fde047 0%, #f59e0b 58%, #b45309 100%);
+  color: #2b1800;
+  box-shadow:
+    0 0 0 4px rgb(251 191 36 / 20%),
+    0 8px 22px rgb(245 158 11 / 42%);
+}
+
+html body .workspace[data-skill='vocabulary'] .vocab-banner-text {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+html body .workspace[data-skill='vocabulary'] .vocab-banner-eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: #cffafe;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+html body .workspace[data-skill='vocabulary'] .vocab-banner-dot {
+  display: inline-block;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 0 3px rgb(110 231 183 / 32%);
+}
+
+html body .workspace[data-skill='vocabulary'] .vocab-banner-level {
+  padding: 2px 10px;
+  border: 1px solid rgb(253 224 71 / 62%);
+  border-radius: 999px;
+  background: rgb(6 40 44 / 72%);
+  color: #fde047;
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+html body .workspace[data-skill='vocabulary'] .vocab-banner-title {
+  margin: 0;
+  color: #ffffff;
+  font-size: clamp(1.2rem, 1rem + 0.8vw, 1.55rem);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  text-shadow: 0 2px 10px rgb(0 0 0 / 35%);
+}
+
+html body .workspace[data-skill='vocabulary'] .vocab-banner-sub {
+  margin: 2px 0 0;
+  max-width: 64ch;
+  color: rgb(255 255 255 / 88%);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+html body .workspace[data-skill='vocabulary'] .vocab-banner-stats {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  margin: 0;
+  padding: 10px 4px;
+  border: 1px solid rgb(255 255 255 / 24%);
+  border-radius: 16px;
+  background: rgb(6 38 46 / 58%);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 22px -10px rgb(0 0 0 / 36%);
+}
+
+html body .workspace[data-skill='vocabulary'] .vocab-banner-stats div {
+  padding: 0 18px;
+}
+
+html body .workspace[data-skill='vocabulary'] .vocab-banner-stats div + div {
+  border-left: 1px solid rgb(255 255 255 / 18%);
+}
+
+html body .workspace[data-skill='vocabulary'] .vocab-banner-stats dt {
+  color: #cffafe;
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+html body .workspace[data-skill='vocabulary'] .vocab-banner-stats dd {
+  margin: 2px 0 0;
+  color: #fde047;
+  font-size: 1.55rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+/* Vivid tabs tray */
+html body .workspace[data-skill='vocabulary'] .tabs {
+  padding: 5px;
+  border: 1.5px solid color-mix(in srgb, var(--line-vocabulary, #059669) 24%, var(--border));
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--line-vocabulary-soft, #dcfce7) 42%, var(--panel));
+  box-shadow: 0 10px 24px -18px rgb(5 150 105 / 26%);
+}
+
+html body .workspace[data-skill='vocabulary'] .tabs button {
+  border-radius: 12px;
+  font-weight: 700;
+  transition:
+    background 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+html body .workspace[data-skill='vocabulary'] .tabs button[aria-pressed='true'] {
+  background: linear-gradient(135deg, #059669 0%, #0d9488 58%, #0284c7 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 16px -6px rgb(5 150 105 / 55%);
+}
+
+/* Level dropdown alignment & right chevron */
+html body .workspace[data-skill='vocabulary'] .topic-bar-level select {
+  appearance: none;
+  -webkit-appearance: none;
+  min-width: 172px;
+  padding: 0 36px 0 14px;
+  height: 40px;
+  min-height: 40px;
+  border-radius: 12px;
+  background-color: var(--panel-solid, var(--panel));
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23059669' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-position: right 12px center;
+  background-repeat: no-repeat;
+  background-size: 16px;
+}
+
+html body .workspace[data-skill='vocabulary'] .topic-bar-level select::picker-icon {
+  display: none;
+}
+
+html.dark body .workspace[data-skill='vocabulary'] .topic-bar-level select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334d399' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+}
+
+/* Directory panel, section switcher & colorful topic tiles */
+html body .workspace[data-skill='vocabulary'] .vocabulary-topics.panel {
+  border: 1.5px solid color-mix(in srgb, var(--line-vocabulary, #059669) 24%, var(--border));
+  border-top: 4px solid var(--line-vocabulary, #059669);
+  border-radius: 20px;
+  background: linear-gradient(
+    155deg,
+    var(--panel) 0%,
+    color-mix(in srgb, var(--line-vocabulary-soft, #dcfce7) 34%, var(--panel)) 100%
+  );
+  box-shadow: 0 16px 36px -22px rgb(5 150 105 / 24%);
+}
+
+html body .workspace[data-skill='vocabulary'] .vocabulary-topic-heading h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+html body .workspace[data-skill='vocabulary'] .vocabulary-topic-heading h2 svg {
+  color: var(--line-vocabulary, #059669);
+}
+
+html body .workspace[data-skill='vocabulary'] .topic-sections {
+  border-color: color-mix(in srgb, var(--line-vocabulary, #059669) 18%, var(--border));
+  background: color-mix(in srgb, var(--line-vocabulary-soft, #dcfce7) 36%, var(--panel));
+}
+
+html body .workspace[data-skill='vocabulary'] .topic-sections button[aria-pressed='true'] {
+  border-color: transparent;
+  background: linear-gradient(135deg, #059669 0%, #0d9488 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 12px -4px rgb(5 150 105 / 45%);
+}
+
+html body .workspace[data-skill='vocabulary'] .topic-sections button[aria-pressed='true'] svg {
+  color: #ffffff;
+}
+
+html body .workspace[data-skill='vocabulary'] .topic-grid {
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 12px;
+}
+
+html body .workspace[data-skill='vocabulary'] .topic-grid .topic-tile {
+  position: relative;
+  gap: 4px 12px;
+  align-content: center;
+  min-height: 62px;
+  padding: 11px 14px;
+  border: 1.5px solid color-mix(in srgb, var(--leg, var(--border)) 30%, var(--border));
+  border-left: 4px solid var(--leg, var(--line-vocabulary, #059669));
+  border-radius: 14px;
+  background: linear-gradient(
+    135deg,
+    var(--panel) 0%,
+    color-mix(in srgb, var(--leg-soft, var(--soft)) 72%, var(--panel)) 100%
+  );
+  box-shadow: 0 6px 16px -12px var(--leg-ring, rgb(15 23 42 / 18%));
+  transition:
+    transform 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+html body .workspace[data-skill='vocabulary'] .topic-grid .topic-tile span:first-child {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+html body .workspace[data-skill='vocabulary'] .topic-grid .topic-tile small {
+  justify-self: start;
+  width: fit-content;
+  padding: 2px 10px;
+  border: 1px solid color-mix(in srgb, var(--leg, var(--border)) 28%, transparent);
+  border-radius: 999px;
+  background: var(--leg-soft, var(--soft));
+  color: var(--leg, var(--muted));
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+html body .workspace[data-skill='vocabulary'] .topic-grid .topic-tile-go {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--leg, var(--primary)) 12%, transparent);
+  color: var(--leg, var(--primary));
+  transition:
+    background 150ms ease,
+    color 150ms ease,
+    transform 150ms ease;
+}
+
+html body .workspace[data-skill='vocabulary'] .topic-grid .topic-tile:hover:not(:disabled),
+html body .workspace[data-skill='vocabulary'] .topic-grid .topic-tile[aria-pressed='true'] {
+  border-color: var(--leg, var(--line-vocabulary, #059669));
+  background: linear-gradient(
+    135deg,
+    var(--panel) 0%,
+    color-mix(in srgb, var(--leg-soft, var(--soft)) 95%, var(--panel)) 100%
+  );
+  box-shadow:
+    0 0 0 3px var(--leg-ring, rgb(5 150 105 / 18%)),
+    0 12px 24px -14px var(--leg-ring, rgb(5 150 105 / 32%));
+}
+
+html body .workspace[data-skill='vocabulary'] .topic-grid .topic-tile:hover:not(:disabled) .topic-tile-go,
+html body .workspace[data-skill='vocabulary'] .topic-grid .topic-tile[aria-pressed='true'] .topic-tile-go {
+  background: var(--leg, var(--line-vocabulary, #059669));
+  color: #ffffff;
+  transform: translateX(2px);
+}
+
+html.dark body .workspace[data-skill='vocabulary'] .topic-grid .topic-tile:hover:not(:disabled) .topic-tile-go,
+html.dark body .workspace[data-skill='vocabulary'] .topic-grid .topic-tile[aria-pressed='true'] .topic-tile-go {
+  color: #0b1220;
+}
+
+/* Active topic bar */
+html body .workspace[data-skill='vocabulary'] .topic-bar {
+  border: 1.5px solid color-mix(in srgb, var(--line-vocabulary, #059669) 28%, var(--border));
+  border-left: 5px solid var(--line-vocabulary, #059669);
+  border-radius: 18px;
+  background: linear-gradient(
+    135deg,
+    var(--panel) 0%,
+    color-mix(in srgb, var(--line-vocabulary-soft, #dcfce7) 48%, var(--panel)) 100%
+  );
+  box-shadow: 0 10px 24px -16px rgb(5 150 105 / 22%);
+}
+
+html body .workspace[data-skill='vocabulary'] .topic-bar-name h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+html body .workspace[data-skill='vocabulary'] .topic-bar-name h2 svg {
+  color: #f59e0b;
+}
+
+/* Library word cards polish */
+html body .workspace[data-skill='vocabulary'] .word-card {
+  border-top: 3px solid color-mix(in srgb, var(--line-vocabulary, #059669) 42%, var(--border));
+  background: linear-gradient(
+    180deg,
+    var(--panel) 0%,
+    color-mix(in srgb, var(--soft) 24%, var(--panel)) 100%
+  );
+}
+
+@media (max-width: 700px) {
+  html body .workspace[data-skill='vocabulary'] .vocab-banner {
+    padding: 18px 16px;
+  }
+  html body .workspace[data-skill='vocabulary'] .vocab-banner-main {
+    flex-direction: column;
+  }
+  html body .workspace[data-skill='vocabulary'] .vocab-banner-stats {
+    width: 100%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  html body .workspace[data-skill='vocabulary'] .vocab-banner-stats div {
+    padding: 0 10px;
+  }
+  html body .workspace[data-skill='vocabulary'] .vocab-banner-stats dd {
+    font-size: 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body .workspace[data-skill='vocabulary'] .dash-petal,
+  html body .workspace[data-skill='vocabulary'] .dash-sparkle {
+    animation: none;
+  }
+}

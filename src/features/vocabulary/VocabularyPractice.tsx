@@ -720,16 +720,19 @@ export default function VocabularyPractice({
               role="radiogroup"
               aria-label={bi('Cách luyện tập', 'Practice mode')}
             >
-              {modes.map(([value, icon, vi, en]) => (
+              {modes.map(([value, icon, vi, en], idx) => (
                 <button
                   key={value}
                   role="radio"
+                  data-leg={idx % 5}
                   aria-checked={mode === value}
                   disabled={busy}
                   onClick={() => setMode(value)}
                 >
-                  <SkillIcon skill={icon} size={22} />
-                  {bi(vi, en)}
+                  <span className="mode-tile-icon" aria-hidden="true">
+                    <SkillIcon skill={icon} size={22} />
+                  </span>
+                  <span className="mode-tile-label">{bi(vi, en)}</span>
                 </button>
               ))}
             </div>

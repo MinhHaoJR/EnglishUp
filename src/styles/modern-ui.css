@@ -819,7 +819,7 @@ html
   body
   .workspace
   :is(input:not([type='checkbox']):not([type='range']):not([type='radio']), select, textarea) {
-  background: var(--panel-solid);
+  background-color: var(--panel-solid);
   border-color: var(--border);
   color: var(--ink);
 }
@@ -1494,7 +1494,8 @@ html body .topbar .avatar {
 }
 
 html body main {
-  max-width: 1200px;
+  width: 100%;
+  max-width: 1640px;
   margin: 0 auto;
   padding: 24px 28px 64px;
   min-height: calc(100vh - 62px);
@@ -3524,7 +3525,7 @@ html
   body
   .admin-shell
   :is(input:not([type='checkbox']):not([type='range']):not([type='radio']), select, textarea) {
-  background: var(--panel-solid);
+  background-color: var(--panel-solid);
   border-color: var(--border);
   color: var(--ink);
 }

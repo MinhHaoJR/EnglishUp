@@ -196,3 +196,29 @@ export function TrophyMedal() {
     </svg>
   );
 }
+
+/** Celebratory horizon footer with the cheerful mascot avatar, motto, and golden trophy medal. */
+export function MottoBanner({
+  bi,
+  className = 'dash-path-motto',
+}: {
+  bi: (vi: string, en: string) => string;
+  className?: string;
+}) {
+  return (
+    <div className={className} aria-hidden="true">
+      <div className="dash-motto-kid">
+        <span className="dash-motto-kid-ring">
+          <img src="/art/dash-kid.webp" width={72} height={72} alt="" draggable={false} />
+        </span>
+      </div>
+      <p className="dash-motto-copy">
+        <span className="dash-motto-lead">{bi('Học hôm nay –', 'Learn today –')}</span>{' '}
+        <span className="dash-motto-gold">{bi('Vững tương lai!', 'Shape tomorrow!')}</span>
+      </p>
+      <div className="dash-motto-cup">
+        <TrophyMedal />
+      </div>
+    </div>
+  );
+}

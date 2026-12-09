@@ -433,3 +433,41 @@ test('the overview button opens the map on the path the level test chose', async
   await userEvent.click(within(card).getByRole('link', { name: /Bắt đầu lộ trình/ }));
   expect(screen.getByTestId('where')).toHaveTextContent(/^\/roadmap\?path=rm-a2-b1$/);
 });
+
+test('roadmap hero displays scenic artwork, A1-C2 level spectrum, illustrated stages, and motto footer', async () => {
+  useAuth.setState({ email: 'learner@example.test' });
+  useApp.setState({
+    settings: {
+      ...defaults,
+      language: 'vi',
+      accountEmail: 'learner@example.test',
+      placement: { level: 'A1', score: 34, at: Date.now() },
+      roadmap: { id: 'rm-a1-a2', done: {} },
+    },
+  });
+  const { container } = show(<Roadmap />, '/roadmap');
+  const heading = await screen.findByRole('heading', {
+    name: roadmaps[0].title.vi,
+  });
+  const hero = heading.closest('section');
+  expect(hero).not.toBeNull();
+  expect(hero!.querySelector('img.rm-hero-backdrop')).toHaveAttribute(
+    'src',
+    '/art/overview-sky.jpg',
+  );
+  const ladder = within(hero!).getByRole('list', { name: 'Các trình độ từ A1 đến C2' });
+  expect(within(ladder).getAllByRole('listitem')).toHaveLength(6);
+  expect(ladder.querySelector('[aria-current="step"]')).toHaveTextContent('A1Mới bắt đầuBạn ở đây');
+
+  const stageNav = screen.getByRole('navigation', { name: 'Chuyển nhanh theo chặng' });
+  const stageButtons = within(stageNav).getAllByRole('button');
+  expect(stageButtons).toHaveLength(4);
+  for (const btn of stageButtons) {
+    expect(btn.querySelector('.rm-stage-art svg')).not.toBeNull();
+  }
+  expect(container.querySelectorAll('.rm-stage-zone')).toHaveLength(4);
+  expect(container.querySelectorAll('.rm-sign-art svg')).toHaveLength(4);
+  expect(container.querySelector('.rm-node[data-node="d2"] .rm-node-face')).toHaveTextContent('2');
+  expect(container.querySelector('.rm-node[data-node="d2"] .rm-node-lock')).not.toBeNull();
+  expect(container.querySelector('.rm-motto')).toHaveTextContent('Học hôm nay – Vững tương lai!');
+});

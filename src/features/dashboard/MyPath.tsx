@@ -9,27 +9,8 @@ import { roadmapFor } from '../../services/placement';
 import { LevelLadder } from '../roadmap/LevelLadder';
 import { useJourney } from '../roadmap/useJourney';
 import { GateIcon, Scenery, worldOf } from '../roadmap/worlds';
-import { SakuraPetals, StageArt, TrophyMedal } from './PathArt';
+import { MottoBanner, SakuraPetals, StageArt } from './PathArt';
 import '../../styles/worlds.css';
-
-function MottoBanner({ bi }: { bi: (vi: string, en: string) => string }) {
-  return (
-    <div className="dash-path-motto" aria-hidden="true">
-      <div className="dash-motto-kid">
-        <span className="dash-motto-kid-ring">
-          <img src="/art/dash-kid.webp" width={72} height={72} alt="" draggable={false} />
-        </span>
-      </div>
-      <p className="dash-motto-copy">
-        <span className="dash-motto-lead">{bi('Học hôm nay –', 'Learn today –')}</span>{' '}
-        <span className="dash-motto-gold">{bi('Vững tương lai!', 'Shape tomorrow!')}</span>
-      </p>
-      <div className="dash-motto-cup">
-        <TrophyMedal />
-      </div>
-    </div>
-  );
-}
 
 /**
  * The learner's scenic learning path on Overview: a sunlit sakura & mountain hero header,

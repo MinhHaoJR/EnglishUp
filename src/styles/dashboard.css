@@ -244,8 +244,8 @@ html body .dash .dash-cta.is-done {
 /* ---------- Primary detailed tasks + Secondary column ---------- */
 html body .dash .dash-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(300px, 370px);
-  gap: 20px;
+  grid-template-columns: minmax(0, 1.55fr) minmax(320px, 420px);
+  gap: 22px;
   align-items: start;
 }
 

@@ -29,6 +29,8 @@ import { exportCSV } from '../../services/csv';
 import TranslationPractice from './TranslationPractice';
 import WordRelations from './WordRelations';
 import { groupWords, searchWords, paginateWords } from '../../services/vocabulary';
+import { SakuraPetals } from '../dashboard/PathArt';
+import '../../styles/worlds.css';
 import '../../styles/vocabulary-topics.css';
 
 const knownTopics = new Set<string>(topicSections.flatMap((entry) => [...entry.topics]));
@@ -245,12 +247,13 @@ export default function Vocabulary() {
         </nav>
       </div>
       <div className="topic-grid">
-        {activeTopics.map((group) => {
+        {activeTopics.map((group, index) => {
           const count = levelSummary.topicCounts.get(group.topic)?.[level] ?? 0;
           return (
             <button
               key={group.topic}
               className="topic-tile"
+              data-leg={index % 5}
               aria-pressed={topic === group.topic}
               disabled={count === 0}
               onClick={() => {
@@ -274,13 +277,73 @@ export default function Vocabulary() {
       )}
     </section>
   );
+  const locale = language === 'vi' ? 'vi-VN' : 'en-US';
   return (
-    <>
+    <div className={practicing ? 'vocab-root is-practicing' : 'vocab-root'}>
       {/* While any study session owns the viewport, hide chrome so the screen stays quiet. */}
       {practicing ? (
         <h1 className="sr-only">{t('vocabulary')}</h1>
       ) : (
         <PageTitle title={t('vocabulary')} />
+      )}
+      {!practicing && (
+        <section
+          className="vocab-banner"
+          aria-label={bi('Tổng quan kho từ vựng', 'Vocabulary overview')}
+        >
+          <img
+            src="/art/overview-sky.jpg"
+            alt=""
+            className="vocab-banner-backdrop"
+            aria-hidden="true"
+            draggable={false}
+          />
+          <SakuraPetals />
+          <div className="vocab-banner-main">
+            <span className="vocab-banner-emblem" aria-hidden="true">
+              <SkillIcon skill="vocabulary" size={30} />
+            </span>
+            <div className="vocab-banner-text">
+              <p className="vocab-banner-eyebrow">
+                <span className="vocab-banner-dot" aria-hidden="true" />
+                <span>
+                  {topic === 'all'
+                    ? bi('Kho từ vựng song ngữ Việt · Anh', 'Bilingual Vocabulary Studio')
+                    : bi('Chủ đề đang chọn', 'Selected topic')}
+                </span>
+                <span className="vocab-banner-level">{level === 'all' ? 'A1 → C2' : level}</span>
+              </p>
+              <p className="vocab-banner-title">
+                {topic === 'all'
+                  ? bi(
+                      'Mở rộng vốn từ theo chủ đề và ôn tập SRS mỗi ngày',
+                      'Build topic vocabulary with smart spaced repetition',
+                    )
+                  : topicLabel(topic)}
+              </p>
+              <p className="vocab-banner-sub">
+                {bi(
+                  'Chọn chủ đề yêu thích, học theo cụm 20 từ với 4 chế độ hoặc luyện dịch và tra cứu từ điển.',
+                  'Pick a topic, study 20-word groups across 4 interactive modes, practise translation, or browse the word bank.',
+                )}
+              </p>
+            </div>
+          </div>
+          <dl className="vocab-banner-stats">
+            <div>
+              <dt>{bi('Kho từ vựng', 'Word bank')}</dt>
+              <dd>{all.length.toLocaleString(locale)}</dd>
+            </div>
+            <div>
+              <dt>{bi('Đang lọc', 'In view')}</dt>
+              <dd>{filtered.length.toLocaleString(locale)}</dd>
+            </div>
+            <div>
+              <dt>{bi('Chủ đề', 'Topics')}</dt>
+              <dd>{topicGroups.length}</dd>
+            </div>
+          </dl>
+        </section>
       )}
       {editing && tab !== 'relations' && (
         <WordEditor word={editing} onClose={() => setEditing(null)} />
@@ -496,6 +559,6 @@ export default function Vocabulary() {
           onActiveChange={setPracticing}
         />
       )}
-    </>
+    </div>
   );
 }

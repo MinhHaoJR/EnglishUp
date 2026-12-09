@@ -210,3 +210,195 @@ Roll seed 31f64b64/0.
     flex: 1 1 100%;
   }
 }
+
+/* Vibrant scenic study chooser, station badges, word piles, and 4 color-coded modes */
+html body .workspace[data-skill='vocabulary'] .study-chooser {
+  border: 1.5px solid color-mix(in srgb, var(--line-vocabulary, #059669) 24%, var(--border));
+  border-top: 4px solid var(--line-vocabulary, #059669);
+  border-radius: 20px;
+  background: linear-gradient(
+    160deg,
+    var(--panel) 0%,
+    color-mix(in srgb, var(--line-vocabulary-soft, #dcfce7) 26%, var(--panel)) 100%
+  );
+  box-shadow: 0 16px 36px -22px rgb(5 150 105 / 24%);
+}
+
+html body .workspace[data-skill='vocabulary'] .study-chooser .panel-head h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+html body .workspace[data-skill='vocabulary'] .study-chooser .panel-head h2 svg {
+  color: var(--line-vocabulary, #059669);
+}
+
+html body .workspace[data-skill='vocabulary'] .study-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border: 1px solid color-mix(in srgb, var(--line-vocabulary, #059669) 28%, var(--border));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--line-vocabulary-soft, #dcfce7) 68%, var(--panel));
+  color: var(--line-vocabulary, #059669);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+html body .workspace[data-skill='vocabulary'] .station-line {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--line-vocabulary, #059669) 34%, transparent) transparent;
+}
+
+html body .workspace[data-skill='vocabulary'] .station-line::-webkit-scrollbar {
+  height: 6px;
+}
+
+html body .workspace[data-skill='vocabulary'] .station-line::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html body .workspace[data-skill='vocabulary'] .station-line::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--line-vocabulary, #059669) 32%, transparent);
+}
+
+html body .workspace[data-skill='vocabulary'] .station {
+  border: 1.5px solid color-mix(in srgb, var(--border) 82%, transparent);
+  border-radius: 14px;
+  background: var(--panel);
+  transition:
+    transform 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+html body .workspace[data-skill='vocabulary'] .station[aria-checked='true'] {
+  border-color: var(--line-vocabulary, #059669);
+  background: color-mix(in srgb, var(--line-vocabulary-soft, #dcfce7) 72%, var(--panel));
+  box-shadow: 0 6px 16px -8px rgb(5 150 105 / 32%);
+}
+
+html body .workspace[data-skill='vocabulary'] .pile {
+  border-radius: 16px;
+  box-shadow: 0 8px 20px -16px rgb(15 23 42 / 16%);
+}
+
+html body .workspace[data-skill='vocabulary'] .pile.todo {
+  border-top: 3px solid #0284c7;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, #e0f2fe 45%, var(--panel)) 0%,
+    var(--panel) 100%
+  );
+}
+
+html.dark body .workspace[data-skill='vocabulary'] .pile.todo {
+  background: linear-gradient(180deg, rgb(2 132 199 / 12%) 0%, var(--panel) 100%);
+}
+
+html body .workspace[data-skill='vocabulary'] .pile.todo h3 svg {
+  color: #0284c7;
+}
+
+html body .workspace[data-skill='vocabulary'] .pile.done {
+  border-top: 3px solid #16a34a;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, #dcfce7 52%, var(--panel)) 0%,
+    var(--panel) 100%
+  );
+}
+
+html.dark body .workspace[data-skill='vocabulary'] .pile.done {
+  background: linear-gradient(180deg, rgb(22 163 74 / 12%) 0%, var(--panel) 100%);
+}
+
+html body .workspace[data-skill='vocabulary'] .pile-tick {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #16a34a;
+  color: #ffffff;
+}
+
+html body .workspace[data-skill='vocabulary'] .mode-tiles button {
+  padding: 14px 12px;
+  border: 1.5px solid color-mix(in srgb, var(--leg, var(--border)) 30%, var(--border));
+  border-radius: 16px;
+  background: linear-gradient(
+    155deg,
+    var(--panel) 0%,
+    color-mix(in srgb, var(--leg-soft, var(--soft)) 75%, var(--panel)) 100%
+  );
+  color: var(--ink);
+  font-weight: 700;
+  box-shadow: 0 8px 18px -12px var(--leg-ring, rgb(15 23 42 / 14%));
+  transition:
+    transform 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+html body .workspace[data-skill='vocabulary'] .mode-tile-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--leg-soft, var(--soft));
+  color: var(--leg, var(--primary));
+  transition:
+    background 150ms ease,
+    color 150ms ease;
+}
+
+html body .workspace[data-skill='vocabulary'] .mode-tiles button svg {
+  color: currentColor;
+}
+
+html body .workspace[data-skill='vocabulary'] .mode-tiles button:hover {
+  transform: translateY(-2px);
+  border-color: var(--leg, var(--primary));
+}
+
+html body .workspace[data-skill='vocabulary'] .mode-tiles button[aria-checked='true'] {
+  border-color: var(--leg, var(--primary));
+  background: linear-gradient(
+    155deg,
+    var(--panel) 0%,
+    color-mix(in srgb, var(--leg-soft, var(--soft)) 96%, var(--panel)) 100%
+  );
+  box-shadow:
+    0 0 0 3px var(--leg-ring, rgb(5 150 105 / 20%)),
+    0 12px 24px -12px var(--leg-ring, rgb(5 150 105 / 30%));
+}
+
+html body .workspace[data-skill='vocabulary'] .mode-tiles button[aria-checked='true'] .mode-tile-icon {
+  background: var(--leg, var(--primary));
+  color: #ffffff;
+}
+
+html.dark body .workspace[data-skill='vocabulary'] .mode-tiles button[aria-checked='true'] .mode-tile-icon {
+  color: #0b1220;
+}
+
+html body .workspace[data-skill='vocabulary'] .study-start .primary {
+  min-height: 48px;
+  padding-inline: 22px;
+  border-color: #059669;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #059669 0%, #0f766e 100%);
+  color: #ffffff;
+  font-weight: 800;
+  box-shadow: 0 10px 22px -8px rgb(5 150 105 / 55%);
+}
+
+html body .workspace[data-skill='vocabulary'] .study-start .primary:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
