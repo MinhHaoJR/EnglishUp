@@ -1,4 +1,11 @@
-import { LessonBrowser, byLevel, useLessonParam } from '../../components/LessonBrowser';
+import {
+  LessonBrowser,
+  byLevel,
+  countDone,
+  useBestScores,
+  useLessonParam,
+} from '../../components/LessonBrowser';
+import { SkillBanner } from '../../components/SkillBanner';
 import { nextLesson } from '../../services/lessonNavigation';
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { listenings, dictations } from '../../data/content';
@@ -749,6 +756,12 @@ export default function Listening() {
   const [tab, setTab] = useState('lessons');
   const [active, setActive] = useLessonParam(allLessons);
   const [dictation, setDictation] = useState<(typeof dictations)[number]>();
+  const best = useBestScores('listening');
+  const lessonDone = useMemo(() => countDone(allLessons, best, (l) => l.title), [allLessons, best]);
+  const dictationDone = useMemo(
+    () => countDone(dictationLessons, best, (d) => `Dictation ${d.id}`),
+    [dictationLessons, best],
+  );
   if (active)
     return (
       <ListeningSession
@@ -769,14 +782,36 @@ export default function Listening() {
         hasNext={!!nextLesson(sentences, dictation)}
       />
     );
+  const activeTotal = tab === 'lessons' ? allLessons.length : dictationLessons.length;
+  const activeDone = tab === 'lessons' ? lessonDone : dictationDone;
   return (
     <>
       <PageTitle title={t('listening')} />
+      <SkillBanner
+        skill="listening"
+        icon="listening"
+        eyebrow={bi('Phòng luyện nghe đa giọng đọc', 'Audio & Dictation Studio')}
+        title={bi(
+          'Nghe hội thoại tự nhiên theo tốc độ riêng và chép chính tả từng câu',
+          'Train listening with adjustable-speed dialogues and sentence dictation',
+        )}
+        description={bi(
+          'Nghe lại từng câu, xem gợi ý mặt chữ hoặc đối chiếu từng từ chính xác theo ngữ điệu Anh–Mỹ.',
+          'Replay individual turns, reveal letter-slot hints, and compare transcripts word by word.',
+        )}
+        totalLabel={
+          tab === 'lessons' ? bi('Bài nghe', 'Audio lessons') : bi('Câu chép', 'Sentences')
+        }
+        total={activeTotal}
+        done={activeDone}
+      />
       <div className="tabs">
         <button aria-pressed={tab === 'lessons'} onClick={() => setTab('lessons')}>
+          <SkillIcon skill="listening" size={18} />
           {bi('Hội thoại & bài nói', 'Dialogues & talks')}
         </button>
         <button aria-pressed={tab === 'dictation'} onClick={() => setTab('dictation')}>
+          <SkillIcon skill="writing" size={18} />
           {bi('Chép chính tả', 'Dictation')}
         </button>
       </div>

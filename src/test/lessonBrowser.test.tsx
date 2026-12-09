@@ -42,3 +42,38 @@ test('the lesson list marks done lessons, counts them per level and offers the n
   expect(useApp.getState().level).toBe(first.level);
   expect(await db.attempts.count()).toBe(1);
 });
+
+test('the skill banner renders scenic artwork, live counts and CEFR filter chips', async () => {
+  const [first] = byLevel(listenings);
+  await logAttempt('listening', 80, Date.now(), first.title);
+  const { container } = render(
+    <MemoryRouter>
+      <Listening />
+    </MemoryRouter>,
+  );
+
+  const banner = await screen.findByRole('region');
+  expect(banner).toHaveAttribute('data-skill-theme', 'listening');
+  const backdrop = banner.querySelector('img.skill-banner-backdrop');
+  expect(backdrop).toHaveAttribute('src', '/art/overview-sky.jpg');
+
+  const statValues = Array.from(banner.querySelectorAll('.skill-banner-stats dd')).map((el) =>
+    el.textContent?.trim(),
+  );
+  expect(statValues).toEqual([
+    String(listenings.length),
+    '1',
+    `${Math.round((1 / listenings.length) * 100)}%`,
+  ]);
+
+  const levelBand = container.querySelector('.level-band');
+  expect(levelBand).not.toBeNull();
+  const chipLabels = Array.from(levelBand!.querySelectorAll('button')).map(
+    (b) => b.textContent?.trim() ?? '',
+  );
+  expect(chipLabels).toHaveLength(7);
+  expect(chipLabels[0]).toMatch(/^(All|Tất cả)/);
+  ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].forEach((lvl, idx) => {
+    expect(chipLabels[idx + 1]).toContain(lvl);
+  });
+});

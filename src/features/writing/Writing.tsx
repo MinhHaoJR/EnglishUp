@@ -1,4 +1,11 @@
-import { LessonBrowser, byLevel, useLessonParam } from '../../components/LessonBrowser';
+import {
+  LessonBrowser,
+  byLevel,
+  countDone,
+  useBestScores,
+  useLessonParam,
+} from '../../components/LessonBrowser';
+import { SkillBanner } from '../../components/SkillBanner';
 import { nextLesson } from '../../services/lessonNavigation';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { writingPrompts } from '../../data/content';
@@ -432,6 +439,8 @@ export default function Writing() {
   const all = useMemo(() => byLevel(writingPrompts), [refresh]);
   const prompts = useFiltered(all);
   const [active, setActive] = useLessonParam(all);
+  const best = useBestScores('writing');
+  const doneCount = useMemo(() => countDone(all, best, (p) => p.title), [all, best]);
   if (active)
     return (
       <WritingSession
@@ -445,6 +454,22 @@ export default function Writing() {
   return (
     <>
       <PageTitle title={t('writing')} />
+      <SkillBanner
+        skill="writing"
+        icon="writing"
+        eyebrow={bi('Phòng luyện viết & phản hồi chi tiết', 'Writing & VSTEP Essay Studio')}
+        title={bi(
+          'Thực hành viết thư, bài luận theo cấu trúc chuẩn và tự động lưu bản nháp',
+          'Practise structured emails and VSTEP essays with auto-saved drafts',
+        )}
+        description={bi(
+          'Kiểm tra mục tiêu số từ, nhận phân tích tiêu chí rõ ràng và lưu lịch sử bài nộp để đối chiếu tiến bộ.',
+          'Meet word targets, review instant rubric notes, and compare revisions over time.',
+        )}
+        totalLabel={bi('Đề viết', 'Tasks')}
+        total={all.length}
+        done={doneCount}
+      />
       <LessonBrowser
         skill="writing"
         all={all}

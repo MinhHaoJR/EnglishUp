@@ -1,4 +1,11 @@
-import { LessonBrowser, byLevel, useLessonParam } from '../../components/LessonBrowser';
+import {
+  LessonBrowser,
+  byLevel,
+  countDone,
+  useBestScores,
+  useLessonParam,
+} from '../../components/LessonBrowser';
+import { SkillBanner } from '../../components/SkillBanner';
 import { nextLesson } from '../../services/lessonNavigation';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { readings } from '../../data/content';
@@ -224,6 +231,8 @@ export default function Reading() {
   const all = useMemo(() => byLevel(readings), [refresh]);
   const filtered = useFiltered(all);
   const [active, setActive] = useLessonParam(all);
+  const best = useBestScores('reading');
+  const doneCount = useMemo(() => countDone(all, best, (r) => r.title), [all, best]);
   if (active)
     return (
       <ReadingSession
@@ -237,6 +246,22 @@ export default function Reading() {
   return (
     <>
       <PageTitle title={t('reading')} />
+      <SkillBanner
+        skill="reading"
+        icon="reading"
+        eyebrow={bi('Phòng luyện đọc song ngữ', 'Bilingual Reading Studio')}
+        title={bi(
+          'Đọc hiểu chuyên sâu với tra từ trực tiếp và đánh dấu dẫn chứng',
+          'Build reading comprehension with tap lookup and highlighted evidence',
+        )}
+        description={bi(
+          'Lọc theo trình độ A1–C2, bấm vào từ để tra nghĩa nhanh và theo dõi tốc độ đọc (WPM).',
+          'Filter A1–C2 passages, tap any word for instant meanings, and track your reading speed (WPM).',
+        )}
+        totalLabel={bi('Bài đọc', 'Passages')}
+        total={all.length}
+        done={doneCount}
+      />
       <LessonBrowser
         skill="reading"
         all={all}

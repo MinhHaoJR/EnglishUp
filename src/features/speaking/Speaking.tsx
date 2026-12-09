@@ -1,4 +1,11 @@
-import { LessonBrowser, byLevel, useLessonParam } from '../../components/LessonBrowser';
+import {
+  LessonBrowser,
+  byLevel,
+  countDone,
+  useBestScores,
+  useLessonParam,
+} from '../../components/LessonBrowser';
+import { SkillBanner } from '../../components/SkillBanner';
 import { nextLesson } from '../../services/lessonNavigation';
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { speakingPrompts } from '../../data/content';
@@ -484,6 +491,9 @@ export default function Speaking() {
   const [active, setActive] = useLessonParam(all);
   const filtered = useMemo(() => prompts.filter((p) => p.mode === mode), [prompts, mode]);
   const modeAll = useMemo(() => all.filter((p) => p.mode === mode), [all, mode]);
+  const best = useBestScores('speaking');
+  const modeDone = useMemo(() => countDone(modeAll, best, (p) => p.title), [modeAll, best]);
+  const totalDone = useMemo(() => countDone(all, best, (p) => p.title), [all, best]);
   const returnTo = useRef('');
   useEffect(() => {
     if (active || !returnTo.current) return;
@@ -515,14 +525,37 @@ export default function Speaking() {
   return (
     <>
       <PageTitle title={t('speaking')} />
+      <SkillBanner
+        skill="speaking"
+        icon="speaking"
+        eyebrow={bi('Phòng luyện phát âm & giao tiếp', 'Speaking & IELTS Voice Studio')}
+        title={bi(
+          'Nhại giọng bản ngữ, nói theo chủ đề và thi nói IELTS với giám khảo AI',
+          'Practise shadowing, timed topic responses, and AI-guided speaking interviews',
+        )}
+        description={bi(
+          'Nghe câu mẫu, ghi âm trực tiếp không lưu file âm thanh và nhận đánh giá phát âm – từ vựng tức thì.',
+          'Listen to native models, record locally with zero saved audio, and evaluate pacing and clarity.',
+        )}
+        totalLabel={
+          mode === 'exam' ? bi('Tổng bài nói', 'All prompts') : bi('Bài luyện', 'Prompts')
+        }
+        total={mode === 'exam' ? all.length : modeAll.length}
+        done={mode === 'exam' ? totalDone : modeDone}
+        extraLabel={mode === 'exam' ? bi('Chế độ', 'Mode') : undefined}
+        extraValue={mode === 'exam' ? 'IELTS AI' : undefined}
+      />
       <div className="tabs" role="group" aria-label={bi('Kiểu luyện nói', 'Practice type')}>
         <button aria-pressed={mode === 'read'} onClick={() => setMode('read')}>
+          <SkillIcon skill="speaking" size={18} />
           {bi('Đọc & nhại mẫu', 'Read & shadow')}
         </button>
         <button aria-pressed={mode === 'talk'} onClick={() => setMode('talk')}>
+          <SkillIcon skill="megaphone" size={18} />
           {bi('Nói theo chủ đề', 'Topic talk')} · 60–120s
         </button>
         <button aria-pressed={mode === 'exam'} onClick={() => setMode('exam')}>
+          <SkillIcon skill="cap" size={18} />
           {bi('Thi nói IELTS với AI', 'IELTS test with AI')}
         </button>
       </div>

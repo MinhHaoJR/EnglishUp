@@ -28,7 +28,7 @@ export const byLevel = <T extends { level: Level }>(items: T[]) =>
   );
 
 /** Best saved score per lesson title. Speaking labels add "(alignment)" or "(self-assessed)". */
-function useBestScores(skill: Skill) {
+export function useBestScores(skill: Skill) {
   const { value: attempts } = useLive(
     () => db.attempts.where('skill').equals(skill).toArray(),
     [skill],
@@ -42,6 +42,19 @@ function useBestScores(skill: Skill) {
     }
     return best;
   }, [attempts]);
+}
+
+/** Count how many lessons in a list already have a saved attempt score. */
+export function countDone<T>(
+  items: readonly T[],
+  best: Map<string, number>,
+  keyOf: (item: T) => string,
+) {
+  let done = 0;
+  for (const item of items) {
+    if (best.has(keyOf(item))) done++;
+  }
+  return done;
 }
 
 /**
